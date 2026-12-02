@@ -1835,7 +1835,6 @@ function dedupEvents(opt) {
     if (merged === before) break;
   }
   if (!merged) {
-    dedupSaveState({ lastMerged: 0 });
     return Promise.resolve({ merged: 0, moved: 0 });
   }
   saveEvents();
