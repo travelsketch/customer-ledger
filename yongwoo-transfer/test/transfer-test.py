@@ -548,7 +548,6 @@ def main():
         page.wait_for_timeout(400)
         page.screenshot(path=str(ART / "mobile.png"), full_page=True)
         page.screenshot(path=str(ROOT / "preview-mobile.png"), full_page=False)
-        page.screenshot(path=str(ROOT / "preview-mobile-full.png"), full_page=True)
         ctx.close()
 
         # ── PC 1024x768 ────────────────────────────────────
