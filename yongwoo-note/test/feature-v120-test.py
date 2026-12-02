@@ -6,7 +6,7 @@
 - 폴더 삭제: 확인 창 문구, 노트가 '개인' 폴더로 자동 이동, 보던 폴더면 개인으로 화면 전환,
              편집 중이던 노트도 개인으로 안전 전환, '개인' 폴더 삭제 차단
 - 폴더 칩 0.5초 길게 누르기·오른쪽 클릭 메뉴(이름 수정·삭제, 개인은 수정만)
-- 새로고침 후 유지, 버전·캐시(1.2.0), 콘솔 오류 0건
+- 새로고침 후 유지, 버전·캐시(1.2.1), 콘솔 오류 0건
 실행: python3 apps/yongwoo-note/test/feature-v120-test.py
 """
 import socketserver
@@ -114,12 +114,12 @@ def main():
         page.wait_for_timeout(800)
 
         print("\n[1] 버전 · 캐시")
-        check("APP_VERSION 1.2.0", page.evaluate("APP_VERSION") == "1.2.0", page.evaluate("APP_VERSION"))
-        check("서비스 워커 캐시 v1.2.0-r1",
-              page.evaluate("fetch('./sw.js').then(r=>r.text()).then(t=>t.indexOf('yongwoo-note-v1.2.0-r1')>=0)"))
+        check("APP_VERSION 1.2.1", page.evaluate("APP_VERSION") == "1.2.1", page.evaluate("APP_VERSION"))
+        check("서비스 워커 캐시 v1.2.1-r1",
+              page.evaluate("fetch('./sw.js').then(r=>r.text()).then(t=>t.indexOf('yongwoo-note-v1.2.1-r1')>=0)"))
         page.evaluate("openAbout()")
         page.wait_for_timeout(300)
-        check("앱 정보에 v1.2.0", "v1.2.0" in page.locator("#sheetBody").inner_text(), page.locator("#sheetBody").inner_text()[:60])
+        check("앱 정보에 v1.2.1", "v1.2.1" in page.locator("#sheetBody").inner_text(), page.locator("#sheetBody").inner_text()[:60])
         page.click("#sheetClose")
         page.wait_for_timeout(300)
         check("노트 4개 준비", page.locator("#noteList .card-note").count() == 4, str(page.locator("#noteList .card-note").count()))

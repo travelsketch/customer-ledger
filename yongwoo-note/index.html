@@ -189,9 +189,12 @@ body.selecting .cn-sel{display:flex}
 .ed-tools{flex:none;display:flex;align-items:center;gap:4px;overflow-x:auto;background:#fff;border-top:1px solid var(--line);padding:7px 9px calc(7px + env(safe-area-inset-bottom));scrollbar-width:none}
 .ed-tools::-webkit-scrollbar{display:none}
 .tbtn{min-width:41px;height:43px;border-radius:12px;font-size:18px;font-weight:700;color:#2b3546;display:flex;align-items:center;justify-content:center;flex:none;background:#f4f6fa;border:1.5px solid transparent}
-.tbtn:active,.tbtn.on{background:var(--brand-soft);border-color:var(--brand-line);color:var(--brand-d)}
+.tbtn:active{background:var(--brand-soft);border-color:var(--brand-line);color:var(--brand-d)}
 .tbtn.hl{background:#fff6da}
 .tbtn.hl:active{background:#ffe9a8}
+/* 켜진 서식 — 누른 순간(:active)이 아니라 커서·선택 위치의 서식 상태를 계속 보여 줍니다. */
+.tbtn.on{background:var(--brand-soft);border:1.5px solid var(--brand-line);color:var(--brand-d);box-shadow:inset 0 0 0 1px rgba(29,78,216,.26)}
+.tbtn.on b,.tbtn.on i,.tbtn.on u,.tbtn.on s{font-weight:900}
 .tsep{width:1px;height:26px;background:var(--line);flex:none;margin:0 3px}
 
 /* ── 모달 공통 ────────────────────────── */
@@ -438,10 +441,11 @@ body.selecting .cn-sel{display:flex}
     <p class="ed-hint" id="edHint">☑ 로 할 일을, ✏️ 로 손글씨·약도를 그려 넣습니다.<br>📷 로 찍은 사진은 긴 변 1600px·JPEG 80%로 자동으로 줄여 저장합니다.</p>
   </div>
 
-  <div class="ed-tools" id="edTools">
-    <button class="tbtn" id="tbBold" type="button" aria-label="굵게"><b>B</b></button>
-    <button class="tbtn" id="tbItalic" type="button" aria-label="기울임"><i>I</i></button>
-    <button class="tbtn" id="tbUnder" type="button" aria-label="밑줄"><u>U</u></button>
+  <div class="ed-tools" id="edTools" role="toolbar" aria-label="글자 서식">
+    <button class="tbtn" id="tbBold" type="button" aria-label="굵게" title="굵게" aria-pressed="false"><b>B</b></button>
+    <button class="tbtn" id="tbItalic" type="button" aria-label="기울임" title="기울임" aria-pressed="false"><i>I</i></button>
+    <button class="tbtn" id="tbUnder" type="button" aria-label="밑줄" title="밑줄" aria-pressed="false"><u>U</u></button>
+    <button class="tbtn" id="tbStrike" type="button" aria-label="취소선" title="취소선" aria-pressed="false"><s>S</s></button>
     <button class="tbtn hl" id="tbHl" type="button" aria-label="형광펜">🖍</button>
     <button class="tbtn" id="tbSize" type="button" aria-label="글자 크기">가</button>
     <button class="tbtn" id="tbBullet" type="button" aria-label="글머리 기호">•≡</button>
@@ -535,7 +539,7 @@ body.selecting .cn-sel{display:flex}
    ═══════════════════════════════════════════════════════════════ */
 
 var APP_NAME = '용우노트';
-var APP_VERSION = '1.2.0';
+var APP_VERSION = '1.2.1';
 var DB_NAME = 'yongwoo-note';
 var DB_VER = 1;
 var MAX_ONE = 8 * 1024 * 1024;
@@ -1223,6 +1227,7 @@ function openEditor(n, isNew) {
   updateEdFlags();
   renderAtts();
   $('#editor').hidden = false;
+  updateToolState();
   $('#listView').style.visibility = 'hidden';
   $('#edState').textContent = isNew ? '새 노트' : '저장됨';
   $('#edScroll').scrollTop = 0;
@@ -1301,6 +1306,7 @@ function closeEditor(fromPop) {
     S.ed = null;
     S.edNew = false;
     $('#editor').hidden = true;
+    updateToolState();
     $('#listView').style.visibility = '';
     $('#attStrip').innerHTML = '';
     $('#edBody').innerHTML = '';
@@ -1377,6 +1383,35 @@ function execFmt(cmd, val) {
   } catch (e) { console.warn('서식 실패', e); }
   saveRange();
   markDirty();
+  updateToolState();
+}
+/* 지금 커서나 선택한 글자의 서식 상태를 공구줄 버튼에 보여 줍니다(B·I·U·S 가 켜져 있으면 파랗게). */
+var FMT_BTNS = [['tbBold', 'bold'], ['tbItalic', 'italic'], ['tbUnder', 'underline'], ['tbStrike', 'strikeThrough']];
+function updateToolState() {
+  var b = $('#edBody'), ed = $('#editor');
+  var live = !!(S.ed && b && ed && !ed.hidden);
+  var on = { bold: false, italic: false, underline: false, strikeThrough: false };
+  if (live) {
+    var inside = false;
+    try {
+      var sel = window.getSelection();
+      if (sel && sel.rangeCount) {
+        var node = sel.getRangeAt(0).commonAncestorContainer;
+        inside = b.contains(node.nodeType === 1 ? node : node.parentNode || node);
+      }
+    } catch (e) { inside = false; }
+    if (inside) {
+      Object.keys(on).forEach(function (c) {
+        try { on[c] = document.queryCommandState(c); } catch (e) { on[c] = false; }
+      });
+    }
+  }
+  FMT_BTNS.forEach(function (p) {
+    var el = $('#' + p[0]);
+    if (!el) return;
+    el.classList.toggle('on', !!on[p[1]]);
+    el.setAttribute('aria-pressed', on[p[1]] ? 'true' : 'false');
+  });
 }
 function insertTodo() {
   var b = $('#edBody');
@@ -3196,6 +3231,7 @@ function onTool(id) {
     case 'tbBold': execFmt('bold'); break;
     case 'tbItalic': execFmt('italic'); break;
     case 'tbUnder': execFmt('underline'); break;
+    case 'tbStrike': execFmt('strikeThrough'); break;
     case 'tbHl': execFmt('hiliteColor', '#ffe066'); break;
     case 'tbSize': saveRange(); openSizePick(); break;
     case 'tbBullet': execFmt('insertUnorderedList'); break;
@@ -3431,8 +3467,8 @@ function bindEvents() {
   $('#edBody').addEventListener('keydown', onBodyKeyDown);
   $('#edBody').addEventListener('click', onBodyClick);
   $('#edBody').addEventListener('paste', onBodyPaste);
-  $('#edBody').addEventListener('keyup', saveRange);
-  $('#edBody').addEventListener('mouseup', saveRange);
+  $('#edBody').addEventListener('keyup', function () { saveRange(); updateToolState(); });
+  $('#edBody').addEventListener('mouseup', function () { saveRange(); updateToolState(); });
   $('#edFolderName').onclick = function () { if (S.ed) openFolderPick(); };
   $('#edPin').onclick = function () {
     if (!S.ed) return;
@@ -3451,7 +3487,7 @@ function bindEvents() {
   $('#edMenu').onclick = openEditorMenu;
 
   document.addEventListener('selectionchange', function () {
-    if (S.ed && !$('#editor').hidden) saveRange();
+    if (S.ed && !$('#editor').hidden) { saveRange(); updateToolState(); }
   });
 
   $$('#edTools .tbtn').forEach(function (b) {
