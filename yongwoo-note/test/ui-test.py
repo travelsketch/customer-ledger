@@ -240,6 +240,9 @@ def main():
         page.click("#newFolderAdd")
         page.wait_for_timeout(500)
         check("새 폴더 추가", "건강" in page.locator("#folderBar").inner_text())
+        check("새 폴더로 자동 전환", page.evaluate("(S.folders.find(f=>f.name==='건강')||{}).id === S.folder"), page.locator("#folderBar .fchip.on").inner_text())
+        page.click("#folderBar [data-folder='all']")
+        page.wait_for_timeout(300)
 
         page.locator("#pinList .card-note, #noteList .card-note").first.click()
         page.wait_for_timeout(400)
