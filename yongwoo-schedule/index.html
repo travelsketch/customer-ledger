@@ -1637,9 +1637,16 @@ function dedupNames(tokens) {
 function dedupClash(a, b, A, B) {
   if (!A) A = dedupInfo(a && a.title);
   if (!B) B = dedupInfo(b && b.title);
-  /* 적어 둔 시각이 서로 다르면 다른 약속으로 봅니다 */
+  /* 적어 둔 시각이 서로 다르면 다른 약속으로 봅니다.
+     다만 한쪽 제목에 적힌 시각이 다른 쪽 시각과 같으면, 예전에 적어 둔 때를 잘못 넣은
+     같은 일정으로 보고 합칩니다 (예: 08:00 으로 저장된 '○○식, 17:30, △△호텔' ↔ 17:30 구글 일정). */
   if (!a.allDay && !b.allDay && a.start && b.start && hmMinutes(a.start) >= 0 && hmMinutes(b.start) >= 0) {
-    if (Math.abs(hmMinutes(a.start) - hmMinutes(b.start)) > 30) return true;
+    var sa = hmMinutes(a.start), sb = hmMinutes(b.start);
+    if (Math.abs(sa - sb) > 30) {
+      var explained = A.times.some(function (t) { return Math.abs(t - sb) <= 30; }) ||
+        B.times.some(function (t) { return Math.abs(t - sa) <= 30; });
+      if (!explained) return true;
+    }
   }
   /* 제목 속 시각이 서로 다르면(둘 다 적혀 있을 때) 다른 약속으로 봅니다 */
   if (A.times.length && B.times.length && Math.abs(A.times[0] - B.times[0]) > 30) return true;
