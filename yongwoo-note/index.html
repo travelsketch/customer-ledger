@@ -226,6 +226,15 @@ body.selecting .cn-sel{display:flex}
 .add-folder-row input{flex:1;min-width:0;height:48px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;font-size:16px;outline:none}
 .add-folder-row input:focus{border-color:var(--brand)}
 .add-folder-row .btn{min-width:84px}
+.fld-badge{font-size:11px;font-weight:800;color:var(--brand-d);background:var(--brand-soft);border-radius:7px;padding:3px 7px;flex:none;white-space:nowrap}
+.fld-acts{display:flex;gap:6px;flex:none}
+.fld-btn{min-height:36px;padding:0 12px;border-radius:10px;background:#f4f6fa;border:1.5px solid var(--line);font-size:13.5px;font-weight:800;color:#33415a;flex:none}
+.fld-btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.fld-btn.del{background:#fff6f5;border-color:#f2d4d0;color:#a3261e}
+.fld-btn:active{transform:scale(.97)}
+.ren-row{display:flex;align-items:center;gap:7px;padding:8px 2px;border-bottom:1px solid #eef1f6}
+.ren-row input{flex:1;min-width:0;height:44px;border:1.5px solid var(--brand);border-radius:11px;padding:0 11px;font-size:16px;font-weight:700;outline:none;background:#fff}
+.fchip.press{transform:scale(.95);border-color:var(--brand);color:var(--brand-d)}
 
 /* 확인 창 */
 .confirm-box{background:#fff;border-radius:18px;width:100%;max-width:340px;padding:20px 18px 16px;box-shadow:0 12px 40px rgba(10,20,40,.3);text-align:center}
@@ -526,7 +535,7 @@ body.selecting .cn-sel{display:flex}
    ═══════════════════════════════════════════════════════════════ */
 
 var APP_NAME = '용우노트';
-var APP_VERSION = '1.1.0';
+var APP_VERSION = '1.2.0';
 var DB_NAME = 'yongwoo-note';
 var DB_VER = 1;
 var MAX_ONE = 8 * 1024 * 1024;
@@ -685,6 +694,8 @@ var S = {
   printList: [],
   sheetKind: '',
   folderCtx: '',
+  renId: '',
+  noteCtx: '',
   lastDeleted: null,
   saveTimer: null
 };
@@ -1065,12 +1076,62 @@ function moveNotesToFolder(ids, fid) {
     closeSheet();
     renderAll();
     bumpRev();
-    toast(changed.length + '개를 ‘' + folderName(fid) + '’ 폴더로 옮겼습니다');
+    var nm = folderName(fid);
+    toast(changed.length + '개 노트를 ‘' + nm + '’' + roJosa(nm) + ' 이동했습니다');
     return true;
   }).catch(function () {
     toast('폴더를 옮기지 못했습니다 — 저장 공간을 확인해 주세요');
     return false;
   });
+}
+/* 노트 한 개를 다른 폴더로 바로 옮깁니다. */
+function moveNoteToFolder(id, fid) {
+  var n = noteById(id);
+  if (!n) { closeSheet(); return Promise.resolve(false); }
+  if (n.folderId === fid) {
+    closeSheet();
+    toast('이미 ‘' + folderName(fid) + '’ 폴더에 있습니다');
+    return Promise.resolve(false);
+  }
+  n.folderId = fid;
+  n.updatedAt = Date.now();
+  return dbPut('notes', n).then(function () {
+    if (S.ed && S.ed.id === id) { S.ed.folderId = fid; updateEdFlags(); }
+    closeSheet();
+    renderAll();
+    bumpRev();
+    var nm = folderName(fid);
+    toast('‘' + nm + '’' + roJosa(nm) + ' 이동했습니다');
+    return true;
+  }).catch(function () {
+    toast('폴더를 옮기지 못했습니다 — 저장 공간을 확인해 주세요');
+    return false;
+  });
+}
+/* 노트 카드를 길게 누르거나 오른쪽 클릭했을 때의 작은 메뉴 */
+function openNoteMenu(id) {
+  var n = noteById(id);
+  if (!n) return;
+  S.noteCtx = id;
+  var h = '<div class="sheet-row" style="border-bottom:0;min-height:44px"><span class="sr-l"><span class="sr-ico">📝</span>' +
+    '<span class="sr-tx">' + esc(n.title || '(제목 없음)') + '<small>' + esc(folderName(n.folderId)) + ' · ' + cardDate(n.updatedAt) + '</small></span></span></div>';
+  h += '<button type="button" class="sheet-row" data-notemove="' + esc(id) + '"><span class="sr-l"><span class="sr-ico">📁</span><span class="sr-tx">다른 폴더로 이동<small>편집기에 들어가지 않고 바로 옮깁니다</small></span></span></button>';
+  h += '<button type="button" class="sheet-row" data-notesel="' + esc(id) + '"><span class="sr-l"><span class="sr-ico">☑</span><span class="sr-tx">여러 개 선택<small>여러 노트를 골라 한꺼번에 옮기거나 지우기</small></span></span></button>';
+  h += '<button type="button" class="sheet-row danger" data-notetrash="' + esc(id) + '"><span class="sr-l"><span class="sr-ico">🗑</span><span class="sr-tx">휴지통으로</span></span></button>';
+  openSheet('notemenu', '노트', h);
+}
+/* 노트 하나를 옮길 폴더를 고르는 시트 */
+function openNoteMovePick(id) {
+  var n = noteById(id);
+  if (!n) { closeSheet(); return; }
+  S.noteCtx = id;
+  var h = '<div class="folder-pick">';
+  S.folders.forEach(function (f) {
+    h += '<button type="button" data-note-to-folder="' + esc(f.id) + '"' + (n.folderId === f.id ? ' class="on"' : '') + '>' + esc(f.name) + '</button>';
+  });
+  h += '<button type="button" data-note-to-folder="__new">＋ 새 폴더</button></div>';
+  h += '<p class="sheet-note">‘' + esc(n.title || '(제목 없음)') + '’ 노트를 옮길 폴더를 고르세요. ‘＋ 새 폴더’를 누르면 새 폴더를 만들어 바로 옮깁니다.</p>';
+  openSheet('notemove', '폴더로 이동', h);
 }
 /* 선택 모드의 ‘📁 이동’ — 옮길 폴더를 고르는 시트 */
 function openFolderPickForSelection() {
@@ -1103,6 +1164,7 @@ function selectOnlyCard(id) {
 function bindLongPress() {
   var wrap = $('#main');
   wrap.addEventListener('pointerdown', function (e) {
+    LP.suppress = false;
     var card = e.target.closest ? e.target.closest('[data-note-id]') : null;
     if (!card || S.selecting || e.button === 2) return;
     lpClear();
@@ -1111,7 +1173,11 @@ function bindLongPress() {
     LP.y = e.clientY || 0;
     LP.timer = setTimeout(function () {
       LP.timer = null;
-      if (LP.id) selectOnlyCard(LP.id);
+      if (!LP.id) return;
+      LP.fired = Date.now();
+      LP.suppress = true;
+      try { if (navigator.vibrate) navigator.vibrate(15); } catch (e) {}
+      openNoteMenu(LP.id);
     }, 500);
   });
   wrap.addEventListener('pointermove', function (e) {
@@ -1126,9 +1192,9 @@ function bindLongPress() {
     if (!card) return;
     e.preventDefault();
     lpClear();
-    var id = card.getAttribute('data-note-id');
-    if (S.selecting) { if (!S.selected[id]) toggleSelect(id); }
-    else selectOnlyCard(id);
+    LP.fired = Date.now();
+    LP.suppress = true;
+    openNoteMenu(card.getAttribute('data-note-id'));
   });
 }
 
@@ -1245,10 +1311,13 @@ function closeEditor(fromPop) {
 
 function setEdFolder(id) {
   if (!S.ed) return;
+  if (S.ed.folderId === id) { closeSheet(); return; }
   S.ed.folderId = id;
   updateEdFlags();
   markDirty();
   closeSheet();
+  var nm = folderName(id);
+  toast('‘' + nm + '’' + roJosa(nm) + ' 옮겼습니다');
 }
 
 function setEdStyle(style) {
@@ -1314,7 +1383,7 @@ function insertTodo() {
   if (!b) return;
   b.focus();
   restoreRange();
-  var html = '<div class="todo"><span class="ck" contenteditable="false"></span><span class="tx"> </span></div>';
+  var html = '<div class="todo"><span class="ck" contenteditable="false"></span><span class="tx"><br></span></div>';
   var ok = false;
   try { ok = document.execCommand('insertHTML', false, html); } catch (e) { ok = false; }
   if (!ok) b.insertAdjacentHTML('beforeend', html);
@@ -1323,13 +1392,8 @@ function insertTodo() {
   if (t) {
     var tx = $('.tx', t);
     if (tx) {
-      tx.textContent = '';
-      var r = document.createRange();
-      r.selectNodeContents(tx);
-      r.collapse(false);
-      var sel = window.getSelection();
-      sel.removeAllRanges();
-      sel.addRange(r);
+      if (!tx.firstChild) tx.innerHTML = '<br>';
+      caretAtStart(tx);
     }
   }
   markDirty();
@@ -1339,6 +1403,116 @@ function toggleTodo(ck) {
   if (!line) return;
   line.classList.toggle('done');
   markDirty();
+}
+
+/* ── 글머리표(체크리스트·글머리 기호) 자동 잇기 ─────────────────
+   - 내용을 적고 Enter → 같은 모양의 새 항목을 아래에 만들고 커서를 넣습니다.
+   - 빈 항목에서 Enter → 그 줄을 일반 빈 줄로 바꾸고 빠져나옵니다.
+   - 빈 항목에서 Backspace → 그 줄을 일반 빈 줄로 바꿉니다. */
+function isEmptyLine(t) {
+  return !String(t === undefined || t === null ? '' : t).replace(/[\s\u200b\u00a0]/g, '');
+}
+function caretBlock(root) {
+  var sel = window.getSelection();
+  if (!sel || !sel.rangeCount) return null;
+  var node = sel.getRangeAt(0).startContainer;
+  if (!node) return null;
+  var el = node.nodeType === 1 ? node : node.parentNode;
+  if (el && el.nodeType !== 1) el = el.parentNode;
+  if (!el || !root.contains(el)) return null;
+  var todo = el.closest ? el.closest('.todo') : null;
+  if (todo && root.contains(todo)) return { kind: 'todo', el: todo };
+  var li = el.closest ? el.closest('li') : null;
+  if (li && root.contains(li)) return { kind: 'li', el: li };
+  return null;
+}
+function placeCaretIn(el) {
+  if (!el) return;
+  var r = document.createRange();
+  r.selectNodeContents(el);
+  r.collapse(true);
+  var sel = window.getSelection();
+  if (!sel) return;
+  sel.removeAllRanges();
+  sel.addRange(r);
+}
+/* 글머리표 안쪽(.tx) 맨 앞에 커서를 둡니다. 빈 칸에도 글자가 바로 들어가도록. */
+function caretAtStart(el) {
+  if (!el) return;
+  var r = document.createRange();
+  r.setStart(el, 0);
+  r.collapse(true);
+  var sel = window.getSelection();
+  if (!sel) return;
+  sel.removeAllRanges();
+  sel.addRange(r);
+}
+/* 빈 글머리표 줄을 그 자리에서 일반 빈 줄로 바꿉니다. */
+function lineToPlain(block) {
+  if (!block || !block.parentNode) return;
+  var p = document.createElement('div');
+  p.innerHTML = '<br>';
+  block.parentNode.replaceChild(p, block);
+  placeCaretIn(p);
+}
+/* 빈 글머리 기호(li)를 빼고 그 자리에 일반 빈 줄을 넣습니다. */
+function exitListLine(li) {
+  var list = li && li.parentNode;
+  if (!list || !list.parentNode) return;
+  var p = document.createElement('div');
+  p.innerHTML = '<br>';
+  var only = true;
+  for (var i = 0; i < list.children.length; i++) {
+    if (list.children[i] !== li) { only = false; break; }
+  }
+  if (only) {
+    list.parentNode.replaceChild(p, list);
+  } else {
+    list.removeChild(li);
+    list.parentNode.insertBefore(p, list.nextSibling);
+  }
+  placeCaretIn(p);
+}
+function newTodoLine(afterEl) {
+  var nt = document.createElement('div');
+  nt.className = 'todo';
+  nt.innerHTML = '<span class="ck" contenteditable="false"></span><span class="tx"><br></span>';
+  afterEl.parentNode.insertBefore(nt, afterEl.nextSibling);
+  caretAtStart($('.tx', nt) || nt);
+  return nt;
+}
+function onBodyKeyDown(e) {
+  if (!S.ed) return;
+  var b = $('#edBody');
+  if (!b || !b.contains(e.target)) return;
+  if (e.isComposing || e.keyCode === 229) return;   /* 한글 조합 중 Enter는 건드리지 않습니다 */
+  var blk = caretBlock(b);
+  if (!blk) return;
+  if (e.key === 'Enter' && !e.shiftKey) {
+    if (blk.kind === 'todo') {
+      e.preventDefault();
+      if (isEmptyLine(blk.el.textContent)) lineToPlain(blk.el);
+      else newTodoLine(blk.el);
+      markDirty();
+      saveRange();
+      return;
+    }
+    if (blk.kind === 'li') {
+      if (!isEmptyLine(blk.el.textContent)) return;   /* 내용이 있으면 브라우저가 다음 li를 만듭니다 */
+      e.preventDefault();
+      exitListLine(blk.el);
+      markDirty();
+      saveRange();
+    }
+    return;
+  }
+  if (e.key === 'Backspace') {
+    if (!isEmptyLine(blk.el.textContent)) return;
+    e.preventDefault();
+    if (blk.kind === 'li') exitListLine(blk.el); else lineToPlain(blk.el);
+    markDirty();
+    saveRange();
+  }
 }
 
 /* ── 첨부 ─────────────────────────────────────────────── */
@@ -1810,6 +1984,8 @@ function closeSheet() {
   if ($('#sheetModal').hidden) return;
   S.sheetKind = '';
   S.folderCtx = '';
+  S.renId = '';
+  S.noteCtx = '';
   $('#sheetModal').hidden = true;
   backState();
 }
@@ -1821,7 +1997,7 @@ function openMainMenu() {
   h += '<button class="sheet-row" data-m="drive" type="button"><span class="sr-l"><span class="sr-ico">☁️</span><span class="sr-tx">구글 드라이브 동기화<small>PC·폰 노트를 자동으로 맞춥니다</small></span></span><span class="sr-v" id="menuDriveState">' + esc(NoteDrive ? NoteDrive.label() : '미연결') + '</span></button>';
   h += '<button class="sheet-row" data-m="backup" type="button"><span class="sr-l"><span class="sr-ico">💾</span><span class="sr-tx">JSON 백업 내려받기<small>노트·첨부를 파일 하나로</small></span></span></button>';
   h += '<button class="sheet-row" data-m="restore" type="button"><span class="sr-l"><span class="sr-ico">📥</span><span class="sr-tx">백업 파일 복원<small>내려받은 .json 파일 고르기</small></span></span></button>';
-  h += '<button class="sheet-row" data-m="folders" type="button"><span class="sr-l"><span class="sr-ico">📁</span><span class="sr-tx">폴더 관리<small>새 폴더 추가·삭제</small></span></span><span class="sr-v">' + S.folders.length + '개</span></button>';
+  h += '<button class="sheet-row" data-m="folders" type="button"><span class="sr-l"><span class="sr-ico">📁</span><span class="sr-tx">폴더 관리<small>새 폴더 추가·이름 수정·삭제</small></span></span><span class="sr-v">' + S.folders.length + '개</span></button>';
   h += '<button class="sheet-row" data-m="trash" type="button"><span class="sr-l"><span class="sr-ico">🗑</span><span class="sr-tx">휴지통<small>삭제한 노트 복구·영구 삭제</small></span></span><span class="sr-v">' + trash + '개</span></button>';
   h += '<button class="sheet-row" data-m="samples" type="button"><span class="sr-l"><span class="sr-ico">📚</span><span class="sr-tx">' + (samples ? '연습용 샘플 노트 지우기' : '연습용 샘플 노트 넣기') + '<small>' + (samples ? samples + '개 들어 있습니다' : '가상의 내용으로 기능을 익혀 보세요') + '</small></span></span></button>';
   h += '<button class="sheet-row" data-m="about" type="button"><span class="sr-l"><span class="sr-ico">ℹ️</span><span class="sr-tx">앱 정보<small>버전 ' + APP_VERSION + ' · 저장 방식</small></span></span></button>';
@@ -1875,23 +2051,111 @@ function applySize(v) {
   setTimeout(function () { execFmt('fontSize', v); }, 30);
 }
 
+/* 폴더 안의 노트 수(휴지통에 있는 노트는 빼고 셉니다). */
+function folderNoteCount(id) {
+  return S.notes.filter(function (n) { return n.folderId === id && !n.deletedAt; }).length;
+}
+/* ‘이름’ 뒤에 붙는 조사: 받침이 있으면 ‘으로’, 없으면 ‘로’. */
+function roJosa(name) {
+  var s = String(name || '');
+  if (!s) return '로';
+  var c = s.charCodeAt(s.length - 1);
+  if (c < 0xAC00 || c > 0xD7A3) return '로';
+  var jong = (c - 0xAC00) % 28;
+  return (jong && jong !== 8) ? '으로' : '로';
+}
+
 function openFolderManage(ctx) {
-  S.folderCtx = (ctx === 'main' || ctx === 'ed' || ctx === 'move') ? ctx : (S.ed ? 'ed' : 'main');
+  S.folderCtx = (ctx === 'main' || ctx === 'ed' || ctx === 'move' || ctx === 'notemove') ? ctx : (S.ed ? 'ed' : 'main');
+  if (ctx !== 'keep') S.renId = '';
+  renderFolderManage();
+}
+/* ‘폴더 관리’ 시트 — 모든 폴더를 보여 주고 이름 수정·삭제를 할 수 있습니다. */
+function renderFolderManage() {
   var head = S.folderCtx === 'move'
     ? '<p class="sheet-note" style="padding-top:0">새 폴더를 만들면 선택한 노트 ' + Object.keys(S.selected).length + '개가 그 폴더로 바로 옮겨집니다.</p>'
-    : '';
+    : (S.folderCtx === 'notemove'
+      ? '<p class="sheet-note" style="padding-top:0">새 폴더를 만들면 ‘' + esc((noteById(S.noteCtx) || {}).title || '(제목 없음)') + '’ 노트가 그 폴더로 바로 옮겨집니다.</p>'
+      : '');
   var h = head + '<div class="add-folder-row"><input id="newFolderName" type="text" placeholder="새 폴더 이름 (예: 건강)" maxlength="16" autocomplete="off" enterkeyhint="done"><button class="btn primary" id="newFolderAdd" type="button">추가</button></div>';
-  var custom = S.folders.filter(function (f) { return !f.builtin; });
-  if (custom.length) {
-    h += '<p class="sheet-sec">내가 만든 폴더</p>';
-    custom.forEach(function (f) {
-      h += '<div class="sheet-row"><span class="sr-l"><span class="sr-ico">📁</span><span class="sr-tx">' + esc(f.name) + '</span></span>' +
-        '<button type="button" class="sr-v" data-delfolder="' + esc(f.id) + '" style="padding:8px 4px">삭제</button></div>';
-    });
-  }
-  h += '<p class="sheet-note">폴더를 지우면 그 안의 노트는 ‘개인’ 폴더로 옮겨집니다. 노트가 지워지지는 않습니다.</p>';
+  h += '<p class="sheet-sec">폴더 ' + S.folders.length + '개 · 이름 수정·삭제</p>';
+  S.folders.forEach(function (f) {
+    var cnt = folderNoteCount(f.id);
+    var isMe = f.id === 'f-me';
+    if (S.renId === f.id) {
+      h += '<div class="ren-row" data-ren-row="' + esc(f.id) + '">' +
+        '<input id="renameFolderInput" class="ren-in" type="text" maxlength="16" autocomplete="off" enterkeyhint="done" aria-label="새 폴더 이름" value="' + esc(f.name) + '">' +
+        '<button type="button" class="fld-btn primary" data-rensave="' + esc(f.id) + '">저장</button>' +
+        '<button type="button" class="fld-btn" data-rencancel="1">취소</button></div>';
+      return;
+    }
+    h += '<div class="sheet-row" data-frow="' + esc(f.id) + '"><span class="sr-l"><span class="sr-ico">📁</span>' +
+      '<span class="sr-tx">' + esc(f.name) + '<small>· ' + cnt + '개</small></span>' +
+      (isMe ? '<span class="fld-badge">기본 폴더</span>' : '') + '</span>' +
+      '<span class="fld-acts"><button type="button" class="fld-btn" data-renfolder="' + esc(f.id) + '">수정</button>' +
+      (isMe ? '' : '<button type="button" class="fld-btn del" data-delfolder="' + esc(f.id) + '">삭제</button>') +
+      '</span></div>';
+  });
+  h += '<p class="sheet-note">모든 폴더의 이름을 바꿀 수 있습니다. ‘개인’은 기본 폴더라 지울 수 없고, 다른 폴더를 지우면 그 안의 노트는 ‘개인’ 폴더로 옮겨집니다. 노트가 지워지지는 않습니다.</p>';
   openSheet('folder', '폴더 관리', h);
-  setTimeout(function () { var i = $('#newFolderName'); if (i) i.focus(); }, 60);
+  setTimeout(function () {
+    var i = S.renId ? $('#renameFolderInput') : $('#newFolderName');
+    if (!i) return;
+    i.focus();
+    if (S.renId && i.select) { try { i.select(); } catch (e) {} }
+  }, 60);
+}
+/* 폴더 칩을 길게 눌렀을 때 뜨는 작은 메뉴 */
+function openFolderCtx(id) {
+  var f = S.folders.filter(function (x) { return x.id === id; })[0];
+  if (!f) return;
+  var cnt = folderNoteCount(id);
+  var isMe = id === 'f-me';
+  var h = '<div class="sheet-row" style="border-bottom:0;min-height:44px"><span class="sr-l"><span class="sr-ico">📁</span>' +
+    '<span class="sr-tx">' + esc(f.name) + '<small>노트 ' + cnt + '개' + (isMe ? ' · 기본 폴더' : '') + '</small></span></span></div>';
+  h += '<button type="button" class="sheet-row" data-renfolder="' + esc(id) + '"><span class="sr-l"><span class="sr-ico">✏️</span><span class="sr-tx">이름 수정</span></span></button>';
+  if (isMe) {
+    h += '<p class="sheet-note">‘개인’ 폴더는 기본 폴더라 지울 수 없습니다.</p>';
+  } else {
+    h += '<button type="button" class="sheet-row danger" data-delfolder="' + esc(id) + '"><span class="sr-l"><span class="sr-ico">🗑</span>' +
+      '<span class="sr-tx">폴더 삭제<small>노트는 ‘' + esc(folderName('f-me')) + '’ 폴더로 옮겨집니다</small></span></span></button>';
+  }
+  openSheet('folderctx', '폴더 관리', h);
+}
+function startRenameFolder(id) {
+  if (!S.folders.some(function (f) { return f.id === id; })) return;
+  S.renId = id;
+  if (S.folderCtx === '') S.folderCtx = S.ed ? 'ed' : 'main';
+  renderFolderManage();
+}
+function cancelRenameFolder() {
+  S.renId = '';
+  renderFolderManage();
+}
+function renameFolder(id, value) {
+  var f = S.folders.filter(function (x) { return x.id === id; })[0];
+  if (!f) { S.renId = ''; renderFolderManage(); return; }
+  var name = String(value === undefined || value === null ? '' : value).trim().replace(/\s+/g, ' ');
+  if (!name) { toast('폴더 이름을 적어 주세요'); var i0 = $('#renameFolderInput'); if (i0) i0.focus(); return; }
+  if (name.length > 16) { toast('폴더 이름은 16자까지 쓸 수 있습니다'); var i1 = $('#renameFolderInput'); if (i1) i1.focus(); return; }
+  if (S.folders.some(function (x) { return x.id !== id && x.name === name; })) {
+    toast('같은 이름의 폴더가 있습니다');
+    var i2 = $('#renameFolderInput'); if (i2) i2.focus();
+    return;
+  }
+  if (name === f.name) { S.renId = ''; renderFolderManage(); toast('지금과 같은 이름입니다'); return; }
+  f.name = name;
+  f.updatedAt = Date.now();
+  dbPut('folders', f).then(function () {
+    S.renId = '';
+    if (S.ed) updateEdFlags();
+    renderAll();
+    if (!$('#sheetModal').hidden && S.sheetKind === 'folder') renderFolderManage();
+    bumpRev();
+    toast('‘' + name + '’' + roJosa(name) + ' 변경했습니다');
+  }).catch(function () {
+    toast('이름을 바꾸지 못했습니다 — 저장 공간을 확인해 주세요');
+  });
 }
 function addFolder(name) {
   name = String(name || '').trim().replace(/\s+/g, ' ');
@@ -1907,6 +2171,10 @@ function addFolder(name) {
       renderFolders();
       bumpRev();
       moveNotesToFolder(Object.keys(S.selected), f.id);
+      return;
+    }
+    if (ctx === 'notemove' && S.noteCtx) {
+      moveNoteToFolder(S.noteCtx, f.id);
       return;
     }
     if (ctx === 'ed' && S.ed) {
@@ -1931,24 +2199,33 @@ function addFolder(name) {
   });
 }
 function deleteFolder(id) {
+  if (id === 'f-me') { toast('‘개인’ 폴더는 기본 폴더라 지울 수 없습니다'); return; }
   var f = S.folders.filter(function (x) { return x.id === id; })[0];
   if (!f) return;
-  var cnt = S.notes.filter(function (n) { return n.folderId === id && !n.deletedAt; }).length;
-  askConfirm('‘' + esc(f.name) + '’ 폴더를 지울까요?<br><span style="font-size:13.5px;color:#5b6b7b">' +
-    (cnt ? '노트 ' + cnt + '개는 개인 폴더로 옮겨집니다.' : '이 폴더에 노트가 없습니다.') + '</span>', '폴더 삭제', true).then(function (ok) {
+  var name = f.name;
+  var meName = folderName('f-me');
+  var cnt = S.notes.filter(function (n) { return n.folderId === id; }).length;
+  askConfirm('‘' + esc(name) + '’ 폴더를 삭제할까요?<br><span style="font-size:13.5px;color:#5b6b7b">' +
+    (cnt ? '해당 폴더 안의 노트 ' + cnt + '개는 ‘' + esc(meName) + '’ 폴더로 자동 이동됩니다.' : '이 폴더에 노트가 없습니다.') + '</span>', '폴더 삭제', true).then(function (ok) {
       if (!ok) return;
-      var moved = 0;
+      var now = Date.now();
+      var moved = [];
       S.notes.forEach(function (n) {
-        if (n.folderId === id) { n.folderId = 'f-me'; n.updatedAt = Date.now(); moved++; }
+        if (n.folderId === id) { n.folderId = 'f-me'; n.updatedAt = now; moved.push(n); }
       });
       S.folders = S.folders.filter(function (x) { return x.id !== id; });
-      if (S.folder === id) S.folder = 'all';
-      Promise.all([dbPutMany('notes', S.notes.filter(function (n) { return n.folderId === 'f-me'; })), dbDel('folders', id)]).then(function () {
-        if (S.ed && S.ed.folderId === id) { S.ed.folderId = 'f-me'; updateEdFlags(); }
+      var wasViewing = S.folder === id;
+      if (wasViewing) { S.folder = 'f-me'; S.selecting = false; S.selected = {}; }
+      if (S.ed && S.ed.folderId === id) { S.ed.folderId = 'f-me'; updateEdFlags(); markDirty(); }
+      if (S.renId === id) S.renId = '';
+      Promise.all([dbPutMany('notes', moved), dbDel('folders', id)]).then(function () {
         renderAll();
         bumpRev();
-        toast('폴더를 지웠습니다' + (moved ? ' · 노트 ' + moved + '개를 개인 폴더로 옮겼습니다' : ''));
         closeSheet();
+        if (wasViewing) { var m = $('#main'); if (m) m.scrollTop = 0; window.scrollTo(0, 0); }
+        toast('‘' + name + '’ 폴더를 삭제했습니다' + (moved.length ? ' · 노트 ' + moved.length + '개를 ‘' + meName + '’ 폴더로 이동했습니다' : ''));
+      }).catch(function () {
+        toast('폴더를 지우지 못했습니다 — 저장 공간을 확인해 주세요');
       });
     });
 }
@@ -2796,6 +3073,10 @@ function toggleSearch(show) {
 function onFolderBarClick(e) {
   var b = e.target.closest('[data-folder]');
   if (!b) return;
+  if (FP.suppress) {
+    FP.suppress = false;
+    if (Date.now() - FP.fired < 1500) return;
+  }
   var id = b.getAttribute('data-folder');
   if (id === '__add') { openFolderManage(); return; }
   S.folder = id;
@@ -2804,6 +3085,61 @@ function onFolderBarClick(e) {
   renderAll();
   $('#main').scrollTop = 0;
   window.scrollTo(0, 0);
+}
+
+/* ── 폴더 칩을 길게 누르면 이름 수정·삭제 메뉴 ─────────────── */
+var FP = { timer: null, id: '', x: 0, y: 0, chip: null, fired: 0, suppress: false };
+function fpClear() {
+  clearTimeout(FP.timer);
+  FP.timer = null;
+  if (FP.chip) { FP.chip.classList.remove('press'); FP.chip = null; }
+  FP.id = '';
+}
+function fpCanManage(id) {
+  return id !== '__add' && id !== 'all' && id !== 'star' && id !== 'trash' && existsFolder(id);
+}
+function bindFolderLongPress() {
+  var bar = $('#folderBar');
+  bar.addEventListener('pointerdown', function (e) {
+    FP.suppress = false;
+    var chip = e.target.closest ? e.target.closest('[data-folder]') : null;
+    if (!chip || e.button === 2) return;
+    var id = chip.getAttribute('data-folder');
+    if (!fpCanManage(id)) return;
+    fpClear();
+    FP.id = id;
+    FP.x = e.clientX || 0;
+    FP.y = e.clientY || 0;
+    FP.chip = chip;
+    chip.classList.add('press');
+    FP.timer = setTimeout(function () {
+      FP.timer = null;
+      if (FP.chip) { FP.chip.classList.remove('press'); FP.chip = null; }
+      FP.fired = Date.now();
+      FP.suppress = true;
+      try { if (navigator.vibrate) navigator.vibrate(15); } catch (err) {}
+      openFolderCtx(FP.id);
+    }, 500);
+  });
+  bar.addEventListener('pointermove', function (e) {
+    if (!FP.timer) return;
+    if (Math.abs((e.clientX || 0) - FP.x) + Math.abs((e.clientY || 0) - FP.y) > 12) fpClear();
+  });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) {
+    bar.addEventListener(ev, fpClear, { passive: true });
+  });
+  bar.addEventListener('scroll', fpClear, { passive: true });
+  bar.addEventListener('contextmenu', function (e) {
+    var chip = e.target.closest ? e.target.closest('[data-folder]') : null;
+    if (!chip) return;
+    var id = chip.getAttribute('data-folder');
+    if (!fpCanManage(id)) return;
+    e.preventDefault();
+    fpClear();
+    FP.fired = Date.now();
+    FP.suppress = true;
+    openFolderCtx(id);
+  });
 }
 
 function onMainClick(e) {
@@ -2994,6 +3330,37 @@ function onSheetClick(e) {
   if (z1) { applySize(z1.getAttribute('data-size')); return; }
   var d1 = e.target.closest('[data-delfolder]');
   if (d1) { deleteFolder(d1.getAttribute('data-delfolder')); return; }
+  var rf = e.target.closest('[data-renfolder]');
+  if (rf) { startRenameFolder(rf.getAttribute('data-renfolder')); return; }
+  var nv1 = e.target.closest('[data-notemove]');
+  if (nv1) { openNoteMovePick(nv1.getAttribute('data-notemove')); return; }
+  var ns1 = e.target.closest('[data-notesel]');
+  if (ns1) {
+    var sid = ns1.getAttribute('data-notesel');
+    closeSheet();
+    setTimeout(function () { selectOnlyCard(sid); }, 30);
+    return;
+  }
+  var nt1 = e.target.closest('[data-notetrash]');
+  if (nt1) {
+    var tid = nt1.getAttribute('data-notetrash');
+    closeSheet();
+    askConfirm('이 노트를 휴지통으로 옮길까요?', '휴지통으로', false).then(function (ok) {
+      if (ok) deleteNote(tid);
+    });
+    return;
+  }
+  var nf1 = e.target.closest('[data-note-to-folder]');
+  if (nf1) {
+    var nfid = nf1.getAttribute('data-note-to-folder');
+    if (nfid === '__new') { openFolderManage('notemove'); return; }
+    moveNoteToFolder(S.noteCtx, nfid);
+    return;
+  }
+  var rs = e.target.closest('[data-rensave]');
+  if (rs) { renameFolder(rs.getAttribute('data-rensave'), $('#renameFolderInput') ? $('#renameFolderInput').value : ''); return; }
+  var rc = e.target.closest('[data-rencancel]');
+  if (rc) { cancelRenameFolder(); return; }
   if (e.target.id === 'newFolderAdd') {
     addFolder($('#newFolderName') ? $('#newFolderName').value : '');
     return;
@@ -3032,12 +3399,23 @@ function bindEvents() {
   $('#driveBarBtn').onclick = openDriveSheet;
   $('#btnEmptyTrash').onclick = emptyTrash;
   $('#folderBar').addEventListener('click', onFolderBarClick);
+  bindFolderLongPress();
   $('#main').addEventListener('click', onMainClick);
   bindLongPress();
   $('#sheetBody').addEventListener('keydown', function (e) {
     if (e.target && e.target.id === 'newFolderName' && (e.key === 'Enter' || e.keyCode === 13)) {
       e.preventDefault();
       addFolder(e.target.value);
+      return;
+    }
+    if (e.target && (e.target.id === 'renameFolderInput' || (e.target.closest && e.target.closest('.ren-row')))) {
+      if (e.key === 'Enter' || e.keyCode === 13) {
+        e.preventDefault();
+        renameFolder(S.renId, e.target.value);
+      } else if (e.key === 'Escape' || e.keyCode === 27) {
+        e.preventDefault();
+        cancelRenameFolder();
+      }
     }
   });
 
@@ -3050,6 +3428,7 @@ function bindEvents() {
   });
   $('#edTags').addEventListener('input', markDirty);
   $('#edBody').addEventListener('input', markDirty);
+  $('#edBody').addEventListener('keydown', onBodyKeyDown);
   $('#edBody').addEventListener('click', onBodyClick);
   $('#edBody').addEventListener('paste', onBodyPaste);
   $('#edBody').addEventListener('keyup', saveRange);
@@ -3100,7 +3479,8 @@ function bindEvents() {
   /* 시트 */
   $('#sheetClose').onclick = function () { closeSheet(); };
   $('#sheetBody').addEventListener('click', onSheetClick);
-  $('#sheetModal').addEventListener('click', function (e) {
+  /* 배경을 누르면 닫기 — 긴 누르기의 마지막 click 이 시트를 닫지 않도록 pointerdown 으로 받습니다. */
+  $('#sheetModal').addEventListener('pointerdown', function (e) {
     if (e.target === $('#sheetModal')) closeSheet();
   });
 
