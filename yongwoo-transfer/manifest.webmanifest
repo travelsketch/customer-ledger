@@ -1,0 +1,23 @@
+{
+  "id": "./",
+  "name": "용우 전송함",
+  "short_name": "용우전송함",
+  "description": "휴대폰 사진·영상을 원본 그대로 구글 드라이브의 '용우 전송함 (폰→PC)' 폴더로 보내고, PC에서 바로 내려받는 앱.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#f4f6fa",
+  "theme_color": "#1d4ed8",
+  "categories": ["productivity", "utilities", "photo"],
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "prefer_related_applications": false
+}

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="용우 전송함">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2e60e8"/>
+      <stop offset="1" stop-color="#16399e"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <g fill="none" stroke="#ffffff" stroke-width="20" stroke-linejoin="round">
+    <rect x="78" y="120" width="132" height="272" rx="26"/>
+    <rect x="262" y="136" width="180" height="184" rx="16"/>
+  </g>
+  <rect x="98" y="158" width="92" height="184" rx="10" fill="#ffffff"/>
+  <circle cx="133" cy="195" r="13" fill="#2e60e8"/>
+  <path d="M104 300 L146 238 L184 300 Z" fill="#2e60e8"/>
+  <rect x="128" y="136" width="32" height="8" rx="4" fill="#ffffff"/>
+  <rect x="284" y="158" width="136" height="138" rx="8" fill="#ffffff"/>
+  <rect x="316" y="196" width="72" height="62" rx="8" fill="#2e60e8"/>
+  <rect x="316" y="320" width="72" height="20" rx="6" fill="#ffffff"/>
+  <rect x="290" y="340" width="124" height="16" rx="8" fill="#ffffff"/>
+  <rect x="196" y="250" width="72" height="26" rx="13" fill="#ffc93c"/>
+  <path d="M258 236 L292 263 L258 290 Z" fill="#ffc93c"/>
+</svg>

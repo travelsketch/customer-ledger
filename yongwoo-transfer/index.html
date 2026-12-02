@@ -1,0 +1,1905 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>용우 전송함 — 폰 사진·영상을 PC로</title>
+<meta name="description" content="휴대폰의 사진과 영상을 원본 그대로 구글 드라이브의 '용우 전송함 (폰→PC)' 폴더로 보내고, PC에서 바로 내려받는 앱입니다.">
+<meta name="theme-color" content="#1d4ed8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="용우 전송함">
+<meta name="color-scheme" content="light">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<style>
+:root{
+  --brand:#1d4ed8; --brand-d:#16399e; --brand-soft:#e8eefc; --brand-line:#c2d3f7;
+  --accent:#ffc93c; --accent-d:#e0a800;
+  --ink:#1a1f2b; --muted:#65707f; --faint:#8f9aa8;
+  --line:#dfe5ee; --bg:#f4f6fa; --card:#ffffff;
+  --ok:#0b6b3a; --ok-bg:#e9f7ee; --ok-line:#bfe3cd;
+  --warn:#8a4b00; --warn-bg:#fff4e0; --warn-line:#eccfa2;
+  --bad:#a3261e; --bad-bg:#fdecea; --bad-line:#eab7b1;
+  --radius:20px; --shadow:0 1px 2px rgba(16,32,64,.05),0 8px 22px rgba(16,32,64,.08);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","맑은 고딕","Noto Sans KR","Noto Sans CJK KR",system-ui,-apple-system,sans-serif;
+  font-size:17px; line-height:1.5; -webkit-font-smoothing:antialiased;
+  padding-bottom:calc(28px + env(safe-area-inset-bottom));
+}
+button,input{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p{margin:0}
+[hidden]{display:none !important}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+:focus-visible{outline:3px solid #93b0f7;outline-offset:2px}
+
+/* ── 상단 바 ───────────────────────────── */
+.appbar{position:sticky;top:0;z-index:30;background:#fff;border-bottom:1px solid var(--line)}
+.bar-in{max-width:900px;margin:0 auto;display:flex;align-items:center;gap:8px;padding:9px 12px}
+.logo{width:44px;height:44px;border-radius:13px;background:linear-gradient(135deg,#1d4ed8,#16399e);display:flex;align-items:center;justify-content:center;font-size:23px;flex:none;box-shadow:0 3px 9px rgba(29,78,216,.3)}
+.brand-tx{flex:1;min-width:0;display:flex;flex-direction:column;padding-left:2px}
+.brand-tx h1{font-size:21px;font-weight:800;letter-spacing:-.4px;line-height:1.2}
+.brand-tx .sub{font-size:12.5px;color:var(--muted);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ibtn{min-width:46px;min-height:46px;border-radius:13px;font-size:21px;line-height:1;display:flex;align-items:center;justify-content:center;color:#2b3546}
+.ibtn:active{background:#eef1f7}
+
+/* ── 연결 줄 ───────────────────────────── */
+.conn-wrap{max-width:900px;margin:0 auto;padding:10px 12px 0}
+.drive-btn{width:100%;min-height:52px;display:flex;align-items:center;gap:9px;padding:0 14px;border-radius:14px;background:var(--card);border:1.5px solid var(--line);color:var(--brand);font-size:16px;font-weight:800;text-align:left;box-shadow:var(--shadow)}
+.drive-btn .drive-ico{font-size:19px;line-height:1;flex:none}
+.drive-btn .drive-txt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.drive-btn .drive-hint{font-size:12.5px;font-weight:700;color:var(--muted);white-space:nowrap;flex:none}
+.drive-btn.on{background:var(--ok-bg);border-color:var(--ok-line);color:var(--ok)}
+.drive-btn.sync{background:var(--brand-soft);border-color:var(--brand-line)}
+.drive-btn.warn{background:var(--warn-bg);border-color:var(--warn-line);color:var(--warn)}
+
+main{max-width:900px;margin:0 auto;padding:12px 12px 8px;display:flex;flex-direction:column;gap:14px}
+.card{background:var(--card);border-radius:var(--radius);padding:17px 16px 16px;box-shadow:var(--shadow);border:1.5px solid #fff}
+.card-head{display:flex;align-items:center;gap:9px;margin-bottom:8px;flex-wrap:wrap}
+.step{width:30px;height:30px;border-radius:50%;background:var(--brand);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:16px;flex:none}
+.card-head h2{font-size:20px;font-weight:800;letter-spacing:-.4px}
+.count{margin-left:auto;font-size:14px;font-weight:800;color:var(--brand-d);background:var(--brand-soft);padding:4px 11px;border-radius:20px}
+.lead{font-size:16px;color:#46536a;line-height:1.55;margin:2px 0 14px}
+.lead b{color:var(--ink)}
+
+/* ── 보내기 ───────────────────────────── */
+.drop{margin-bottom:12px;min-height:92px;border:2.5px dashed var(--brand-line);border-radius:16px;background:#f7f9ff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--brand-d);font-size:16px;font-weight:800;text-align:center;padding:12px}
+.drop small{display:block;font-size:13.5px;font-weight:700;color:var(--muted)}
+.drop.over{background:var(--brand-soft);border-color:var(--brand);transform:scale(.995)}
+@media (max-width:759px){ .drop{display:none} }
+.big-btn{width:100%;min-height:66px;border-radius:16px;background:var(--brand);color:#fff;font-size:19.5px;font-weight:800;letter-spacing:-.3px;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 5px 14px rgba(29,78,216,.28);padding:8px 10px}
+.big-btn:active{transform:scale(.99)}
+.big-btn.ghost{margin-top:9px;min-height:56px;font-size:17.5px;background:#fff;color:var(--brand-d);border:2px solid var(--brand-line);box-shadow:none}
+.toggle{display:flex;align-items:center;gap:10px;margin-top:14px;min-height:48px;font-size:15.5px;font-weight:700;color:#33415a;cursor:pointer}
+.toggle input{position:absolute;opacity:0;width:1px;height:1px}
+.tgl{width:50px;height:29px;border-radius:16px;background:#c9d2e0;position:relative;flex:none;transition:background .15s}
+.tgl::after{content:"";position:absolute;top:3px;left:3px;width:23px;height:23px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .15s}
+.toggle input:checked + .tgl{background:var(--brand)}
+.toggle input:checked + .tgl::after{left:24px}
+.toggle input:focus-visible + .tgl{outline:3px solid #93b0f7;outline-offset:2px}
+.toggle .tg-sub{display:block;font-size:12.5px;font-weight:700;color:var(--muted);line-height:1.35}
+
+/* ── 전송 대기열 ─────────────────────── */
+.queue{margin-top:14px;display:flex;flex-direction:column;gap:9px}
+.queue-sum{font-size:14px;font-weight:800;color:var(--brand-d)}
+.q-item{display:flex;align-items:center;gap:10px;background:#f7f9fd;border:1.5px solid #e6ecf6;border-radius:14px;padding:10px 11px}
+.q-ico{width:38px;height:38px;border-radius:11px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:19px;flex:none}
+.q-main{flex:1;min-width:0}
+.q-name{font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.q-meta{font-size:12.5px;font-weight:700;color:var(--muted);margin-top:2px}
+.q-bar{height:9px;border-radius:6px;background:#e2e9f4;overflow:hidden;margin-top:7px}
+.q-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#1d4ed8,#4f86ff);border-radius:6px;transition:width .2s}
+.q-state{font-size:13px;font-weight:800;color:var(--brand-d);flex:none;min-width:52px;text-align:right}
+.q-item.done .q-state{color:var(--ok)}
+.q-item.done .q-bar i{background:#3ba76a}
+.q-item.error{background:var(--bad-bg);border-color:var(--bad-line)}
+.q-item.error .q-state{color:var(--bad)}
+.q-item.error .q-bar{display:none}
+.q-x{min-width:44px;min-height:44px;border-radius:11px;color:var(--muted);font-size:19px;display:flex;align-items:center;justify-content:center;flex:none}
+.q-x:active{background:#e8edf6}
+
+/* ── 전송함 목록 ─────────────────────── */
+.list-tools{display:flex;align-items:center;gap:8px;margin-left:auto}
+.mini{min-height:40px;padding:0 12px;border-radius:11px;background:#f0f3f8;color:#33415a;font-size:14px;font-weight:800;display:inline-flex;align-items:center;gap:5px}
+.mini:active{background:#e4e9f2}
+.files{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.file{display:grid;grid-template-columns:62px minmax(0,1fr) auto;grid-template-areas:"thumb main acts";align-items:center;gap:11px;padding:9px 8px 9px 9px;border-radius:15px;border:1.5px solid #edf1f7;background:#fff}
+.file:active{background:#f8fafd}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .18s}
+.thumb img.on{opacity:1}
+.thumb{grid-area:thumb;width:62px;height:62px;border-radius:12px;background:#eef2f8;flex:none;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center;font-size:24px;color:#5a6b86}
+.thumb .play{position:absolute;right:4px;bottom:4px;background:rgba(16,24,40,.72);color:#fff;font-size:11px;font-weight:800;border-radius:6px;padding:1px 5px;line-height:1.5}
+.file-main{grid-area:main;min-width:0}
+.f-name{font-size:15.5px;font-weight:800;line-height:1.35;word-break:break-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.f-meta{font-size:12.5px;font-weight:700;color:var(--muted);margin-top:3px}
+.f-bar{height:8px;border-radius:5px;background:#e6ecf6;overflow:hidden;margin-top:6px}
+.f-bar i{display:block;height:100%;width:0;background:var(--brand)}
+.f-acts{grid-area:acts;display:flex;flex-direction:column;gap:6px;flex:none}
+.f-btn{min-height:44px;min-width:48px;padding:0 10px;border-radius:11px;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:4px;background:#eef3fd;color:var(--brand-d)}
+.f-btn.del{background:#fbf0ef;color:var(--bad)}
+.f-btn:active{transform:scale(.97)}
+@media (max-width:560px){
+  .file{grid-template-columns:60px minmax(0,1fr);grid-template-areas:"thumb main" "acts acts"}
+  .f-acts{flex-direction:row;margin-top:3px}
+  .f-btn{flex:1;min-width:0;min-height:46px;font-size:15px}
+}
+.more{width:100%;margin-top:12px;min-height:50px;border-radius:13px;background:#f0f3f8;color:#33415a;font-size:15.5px;font-weight:800}
+.empty{text-align:center;padding:34px 16px 30px;color:var(--muted)}
+.empty .em-ico{font-size:42px;line-height:1;margin-bottom:10px}
+.empty p{font-size:15.5px;font-weight:800;margin-bottom:6px;color:#3c4859}
+.empty small{font-size:13.5px;font-weight:700}
+.list-note{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;font-weight:700;color:var(--muted);margin-top:12px;padding-top:11px;border-top:1px dashed var(--line)}
+.list-note a{color:var(--brand-d);font-weight:800;text-decoration:none;border-bottom:1.5px solid var(--brand-line)}
+
+/* ── PC 안내 ─────────────────────────── */
+.addr{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap}
+.addr code{flex:1;min-width:0;display:flex;align-items:center;padding:12px 13px;border-radius:12px;background:#f5f8ff;border:1.5px solid var(--brand-line);font-family:ui-monospace,"D2Coding",Consolas,monospace;font-size:13.5px;font-weight:700;color:var(--brand-d);word-break:break-all;line-height:1.4}
+.addr button{min-height:50px;padding:0 18px;border-radius:12px;background:var(--brand);color:#fff;font-size:16px;font-weight:800;flex:none}
+.qr-row{display:flex;align-items:center;gap:16px;margin-top:16px;flex-wrap:wrap}
+.qr-box{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:8px;flex:none}
+#qrCanvas{display:block;width:172px;height:172px;image-rendering:pixelated}
+.qr-tip{font-size:13.5px;font-weight:700;color:var(--muted);line-height:1.5}
+.qr-tip b{display:block;font-size:15.5px;color:var(--ink);margin-bottom:4px}
+.pc-steps{margin:14px 0 0;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:7px;font-size:14.5px;font-weight:700;color:#3c4859}
+.pc-steps li{display:flex;gap:8px;align-items:flex-start}
+.pc-steps .n{width:22px;height:22px;border-radius:50%;background:var(--brand-soft);color:var(--brand-d);font-size:12.5px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px}
+.fine{font-size:12.5px;font-weight:700;color:var(--faint);margin-top:14px;line-height:1.5}
+.folder-link{display:inline-flex;align-items:center;gap:6px;margin-top:12px;min-height:48px;padding:0 15px;border-radius:12px;background:#f0f6ff;color:var(--brand-d);font-size:15px;font-weight:800;text-decoration:none;border:1.5px solid var(--brand-line)}
+
+footer{max-width:900px;margin:0 auto;padding:6px 18px 10px;text-align:center;font-size:12.5px;font-weight:700;color:var(--faint);line-height:1.6}
+
+/* ── 토스트 ───────────────────────────── */
+#toastWrap{position:fixed;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom));z-index:80;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;padding:0 14px}
+.toast{pointer-events:auto;max-width:560px;width:100%;background:#1d2430;color:#fff;border-radius:14px;padding:13px 16px;font-size:15px;font-weight:700;box-shadow:0 10px 26px rgba(8,15,30,.3);display:flex;align-items:center;gap:10px;animation:tin .18s ease-out}
+.toast .t-msg{flex:1;min-width:0}
+.toast .t-act{flex:none;color:#ffd76a;font-weight:800;font-size:15px;min-height:40px;padding:0 6px}
+@keyframes tin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* ── 모달 ─────────────────────────────── */
+.modal{position:fixed;inset:0;z-index:90;display:flex;align-items:flex-end;justify-content:center;background:rgba(12,20,36,.5);padding:0}
+@media (min-width:620px){ .modal{align-items:center;padding:20px} }
+.modal .sheet{width:100%;max-width:520px;background:#fff;border-radius:22px 22px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(8,15,30,.3);max-height:92vh;overflow:auto;animation:tin .18s ease-out}
+@media (min-width:620px){ .modal .sheet{border-radius:20px;padding-bottom:18px} }
+.modal h3{font-size:20px;font-weight:800;letter-spacing:-.3px;margin-bottom:9px}
+.modal .m-body{font-size:15.5px;color:#3c4859;line-height:1.6}
+.modal .m-body p + p{margin-top:8px}
+.modal .m-acts{display:flex;gap:9px;margin-top:18px}
+.modal .m-acts button{flex:1;min-height:54px;border-radius:13px;font-size:16.5px;font-weight:800;background:#eef1f7;color:#2b3546}
+.modal .m-acts button.primary{background:var(--brand);color:#fff}
+.modal .m-acts button.danger{background:var(--bad);color:#fff}
+.modal .m-acts button.ghostline{background:#fff;border:1.5px solid var(--line);color:#33415a}
+.field{margin-top:14px}
+.field label{display:block;font-size:14px;font-weight:800;color:#3c4859;margin-bottom:6px}
+.field input{width:100%;min-height:50px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;font-size:15px;outline:none;background:#fbfcfe}
+.field input:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(29,78,216,.12)}
+.set-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 0;border-bottom:1px solid #eef1f6;font-size:15px;font-weight:700}
+.set-row:last-child{border-bottom:0}
+.set-row .sr-sub{display:block;font-size:12.5px;font-weight:700;color:var(--muted);margin-top:2px}
+.set-row button{min-height:44px;padding:0 14px;border-radius:11px;background:#eef1f7;font-size:14px;font-weight:800;color:#33415a;flex:none}
+.set-row button.dangerline{background:#fff;border:1.5px solid var(--bad-line);color:var(--bad)}
+
+/* ── 사진 보기 ────────────────────────── */
+#lightbox{position:fixed;inset:0;z-index:95;background:rgba(8,12,20,.94);display:flex;flex-direction:column}
+#lightbox .lb-bar{display:flex;align-items:center;gap:10px;padding:12px 14px calc(10px);color:#fff;padding-top:calc(12px + env(safe-area-inset-top))}
+#lightbox .lb-name{flex:1;min-width:0;font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lightbox .lb-close{min-width:48px;min-height:48px;border-radius:12px;background:rgba(255,255,255,.14);color:#fff;font-size:22px;display:flex;align-items:center;justify-content:center}
+#lightbox .lb-body{flex:1;display:flex;align-items:center;justify-content:center;padding:8px 10px 26px;min-height:0}
+#lightbox img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px;background:#111}
+#lightbox .lb-load{color:#cbd5e6;font-size:15px;font-weight:700}
+#lightbox .lb-acts{padding:0 14px calc(16px + env(safe-area-inset-bottom));display:flex;gap:10px}
+#lightbox .lb-acts button{flex:1;min-height:54px;border-radius:13px;background:#fff;color:#16233a;font-size:16px;font-weight:800}
+#lightbox .lb-acts button.dl{background:#2f6bff;color:#fff}
+
+@media (min-width:900px){
+  main{display:grid;grid-template-columns:1.08fr .92fr;grid-template-areas:"list send" "list pc";align-items:start;gap:16px}
+  #listCard{grid-area:list}
+  #sendCard{grid-area:send}
+  #pcCard{grid-area:pc}
+  .step{display:none}
+  .big-btn{min-height:60px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+</style>
+</head>
+<body>
+<header class="appbar">
+  <div class="bar-in">
+    <div class="logo" aria-hidden="true">📲</div>
+    <div class="brand-tx">
+      <h1>용우 전송함</h1>
+      <div class="sub" id="subLine">폰 사진·영상을 PC로, 원본 그대로</div>
+    </div>
+    <button class="ibtn" id="btnSettings" aria-label="설정">⚙️</button>
+  </div>
+</header>
+
+<div class="conn-wrap">
+  <button class="drive-btn" id="btnConn" aria-live="polite">
+    <span class="drive-ico" id="connIco">☁️</span>
+    <span class="drive-txt" id="connText">구글 드라이브 연결하기</span>
+    <span class="drive-hint" id="connHint">한 번만</span>
+  </button>
+</div>
+
+<main>
+  <!-- ① 보내기 -->
+  <section class="card" id="sendCard" aria-labelledby="sendTitle">
+    <div class="card-head">
+      <span class="step" aria-hidden="true">1</span>
+      <h2 id="sendTitle">보내기</h2>
+    </div>
+    <p class="lead" id="sendLead">사진과 영상을 <b>원본 화질 그대로</b> 내 구글 드라이브의 <b>‘용우 전송함 (폰→PC)’</b> 폴더로 보냅니다.</p>
+
+    <div class="drop" id="dropZone" role="button" tabindex="0" aria-label="사진·영상 파일을 여기로 끌어다 놓기">
+      <div>📥 여기에 사진·영상을 끌어다 놓으세요</div>
+      <small>여러 개를 한 번에 놓아도 됩니다 · 원본 화질</small>
+    </div>
+
+    <button class="big-btn" id="btnPick">📷 사진·영상 선택해서 보내기</button>
+    <button class="big-btn ghost" id="btnCamera">📸 지금 찍어서 보내기</button>
+
+    <label class="toggle" for="optCompress">
+      <input type="checkbox" id="optCompress">
+      <span class="tgl" aria-hidden="true"></span>
+      <span>사진만 가볍게 압축 (1600px)
+        <span class="tg-sub">끄면 원본 그대로 · 영상은 항상 원본</span>
+      </span>
+    </label>
+
+    <div class="queue" id="queue" aria-live="polite"></div>
+    <input type="file" id="fileInput" accept="image/*,video/*" multiple class="sr" tabindex="-1">
+    <input type="file" id="cameraInput" accept="image/*" capture="environment" class="sr" tabindex="-1">
+  </section>
+
+  <!-- ② 전송함 -->
+  <section class="card" id="listCard" aria-labelledby="listTitle">
+    <div class="card-head">
+      <span class="step" aria-hidden="true">2</span>
+      <h2 id="listTitle">전송함</h2>
+      <span class="count" id="fileCount">0개</span>
+      <div class="list-tools">
+        <button class="mini" id="btnRefresh">🔄 새로고침</button>
+      </div>
+    </div>
+    <div id="listBody">
+      <div class="empty" id="listEmpty">
+        <div class="em-ico" aria-hidden="true">🗂️</div>
+        <p>아직 보낸 사진·영상이 없습니다</p>
+        <small>위의 <b>📷 버튼</b>으로 첫 사진을 보내 보세요.</small>
+      </div>
+      <div class="files" id="fileList"></div>
+    </div>
+    <button class="more" id="btnMore" hidden>예전 파일 더 보기</button>
+    <div class="list-note" id="listNote" hidden>
+      <span>📁 내 구글 드라이브</span>
+      <a id="folderLink" href="#" target="_blank" rel="noopener">‘용우 전송함 (폰→PC)’ 폴더 열기 ↗</a>
+      <span>· 휴지통으로 옮긴 파일은 드라이브 휴지통에 30일간 보관됩니다.</span>
+    </div>
+  </section>
+
+  <!-- ③ PC 안내 -->
+  <section class="card" id="pcCard" aria-labelledby="pcTitle">
+    <div class="card-head">
+      <span class="step" aria-hidden="true">3</span>
+      <h2 id="pcTitle">PC에서 받기</h2>
+    </div>
+    <p class="lead" id="pcLead">PC 브라우저에서 아래 주소를 열고, <b>같은 구글 계정</b>으로 연결하면 방금 보낸 사진·영상을 바로 내려받을 수 있습니다.</p>
+    <div class="addr">
+      <code id="appUrl">https://travelsketch.github.io/customer-ledger/yongwoo-transfer/</code>
+      <button id="btnCopy">주소 복사</button>
+    </div>
+    <div class="qr-row">
+      <div class="qr-box"><canvas id="qrCanvas" width="172" height="172" role="img" aria-label="앱 주소 QR 코드"></canvas></div>
+      <div class="qr-tip">
+        <b id="qrTitle">휴대폰 카메라로 QR을 찍어도 열립니다</b>
+        <span id="qrSub">PC와 휴대폰에서 같은 주소를 열면 전송함이 함께 보입니다.</span>
+      </div>
+    </div>
+    <ol class="pc-steps" id="pcSteps"></ol>
+    <a class="folder-link" id="folderLink2" href="#" target="_blank" rel="noopener" hidden>📁 드라이브에서 폴더 열기 ↗</a>
+    <p class="fine">사진·영상은 이 앱을 만든 사람의 서버로 가지 않고, 내 구글 드라이브의 이 폴더에만 저장됩니다. 파일을 옮긴 뒤 ‘휴지통’으로 정리해도 됩니다.</p>
+  </section>
+</main>
+
+<footer>
+  용우 전송함 v1.0.0 · 사진·영상은 내 구글 드라이브에만 저장됩니다.
+</footer>
+
+<div id="toastWrap" aria-live="polite" aria-atomic="false"></div>
+
+<div class="modal" id="modal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <h3 id="modalTitle">안내</h3>
+    <div class="m-body" id="modalBody"></div>
+    <div class="m-acts" id="modalActs"></div>
+  </div>
+</div>
+
+<div id="lightbox" hidden>
+  <div class="lb-bar">
+    <div class="lb-name" id="lbName"></div>
+    <button class="lb-close" id="lbClose" aria-label="닫기">✕</button>
+  </div>
+  <div class="lb-body" id="lbBody"><div class="lb-load">사진을 불러오는 중…</div></div>
+  <div class="lb-acts">
+    <button class="dl" id="lbDownload">⬇ 내려받기</button>
+    <button id="lbTrash">🗑 휴지통으로</button>
+  </div>
+</div>
+
+<script>
+'use strict';
+/* ══════════════════════════════════════════════════════════════
+   용우 전송함 — 폰 사진·영상을 구글 드라이브 폴더로 보내고 PC에서 받기
+   · 자료는 내 구글 드라이브의 ‘용우 전송함 (폰→PC)’ 폴더에만 저장됩니다.
+   · 큰 영상도 끊기지 않게 나눠 올리는 Resumable Upload를 씁니다.
+   ══════════════════════════════════════════════════════════════ */
+var APP_VERSION = '1.0.0';
+var DEFAULT_CLIENT_ID = '91800638138-023926bb7buaaqi853kdire6j29plj8o.apps.googleusercontent.com';
+var SCOPE = 'https://www.googleapis.com/auth/drive.file';
+var FOLDER_NAME = '용우 전송함 (폰→PC)';
+var API = 'https://www.googleapis.com/drive/v3/files';
+var UPLOAD_API = 'https://www.googleapis.com/upload/drive/v3/files';
+var LS_KEY = 'yongwoo-transfer-v1';
+var DEFAULT_URL = 'https://travelsketch.github.io/customer-ledger/yongwoo-transfer/';
+var CHUNK_DEFAULT = 8 * 1024 * 1024;
+
+var S = {
+  token: '', tokenExp: 0,
+  on: false, connecting: false, needAuth: false,
+  folderId: '', folderLink: '',
+  files: [], nextPage: null, loadingList: false,
+  queue: [], seq: 0, uploading: false,
+  compress: false, clientId: '',
+  live: false
+};
+
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s == null ? '' : s); }
+
+/* ── 설정 저장/복원 ─────────────────────────────────────────── */
+function loadSettings() {
+  try {
+    var c = JSON.parse(localStorage.getItem(LS_KEY) || '{}') || {};
+    S.on = !!c.on;
+    S.folderId = c.folderId || '';
+    S.folderLink = c.folderLink || '';
+    S.compress = !!c.compress;
+    S.clientId = c.clientId || '';
+  } catch (e) { /* 저장된 설정이 없으면 기본값 */ }
+}
+function saveSettings() {
+  try {
+    localStorage.setItem(LS_KEY, JSON.stringify({
+      on: S.on, folderId: S.folderId, folderLink: S.folderLink,
+      compress: S.compress, clientId: S.clientId
+    }));
+  } catch (e) {}
+}
+
+/* ── 작은 도구들 ───────────────────────────────────────────── */
+function fmtSize(bytes) {
+  var n = Number(bytes) || 0;
+  if (n <= 0) return '0 B';
+  if (n < 1024) return n + ' B';
+  if (n < 1024 * 1024) return (n / 1024).toFixed(0) + ' KB';
+  if (n < 1024 * 1024 * 1024) return (n / (1024 * 1024)).toFixed(n < 10 * 1024 * 1024 ? 1 : 0) + ' MB';
+  return (n / (1024 * 1024 * 1024)).toFixed(2) + ' GB';
+}
+function pad2(n) { return (n < 10 ? '0' : '') + n; }
+function fmtDate(iso) {
+  var d = new Date(iso);
+  if (isNaN(d.getTime())) return '';
+  var now = new Date();
+  var hm = (d.getHours() < 12 ? '오전 ' : '오후 ') + (d.getHours() % 12 === 0 ? 12 : d.getHours() % 12) + ':' + pad2(d.getMinutes());
+  var sameDay = d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+  if (sameDay) return '오늘 ' + hm;
+  var y = d.getFullYear() === now.getFullYear() ? '' : d.getFullYear() + '년 ';
+  return y + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + hm;
+}
+function isImage(f) { return /^image\//i.test((f && f.mimeType) || '') || /\.(jpe?g|png|gif|webp|bmp|heic|heif)$/i.test((f && f.name) || ''); }
+function isVideo(f) { return /^video\//i.test((f && f.mimeType) || '') || /\.(mp4|mov|m4v|webm|avi|mkv|3gp)$/i.test((f && f.name) || ''); }
+function isMedia(file) { return /^image\//i.test(file.type || '') || /^video\//i.test(file.type || '') || /\.(jpe?g|png|gif|webp|bmp|heic|heif|mp4|mov|m4v|webm|avi|mkv|3gp)$/i.test(file.name || ''); }
+function delay(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+function isMobile() { return /Android|iPhone|iPad|iPod|Mobile|SM-/i.test(navigator.userAgent || ''); }
+
+/* ── 토스트 ───────────────────────────────────────────────── */
+var toastTimer = null;
+function toast(msg, actionLabel, actionFn) {
+  var wrap = $('toastWrap');
+  var t = document.createElement('div');
+  t.className = 'toast';
+  var m = document.createElement('div');
+  m.className = 't-msg';
+  m.textContent = msg;
+  t.appendChild(m);
+  if (actionLabel) {
+    var a = document.createElement('button');
+    a.className = 't-act';
+    a.type = 'button';
+    a.textContent = actionLabel;
+    a.addEventListener('click', function () { try { actionFn && actionFn(); } finally { t.remove(); } });
+    t.appendChild(a);
+  }
+  wrap.appendChild(t);
+  setTimeout(function () { t.remove(); }, actionLabel ? 8000 : 4200);
+  if (wrap.children.length > 3) wrap.removeChild(wrap.children[0]);
+}
+
+/* ── 모달 ─────────────────────────────────────────────────── */
+var modalResolve = null;
+function showModal(opt) {
+  var modal = $('modal');
+  $('modalTitle').textContent = opt.title || '안내';
+  var body = $('modalBody');
+  while (body.firstChild) body.removeChild(body.firstChild);
+  if (typeof opt.body === 'string') {
+    String(opt.body).split('\n').forEach(function (line) {
+      var p = document.createElement('p');
+      p.textContent = line;
+      body.appendChild(p);
+    });
+  } else if (opt.body) {
+    body.appendChild(opt.body);
+  }
+  var acts = $('modalActs');
+  while (acts.firstChild) acts.removeChild(acts.firstChild);
+  var actions = opt.actions || [{ label: '확인', value: true, kind: 'primary' }];
+
+  function close(v) {
+    modal.hidden = true;
+    document.body.style.overflow = '';
+    if (modalResolve) { var r = modalResolve; modalResolve = null; r(v); }
+  }
+  actions.forEach(function (a) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = a.label;
+    if (a.kind === 'primary') b.className = 'primary';
+    else if (a.kind === 'danger') b.className = 'danger';
+    else if (a.kind === 'ghostline') b.className = 'ghostline';
+    b.addEventListener('click', function () { close(a.value === undefined ? a.label : a.value); });
+    acts.appendChild(b);
+  });
+  modal.hidden = false;
+  document.body.style.overflow = 'hidden';
+  var first = acts.querySelector('button.primary') || acts.querySelector('button');
+  if (first) setTimeout(function () { first.focus(); }, 30);
+  return new Promise(function (resolve) { modalResolve = resolve; });
+}
+function closeModal(v) {
+  var modal = $('modal');
+  if (!modal.hidden) {
+    modal.hidden = true;
+    document.body.style.overflow = '';
+    if (modalResolve) { var r = modalResolve; modalResolve = null; r(v); }
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   구글 로그인 (Google Identity Services · drive.file 범위)
+   ══════════════════════════════════════════════════════════════ */
+var gsiPromise = null;
+function clientId() { return (S.clientId || '').trim() || DEFAULT_CLIENT_ID; }
+
+function loadGis() {
+  if (window.google && window.google.accounts && window.google.accounts.oauth2) return Promise.resolve();
+  if (gsiPromise) return gsiPromise;
+  gsiPromise = new Promise(function (resolve, reject) {
+    if (!navigator.onLine) { reject(new Error('offline')); return; }
+    var s = document.createElement('script');
+    s.src = 'https://accounts.google.com/gsi/client';
+    s.async = true;
+    s.defer = true;
+    s.onload = function () {
+      if (window.google && window.google.accounts && window.google.accounts.oauth2) resolve();
+      else { gsiPromise = null; reject(new Error('gsi-unavailable')); }
+    };
+    s.onerror = function () { gsiPromise = null; reject(new Error('gsi-failed')); };
+    document.head.appendChild(s);
+  });
+  return gsiPromise;
+}
+
+function askToken(interactive) {
+  return loadGis().then(function () {
+    return new Promise(function (resolve, reject) {
+      var settled = false;
+      function finish(err, tk) {
+        if (settled) return;
+        settled = true;
+        if (tk) resolve(tk); else reject(err || new Error('no-token'));
+      }
+      try {
+        var client = window.google.accounts.oauth2.initTokenClient({
+          client_id: clientId(),
+          scope: SCOPE,
+          callback: function (resp) {
+            if (resp && resp.access_token) {
+              S.token = resp.access_token;
+              S.tokenExp = Date.now() + (Number(resp.expires_in) || 3600) * 1000 - 90000;
+              finish(null, S.token);
+            } else {
+              finish(new Error((resp && resp.error) || 'no-token'));
+            }
+          },
+          error_callback: function (err) {
+            finish(new Error((err && (err.type || err.message)) || 'popup'));
+          }
+        });
+        client.requestAccessToken({ prompt: interactive ? 'consent' : '' });
+      } catch (e) { finish(e); }
+    });
+  });
+}
+
+function ensureToken(interactive) {
+  if (S.token && Date.now() < S.tokenExp) return Promise.resolve(S.token);
+  return askToken(!!interactive);
+}
+
+function authLost() {
+  S.token = '';
+  if (!S.needAuth) {
+    S.needAuth = true;
+    renderConn();
+    toast('구글 연결이 만료되었습니다. 위의 연결 버튼을 다시 눌러 주세요.');
+  }
+}
+
+function apiFetch(url, opts) {
+  var o = opts || {};
+  return ensureToken(false).then(function (tk) {
+    var h = {};
+    if (o.headers) { for (var k in o.headers) if (Object.prototype.hasOwnProperty.call(o.headers, k)) h[k] = o.headers[k]; }
+    h.Authorization = 'Bearer ' + tk;
+    var init = {};
+    for (var k2 in o) if (Object.prototype.hasOwnProperty.call(o, k2)) init[k2] = o[k2];
+    init.headers = h;
+    return fetch(url, init);
+  }).then(function (res) {
+    if (res.status !== 401) return res;
+    S.token = '';
+    return ensureToken(false).then(function (tk2) {
+      var h2 = {};
+      if (o.headers) { for (var k3 in o.headers) if (Object.prototype.hasOwnProperty.call(o.headers, k3)) h2[k3] = o.headers[k3]; }
+      h2.Authorization = 'Bearer ' + tk2;
+      var init2 = {};
+      for (var k4 in o) if (Object.prototype.hasOwnProperty.call(o, k4)) init2[k4] = o[k4];
+      init2.headers = h2;
+      return fetch(url, init2);
+    });
+  }).then(function (res2) {
+    if (res2.status === 401) authLost();
+    return res2;
+  });
+}
+
+function needOk(res) {
+  if (!res.ok) throw new Error('http-' + res.status);
+  return res.json().catch(function () { return {}; });
+}
+
+/* ── 드라이브 폴더 ─────────────────────────────────────────── */
+function findFolder() {
+  var q = "name = '" + FOLDER_NAME + "' and mimeType = 'application/vnd.google-apps.folder' and 'root' in parents and trashed = false";
+  var url = API + '?spaces=drive&pageSize=10&orderBy=' + encodeURIComponent('createdTime') +
+    '&fields=' + encodeURIComponent('files(id,name,webViewLink)') + '&q=' + encodeURIComponent(q);
+  return apiFetch(url).then(needOk).then(function (j) {
+    return (j && j.files && j.files[0]) || null;
+  });
+}
+function createFolder() {
+  return apiFetch(API + '?fields=' + encodeURIComponent('id,name,webViewLink'), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json; charset=UTF-8' },
+    body: JSON.stringify({ name: FOLDER_NAME, mimeType: 'application/vnd.google-apps.folder', parents: ['root'] })
+  }).then(needOk);
+}
+function ensureFolder() {
+  if (S.folderId) return Promise.resolve(S.folderId);
+  return findFolder().then(function (f) {
+    if (f && f.id) return f;
+    return createFolder();
+  }).then(function (f) {
+    S.folderId = f.id;
+    S.folderLink = f.webViewLink || ('https://drive.google.com/drive/folders/' + f.id);
+    saveSettings();
+    renderFolderLinks();
+    return S.folderId;
+  });
+}
+
+function renderFolderLinks() {
+  var show = !!(S.on && S.folderId);
+  var link = S.folderLink || (S.folderId ? 'https://drive.google.com/drive/folders/' + S.folderId : '#');
+  ['folderLink', 'folderLink2'].forEach(function (id) {
+    var a = $(id);
+    if (!a) return;
+    a.href = link;
+    a.hidden = !show;
+  });
+  $('listNote').hidden = !show;
+}
+
+/* ── 목록 ─────────────────────────────────────────────────── */
+function listFields() {
+  return 'nextPageToken,files(id,name,mimeType,size,createdTime,modifiedTime,thumbnailLink,imageMediaMetadata(width,height),videoMediaMetadata(durationMillis))';
+}
+function loadFiles(showSpinner) {
+  if (!S.on) return Promise.resolve();
+  if (S.loadingList) return Promise.resolve();
+  return ensureFolder().then(function () {
+    S.loadingList = true;
+    if (showSpinner) renderList(true);
+    var q = "'" + S.folderId + "' in parents and trashed = false";
+    var url = API + '?spaces=drive&pageSize=100&orderBy=' + encodeURIComponent('createdTime desc') +
+      '&fields=' + encodeURIComponent(listFields()) + '&q=' + encodeURIComponent(q);
+    return apiFetch(url).then(needOk).then(function (j) {
+      S.files = (j.files || []).slice();
+      S.nextPage = j.nextPageToken || null;
+      S.loadingList = false;
+      renderList(false);
+    }).catch(function (e) {
+      S.loadingList = false;
+      renderList(false);
+      if (String(e.message).indexOf('http-401') < 0) {
+        console.warn('목록을 불러오지 못했습니다', e);
+      }
+      throw e;
+    });
+  });
+}
+function loadMore() {
+  if (!S.nextPage || S.loadingList) return;
+  S.loadingList = true;
+  $('btnMore').disabled = true;
+  $('btnMore').textContent = '불러오는 중…';
+  var q = "'" + S.folderId + "' in parents and trashed = false";
+  var url = API + '?spaces=drive&pageSize=100&orderBy=' + encodeURIComponent('createdTime desc') +
+    '&fields=' + encodeURIComponent(listFields()) + '&pageToken=' + encodeURIComponent(S.nextPage) +
+    '&q=' + encodeURIComponent(q);
+  apiFetch(url).then(needOk).then(function (j) {
+    (j.files || []).forEach(function (f) { S.files.push(f); });
+    S.nextPage = j.nextPageToken || null;
+    S.loadingList = false;
+    renderList(false);
+  }).catch(function () {
+    S.loadingList = false;
+    $('btnMore').disabled = false;
+    $('btnMore').textContent = '예전 파일 더 보기';
+    toast('목록을 더 불러오지 못했습니다. 잠시 뒤 다시 눌러 주세요.');
+  });
+}
+
+var thumbObserver = null;
+function setupThumbObserver() {
+  if (thumbObserver || !('IntersectionObserver' in window)) return;
+  thumbObserver = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (en.isIntersecting) { thumbObserver.unobserve(en.target); loadThumb(en.target); }
+    });
+  }, { rootMargin: '260px' });
+}
+function loadThumb(img) {
+  var link = img.getAttribute('data-link');
+  if (!link || !S.token) return;
+  var u = link.replace(/=s\d+(-c)?$/i, '=s320');
+  fetch(u, { headers: { Authorization: 'Bearer ' + S.token } }).then(function (r) {
+    if (!r.ok) throw new Error('thumb-' + r.status);
+    return r.blob();
+  }).then(function (b) {
+    img.src = URL.createObjectURL(b);
+    img.classList.add('on');
+    var holder = img.parentNode;
+    if (holder) {
+      var ph = holder.querySelector('.th-ico');
+      if (ph) ph.hidden = true;
+    }
+  }).catch(function () { /* 썸네일이 없으면 아이콘을 그대로 둡니다 */ });
+}
+
+function renderList(spinner) {
+  var list = $('fileList');
+  var empty = $('listEmpty');
+  var count = $('fileCount');
+  var n = S.files.length;
+  count.textContent = n + '개';
+  empty.hidden = n > 0 || !!spinner;
+  if (spinner && n === 0) {
+    empty.hidden = false;
+    empty.querySelector('p').textContent = '전송함을 불러오는 중…';
+    empty.querySelector('small').textContent = '잠시만 기다려 주세요.';
+  } else if (n === 0) {
+    empty.querySelector('p').textContent = S.on ? '아직 보낸 사진·영상이 없습니다' : '구글 드라이브를 연결하면 전송함이 보입니다';
+    empty.querySelector('small').textContent = S.on ? '위의 📷 버튼으로 첫 사진을 보내 보세요.' : '위의 연결 버튼을 한 번 눌러 주세요.';
+  }
+  while (list.firstChild) list.removeChild(list.firstChild);
+  if (!n) { $('btnMore').hidden = true; return; }
+
+  setupThumbObserver();
+  S.files.forEach(function (f) { list.appendChild(fileRow(f)); });
+  $('btnMore').hidden = !S.nextPage;
+  $('btnMore').disabled = false;
+  $('btnMore').textContent = '예전 파일 더 보기';
+}
+
+function fileRow(f) {
+  var row = document.createElement('div');
+  row.className = 'file';
+  row.setAttribute('data-id', f.id);
+
+  var video = isVideo(f) || /video/i.test(f.mimeType || '');
+  var thumb = document.createElement('button');
+  thumb.type = 'button';
+  thumb.className = 'thumb';
+  thumb.setAttribute('aria-label', f.name + (video ? ' 정보' : ' 크게 보기'));
+  var ico = document.createElement('span');
+  ico.className = 'th-ico';
+  ico.setAttribute('aria-hidden', 'true');
+  ico.textContent = video ? '🎬' : '🖼️';
+  thumb.appendChild(ico);
+  if (f.thumbnailLink) {
+    var img = document.createElement('img');
+    img.alt = '';
+    img.className = 'th-img';
+    img.setAttribute('data-link', f.thumbnailLink);
+    thumb.appendChild(img);
+    if (thumbObserver) thumbObserver.observe(img);
+    else loadThumb(img);
+  }
+  if (video) {
+    var play = document.createElement('span');
+    play.className = 'play';
+    play.textContent = '영상';
+    thumb.appendChild(play);
+  }
+  thumb.addEventListener('click', function () {
+    if (video) toast('영상은 내려받은 뒤 재생해 주세요.');
+    else openPreview(f);
+  });
+
+  var main = document.createElement('div');
+  main.className = 'file-main';
+  var name = document.createElement('div');
+  name.className = 'f-name';
+  name.textContent = f.name;
+  var meta = document.createElement('div');
+  meta.className = 'f-meta';
+  var bits = [fmtSize(f.size), fmtDate(f.createdTime || f.modifiedTime)];
+  if (video) bits.push('영상');
+  else if (isImage(f)) bits.push('사진');
+  meta.textContent = bits.filter(Boolean).join(' · ');
+  var bar = document.createElement('div');
+  bar.className = 'f-bar';
+  bar.hidden = true;
+  bar.appendChild(document.createElement('i'));
+  main.appendChild(name);
+  main.appendChild(meta);
+  main.appendChild(bar);
+
+  var acts = document.createElement('div');
+  acts.className = 'f-acts';
+  var dl = document.createElement('button');
+  dl.type = 'button';
+  dl.className = 'f-btn';
+  dl.textContent = '⬇ 내려받기';
+  dl.addEventListener('click', function () { downloadItem(f, dl, bar); });
+  var del = document.createElement('button');
+  del.type = 'button';
+  del.className = 'f-btn del';
+  del.textContent = '🗑 휴지통';
+  del.setAttribute('aria-label', f.name + ' 휴지통으로 옮기기');
+  del.addEventListener('click', function () { trashItem(f); });
+  acts.appendChild(dl);
+  acts.appendChild(del);
+
+  row.appendChild(thumb);
+  row.appendChild(main);
+  row.appendChild(acts);
+  return row;
+}
+
+/* ── 내려받기 ─────────────────────────────────────────────── */
+function downloadItem(f, btn, bar) {
+  if (btn.disabled) return;
+  btn.disabled = true;
+  var label = btn.textContent;
+  btn.textContent = '받는 중…';
+  if (bar) { bar.hidden = false; bar.firstChild.style.width = '0%'; }
+  var url = API + '/' + encodeURIComponent(f.id) + '?alt=media';
+  var retried = false;
+
+  function run() {
+    return ensureToken(false).then(function (tk) {
+      return new Promise(function (resolve, reject) {
+        var xhr = new XMLHttpRequest();
+        xhr.open('GET', url, true);
+        xhr.setRequestHeader('Authorization', 'Bearer ' + tk);
+        xhr.responseType = 'blob';
+        xhr.timeout = 600000;
+        xhr.onprogress = function (e) {
+          if (e.lengthComputable && bar) bar.firstChild.style.width = Math.min(100, e.loaded / e.total * 100).toFixed(1) + '%';
+        };
+        xhr.onload = function () { resolve(xhr); };
+        xhr.onerror = function () { reject(new Error('network')); };
+        xhr.ontimeout = function () { reject(new Error('timeout')); };
+        xhr.send(null);
+      });
+    }).then(function (xhr) {
+      if (xhr.status === 401 && !retried) { retried = true; S.token = ''; return run(); }
+      if (xhr.status !== 200) throw new Error('http-' + xhr.status);
+      return xhr.response;
+    });
+  }
+
+  run().then(function (blob) {
+    saveBlob(blob, f.name);
+    btn.textContent = '✓ 받음';
+    if (bar) bar.firstChild.style.width = '100%';
+    toast('‘' + f.name + '’을(를) 내려받았습니다. 브라우저의 다운로드 폴더를 확인하세요.');
+    setTimeout(function () { btn.disabled = false; btn.textContent = label; if (bar) bar.hidden = true; }, 2600);
+  }).catch(function (e) {
+    btn.disabled = false;
+    btn.textContent = label;
+    if (bar) bar.hidden = true;
+    toast('내려받지 못했습니다. 인터넷을 확인하고 다시 눌러 주세요. (' + (e.message || e) + ')');
+  });
+}
+function saveBlob(blob, name) {
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = name || 'download';
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function () { a.remove(); URL.revokeObjectURL(url); }, 40000);
+}
+
+/* ── 휴지통 ───────────────────────────────────────────────── */
+function trashItem(f) {
+  showModal({
+    title: '휴지통으로 옮길까요?',
+    body: '‘' + f.name + '’을(를) 구글 드라이브 휴지통으로 옮깁니다.\n휴지통에서 30일 동안 되살릴 수 있습니다.',
+    actions: [
+      { label: '취소', value: false, kind: 'ghostline' },
+      { label: '휴지통으로', value: true, kind: 'danger' }
+    ]
+  }).then(function (yes) {
+    if (!yes) return;
+    var url = API + '/' + encodeURIComponent(f.id) + '?fields=id';
+    apiFetch(url, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json; charset=UTF-8' },
+      body: JSON.stringify({ trashed: true })
+    }).then(function (res) {
+      if (!res.ok) throw new Error('http-' + res.status);
+      S.files = S.files.filter(function (x) { return x.id !== f.id; });
+      renderList(false);
+      toast('휴지통으로 옮겼습니다.', '되돌리기', function () { restoreItem(f); });
+    }).catch(function (e) {
+      toast('옮기지 못했습니다. 인터넷을 확인하고 다시 시도해 주세요. (' + (e.message || e) + ')');
+    });
+  });
+}
+function restoreItem(f) {
+  var url = API + '/' + encodeURIComponent(f.id) + '?fields=id';
+  apiFetch(url, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json; charset=UTF-8' },
+    body: JSON.stringify({ trashed: false })
+  }).then(function (res) {
+    if (!res.ok) throw new Error('http-' + res.status);
+    S.files.unshift(f);
+    S.files.sort(function (a, b) { return new Date(b.createdTime || 0) - new Date(a.createdTime || 0); });
+    renderList(false);
+    toast('되살렸습니다.');
+  }).catch(function () {
+    toast('되살리지 못했습니다. 드라이브 휴지통에서 직접 되살려 주세요.');
+  });
+}
+
+/* ── 사진 크게 보기 ───────────────────────────────────────── */
+var lbCurrent = null;
+function openPreview(f) {
+  lbCurrent = f;
+  $('lbName').textContent = f.name;
+  $('lbBody').innerHTML = '<div class="lb-load">사진을 불러오는 중…</div>';
+  $('lightbox').hidden = false;
+  document.body.style.overflow = 'hidden';
+  ensureToken(false).then(function (tk) {
+    return fetch(API + '/' + encodeURIComponent(f.id) + '?alt=media', { headers: { Authorization: 'Bearer ' + tk } });
+  }).then(function (r) {
+    if (!r.ok) throw new Error('http-' + r.status);
+    return r.blob();
+  }).then(function (b) {
+    if (!$('lightbox').hidden && lbCurrent === f) {
+      $('lbBody').innerHTML = '';
+      var img = document.createElement('img');
+      img.alt = f.name;
+      img.src = URL.createObjectURL(b);
+      $('lbBody').appendChild(img);
+    }
+  }).catch(function () {
+    $('lbBody').innerHTML = '<div class="lb-load">사진을 불러오지 못했습니다. 내려받기로 확인해 주세요.</div>';
+  });
+}
+function closePreview() {
+  $('lightbox').hidden = true;
+  document.body.style.overflow = '';
+  $('lbBody').innerHTML = '';
+  lbCurrent = null;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   보내기 — Resumable Upload
+   ══════════════════════════════════════════════════════════════ */
+function newItem(file) {
+  S.seq += 1;
+  return {
+    id: 'q' + S.seq + '-' + Date.now().toString(36),
+    file: file, blob: file, name: file.name || ('사진-' + Date.now() + '.jpg'),
+    size: file.size || 0, type: file.type || guessMime(file.name),
+    status: 'waiting', progress: 0, sent: 0, error: '', compressed: false, canceled: false, xhr: null
+  };
+}
+function guessMime(name) {
+  var n = String(name || '').toLowerCase();
+  if (/\.(jpe?g)$/.test(n)) return 'image/jpeg';
+  if (/\.png$/.test(n)) return 'image/png';
+  if (/\.gif$/.test(n)) return 'image/gif';
+  if (/\.webp$/.test(n)) return 'image/webp';
+  if (/\.heic$|\.heif$/.test(n)) return 'image/heic';
+  if (/\.mov$/.test(n)) return 'video/quicktime';
+  if (/\.webm$/.test(n)) return 'video/webm';
+  if (/\.(mp4|m4v)$/.test(n)) return 'video/mp4';
+  if (/\.(avi)$/.test(n)) return 'video/x-msvideo';
+  if (/\.mkv$/.test(n)) return 'video/x-matroska';
+  if (/\.3gp$/.test(n)) return 'video/3gpp';
+  return 'application/octet-stream';
+}
+
+function enqueueFiles(fileList) {
+  var arr = [], skipped = 0;
+  for (var i = 0; i < fileList.length; i++) {
+    var f = fileList[i];
+    if (!f || !isMedia(f)) { skipped += 1; continue; }
+    arr.push(newItem(f));
+  }
+  if (!arr.length) {
+    toast(skipped ? '사진·영상 파일만 보낼 수 있습니다.' : '보낼 파일을 고르지 않았습니다.');
+    return;
+  }
+  if (skipped) toast('사진·영상이 아닌 파일 ' + skipped + '개는 보내지 않았습니다.');
+  S.queue = S.queue.concat(arr);
+  renderQueue();
+  processQueue();
+  if (!S.on) {
+    toast('구글 드라이브에 연결하면 전송이 시작됩니다.');
+    connect(true);
+  }
+}
+
+function processQueue() {
+  if (S.uploading) return;
+  if (!S.on || !S.folderId) return;
+  var item = null;
+  for (var i = 0; i < S.queue.length; i++) {
+    if (S.queue[i].status === 'waiting') { item = S.queue[i]; break; }
+  }
+  if (!item) { renderQueue(); return; }
+  S.uploading = true;
+  item.status = 'preparing';
+  renderQueue();
+  uploadOne(item).then(function (meta) {
+    item.status = 'done';
+    item.progress = 100;
+    item.sent = item.size;
+    var row = normalizeFile(meta);
+    if (row) {
+      S.files.unshift(row);
+      renderList(false);
+    }
+    toast('‘' + item.name + '’을(를) 보냈습니다.');
+    setTimeout(function () {
+      var i = S.queue.indexOf(item);
+      if (i >= 0 && item.status === 'done') { S.queue.splice(i, 1); renderQueue(); }
+    }, 15000);
+  }).catch(function (e) {
+    if (item.canceled) { item.status = 'canceled'; }
+    else {
+      item.status = 'error';
+      item.error = humanError(e);
+      toast('‘' + item.name + '’을(를) 보내지 못했습니다. ' + item.error);
+    }
+  }).then(function () {
+    item.xhr = null;
+    S.uploading = false;
+    renderQueue();
+    processQueue();
+  });
+}
+
+function humanError(e) {
+  var m = String((e && e.message) || e || '');
+  if (m === 'canceled' || m === 'aborted') return '취소했습니다';
+  if (m === 'offline') return '인터넷이 끊겨 있습니다';
+  if (m === 'network' || m === 'timeout') return '인터넷 연결을 확인해 주세요';
+  if (m === 'no-session') return '구글 드라이브가 업로드 주소를 주지 않았습니다. 다시 시도해 주세요';
+  if (/^http-40[13]$/.test(m)) return '구글 연결을 다시 눌러 주세요';
+  if (/^http-/.test(m)) return '드라이브 오류(' + m.replace('http-', '') + ')';
+  return m || '알 수 없는 오류';
+}
+
+function uploadOne(item) {
+  return maybeCompress(item).then(function () {
+    if (!S.folderId) return ensureFolder().then(function () { return uploadOne(item); });
+    item.blob = item.blob || item.file;
+    item.size = item.blob.size;
+    if (item.size === 0) return uploadEmpty(item);
+    return startSession(item, 0).then(function (session) {
+      return sendChunks(item, session);
+    });
+  });
+}
+
+function startSession(item, attempt) {
+  var type = item.type || guessMime(item.name);
+  return ensureToken(false).then(function (tk) {
+    return fetch(UPLOAD_API + '?uploadType=resumable&fields=' + encodeURIComponent('id,name,size,mimeType,createdTime,thumbnailLink'), {
+      method: 'POST',
+      headers: {
+        'Authorization': 'Bearer ' + tk,
+        'Content-Type': 'application/json; charset=UTF-8',
+        'X-Upload-Content-Type': type,
+        'X-Upload-Content-Length': String(item.size)
+      },
+      body: JSON.stringify({ name: item.name, mimeType: type, parents: [S.folderId] })
+    });
+  }).then(function (res) {
+    if (res.status === 401 && attempt < 1) { S.token = ''; return startSession(item, attempt + 1); }
+    if (!res.ok) throw new Error('http-' + res.status);
+    var loc = res.headers.get('Location');
+    if (!loc) throw new Error('no-session');
+    return loc;
+  });
+}
+
+function xhrPut(url, blob, headers, onProgress) {
+  return new Promise(function (resolve, reject) {
+    var xhr = new XMLHttpRequest();
+    xhr.open('PUT', url, true);
+    xhr.setRequestHeader('Authorization', 'Bearer ' + S.token);
+    for (var k in headers) if (Object.prototype.hasOwnProperty.call(headers, k)) xhr.setRequestHeader(k, headers[k]);
+    xhr.timeout = 300000;
+    if (onProgress) {
+      xhr.upload.onprogress = function (e) {
+        if (e.lengthComputable) onProgress(e.loaded, e.total);
+      };
+    }
+    xhr.onload = function () {
+      resolve({ status: xhr.status, range: xhr.getResponseHeader('Range'), text: xhr.responseText });
+    };
+    xhr.onerror = function () { reject(new Error('network')); };
+    xhr.ontimeout = function () { reject(new Error('timeout')); };
+    xhr.onabort = function () { reject(new Error('aborted')); };
+    xhr.send(blob);
+  });
+}
+
+function rangeEnd(range) {
+  var m = /bytes=\d+-(\d+)/.exec(range || '');
+  return m ? Number(m[1]) : -1;
+}
+
+function sendChunks(item, session) {
+  var total = item.size;
+  var chunk = Math.max(256 * 1024, Number(window.__YW_CHUNK_SIZE__) || CHUNK_DEFAULT);
+  var offset = 0;
+  var retries = 0;
+  var restarts = 0;
+  item.status = 'uploading';
+  renderQueue();
+
+  function probe(attempt) {
+    if (attempt > 3) return Promise.reject(new Error('resume-failed'));
+    return xhrPut(session, null, { 'Content-Range': 'bytes */' + total }, null).then(function (r) {
+      if (r.status === 200 || r.status === 201) return { done: true, text: r.text };
+      if (r.status === 308) {
+        var end = rangeEnd(r.range);
+        return { done: false, offset: end + 1 };
+      }
+      if (r.status === 404 || r.status === 410) return { expired: true };
+      if (r.status === 401) { S.token = ''; return ensureToken(false).then(function () { return probe(attempt + 1); }); }
+      return delay(1200 * (attempt + 1)).then(function () { return probe(attempt + 1); });
+    }, function () {
+      return delay(1200 * (attempt + 1)).then(function () { return probe(attempt + 1); });
+    });
+  }
+
+  function step() {
+    if (item.canceled) return Promise.reject(new Error('canceled'));
+    if (offset >= total) {
+      return probe(0).then(function (r) {
+        if (r.done) return JSON.parse(r.text || '{}');
+        throw new Error('resume-failed');
+      });
+    }
+    var end = Math.min(offset + chunk, total);
+    var part = item.blob.slice(offset, end);
+    var headers = { 'Content-Range': 'bytes ' + offset + '-' + (end - 1) + '/' + total };
+    return xhrPut(session, part, headers, function (loaded) {
+      item.status = 'uploading';
+      item.sent = offset + Math.min(loaded, part.size);
+      item.progress = Math.min(99, item.sent / total * 100);
+      updateQueueProgress(item);
+    }).then(function (r) {
+      if (r.status === 200 || r.status === 201) {
+        item.progress = 100;
+        return JSON.parse(r.text || '{}');
+      }
+      if (r.status === 308) {
+        var next = rangeEnd(r.range) + 1;
+        if (next <= offset) {
+          retries += 1;
+          if (retries > 4) throw new Error('stalled');
+        } else { retries = 0; }
+        offset = Math.max(offset, next);
+        item.sent = offset;
+        item.progress = Math.min(99, offset / total * 100);
+        updateQueueProgress(item);
+        return step();
+      }
+      if (r.status === 401) {
+        S.token = '';
+        return ensureToken(false).then(step);
+      }
+      if (r.status === 404 || r.status === 410) {
+        if (restarts >= 1) throw new Error('resume-failed');
+        restarts += 1;
+        return startSession(item, 0).then(function (s) { session = s; offset = 0; return step(); });
+      }
+      if (r.status >= 500) {
+        retries += 1;
+        if (retries > 4) throw new Error('http-' + r.status);
+        return delay(1000 * retries).then(function () { return probe(0); }).then(function (p) {
+          if (p.done) return JSON.parse(p.text || '{}');
+          if (p.expired) {
+            if (restarts >= 1) throw new Error('resume-failed');
+            restarts += 1;
+            return startSession(item, 0).then(function (s) { session = s; offset = 0; return step(); });
+          }
+          offset = Math.max(offset, p.offset);
+          return step();
+        });
+      }
+      throw new Error('http-' + r.status);
+    }, function (err) {
+      if (item.canceled || err.message === 'aborted') return Promise.reject(new Error('canceled'));
+      retries += 1;
+      if (retries > 4) return Promise.reject(err);
+      return delay(1200 * retries).then(function () { return probe(0); }).then(function (p) {
+        if (p.done) return JSON.parse(p.text || '{}');
+        if (p.expired) {
+          if (restarts >= 1) throw new Error('resume-failed');
+          restarts += 1;
+          return startSession(item, 0).then(function (s) { session = s; offset = 0; return step(); });
+        }
+        offset = Math.max(offset, p.offset);
+        return step();
+      });
+    });
+  }
+  return step();
+}
+
+function uploadEmpty(item) {
+  var b = 'yw' + Date.now().toString(36);
+  var body = '--' + b + '\r\n' +
+    'Content-Type: application/json; charset=UTF-8\r\n\r\n' +
+    JSON.stringify({ name: item.name, mimeType: item.type || 'application/octet-stream', parents: [S.folderId] }) + '\r\n' +
+    '--' + b + '\r\n' +
+    'Content-Type: ' + (item.type || 'application/octet-stream') + '\r\n\r\n\r\n' +
+    '--' + b + '--';
+  return apiFetch(UPLOAD_API + '?uploadType=multipart&fields=' + encodeURIComponent('id,name,size,mimeType,createdTime,thumbnailLink'), {
+    method: 'POST',
+    headers: { 'Content-Type': 'multipart/related; boundary=' + b },
+    body: body
+  }).then(function (res) {
+    if (!res.ok) throw new Error('http-' + res.status);
+    return res.json();
+  });
+}
+
+function normalizeFile(j) {
+  if (!j || !j.id) return null;
+  return {
+    id: j.id, name: j.name || '이름 없음', mimeType: j.mimeType || '',
+    size: j.size || 0, createdTime: j.createdTime || new Date().toISOString(),
+    thumbnailLink: j.thumbnailLink || '', imageMediaMetadata: j.imageMediaMetadata || null,
+    videoMediaMetadata: j.videoMediaMetadata || null
+  };
+}
+
+/* ── 사진 압축(선택) ───────────────────────────────────────── */
+function maybeCompress(item) {
+  if (!S.compress) return Promise.resolve();
+  if (!/^image\//i.test(item.type || '')) return Promise.resolve();
+  if (/heic|heif/i.test(item.type || '') || /\.(heic|heif)$/i.test(item.name)) return Promise.resolve();
+  return compressImage(item.file, 1600).then(function (blob) {
+    if (!blob || blob.size >= item.size) return;
+    item.blob = blob;
+    item.size = blob.size;
+    item.type = 'image/jpeg';
+    item.name = item.name.replace(/\.[^.]+$/, '') + '.jpg';
+    item.compressed = true;
+  }).catch(function () { /* 압축에 실패하면 원본을 보냅니다 */ });
+}
+
+function compressImage(file, maxSide) {
+  return new Promise(function (resolve) {
+    function encode(source, w, h) {
+      var scale = Math.min(1, maxSide / Math.max(w, h));
+      var tw = Math.max(1, Math.round(w * scale));
+      var th = Math.max(1, Math.round(h * scale));
+      if (scale >= 1) { resolve(null); return; }
+      var cv = document.createElement('canvas');
+      cv.width = tw; cv.height = th;
+      var ctx = cv.getContext('2d');
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, tw, th);
+      ctx.drawImage(source, 0, 0, tw, th);
+      if (cv.toBlob) cv.toBlob(function (b) { resolve(b || null); }, 'image/jpeg', 0.85);
+      else resolve(null);
+    }
+    try {
+      if (window.createImageBitmap) {
+        createImageBitmap(file, { imageOrientation: 'from-image' }).then(function (bmp) {
+          encode(bmp, bmp.width, bmp.height);
+        }).catch(function () { resolve(null); });
+      } else {
+        var img = new Image();
+        var u = URL.createObjectURL(file);
+        img.onload = function () { encode(img, img.naturalWidth, img.naturalHeight); URL.revokeObjectURL(u); };
+        img.onerror = function () { URL.revokeObjectURL(u); resolve(null); };
+        img.src = u;
+      }
+    } catch (e) { resolve(null); }
+  });
+}
+
+/* ── 대기열 그리기 ─────────────────────────────────────────── */
+function renderQueue() {
+  var q = $('queue');
+  while (q.firstChild) q.removeChild(q.firstChild);
+  if (!S.queue.length) return;
+
+  var done = S.queue.filter(function (x) { return x.status === 'done'; }).length;
+  var failed = S.queue.filter(function (x) { return x.status === 'error'; }).length;
+  var active = S.queue.filter(function (x) { return x.status === 'uploading' || x.status === 'preparing' || x.status === 'waiting'; }).length;
+  var sum = document.createElement('div');
+  sum.className = 'queue-sum';
+  sum.textContent = done + '/' + S.queue.length + '개 완료' + (active ? ' · ' + active + '개 남음' : '') + (failed ? ' · ' + failed + '개 실패' : '');
+  q.appendChild(sum);
+
+  S.queue.forEach(function (item) {
+    var row = document.createElement('div');
+    row.className = 'q-item' + (item.status === 'done' ? ' done' : '') + (item.status === 'error' ? ' error' : '');
+    row.setAttribute('data-id', item.id);
+
+    var ico = document.createElement('div');
+    ico.className = 'q-ico';
+    ico.textContent = /^video\//i.test(item.type) ? '🎬' : '🖼️';
+
+    var main = document.createElement('div');
+    main.className = 'q-main';
+    var nm = document.createElement('div');
+    nm.className = 'q-name';
+    nm.textContent = item.name;
+    var bar = document.createElement('div');
+    bar.className = 'q-bar';
+    var fill = document.createElement('i');
+    fill.style.width = (item.status === 'done' ? 100 : item.progress || 0) + '%';
+    bar.appendChild(fill);
+    var meta = document.createElement('div');
+    meta.className = 'q-meta';
+    meta.textContent = queueMeta(item);
+    main.appendChild(nm);
+    main.appendChild(bar);
+    main.appendChild(meta);
+
+    var st = document.createElement('div');
+    st.className = 'q-state';
+    st.textContent = queueState(item);
+
+    row.appendChild(ico);
+    row.appendChild(main);
+    row.appendChild(st);
+
+    if (item.status === 'uploading' || item.status === 'waiting' || item.status === 'preparing') {
+      var x = document.createElement('button');
+      x.type = 'button';
+      x.className = 'q-x';
+      x.textContent = '✕';
+      x.setAttribute('aria-label', item.name + ' 전송 취소');
+      x.addEventListener('click', function () { cancelItem(item); });
+      row.appendChild(x);
+    } else if (item.status === 'error') {
+      var r = document.createElement('button');
+      r.type = 'button';
+      r.className = 'q-x';
+      r.textContent = '↻';
+      r.setAttribute('aria-label', item.name + ' 다시 시도');
+      r.addEventListener('click', function () {
+        item.status = 'waiting'; item.progress = 0; item.sent = 0; item.error = '';
+        item.canceled = false;
+        renderQueue(); processQueue();
+      });
+      row.appendChild(r);
+    }
+    q.appendChild(row);
+  });
+}
+function queueMeta(item) {
+  if (item.status === 'done') return fmtSize(item.size) + (item.compressed ? ' · 압축해서 보냄' : ' · 원본 그대로');
+  if (item.status === 'error') return item.error || '보내지 못했습니다';
+  if (item.status === 'canceled') return '취소했습니다';
+  if (item.status === 'waiting') return fmtSize(item.size) + ' · 기다리는 중';
+  if (item.status === 'preparing') return fmtSize(item.size) + ' · 준비하는 중';
+  var pct = Math.max(0, Math.min(100, item.progress || 0)).toFixed(0);
+  return pct + '% · ' + fmtSize(item.sent) + ' / ' + fmtSize(item.size);
+}
+function queueState(item) {
+  if (item.status === 'done') return '완료';
+  if (item.status === 'error') return '실패';
+  if (item.status === 'canceled') return '취소';
+  if (item.status === 'waiting') return '대기';
+  if (item.status === 'preparing') return '준비';
+  return '전송 중';
+}
+function updateQueueProgress(item) {
+  var row = document.querySelector('.q-item[data-id="' + item.id + '"]');
+  if (!row) return;
+  var fill = row.querySelector('.q-bar i');
+  if (fill) fill.style.width = Math.max(0, Math.min(100, item.progress || 0)).toFixed(1) + '%';
+  var meta = row.querySelector('.q-meta');
+  if (meta) meta.textContent = queueMeta(item);
+}
+function cancelItem(item) {
+  item.canceled = true;
+  if (item.xhr) { try { item.xhr.abort(); } catch (e) {} }
+  if (item.status === 'waiting') { item.status = 'canceled'; renderQueue(); processQueue(); }
+  else { item.status = 'canceled'; renderQueue(); }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   연결 상태 · 화면
+   ══════════════════════════════════════════════════════════════ */
+function renderConn() {
+  var b = $('btnConn'), ico = $('connIco'), t = $('connText'), h = $('connHint');
+  b.classList.remove('on', 'sync', 'warn');
+  if (S.connecting) {
+    b.classList.add('sync');
+    ico.textContent = '⏳';
+    t.textContent = '구글 드라이브에 연결하는 중…';
+    h.textContent = '잠시만';
+  } else if (S.on && !S.needAuth) {
+    b.classList.add('on');
+    ico.textContent = '✅';
+    t.textContent = '구글 드라이브 연결됨';
+    h.textContent = '계정·폴더';
+  } else if (S.needAuth) {
+    b.classList.add('warn');
+    ico.textContent = '⚠️';
+    t.textContent = '연결을 다시 눌러 주세요';
+    h.textContent = '만료됨';
+  } else {
+    ico.textContent = '☁️';
+    t.textContent = '구글 드라이브 연결하기';
+    h.textContent = '한 번만';
+  }
+  $('subLine').textContent = S.on ? FOLDER_NAME : '폰 사진·영상을 PC로, 원본 그대로';
+}
+
+function connect(interactive) {
+  if (S.connecting) return Promise.resolve(false);
+  S.connecting = true;
+  S.needAuth = false;
+  renderConn();
+  return ensureToken(interactive !== false).then(function () {
+    return ensureFolder();
+  }).then(function () {
+    S.on = true;
+    S.needAuth = false;
+    saveSettings();
+    renderConn();
+    renderFolderLinks();
+    toast('구글 드라이브에 연결되었습니다.');
+    return loadFiles(true).catch(function () {}).then(function () {
+      S.connecting = false;
+      renderConn();
+      processQueue();
+      return true;
+    });
+  }).catch(function (e) {
+    S.connecting = false;
+    S.on = false;
+    S.needAuth = true;
+    renderConn();
+    var msg = String((e && (e.message || e.type)) || e);
+    if (msg === 'popup' || msg === 'popup_blocked' || msg === 'popup_closed') {
+      toast('로그인 창이 닫혔습니다. 연결 버튼을 다시 눌러 주세요.');
+    } else if (msg === 'offline' || msg === 'gsi-failed') {
+      toast('인터넷 연결을 확인한 뒤 다시 눌러 주세요.');
+    } else if (msg === 'access_denied') {
+      toast('구글 연결을 허용해야 사진을 보낼 수 있습니다.');
+    } else {
+      toast('구글 드라이브에 연결하지 못했습니다. 다시 시도해 주세요. (' + msg + ')');
+    }
+    return false;
+  });
+}
+
+function disconnect() {
+  var tk = S.token;
+  S.token = ''; S.tokenExp = 0;
+  S.on = false; S.needAuth = false;
+  S.folderId = ''; S.folderLink = '';
+  S.files = []; S.nextPage = null;
+  saveSettings();
+  renderConn();
+  renderFolderLinks();
+  renderList(false);
+  if (tk && window.google && window.google.accounts && window.google.accounts.oauth2 && window.google.accounts.oauth2.revoke) {
+    try { window.google.accounts.oauth2.revoke(tk, function () {}); } catch (e) {}
+  }
+  toast('구글 드라이브 연결을 해제했습니다. 전송함의 파일은 드라이브에 그대로 있습니다.');
+}
+
+/* ── PC 안내 · QR ─────────────────────────────────────────── */
+function appUrl() {
+  var u = location.origin + location.pathname;
+  if (/^https?:/.test(location.protocol)) {
+    if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
+      return u.replace(/index\.html$/, '');
+    }
+    return u.replace(/index\.html$/, '');
+  }
+  return DEFAULT_URL;
+}
+function renderPcCard() {
+  var url = appUrl();
+  $('appUrl').textContent = url;
+  var mob = isMobile();
+  if (mob) {
+    $('pcTitle').textContent = 'PC에서 받기';
+    $('pcLead').innerHTML = 'PC 브라우저에서 아래 주소를 열고, <b>같은 구글 계정</b>으로 연결하면 방금 보낸 사진·영상을 바로 내려받을 수 있습니다.';
+    $('qrTitle').textContent = 'PC에서 이 주소를 열어 주세요';
+    $('qrSub').textContent = '주소 복사로 PC에 보내거나, 다른 기기 카메라로 이 QR을 찍어도 됩니다.';
+    $('pcSteps').innerHTML =
+      '<li><span class="n">1</span><span>PC 브라우저 주소창에 위 주소를 붙여넣습니다.</span></li>' +
+      '<li><span class="n">2</span><span>PC에서도 <b>구글 드라이브 연결</b>을 한 번 누릅니다. (같은 구글 계정)</span></li>' +
+      '<li><span class="n">3</span><span>전송함에서 사진·영상을 <b>내려받기</b>하고, 옮긴 파일은 <b>휴지통</b>으로 정리합니다.</span></li>';
+  } else {
+    $('pcTitle').textContent = '휴대폰에서도 보내기';
+    $('pcLead').innerHTML = '휴대폰 카메라로 아래 QR을 찍으면 이 화면이 열립니다. <b>같은 구글 계정</b>으로 연결하면 휴대폰 사진을 바로 보낼 수 있습니다.';
+    $('qrTitle').textContent = '휴대폰 카메라로 QR을 찍어 여세요';
+    $('qrSub').textContent = 'PC와 휴대폰에서 같은 주소를 열면 전송함이 함께 보입니다.';
+    $('pcSteps').innerHTML =
+      '<li><span class="n">1</span><span>휴대폰 카메라나 렌즈로 위 QR을 찍습니다.</span></li>' +
+      '<li><span class="n">2</span><span>열린 화면에서 <b>구글 드라이브 연결</b>을 누릅니다. (PC와 같은 구글 계정)</span></li>' +
+      '<li><span class="n">3</span><span><b>📷 사진·영상 선택해서 보내기</b>로 보내면 이 PC의 전송함에 바로 나타납니다.</span></li>';
+  }
+  drawQr($('qrCanvas'), url);
+}
+
+function copyText(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    return navigator.clipboard.writeText(text);
+  }
+  return new Promise(function (resolve, reject) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      resolve();
+    } catch (e) { reject(e); }
+  });
+}
+
+/* ══════════════════════════════════════════════════════════════
+   QR 코드 (버전 4 · 오류정정 L · 바이트 모드 · 마스크 0)
+   주소처럼 짧은 글자를 인터넷 없이 그립니다.
+   ══════════════════════════════════════════════════════════════ */
+function qrGfMul(x, y) {
+  var z = 0;
+  for (var i = 7; i >= 0; i--) {
+    z = (z << 1) ^ ((z >>> 7) * 0x11D);
+    z ^= ((y >>> i) & 1) * x;
+  }
+  return z & 0xFF;
+}
+function qrGfExp(e) {
+  var x = 1;
+  for (var i = 0; i < e; i++) x = qrGfMul(x, 2);
+  return x;
+}
+function qrGenPoly(degree) {
+  var poly = [1];
+  for (var i = 0; i < degree; i++) {
+    var next = [];
+    for (var j = 0; j <= poly.length; j++) next.push(0);
+    var a = qrGfExp(i);
+    for (var k = 0; k < poly.length; k++) {
+      next[k] ^= poly[k];
+      next[k + 1] ^= qrGfMul(poly[k], a);
+    }
+    poly = next;
+  }
+  return poly.slice(1);
+}
+function qrEcc(data, degree) {
+  var gen = qrGenPoly(degree);
+  var rem = [];
+  for (var i = 0; i < degree; i++) rem.push(0);
+  for (var n = 0; n < data.length; n++) {
+    var factor = data[n] ^ rem[0];
+    rem.shift();
+    rem.push(0);
+    for (var j = 0; j < degree; j++) rem[j] ^= qrGfMul(gen[j], factor);
+  }
+  return rem;
+}
+function qrMatrix(text) {
+  var SIZE = 33, ECC = 20, DATA_CW = 80;
+  var bytes = new TextEncoder().encode(text);
+  if (bytes.length > 76) return null; /* 버전 4-L 용량(78바이트) 안쪽만 */
+  var bits = [];
+  function push(val, len) { for (var i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1); }
+  push(4, 4);
+  push(bytes.length, 8);
+  for (var i = 0; i < bytes.length; i++) push(bytes[i], 8);
+  var cap = DATA_CW * 8;
+  for (var t = 0; t < 4 && bits.length < cap; t++) bits.push(0);
+  while (bits.length % 8 !== 0) bits.push(0);
+  var data = [];
+  for (var b = 0; b < bits.length; b += 8) {
+    var v = 0;
+    for (var k = 0; k < 8; k++) v = (v << 1) | bits[b + k];
+    data.push(v);
+  }
+  var pads = [0xEC, 0x11], pi = 0;
+  while (data.length < DATA_CW) { data.push(pads[pi]); pi = 1 - pi; }
+  var cw = data.concat(qrEcc(data, ECC));
+
+  var mod = [], fn = [];
+  for (var y = 0; y < SIZE; y++) {
+    mod.push([]); fn.push([]);
+    for (var x = 0; x < SIZE; x++) { mod[y].push(0); fn[y].push(false); }
+  }
+  function set(x, y, dark) {
+    if (x < 0 || y < 0 || x >= SIZE || y >= SIZE) return;
+    mod[y][x] = dark ? 1 : 0;
+    fn[y][x] = true;
+  }
+  /* 타이밍 */
+  for (var ti = 0; ti < SIZE; ti++) {
+    set(6, ti, ti % 2 === 0);
+    set(ti, 6, ti % 2 === 0);
+  }
+  /* 파인더 + 구분자 */
+  [[3, 3], [SIZE - 4, 3], [3, SIZE - 4]].forEach(function (c) {
+    for (var dy = -4; dy <= 4; dy++) {
+      for (var dx = -4; dx <= 4; dx++) {
+        var d = Math.max(Math.abs(dx), Math.abs(dy));
+        set(c[0] + dx, c[1] + dy, d !== 2 && d !== 4);
+      }
+    }
+  });
+  /* 정렬 패턴 (버전 4: 한 곳) */
+  [[26, 26]].forEach(function (c) {
+    for (var dy = -2; dy <= 2; dy++) {
+      for (var dx = -2; dx <= 2; dx++) {
+        if (fn[c[1] + dy] && fn[c[1] + dy][c[0] + dx]) continue;
+        var d = Math.max(Math.abs(dx), Math.abs(dy));
+        set(c[0] + dx, c[1] + dy, d !== 1);
+      }
+    }
+  });
+  /* 형식 정보 (L, 마스크 0) */
+  var fdata = (1 << 3) | 0;
+  var rem = fdata;
+  for (var r = 0; r < 10; r++) rem = ((rem << 1) ^ ((rem >>> 9) * 0x537)) & 0x7FFF;
+  var fbits = (((fdata << 10) | rem) ^ 0x5412) & 0x7FFF;
+  function bit(v, i) { return (v >>> i) & 1; }
+  for (var f = 0; f <= 5; f++) set(8, f, bit(fbits, f));
+  set(8, 7, bit(fbits, 6));
+  set(8, 8, bit(fbits, 7));
+  set(7, 8, bit(fbits, 8));
+  for (var g = 9; g < 15; g++) set(14 - g, 8, bit(fbits, g));
+  for (var h = 0; h < 8; h++) set(SIZE - 1 - h, 8, bit(fbits, h));
+  for (var m = 8; m < 15; m++) set(8, SIZE - 15 + m, bit(fbits, m));
+  set(8, SIZE - 8, 1);
+
+  /* 데이터 배치 */
+  var idx = 0, totalBits = cw.length * 8;
+  for (var right = SIZE - 1; right >= 1; right -= 2) {
+    if (right === 6) right = 5;
+    for (var vert = 0; vert < SIZE; vert++) {
+      for (var j = 0; j < 2; j++) {
+        var xx = right - j;
+        var upward = ((right + 1) & 2) === 0;
+        var yy = upward ? SIZE - 1 - vert : vert;
+        if (!fn[yy][xx] && idx < totalBits) {
+          mod[yy][xx] = bit(cw[idx >>> 3], 7 - (idx & 7));
+          idx++;
+        }
+      }
+    }
+  }
+  /* 마스크 0 */
+  for (var my = 0; my < SIZE; my++) {
+    for (var mx = 0; mx < SIZE; mx++) {
+      if (!fn[my][mx] && (mx + my) % 2 === 0) mod[my][mx] ^= 1;
+    }
+  }
+  return mod;
+}
+function drawQr(canvas, text) {
+  if (!canvas) return;
+  var mod = qrMatrix(text);
+  if (!mod) return;
+  var quiet = 4, size = mod.length, total = size + quiet * 2;
+  var scale = Math.max(2, Math.floor(344 / total));
+  var px = total * scale;
+  canvas.width = px;
+  canvas.height = px;
+  canvas.style.width = '172px';
+  canvas.style.height = '172px';
+  var ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, px, px);
+  ctx.fillStyle = '#101828';
+  for (var y = 0; y < size; y++) {
+    for (var x = 0; x < size; x++) {
+      if (mod[y][x]) ctx.fillRect((x + quiet) * scale, (y + quiet) * scale, scale, scale);
+    }
+  }
+  canvas.setAttribute('aria-label', '앱 주소 QR 코드: ' + text);
+}
+
+/* ══════════════════════════════════════════════════════════════
+   설정 · 이벤트
+   ══════════════════════════════════════════════════════════════ */
+function openSettings() {
+  var body = document.createElement('div');
+  var row1 = document.createElement('div');
+  row1.className = 'set-row';
+  row1.innerHTML = '<div><div>구글 드라이브 연결</div><span class="sr-sub">' +
+    (S.on ? esc(FOLDER_NAME) + ' 폴더에 저장합니다' : '사진을 보내려면 먼저 연결해 주세요') + '</span></div>';
+  var b1 = document.createElement('button');
+  b1.type = 'button';
+  b1.textContent = S.on ? '연결 해제' : '연결하기';
+  if (S.on) { b1.className = 'dangerline'; b1.addEventListener('click', function () { closeModal(false); disconnect(); }); }
+  else { b1.addEventListener('click', function () { closeModal(false); connect(true); }); }
+  row1.appendChild(b1);
+
+  var row2 = document.createElement('div');
+  row2.className = 'set-row';
+  row2.innerHTML = '<div><div>압축 기본값</div><span class="sr-sub">사진만 1600px로 줄여 보냅니다</span></div>';
+  var b2 = document.createElement('button');
+  b2.type = 'button';
+  b2.textContent = S.compress ? '켜짐' : '꺼짐';
+  b2.addEventListener('click', function () {
+    S.compress = !S.compress;
+    $('optCompress').checked = S.compress;
+    saveSettings();
+    b2.textContent = S.compress ? '켜짐' : '꺼짐';
+  });
+  row2.appendChild(b2);
+
+  var row3 = document.createElement('div');
+  row3.className = 'set-row';
+  row3.innerHTML = '<div><div>버전</div><span class="sr-sub">용우 전송함 v' + APP_VERSION + ' · 사진·영상은 내 드라이브에만 저장</span></div>';
+  body.appendChild(row1);
+  body.appendChild(row2);
+  body.appendChild(row3);
+
+  var adv = document.createElement('div');
+  adv.className = 'field';
+  adv.innerHTML = '<label for="setClient">고급 · 구글 OAuth 클라이언트 ID (바꿀 때만)</label>';
+  var inp = document.createElement('input');
+  inp.id = 'setClient';
+  inp.type = 'text';
+  inp.inputMode = 'url';
+  inp.autocomplete = 'off';
+  inp.spellcheck = false;
+  inp.placeholder = DEFAULT_CLIENT_ID;
+  inp.value = S.clientId || '';
+  adv.appendChild(inp);
+  var hint = document.createElement('div');
+  hint.className = 'fine';
+  hint.textContent = '비워 두면 용우 앱들이 쓰는 기본 클라이언트를 씁니다.';
+  adv.appendChild(hint);
+  body.appendChild(adv);
+
+  showModal({
+    title: '설정',
+    body: body,
+    actions: [
+      { label: '닫기', value: false, kind: 'ghostline' },
+      {
+        label: '저장', value: true, kind: 'primary'
+      }
+    ]
+  }).then(function (ok) {
+    if (!ok) return;
+    var v = (inp.value || '').trim();
+    if (v !== (S.clientId || '')) {
+      S.clientId = v;
+      S.token = '';
+      S.tokenExp = 0;
+      saveSettings();
+      toast('클라이언트 ID를 저장했습니다. 연결을 다시 눌러 주세요.');
+      S.needAuth = true;
+      renderConn();
+    } else {
+      toast('저장했습니다.');
+    }
+  });
+}
+
+function askConnectFirst() {
+  return showModal({
+    title: '먼저 구글 드라이브에 연결해 주세요',
+    body: '사진·영상은 내 구글 드라이브의 ‘' + FOLDER_NAME + '’ 폴더로만 보내집니다.\n한 번만 연결하면 다음부터는 바로 보낼 수 있습니다.',
+    actions: [
+      { label: '닫기', value: false, kind: 'ghostline' },
+      { label: '연결하기', value: true, kind: 'primary' }
+    ]
+  }).then(function (yes) {
+    if (yes) return connect(true);
+    return false;
+  });
+}
+
+function pickFiles() {
+  if (!S.on) { askConnectFirst(); return; }
+  $('fileInput').value = '';
+  $('fileInput').click();
+}
+function takePhoto() {
+  if (!S.on) { askConnectFirst(); return; }
+  $('cameraInput').value = '';
+  $('cameraInput').click();
+}
+
+/* ── 화면 준비 ─────────────────────────────────────────────── */
+function init() {
+  loadSettings();
+  $('optCompress').checked = S.compress;
+  renderConn();
+  renderList(false);
+  renderPcCard();
+  renderFolderLinks();
+
+  $('btnConn').addEventListener('click', function () {
+    if (S.on && !S.needAuth) openSettings();
+    else connect(true);
+  });
+  $('btnSettings').addEventListener('click', openSettings);
+  $('btnPick').addEventListener('click', pickFiles);
+  $('btnCamera').addEventListener('click', takePhoto);
+  $('optCompress').addEventListener('change', function () {
+    S.compress = $('optCompress').checked;
+    saveSettings();
+  });
+  $('fileInput').addEventListener('change', function (e) {
+    if (e.target.files && e.target.files.length) enqueueFiles(e.target.files);
+    e.target.value = '';
+  });
+  $('cameraInput').addEventListener('change', function (e) {
+    if (e.target.files && e.target.files.length) enqueueFiles(e.target.files);
+    e.target.value = '';
+  });
+  $('btnRefresh').addEventListener('click', function () {
+    if (!S.on) { askConnectFirst(); return; }
+    loadFiles(true).then(function () { toast('전송함을 새로 불러왔습니다.'); }).catch(function () {});
+  });
+  $('btnMore').addEventListener('click', loadMore);
+  $('btnCopy').addEventListener('click', function () {
+    copyText(appUrl()).then(function () { toast('주소를 복사했습니다. PC 브라우저 주소창에 붙여넣으세요.'); })
+      .catch(function () { toast('복사하지 못했습니다. 주소를 길게 눌러 직접 복사해 주세요.'); });
+  });
+
+  /* 드래그 앤 드롭 (PC) */
+  var dz = $('dropZone');
+  ['dragenter', 'dragover'].forEach(function (ev) {
+    document.addEventListener(ev, function (e) {
+      if (!e.dataTransfer || Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') < 0) return;
+      e.preventDefault();
+      dz.classList.add('over');
+    });
+  });
+  ['dragleave', 'drop'].forEach(function (ev) {
+    document.addEventListener(ev, function (e) {
+      if (ev === 'drop' && e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+        e.preventDefault();
+        if (!S.on) { askConnectFirst(); return; }
+        enqueueFiles(e.dataTransfer.files);
+      }
+      if (ev === 'dragleave' && e.target !== document.documentElement && e.target !== document.body) return;
+      dz.classList.remove('over');
+    });
+  });
+  dz.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickFiles(); }
+  });
+  dz.addEventListener('click', pickFiles);
+
+  /* 모달 배경·ESC 닫기 */
+  $('modal').addEventListener('click', function (e) { if (e.target === $('modal')) closeModal(false); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      if (!$('modal').hidden) closeModal(false);
+      else if (!$('lightbox').hidden) closePreview();
+    }
+  });
+
+  /* 사진 보기 버튼 */
+  $('lbClose').addEventListener('click', closePreview);
+  $('lbDownload').addEventListener('click', function () {
+    if (lbCurrent) { downloadItem(lbCurrent, document.createElement('button'), null); closePreview(); }
+  });
+  $('lbTrash').addEventListener('click', function () {
+    var f = lbCurrent;
+    closePreview();
+    if (f) trashItem(f);
+  });
+
+  window.addEventListener('resize', function () {
+    clearTimeout(window.__qrT);
+    window.__qrT = setTimeout(function () { renderPcCard(); }, 250);
+  });
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && S.on && S.token) loadFiles(false).catch(function () {});
+  });
+  setInterval(function () {
+    if (!document.hidden && S.on && S.token && !S.loadingList) loadFiles(false).catch(function () {});
+  }, 60000);
+
+  /* 저장된 연결이 있으면 조용히 다시 연결 */
+  if (S.on) {
+    ensureToken(false).then(function () {
+      return ensureFolder();
+    }).then(function () {
+      return loadFiles(true);
+    }).catch(function () {
+      S.needAuth = true;
+      renderConn();
+    });
+  }
+
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    navigator.serviceWorker.register('./sw.js').catch(function () {});
+  }
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+else init();
+</script>
+</body>
+</html>
