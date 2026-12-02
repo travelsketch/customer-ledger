@@ -132,6 +132,8 @@ def main():
         page.click("[data-m='folders']")
         page.wait_for_timeout(450)
         check("폴더 관리 시트", page.locator("#sheetTitle").inner_text() == "폴더 관리")
+        check("새 폴더 이름 입력칸이 넓게 보임", page.evaluate("document.getElementById('newFolderName').getBoundingClientRect().width") > 120,
+              str(page.evaluate("document.getElementById('newFolderName').getBoundingClientRect().width")))
         rows = page.locator("#sheetBody .sheet-row[data-frow]")
         check("모든 폴더 4개 표시", rows.count() == 4, str(rows.count()))
         txt = page.locator("#sheetBody").inner_text()
