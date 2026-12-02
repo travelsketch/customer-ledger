@@ -23,6 +23,7 @@
 | 검색 | 제목·메모·날짜·음력·공휴일·첨부 파일명으로 찾습니다. |
 | PC·폰 동기화 | `☁️ 구글 연동`을 기기마다 한 번 누르면 이후 저장·수정·삭제가 자동으로 오갑니다(앱 전용 공간, 내 드라이브 목록에는 보이지 않음). |
 | 구글 캘린더 | 같은 연결로 **내 캘린더(primary)와 양방향 동기화**. 구글에서 만든 일정을 받아 오고, 이 앱에서 추가·수정·삭제한 일정을 구글 캘린더에도 그대로 반영합니다. `⋮ → 🔄 지금 동기화`로 언제든 바로 맞출 수 있습니다. |
+| 중복 일정 통합 | 같은 날 같은 일정이 두 줄로 보이면 **자동으로 하나로** 합칩니다. 제목의 공백·괄호·쉼표 뒤 시각/장소(`, 17:30, ○○호텔`)·지역 접두사(`재부`)만 다르거나 같은 `gcalId`인 일정이 대상입니다. 사람 이름·진료과·차수·시각이 다르면 다른 일정으로 보고 합치지 않습니다. 구글 캘린더에 이어진 쪽(최신 제목·시각)을 남기고, 남지 않는 쪽의 메모·사진·파일은 남는 쪽으로 옮깁니다. 앱을 열 때·백업 복원 직후·구글 동기화 직후에 자동으로 돌고, `☁️ 구글 연동` 시트의 `🔄 중복 일정 통합` 버튼으로 언제든 다시 정리할 수 있습니다(몇 건을 합쳤는지 표시). 구글 캘린더의 일정 자체는 지우지 않고 앱 표기만 하나로 합니다. |
 
 ## 구글 캘린더 연동
 
@@ -65,6 +66,8 @@
   최신 것으로 맞춰집니다.
 - 구글 캘린더와 이어진 일정에는 `gcalId`·`gcalUpdated`·`gcalDirty`가 함께 저장되어 드라이브 동기화로
   PC·폰에 그대로 옮겨집니다. 그래서 기기가 달라도 같은 일정을 두 번 만들지 않습니다.
+- 구글에 같은 일정이 두 건 있으면 앱에는 한 건만 보이고, 나머지 일정 id는 `gcalAliasIds`로 기억해
+  다음 동기화 때 새 줄을 만들지 않습니다.
 
 ## 파일
 
@@ -75,7 +78,7 @@ sw.js                   서비스 워커(오프라인 열기)
 icon.svg / icon-192.png / icon-512.png / icon-512-maskable.png
 build.py                index.html 조립 스크립트
 lunar-table.txt         음력 표(KASI, 1900~2050)
-src/                    화면·코드 원본(app.css, app.html, core/google/store/gcal/render/editor/ui.js)
+src/                    화면·코드 원본(app.css, app.html, core/google/store/dedup/gcal/render/editor/ui.js)
 test/                   검증 스크립트와 음력 정답 자료
 preview-mobile.png      휴대폰(412x915) 월간 화면
 preview-yearly.png      PC(1280) 연간 화면 — 12개월 한눈에
@@ -92,6 +95,8 @@ LD_LIBRARY_PATH=/workspace/scratch/chromedeps/root/usr/lib/x86_64-linux-gnu \
   python3 apps/yongwoo-schedule/test/ui-test.py   # 화면·동작 자동 검증
 LD_LIBRARY_PATH=/workspace/scratch/chromedeps/root/usr/lib/x86_64-linux-gnu \
   python3 apps/yongwoo-schedule/test/calendar-test.py  # 구글 캘린더 양방향(모의 서버)
+LD_LIBRARY_PATH=/workspace/scratch/chromedeps/root/usr/lib/x86_64-linux-gnu \
+  python3 apps/yongwoo-schedule/test/dedup-test.py     # 중복 일정 통합
 python3 apps/yongwoo-schedule/test/check-lunar.py # 음력·공휴일 대조
 bash deploy/yongwoo-schedule-deploy.sh            # main·gh-pages 두 브랜치에 배포
 ```
@@ -103,3 +108,8 @@ bash deploy/yongwoo-schedule-deploy.sh            # main·gh-pages 두 브랜치
 `test/calendar-test.py` 는 모의 구글 API로 두 권한 동시 승인, 종일·시간 일정 가져오기(한국 시각 변환),
 같은 날짜·제목 병합, 추가(POST)·수정(PATCH)·삭제(DELETE), 오프라인 변경 반영, 구글 쪽 수정·삭제 반영,
 권한 부족(403) 재동의, 기존 일정 올리기, 드라이브 동기화와의 호환을 확인합니다.
+
+`test/dedup-test.py` 는 중복 판별(공백·괄호·쉼표 뒤 시각/장소·지역 접두사는 같은 일정, 사람 이름·진료과·
+차수·시각이 다르면 다른 일정), 같은 `gcalId`·같은 날 유사 제목 통합과 메모·사진·파일 보존, 첫 로드·백업
+복원 직후의 자동 통합, 구글에 같은 일정이 두 건일 때 한 줄 표시, `🔄 중복 일정 통합` 버튼을 확인합니다.
+모두 가상의 일정만 씁니다.
