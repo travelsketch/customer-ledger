@@ -31,6 +31,10 @@ with sync_playwright() as p:
     check("manifest name", man["name"] == "용우노트" and man["short_name"] == "용우노트")
     check("start_url 상대경로", man["start_url"] == "./index.html", man["start_url"])
     check("scope 상대경로", man["scope"] == "./", man["scope"])
+    check("배포 버전 v1.1.0", page.evaluate("APP_VERSION") == "1.1.0", page.evaluate("APP_VERSION"))
+    check("서비스 워커 캐시 v1.1.0-r1", page.evaluate("fetch('./sw.js').then(r=>r.text()).then(t=>t.indexOf('yongwoo-note-v1.1.0-r1')>=0)"))
+    check("폴더 추가 버튼", page.locator("#folderBar [data-folder='__add']").count() == 1)
+    check("선택 막대 이동 버튼", page.locator("#selMove").count() == 1)
 
     for f in ["index.html", "manifest.webmanifest", "sw.js", "icon.svg", "icon-192.png", "icon-512.png", "icon-512-maskable.png"]:
         r = page.evaluate(f"fetch('./{f}').then(r=>r.status)")
@@ -89,7 +93,9 @@ with sync_playwright() as p:
 
     print("\n[다른 앱이 그대로인지]")
     for url, name in [("https://travelsketch.github.io/customer-ledger/", "용우고객관리대장"),
-                      ("https://travelsketch.github.io/customer-ledger/yongwoo-cashbook/", "용우입출금관리대장")]:
+                      ("https://travelsketch.github.io/customer-ledger/yongwoo-cashbook/", "용우입출금관리대장"),
+                      ("https://travelsketch.github.io/customer-ledger/yongwoo-schedule/", "용우일정표"),
+                      ("https://travelsketch.github.io/customer-ledger/yongwoo-disease/", "예외질환 검색기")]:
         p2 = ctx.new_page()
         p2.goto(url, wait_until="domcontentloaded")
         p2.wait_for_timeout(800)
