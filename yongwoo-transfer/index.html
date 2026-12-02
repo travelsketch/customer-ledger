@@ -1125,6 +1125,8 @@ function rangeEnd(range) {
 function sendChunks(item, session) {
   var total = item.size;
   var chunk = Math.max(256 * 1024, Number(window.__YW_CHUNK_SIZE__) || CHUNK_DEFAULT);
+  /* 구글 드라이브는 마지막 조각을 빼고 256KB 배수로 나누라고 요구합니다. */
+  chunk = Math.floor(chunk / (256 * 1024)) * (256 * 1024);
   var offset = 0;
   var retries = 0;
   var restarts = 0;
