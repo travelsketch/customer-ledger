@@ -512,9 +512,12 @@ function askToken(interactive) {
   return loadGis().then(function () {
     return new Promise(function (resolve, reject) {
       var settled = false;
+      /* 사용자가 구글 로그인 창을 그냥 닫아도 버튼이 '연결하는 중'에 머물지 않도록 3분 뒤 풀어 줍니다. */
+      var watchdog = setTimeout(function () { finish(new Error('timeout')); }, 180000);
       function finish(err, tk) {
         if (settled) return;
         settled = true;
+        clearTimeout(watchdog);
         if (tk) resolve(tk); else reject(err || new Error('no-token'));
       }
       try {
@@ -633,7 +636,7 @@ function renderFolderLinks() {
 function listFields() {
   return 'nextPageToken,files(id,name,mimeType,size,createdTime,modifiedTime,thumbnailLink,imageMediaMetadata(width,height),videoMediaMetadata(durationMillis))';
 }
-function loadFiles(showSpinner) {
+function loadFiles(showSpinner, retried) {
   if (!S.on) return Promise.resolve();
   if (S.loadingList) return Promise.resolve();
   return ensureFolder().then(function () {
@@ -646,9 +649,19 @@ function loadFiles(showSpinner) {
       S.files = (j.files || []).slice();
       S.nextPage = j.nextPageToken || null;
       S.loadingList = false;
+      var sig = S.files.map(function (f) { return f.id; }).join('|') + '#' + (S.nextPage || '');
+      if (!showSpinner && sig === S.lastSig) return; /* 바뀐 것이 없으면 다시 그리지 않습니다(썸네일·메모리 절약) */
       renderList(false);
     }).catch(function (e) {
       S.loadingList = false;
+      /* 폴더를 지웠거나 다른 구글 계정으로 연결한 경우: 폴더를 다시 찾습니다. */
+      if (String(e.message) === 'http-404' && !retried) {
+        S.folderId = '';
+        S.folderLink = '';
+        saveSettings();
+        renderFolderLinks();
+        return loadFiles(showSpinner, true);
+      }
       renderList(false);
       if (String(e.message).indexOf('http-401') < 0) {
         console.warn('목록을 불러오지 못했습니다', e);
@@ -680,6 +693,11 @@ function loadMore() {
 }
 
 var thumbObserver = null;
+var thumbUrls = [];
+function revokeThumbUrls() {
+  thumbUrls.forEach(function (u) { try { URL.revokeObjectURL(u); } catch (e) {} });
+  thumbUrls = [];
+}
 function setupThumbObserver() {
   if (thumbObserver || !('IntersectionObserver' in window)) return;
   thumbObserver = new IntersectionObserver(function (entries) {
@@ -696,7 +714,9 @@ function loadThumb(img) {
     if (!r.ok) throw new Error('thumb-' + r.status);
     return r.blob();
   }).then(function (b) {
-    img.src = URL.createObjectURL(b);
+    var u = URL.createObjectURL(b);
+    thumbUrls.push(u);
+    img.src = u;
     img.classList.add('on');
     var holder = img.parentNode;
     if (holder) {
@@ -722,10 +742,12 @@ function renderList(spinner) {
     empty.querySelector('small').textContent = S.on ? '위의 📷 버튼으로 첫 사진을 보내 보세요.' : '위의 연결 버튼을 한 번 눌러 주세요.';
   }
   while (list.firstChild) list.removeChild(list.firstChild);
-  if (!n) { $('btnMore').hidden = true; return; }
+  revokeThumbUrls();
+  if (!n) { $('btnMore').hidden = true; S.lastSig = ''; return; }
 
   setupThumbObserver();
   S.files.forEach(function (f) { list.appendChild(fileRow(f)); });
+  S.lastSig = S.files.map(function (f) { return f.id; }).join('|') + '#' + (S.nextPage || '');
   $('btnMore').hidden = !S.nextPage;
   $('btnMore').disabled = false;
   $('btnMore').textContent = '예전 파일 더 보기';
@@ -1411,6 +1433,7 @@ function renderConn() {
 
 function connect(interactive) {
   if (S.connecting) return Promise.resolve(false);
+  var hadConnection = S.on && !!S.folderId;
   S.connecting = true;
   S.needAuth = false;
   renderConn();
@@ -1431,11 +1454,13 @@ function connect(interactive) {
     });
   }).catch(function (e) {
     S.connecting = false;
-    S.on = false;
-    S.needAuth = true;
+    S.needAuth = hadConnection;
+    if (!hadConnection) S.on = false;
     renderConn();
     var msg = String((e && (e.message || e.type)) || e);
-    if (msg === 'popup' || msg === 'popup_blocked' || msg === 'popup_closed') {
+    if (msg === 'timeout') {
+      toast('구글 로그인 창이 닫혔거나 응답이 없습니다. 연결 버튼을 다시 눌러 주세요.');
+    } else if (msg === 'popup' || msg === 'popup_blocked' || msg === 'popup_closed') {
       toast('로그인 창이 닫혔습니다. 연결 버튼을 다시 눌러 주세요.');
     } else if (msg === 'offline' || msg === 'gsi-failed') {
       toast('인터넷 연결을 확인한 뒤 다시 눌러 주세요.');
