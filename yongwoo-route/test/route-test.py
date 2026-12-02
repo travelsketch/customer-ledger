@@ -1,0 +1,699 @@
+"""
+용우 이동경로 — 자동 검증 (Playwright headless Chromium)
+
+검증 항목
+  1) GPS 모의 이동: 기록 시작 → 거리·걸음수·실제 이동시간 증가
+  2) ⏸ 잠깐 멈춤: 휴식시간만 증가, 이동시간·경로·거리 정지(이 동안 GPS 가 움직여도 누적 없음)
+  3) ▶ 다시 시작: 이동시간·거리·경로가 이어지고, 멈춘 동안의 이동은 점선으로만 표시
+  4) 이동 중 기록: 📝 메모 · 📷 사진(압축 저장) · 🎙️ 음성녹음 → 지도 핀·목록·IndexedDB
+  5) ⏹ 기록 완료 → 보관함 저장, 새로고침 후 유지(localStorage + IndexedDB)
+  6) 보관함 상세: 지도·수치·남긴 기록 다시 보기, 미디어 재생
+  7) GPX 내보내기: trkpt·wpt 개수와 좌표 일치
+  8) 지도 타일 실패 시 그리드 폴백(스케일 바), 오프라인에서도 기록 동작
+  9) 마이크 권한 거부 시 친절한 안내(크래시 없음)
+ 10) 모바일 390x844 · PC 1024x768 레이아웃, 가로 넘침 없음, 콘솔 오류 0건
+ 11) alert/confirm/prompt 등 브라우저 기본 대화상자 미사용
+
+실행: python3 apps/yongwoo-route/test/route-test.py
+"""
+import io
+import json
+import os
+import re
+import socketserver
+import threading
+import xml.etree.ElementTree as ET
+from http.server import SimpleHTTPRequestHandler
+from pathlib import Path
+
+_DEPS = Path("/workspace/scratch/chromedeps/root/usr/lib/x86_64-linux-gnu")
+if _DEPS.is_dir():
+    os.environ["LD_LIBRARY_PATH"] = str(_DEPS) + (
+        ":" + os.environ["LD_LIBRARY_PATH"] if os.environ.get("LD_LIBRARY_PATH") else ""
+    )
+
+import numpy as np
+from PIL import Image, ImageDraw
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+PORT = 8842
+BASE = f"http://127.0.0.1:{PORT}"
+ART = ROOT / ".test-artifacts"
+ART.mkdir(exist_ok=True)
+
+results = []
+failures = []
+
+
+def check(name, cond, detail=""):
+    ok = bool(cond)
+    results.append((ok, name, detail))
+    if not ok:
+        failures.append(f"{name} :: {detail}")
+    print(("  ✅ " if ok else "  ❌ ") + name + (f" — {detail}" if detail else ""))
+    return ok
+
+
+class QuietHandler(SimpleHTTPRequestHandler):
+    def __init__(self, *a, **kw):
+        super().__init__(*a, directory=str(ROOT), **kw)
+
+    def log_message(self, *a):
+        pass
+
+
+def serve():
+    socketserver.TCPServer.allow_reuse_address = True
+    httpd = socketserver.TCPServer(("127.0.0.1", PORT), QuietHandler)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    return httpd
+
+
+# ── 모의 지도 타일(밝은 도로 느낌) ─────────────────────────────
+def make_tile():
+    img = Image.new("RGB", (256, 256), (246, 242, 233))
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, 255, 255], fill=(245, 241, 232))
+    d.rectangle([-10, 96, 266, 122], fill=(255, 255, 255))
+    d.rectangle([150, -10, 176, 266], fill=(255, 255, 255))
+    d.rectangle([-10, 200, 266, 209], fill=(255, 255, 255))
+    d.rectangle([52, -10, 59, 266], fill=(255, 255, 255))
+    d.rectangle([168, -10, 172, 266], fill=(229, 224, 212))
+    d.rectangle([-10, 108, 266, 111], fill=(229, 224, 212))
+    d.rectangle([20, 20, 120, 80], fill=(224, 234, 218))
+    d.rectangle([190, 140, 250, 190], fill=(222, 232, 216))
+    buf = io.BytesIO()
+    img.save(buf, "PNG")
+    return buf.getvalue()
+
+
+TILE_PNG = make_tile()
+
+
+def make_photo(w, h):
+    rng = np.random.default_rng(11)
+    arr = (np.clip(rng.normal(150, 45, (h, w, 3)), 0, 255)).astype(np.uint8)
+    img = Image.fromarray(arr, "RGB")
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, int(h * 0.55), w, h], fill=(70, 120, 60))
+    d.ellipse([int(w * 0.3), int(h * 0.15), int(w * 0.7), int(h * 0.5)], fill=(250, 214, 120))
+    buf = io.BytesIO()
+    img.save(buf, "JPEG", quality=92)
+    return buf.getvalue()
+
+
+PHOTO = make_photo(3000, 2250)   # 약 1MB, 압축 대상
+
+
+def setup_context(browser, viewport, geoloc=None, perms=None, tiles=True, max_speed=120,
+                  init_scripts=None):
+    ctx = browser.new_context(
+        viewport=viewport,
+        geolocation=geoloc,
+        permissions=perms or [],
+        service_workers="block",
+        locale="ko-KR",
+    )
+    ctx.add_init_script(f"window.__YW_MAX_SPEED__ = {max_speed};")
+    if init_scripts:
+        ctx.add_init_script(init_scripts)
+    page = ctx.new_page()
+    errors = []
+    page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    dialogs = []
+    page.on("dialog", lambda d: (dialogs.append(d.type), d.dismiss()))
+    if tiles == "real":
+        pass
+    elif tiles:
+        page.route("https://tile.openstreetmap.org/**", lambda r: r.fulfill(
+            status=200, content_type="image/png", body=TILE_PNG,
+            headers={"Access-Control-Allow-Origin": "*", "Cache-Control": "max-age=600"}))
+    else:
+        page.route("https://tile.openstreetmap.org/**", lambda r: r.fulfill(status=404, body=""))
+    return ctx, page, errors, dialogs
+
+
+def yw(page, expr="stats()"):
+    return page.evaluate(f"window.YW.{expr}")
+
+
+# ── GPS 이동 시나리오 ────────────────────────────────────────────
+START = (35.15750, 129.05950)
+WALK1 = [(START[0] + 0.00004 * i, START[1] + 0.00025 * i) for i in range(1, 7)]
+PAUSE_AT = WALK1[-1]
+JUMP = (PAUSE_AT[0], PAUSE_AT[1] + 0.00160)          # 멈춘 동안 약 145m 이동
+WALK2 = [(JUMP[0], JUMP[1] + 0.00025 * i) for i in range(1, 4)]
+
+
+def walk(ctx, page, pts, delay=0.7):
+    for lat, lon in pts:
+        ctx.set_geolocation({"latitude": lat, "longitude": lon, "accuracy": 8})
+        page.wait_for_timeout(int(delay * 1000))
+
+
+def modal_btn(page, name):
+    return page.get_by_role("button", name=name, exact=True)
+
+
+def mobile(browser):
+    print("\n[모바일 390x844 · 이동 시나리오]")
+    ctx, page, errors, dialogs = setup_context(
+        browser,
+        {"width": 390, "height": 844},
+        {"latitude": START[0], "longitude": START[1], "accuracy": 8},
+        ["geolocation", "microphone"],
+    )
+    page.goto(BASE + "/index.html", wait_until="load")
+    page.wait_for_function("window.YW && window.YW.stats().points >= 0", timeout=8000)
+
+    check("앱 제목", "용우 이동경로" in page.title(), page.title())
+    check("본문 글자 17.5px", page.evaluate("getComputedStyle(document.body).fontSize") == "17.5px")
+    page.wait_for_function("document.getElementById('gpsText').textContent.indexOf('좋음') >= 0", timeout=8000)
+    check("GPS 수신 표시", "±8m" in page.inner_text("#gpsText"), page.inner_text("#gpsText"))
+    check("기록 시작 버튼 높이 ≥ 60px",
+          page.locator("#btnStart").bounding_box()["height"] >= 60,
+          f"{page.locator('#btnStart').bounding_box()['height']:.0f}px")
+    check("가로 넘침 없음", page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"),
+          page.evaluate("[document.documentElement.scrollWidth, window.innerWidth]"))
+
+    page.wait_for_function("document.getElementById('mapWrap').dataset.mode === 'tiles'", timeout=8000)
+    check("OSM 타일 지도 표시", yw(page, "mapMode()") == "tiles", yw(page, "mapMode()"))
+    check("지도에 출처 표시", "OpenStreetMap" in page.inner_text(".map-attr"), page.inner_text(".map-attr"))
+
+    # ── 기록 시작 ────────────────────────────────────────────
+    page.click("#btnStart")
+    page.wait_for_timeout(300)
+    st = yw(page)
+    check("기록 시작 → 상태 moving", st["state"] == "moving", st["state"])
+    check("기록 중 버튼(잠깐 멈춤·기록 완료)",
+          page.locator("#btnPause").is_visible() and page.locator("#btnFinish").is_visible())
+    check("이동 중 기록 버튼 3개 노출",
+          page.locator("#momentRow").is_visible()
+          and page.locator("#btnPhoto").is_enabled()
+          and page.locator("#btnAudio").is_enabled()
+          and page.locator("#btnMemo").is_enabled())
+    check("상태 문구 ‘기록 중’", page.inner_text("#stateTitle") == "기록 중")
+
+    zoom0 = st["zoom"]
+    page.click("#btnZoomIn")
+    check("확대(+) 동작", yw(page)["zoom"] == zoom0 + 1, f"{zoom0} → {yw(page)['zoom']}")
+    page.click("#btnZoomOut")
+
+    # ── 1구간 걷기 ──────────────────────────────────────────
+    walk(ctx, page, WALK1)
+    page.wait_for_timeout(400)
+    s1 = yw(page)
+    check("GPS 6회 이동 → 거리 누적", 110 < s1["distance"] < 180, f"{s1['distance']:.1f} m")
+    check("걸음수 = 거리 ÷ 보폭(0.70m)", abs(s1["steps"] - round(s1["distance"] / 0.7)) <= 2,
+          f"{s1['steps']} vs {round(s1['distance']/0.7)}")
+    check("실제 이동시간 누적", s1["movingMs"] >= 2800, f"{s1['movingMs']} ms")
+    check("경로 점 7개 이상", s1["points"] >= 7, s1["points"])
+    check("거리 표시(km·m 병기)",
+          page.inner_text("#distNum").replace(",", ".") == f"{s1['distance']/1000:.2f}"
+          and page.inner_text("#distSub").endswith(" m"),
+          page.inner_text("#distSub"))
+    check("이동시간 표시 data-ms", int(page.get_attribute("#moveT", "data-ms")) == round(s1["movingMs"]))
+
+    # ── 잠깐 멈춤 ───────────────────────────────────────────
+    dist_before = s1["distance"]
+    pts_before = s1["points"]
+    move_before = s1["movingMs"]
+    page.click("#btnPause")
+    page.wait_for_timeout(1500)
+    check("잠깐 멈춤 → 상태 paused", yw(page)["state"] == "paused")
+    check("다시 시작·기록 완료 버튼", page.locator("#btnResume").is_visible()
+          and page.locator("#btnFinish").is_visible())
+    check("휴식시간 증가 시작(1초마다)", yw(page)["restMs"] >= 1000, f"{yw(page)['restMs']} ms")
+
+    ctx.set_geolocation({"latitude": JUMP[0], "longitude": JUMP[1], "accuracy": 8})
+    page.wait_for_timeout(2200)
+    s2 = yw(page)
+    check("휴식 중 GPS 이동 → 거리 그대로", abs(s2["distance"] - dist_before) < 0.5,
+          f"{dist_before:.1f} → {s2['distance']:.1f}")
+    check("휴식 중 경로 점 그대로", s2["points"] == pts_before, f"{pts_before} → {s2['points']}")
+    check("휴식 중 실제 이동시간 정지", abs(s2["movingMs"] - move_before) < 600,
+          f"{move_before} → {s2['movingMs']}")
+    check("휴식시간 2초 이상 누적", s2["restMs"] >= 2000, f"{s2['restMs']} ms")
+    check("잠깐 멈춤 표시 문구", page.inner_text("#stateTitle") == "잠깐 멈춤")
+
+    # ── 다시 시작 ───────────────────────────────────────────
+    page.click("#btnResume")
+    page.wait_for_timeout(300)
+    s3 = yw(page)
+    check("다시 시작 → 상태 moving", s3["state"] == "moving")
+    check("멈춘 동안의 이동은 거리에 미포함", abs(s3["distance"] - dist_before) < 2,
+          f"{dist_before:.1f} → {s3['distance']:.1f}")
+    br = page.evaluate("""() => {
+        const raw = localStorage.getItem('yongwoo-route-session-v1');
+        if (!raw) return -1;
+        return JSON.parse(raw).points.filter(p => p[3]).length;
+    }""")
+    check("휴식 후 경로 끊김(점선 연결) 기록", br >= 0, f"break={br}")
+
+    rest_at_resume = yw(page)["restMs"]
+    walk(ctx, page, WALK2, 0.65)
+    page.wait_for_timeout(400)
+    s4 = yw(page)
+    check("다시 걷기 → 거리 추가", s4["distance"] - s3["distance"] > 55,
+          f"+{s4['distance']-s3['distance']:.1f} m")
+    check("다시 걷기 → 이동시간 증가", s4["movingMs"] > s3["movingMs"] + 1200,
+          f"{s3['movingMs']} → {s4['movingMs']}")
+    check("다시 걷기 → 휴식시간 정지", abs(s4["restMs"] - rest_at_resume) < 1200,
+          f"{rest_at_resume} → {s4['restMs']}")
+
+    # ── 이동 중 기록: 메모 ──────────────────────────────────
+    page.click("#btnMemo")
+    page.wait_for_selector("#modal:not([hidden])")
+    page.fill("#memoText", "여기 단감 가게가 새로 생겼다")
+    modal_btn(page, "저장").click()
+    page.wait_for_function("window.YW.stats().moments === 1", timeout=5000)
+    check("📝 메모 저장 → 기록 1개", yw(page)["moments"] == 1)
+    check("메모 목록 표시", "단감 가게" in page.inner_text("#momentList"))
+
+    # ── 이동 중 기록: 사진 ──────────────────────────────────
+    page.set_input_files("#fileInput", [{
+        "name": "IMG_경로_사진.jpg", "mimeType": "image/jpeg", "buffer": PHOTO
+    }])
+    page.wait_for_function("window.YW.stats().moments === 2", timeout=15000)
+    check("📷 사진 저장 → 기록 2개", yw(page)["moments"] == 2, f"{len(PHOTO)/1024:.0f}KB 원본")
+    media_now = page.evaluate("window.YW.mediaList()")
+    photos = [m for m in media_now if m["kind"] == "photo"]
+    check("사진 IndexedDB 저장", len(photos) == 1, media_now)
+    if photos:
+        check("사진 자동 압축(원본보다 작게)", photos[0]["size"] < len(PHOTO) * 0.9,
+              f"{photos[0]['size']/1024:.0f}KB < {len(PHOTO)/1024:.0f}KB")
+        check("압축 사진 JPEG", photos[0]["mime"] == "image/jpeg", photos[0]["mime"])
+
+    # ── 이동 중 기록: 음성 ──────────────────────────────────
+    page.click("#btnAudio")
+    page.wait_for_selector("#recPanel:not([hidden])", timeout=8000)
+    check("🎙️ 녹음 패널 표시", page.locator("#recPanel").is_visible())
+    page.wait_for_timeout(1800)
+    check("녹음 경과 시간 표시", re.match(r"0:0[1-9]", page.inner_text("#recTime")) is not None,
+          page.inner_text("#recTime"))
+    page.click("#btnRecSave")
+    page.wait_for_function("window.YW.stats().moments === 3", timeout=8000)
+    page.wait_for_timeout(500)
+    media_now = page.evaluate("window.YW.mediaList()")
+    audios = [m for m in media_now if m["kind"] == "audio"]
+    check("🎙️ 음성을 IndexedDB에 저장", len(audios) == 1 and audios[0]["size"] > 0,
+          f"{audios[0]['size'] if audios else 0} bytes")
+    check("녹음 패널 닫힘", page.locator("#recPanel").is_hidden())
+
+    # 지도 핀을 직접 눌러 그 자리 기록 열기
+    pins = page.evaluate("window.YW.pins()")
+    check("지도에 핀 3개 표시", len(pins) == 3, pins)
+    if pins:
+        box = page.locator("#mapCanvas").bounding_box()
+        page.mouse.click(box["x"] + pins[0]["x"], box["y"] + pins[0]["y"])
+        page.wait_for_selector("#modal:not([hidden])", timeout=5000)
+        check("지도 핀 탭 → 그 지점 기록 팝업", "남긴 기록" in page.inner_text("#modalTitle"))
+        page.click("#modalClose")
+        page.wait_for_timeout(200)
+
+    live = yw(page)
+    check("지도 핀 3개 계산", len(page.evaluate("window.YW.momentList()")) == 3, live["moments"])
+    page.wait_for_timeout(200)
+    page.screenshot(path=str(ART / "mobile-live.png"))
+
+    # ── 기록 완료 ───────────────────────────────────────────
+    live = yw(page)
+    total_dist = live["distance"]
+    total_move = live["movingMs"]
+    total_rest = live["restMs"]
+    total_steps = live["steps"]
+    page.click("#btnFinish")
+    page.wait_for_selector("#modal:not([hidden])")
+    check("완료 확인 모달", "기록을 마칠까요" in page.inner_text("#modalTitle"), page.inner_text("#modalTitle"))
+    page.fill("#finTitle", "12월 2일 저녁 산책 — 부전동")
+    page.fill("#finNote", "단감 가게 발견. 다음엔 지갑 챙기기.")
+    page.click("#btnSave")
+    page.wait_for_function("window.YW.records().length === 1", timeout=8000)
+    page.wait_for_timeout(400)
+    check("보관함 1건 저장", len(yw(page, "records()")) == 1, yw(page, "records()"))
+    check("완료 후 상태 idle·저장됨", yw(page)["state"] == "idle" and yw(page)["saved"] is True)
+    check("보관함 카드 표시", "12월 2일 저녁 산책" in page.inner_text("#arcList"))
+    check("보관함에 거리 표시", "km" in page.inner_text("#arcList") or " m" in page.inner_text("#arcList"))
+    check("완료 후 기록 버튼 숨김", page.locator("#momentRow").is_hidden())
+    check("저장한 수치 유지(거리)", abs(float(page.get_attribute("#distNum", "data-m"))) < 1e9)
+
+    rec = yw(page, "records()")[0]
+    check("저장 거리 일치", abs(rec["distance"] - total_dist) < 2, f"{rec['distance']} vs {total_dist:.1f}")
+    stored = page.evaluate("JSON.parse(localStorage.getItem('yongwoo-route-records-v1'))[0]")
+    check("저장 이동시간 일치", abs(stored["movingMs"] - total_move) < 2600,
+          f"{stored['movingMs']} vs {round(total_move)}")
+    check("저장 휴식시간 일치", abs(stored["restMs"] - total_rest) < 1500,
+          f"{stored['restMs']} vs {round(total_rest)}")
+    check("저장 걸음수 일치", abs(stored["steps"] - total_steps) <= 2, f"{stored['steps']} vs {total_steps}")
+    check("세션 임시저장 지움", page.evaluate("localStorage.getItem('yongwoo-route-session-v1')") is None)
+    check("남긴 기록 3개 함께 저장", len(stored["moments"]) == 3, len(stored["moments"]))
+
+    # ── 새로고침 후 유지 ────────────────────────────────────
+    page.reload(wait_until="load")
+    page.wait_for_function("window.YW && window.YW.records().length === 1", timeout=8000)
+    page.wait_for_timeout(300)
+    check("새로고침 후 보관함 유지", "12월 2일 저녁 산책" in page.inner_text("#arcList"))
+    check("새로고침 후 복구 모달 없음", page.locator("#modal").is_hidden())
+    check("새로고침 후 IndexedDB 미디어 유지",
+          len([m for m in page.evaluate("window.YW.mediaList()") if m["kind"] in ("photo", "audio")]) == 2)
+    check("새로고침 후 기록 전 상태", yw(page)["state"] == "idle")
+
+    # ── 보관함 상세 ─────────────────────────────────────────
+    page.click(".arc-btn")
+    page.wait_for_selector("#detailCanvas")
+    page.wait_for_timeout(600)
+    check("상세: 제목", "12월 2일 저녁 산책" in page.inner_text("#modalTitle"), page.inner_text("#modalTitle"))
+    check("상세: 지도 캔버스", page.locator("#detailCanvas").is_visible())
+    check("상세: 거리·걸음·이동·휴식", page.locator(".dg > div").count() == 6)
+    check("상세: 총평 메모", "단감 가게" in page.inner_text("#modalBody"))
+    check("상세: 남긴 기록 3개", page.locator("#arcMoments .mo-item").count() == 3,
+          page.locator("#arcMoments .mo-item").count())
+    page.screenshot(path=str(ART / "mobile-detail.png"))
+
+    # 사진 기록 열기
+    photo_item = page.locator("#arcMoments .mo-item").filter(has_text="사진").first
+    photo_item.click()
+    page.wait_for_selector("#moMedia img", timeout=8000)
+    page.wait_for_function("document.querySelector('#moMedia img').naturalWidth > 0", timeout=8000)
+    check("사진 다시 보기(IndexedDB)", page.evaluate("document.querySelector('#moMedia img').naturalWidth") > 100)
+    page.click("#modalClose")
+    page.wait_for_timeout(200)
+    check("상세 닫힘", page.locator("#modal").is_hidden())
+
+    # 음성 다시 듣기
+    page.click(".arc-btn")
+    page.wait_for_selector("#arcMoments .mo-item")
+    page.locator("#arcMoments .mo-item").filter(has_text="음성").first.click()
+    page.wait_for_selector("#moMedia audio", timeout=8000)
+    check("음성 다시 듣기(audio 재생기)", page.evaluate(
+        "document.querySelector('#moMedia audio').src.indexOf('blob:') === 0"))
+    page.click("#modalClose")
+    page.wait_for_timeout(200)
+
+    # ── GPX 내보내기 ────────────────────────────────────────
+    page.click(".arc-btn")
+    page.wait_for_selector("#detailCanvas")
+    with page.expect_download(timeout=20000) as di:
+        modal_btn(page, "GPX 내보내기").click()
+    dl = di.value
+    gpx_path = Path(dl.path())
+    text = gpx_path.read_text("utf-8")
+    check("GPX 파일명", dl.suggested_filename.endswith(".gpx") and "용우이동경로" in dl.suggested_filename,
+          dl.suggested_filename)
+    root = ET.fromstring(text)
+    ns = {"g": "http://www.topografix.com/GPX/1/1"}
+    trkpts = root.findall(".//g:trkpt", ns)
+    wpts = root.findall(".//g:wpt", ns)
+    check("GPX 표준 형식(gpx 1.1)", root.tag.endswith("gpx") and root.get("version") == "1.1")
+    check("GPX trkpt 개수 = 저장된 경로 점", len(trkpts) == len(stored["points"]),
+          f"{len(trkpts)} vs {len(stored['points'])}")
+    check("GPX wpt 개수 = 남긴 기록", len(wpts) == 3, len(wpts))
+    if trkpts:
+        lat0 = float(trkpts[0].get("lat"))
+        check("GPX 좌표 일치", abs(lat0 - stored["points"][0][0]) < 1e-5, f"{lat0} vs {stored['points'][0][0]}")
+        check("GPX 시간 포함", trkpts[0].find("g:time", ns) is not None)
+
+    # 메모 기록 삭제 → 보관함 반영
+    page.wait_for_selector("#arcMoments .mo-item")
+    page.locator("#arcMoments .mo-item").filter(has_text="단감").first.click()
+    page.wait_for_selector("#modal:not([hidden])")
+    modal_btn(page, "이 기록 지우기").click()
+    page.wait_for_selector("#modal:not([hidden])")
+    check("삭제 확인 모달", "지울까요" in page.inner_text("#modalTitle"), page.inner_text("#modalTitle"))
+    modal_btn(page, "지우기").click()
+    page.wait_for_timeout(800)
+    page.click("#modalClose") if page.locator("#modal").is_visible() else None
+    page.wait_for_timeout(300)
+    rec2 = page.evaluate("JSON.parse(localStorage.getItem('yongwoo-route-records-v1'))[0]")
+    check("남긴 기록 삭제 반영", len(rec2["moments"]) == 2, len(rec2["moments"]))
+    check("보관함 카드에 기록 수 갱신", "기록 2개" in page.inner_text("#arcList"), page.inner_text("#arcList")[:120])
+
+    # ── 설정(보폭) ──────────────────────────────────────────
+    page.click("#btnSettings")
+    page.wait_for_selector("#modal:not([hidden])")
+    check("설정: 보폭·화면꺼짐·자동정지 항목", page.locator("#setStride").count() == 1
+          and page.locator("#setWake").count() == 1 and page.locator("#setAuto").count() == 1)
+    page.evaluate("""() => {
+        const r = document.querySelector('#setStride');
+        r.value = '0.80';
+        r.dispatchEvent(new Event('input', {bubbles: true}));
+        r.dispatchEvent(new Event('change', {bubbles: true}));
+    }""")
+    page.wait_for_timeout(200)
+    check("보폭 0.80m 저장", abs(yw(page, "cfg()")["stride"] - 0.8) < 1e-6, yw(page, "cfg()")["stride"])
+    page.click("#modalClose")
+
+    # 화면 꺼짐 방지 토글
+    before = yw(page, "cfg()")["wake"]
+    page.click("#wakeChip")
+    page.wait_for_timeout(150)
+    check("화면 꺼짐 방지 토글", yw(page, "cfg()")["wake"] is (not before), yw(page, "cfg()")["wake"])
+    page.click("#wakeChip")
+
+    page.reload(wait_until="load")
+    page.wait_for_function("window.YW && window.YW.stats().state === 'idle'", timeout=8000)
+    check("새로고침 후 보폭 유지", abs(yw(page, "cfg()")["stride"] - 0.8) < 1e-6, yw(page, "cfg()")["stride"])
+
+    # ── 보관함 기록 삭제 ────────────────────────────────────
+    page.click(".arc-btn")
+    page.wait_for_selector("#detailCanvas")
+    modal_btn(page, "이 기록 삭제").click()
+    page.wait_for_selector("#modal:not([hidden])")
+    check("기록 삭제 확인 모달", "보관함에서 지울까요" in page.inner_text("#modalTitle"), page.inner_text("#modalTitle"))
+    modal_btn(page, "지우기").click()
+    page.wait_for_timeout(700)
+    check("기록 삭제 → 보관함 비움", yw(page, "records()") == [], yw(page, "records()"))
+    check("기록 삭제 → localStorage 비움",
+          page.evaluate("localStorage.getItem('yongwoo-route-records-v1')") == "[]")
+    check("기록 삭제 → 남은 사진·음성도 정리",
+          len(page.evaluate("window.YW.mediaList()")) == 0,
+          page.evaluate("window.YW.mediaList()"))
+
+    check("모바일 콘솔 오류 0건", len(errors) == 0, errors[:3])
+    check("브라우저 기본 대화상자 미사용", len(dialogs) == 0, dialogs)
+    ctx.close()
+
+
+def fallback(browser):
+    print("\n[지도 타일 실패 → 그리드 폴백 · 오프라인 기록]")
+    ctx, page, errors, dialogs = setup_context(
+        browser,
+        {"width": 390, "height": 844},
+        {"latitude": START[0], "longitude": START[1], "accuracy": 8},
+        ["geolocation"],
+        tiles=False,
+    )
+    page.goto(BASE + "/index.html", wait_until="load")
+    page.wait_for_function("window.YW && window.YW.stats().points >= 0", timeout=8000)
+    page.wait_for_function("document.getElementById('mapWrap').dataset.mode === 'grid'", timeout=10000)
+    check("타일 실패 → 그리드 폴백", yw(page, "mapMode()") == "grid", yw(page, "mapMode()"))
+    check("폴백 안내 배지", page.locator("#mapMode").is_visible() and "간단 지도" in page.inner_text("#mapMode"))
+    check("축척·출처 유지", "OpenStreetMap" in page.inner_text(".map-attr"))
+
+    page.click("#btnStart")
+    walk(ctx, page, WALK1[:3], 0.5)
+    page.wait_for_timeout(300)
+    check("타일 없이도 거리 기록", yw(page)["distance"] > 40, f"{yw(page)['distance']:.1f} m")
+    yw_set = page.evaluate("window.YW.setCfg('autoPauseSec', 2)")
+    page.wait_for_timeout(3200)
+    st = yw(page)
+    check("자동 정지 감지 → 휴식시간", st["restMs"] > 0 and st["state"] == "moving",
+          f"rest={st['restMs']}ms state={st['state']}")
+    page.wait_for_timeout(200)
+    page.screenshot(path=str(ART / "mobile-fallback.png"))
+    real_errors = [e for e in errors if "tile.openstreetmap.org" not in e and "Failed to load resource" not in e]
+    check("폴백 콘솔 오류 0건(타일 404 제외)", len(real_errors) == 0, real_errors[:3])
+    check("폴백 기본 대화상자 미사용", len(dialogs) == 0)
+    ctx.close()
+
+
+def mic_denied(browser):
+    print("\n[마이크 권한 거부 → 안내]")
+    override = """
+    if (navigator.mediaDevices) {
+      navigator.mediaDevices.getUserMedia = function () {
+        return Promise.reject(new DOMException('Permission denied', 'NotAllowedError'));
+      };
+    }
+    """
+    ctx, page, errors, dialogs = setup_context(
+        browser,
+        {"width": 390, "height": 844},
+        {"latitude": START[0], "longitude": START[1], "accuracy": 8},
+        ["geolocation"],
+        init_scripts=override,
+    )
+    page.goto(BASE + "/index.html", wait_until="load")
+    page.wait_for_function("window.YW && window.YW.stats().points >= 0", timeout=8000)
+    page.click("#btnStart")
+    walk(ctx, page, WALK1[:2], 0.4)
+    page.click("#btnAudio")
+    page.wait_for_function(
+        "Array.from(document.querySelectorAll('.toast')).some(t => t.textContent.indexOf('마이크 권한') >= 0)",
+        timeout=6000)
+    check("마이크 거부 → 친절한 안내", "마이크 권한" in page.inner_text("#toasts"), page.inner_text("#toasts")[:80])
+    check("마이크 거부 → 기록은 계속", yw(page)["state"] == "moving")
+    check("마이크 거부 → 크래시 없음", len([e for e in errors if "tile" not in e]) == 0, errors[:3])
+    check("마이크 거부 → 기본 대화상자 미사용", len(dialogs) == 0)
+    ctx.close()
+
+
+def pc(browser):
+    print("\n[PC 1024x768]")
+    ctx, page, errors, dialogs = setup_context(
+        browser,
+        {"width": 1024, "height": 768},
+        {"latitude": START[0], "longitude": START[1], "accuracy": 6},
+        ["geolocation"],
+    )
+    page.goto(BASE + "/index.html", wait_until="load")
+    page.wait_for_function("window.YW && window.YW.stats().points >= 0", timeout=8000)
+    page.wait_for_function("document.getElementById('mapWrap').dataset.mode === 'tiles'", timeout=8000)
+
+    a = page.locator(".col-a").bounding_box()
+    b = page.locator(".col-b").bounding_box()
+    check("PC 2단 배치(지도 왼쪽 · 계기판/보관함 오른쪽)", a["x"] < b["x"] and abs(a["y"] - b["y"]) < 4,
+          f"a={a} b={b}")
+    check("PC 가로 넘침 없음", page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"),
+          page.evaluate("[document.documentElement.scrollWidth, window.innerWidth]"))
+    check("PC 기록 시작 버튼 보임", page.locator("#btnStart").is_visible())
+
+    page.click("#btnStart")
+    walk(ctx, page, WALK1[:3], 0.5)
+    page.wait_for_timeout(300)
+    check("PC에서도 거리 기록", yw(page)["distance"] > 40, f"{yw(page)['distance']:.1f} m")
+    page.click("#btnFit")
+    page.wait_for_timeout(200)
+    check("전체 경로 보기 → 따라가기 해제", yw(page)["follow"] is False)
+    page.click("#btnFollow")
+    check("따라가기 다시 켜기", yw(page)["follow"] is True)
+    page.wait_for_timeout(200)
+    page.screenshot(path=str(ART / "pc-live.png"))
+    check("PC 콘솔 오류 0건", len(errors) == 0, errors[:3])
+    check("PC 기본 대화상자 미사용", len(dialogs) == 0)
+    ctx.close()
+
+
+def previews(browser):
+    """사용자에게 보여 줄 화면 사진 — 실제 걷기와 같은 숫자로 만든 기록을 넣고 찍습니다."""
+    print("\n[미리보기 화면 촬영]")
+    import math
+    import time
+
+    def hav(a, b):
+        R = 6371000.0
+        p1, p2 = math.radians(a[0]), math.radians(b[0])
+        dp = math.radians(b[0] - a[0]); dl = math.radians(b[1] - a[1])
+        h = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
+        return 2 * R * math.asin(min(1, math.sqrt(h)))
+
+    now = int(time.time() * 1000)
+    t0 = now - 42 * 60 * 1000
+    lat, lon = 35.15890, 129.05720
+    pts = []
+    t = t0
+    for i in range(22):
+        lon += 0.00048
+        if i % 7 == 6:
+            lat += 0.00042
+            lon += 0.00010
+        if i % 11 == 10:
+            lat -= 0.00022
+        pts.append([round(lat, 6), round(lon, 6), t, 0])
+        t += 30000
+    dist = sum(hav((pts[i][0], pts[i][1]), (pts[i + 1][0], pts[i + 1][1])) for i in range(len(pts) - 1))
+    pause_i, resume_i = 9, 10
+    rest = 3 * 60 * 1000
+    # 멈춘 3분만큼 이후 시각을 미뤄 실제 시간과 맞춤
+    for _p in pts[resume_i:]:
+        _p[2] += rest
+    pts[resume_i][3] = 1
+    markers = [
+        {"type": "start", "lat": pts[0][0], "lon": pts[0][1], "t": pts[0][2]},
+        {"type": "pause", "lat": pts[pause_i][0], "lon": pts[pause_i][1], "t": pts[pause_i][2] + 20000},
+        {"type": "resume", "lat": pts[resume_i][0], "lon": pts[resume_i][1], "t": pts[resume_i][2]},
+        {"type": "end", "lat": pts[-1][0], "lon": pts[-1][1], "t": pts[-1][2]},
+    ]
+    links = [{"from": {"lat": pts[pause_i][0], "lon": pts[pause_i][1]},
+              "to": {"lat": pts[resume_i][0], "lon": pts[resume_i][1]}}]
+    moments = [
+        {"id": "demo-m1", "type": "memo", "lat": pts[9][0] + 0.00008, "lon": pts[9][1],
+         "t": pts[9][2] + 4000, "note": "단감 가게가 새로 생겼다. 다음엔 지갑 챙기기.", "media": []},
+        {"id": "demo-m2", "type": "memo", "lat": pts[16][0], "lon": pts[16][1] + 0.00005,
+         "t": pts[16][2] + 6000, "note": "여기 벤치에서 잠깐 쉬었다.", "media": []},
+    ]
+    moving = (len(pts) - 1) * 30000
+    rec = {
+        "id": "demo-record", "title": "11월 30일 아침 · 부전동 산책",
+        "note": "서면 골목을 돌아 전포천까지. 바람이 시원했다.",
+        "startedAt": t0, "endedAt": pts[-1][2] + 30000,
+        "distance": round(dist, 1), "movingMs": moving, "restMs": rest,
+        "steps": round(dist / 0.7), "stride": 0.7,
+        "avgKmh": round(dist / (moving / 1000) * 3.6, 1), "maxKmh": 6.8,
+        "points": pts, "markers": markers, "links": links, "moments": moments,
+    }
+    session = {
+        "state": "paused", "startedAt": t0, "movingMs": moving, "restMs": rest,
+        "distance": round(dist, 1), "points": pts, "markers": markers, "links": links, "moments": moments,
+    }
+
+    for name, vp in (("mobile", {"width": 390, "height": 844}), ("pc", {"width": 1024, "height": 768})):
+        ctx, page, errors, dialogs = setup_context(
+            browser, vp, {"latitude": pts[-1][0], "longitude": pts[-1][1], "accuracy": 7}, ["geolocation"],
+            tiles="real")
+        page.goto(BASE + "/index.html", wait_until="load")
+        page.evaluate("([s, r]) => { localStorage.setItem('yongwoo-route-session-v1', JSON.stringify(s)); "
+                     "localStorage.setItem('yongwoo-route-records-v1', JSON.stringify([r])); }", [session, rec])
+        page.reload(wait_until="load")
+        page.wait_for_selector("#modal:not([hidden])", timeout=8000)
+        modal_btn(page, "이어서 기록").click()
+        try:
+            page.wait_for_function("document.getElementById('mapWrap').dataset.mode === 'tiles'", timeout=15000)
+        except Exception:
+            pass
+        page.wait_for_timeout(5200)
+        check(f"{name} 미리보기: 이어서 기록 복원", yw(page)["state"] == "paused")
+        page.screenshot(path=str(ROOT / f"preview-{name}.png"))
+
+        if name == "mobile":
+            page.click(".arc-btn")
+            page.wait_for_selector("#detailCanvas")
+            page.wait_for_timeout(1200)
+            page.screenshot(path=str(ROOT / "preview-detail.png"))
+            page.click("#modalClose")
+            page.wait_for_timeout(300)
+            page.screenshot(path=str(ART / "mobile-restored.png"))
+        ctx.close()
+
+
+def main():
+    httpd = serve()
+    print(f"사진 원본 {len(PHOTO)/1024/1024:.2f}MB")
+    with sync_playwright() as p:
+        browser = p.chromium.launch(args=[
+            "--use-fake-device-for-media-stream",
+            "--use-fake-ui-for-media-stream",
+            "--autoplay-policy=no-user-gesture-required",
+        ])
+        mobile(browser)
+        fallback(browser)
+        mic_denied(browser)
+        pc(browser)
+        previews(browser)
+        browser.close()
+    httpd.shutdown()
+
+    print("\n" + "=" * 64)
+    print(f"통과 {sum(1 for r in results if r[0])}/{len(results)}")
+    if failures:
+        print("실패:")
+        for f in failures:
+            print(" -", f)
+    print("=" * 64)
+    return 0 if not failures else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

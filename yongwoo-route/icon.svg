@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="용우 이동경로">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#149b8e"/>
+      <stop offset="1" stop-color="#0a5a53"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#g)"/>
+  <g fill="none" stroke="#ffffff" stroke-opacity=".16" stroke-width="3">
+    <path d="M0 150 H512 M0 256 H512 M0 362 H512 M150 0 V512 M256 0 V512 M362 0 V512"/>
+  </g>
+  <path d="M118 372 C 168 300, 208 402, 258 330 S 356 212, 396 168"
+        fill="none" stroke="#ffffff" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M118 372 C 168 300, 208 402, 258 330 S 356 212, 396 168"
+        fill="none" stroke="#ffc93c" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="118" cy="372" r="34" fill="#ffffff"/>
+  <circle cx="118" cy="372" r="18" fill="#0b7a4b"/>
+  <path d="M396 168 c -34 0 -62 28 -62 62 c 0 44 62 104 62 104 s 62 -60 62 -104 c 0 -34 -28 -62 -62 -62 z" fill="#ffffff"/>
+  <circle cx="396" cy="228" r="24" fill="#b3261e"/>
+</svg>

@@ -1,0 +1,18 @@
+{
+  "name": "용우 이동경로",
+  "short_name": "이동경로",
+  "description": "걸은 길을 지도에 그리고 거리·걸음수·실제 이동시간·휴식시간을 재어 주는 앱입니다.",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#f1f6f5",
+  "theme_color": "#0f766e",
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

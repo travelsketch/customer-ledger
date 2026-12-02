@@ -1,0 +1,2135 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>용우 이동경로 — 걷는 길과 시간 기록</title>
+<meta name="description" content="걸은 길을 지도에 그리고, 거리·걸음수·실제 이동시간·휴식시간을 재어 주는 앱입니다. 잠깐 멈춤과 다시 시작, 사진·음성·메모 기록, 보관함과 GPX 내보내기를 지원합니다.">
+<meta name="theme-color" content="#0f766e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="이동경로">
+<meta name="color-scheme" content="light">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<style>
+:root{
+  --brand:#0f766e; --brand-d:#0a5b55; --brand-soft:#e4f4f1; --brand-line:#b6dfd8;
+  --ink:#152029; --muted:#576873; --faint:#84929c;
+  --line:#dce6e8; --bg:#f1f6f5; --card:#ffffff;
+  --go:#0b7a4b; --go-d:#075e39; --pause:#c2680a; --pause-d:#9a5208; --stop:#b3261e;
+  --blue:#1d4ed8; --orange:#c2680a; --red:#b3261e; --violet:#6d28d9;
+  --radius:20px; --shadow:0 1px 2px rgba(10,40,38,.05),0 8px 22px rgba(10,40,38,.08);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","맑은 고딕","Noto Sans KR","Noto Sans CJK KR",system-ui,-apple-system,sans-serif;
+  font-size:17.5px; line-height:1.5; -webkit-font-smoothing:antialiased;
+  padding-bottom:calc(104px + env(safe-area-inset-bottom));
+}
+body.has-tools{padding-bottom:calc(202px + env(safe-area-inset-bottom))}
+button,input,textarea,select{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p,ul,li{margin:0;padding:0}
+ul{list-style:none}
+[hidden]{display:none !important}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+:focus-visible{outline:3px solid #7fc4ba;outline-offset:2px}
+
+/* ── 상단 바 ───────────────────────────────── */
+.appbar{position:sticky;top:0;z-index:30;background:#fff;border-bottom:1px solid var(--line)}
+.bar-in{max-width:1040px;margin:0 auto;display:flex;align-items:center;gap:9px;padding:9px 12px}
+.logo{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#149b8e,#0a5a53);display:flex;align-items:center;justify-content:center;font-size:25px;flex:none;box-shadow:0 3px 10px rgba(15,118,110,.32)}
+.brand-tx{flex:1;min-width:0;display:flex;flex-direction:column}
+.brand-tx h1{font-size:21px;font-weight:900;letter-spacing:-.5px;line-height:1.2}
+.brand-tx .sub{font-size:12.5px;color:var(--muted);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ibtn{min-width:46px;min-height:46px;border-radius:13px;font-size:21px;display:flex;align-items:center;justify-content:center}
+.ibtn:active{background:#eef3f2}
+
+/* ── 상태 줄 ───────────────────────────────── */
+.statusbar{max-width:1040px;margin:0 auto;padding:9px 12px 0;display:flex;gap:8px;align-items:center}
+.gpschip{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 13px;border-radius:20px;background:#fff;border:1.5px solid var(--line);font-size:14.5px;font-weight:800;color:#3d4d58;box-shadow:var(--shadow)}
+.gpschip .dot{width:10px;height:10px;border-radius:50%;background:#8fa0ab;flex:none}
+.gpschip.ok{border-color:#bfe3cd;background:#effaf3;color:var(--go)}
+.gpschip.ok .dot{background:var(--go)}
+.gpschip.warn{border-color:#f0d3a8;background:#fff6e9;color:var(--pause)}
+.gpschip.warn .dot{background:var(--pause)}
+.gpschip.bad{border-color:#eab7b1;background:#fdeeec;color:var(--stop)}
+.gpschip.bad .dot{background:var(--stop)}
+.wakechip{margin-left:auto;display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 12px;border-radius:20px;background:#fff;border:1.5px solid var(--line);font-size:14px;font-weight:800;color:var(--muted);box-shadow:var(--shadow)}
+.wakechip.on{background:var(--brand-soft);border-color:var(--brand-line);color:var(--brand-d)}
+
+main.layout{max-width:1040px;margin:0 auto;padding:10px 12px 6px;display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:940px){
+  main.layout{grid-template-columns:minmax(0,1.28fr) minmax(0,.86fr);align-items:start;gap:14px}
+  .col-a,.col-b{min-width:0}
+}
+.col-a,.col-b{min-width:0;display:flex;flex-direction:column;gap:12px}
+
+/* ── 지도 ─────────────────────────────────── */
+.mapcard{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:8px 8px 0;border:1.5px solid #fff}
+.mapwrap{position:relative;height:min(43vh,315px);min-height:250px;border-radius:15px;overflow:hidden;background:#e8efec}
+@media (min-width:940px){ .mapwrap{height:430px} }
+.mapwrap canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.mapwrap canvas:active{cursor:grabbing}
+.map-tools{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px;z-index:3}
+.map-tools button{width:46px;height:46px;border-radius:13px;background:rgba(255,255,255,.97);border:1.5px solid var(--line);font-size:21px;font-weight:900;color:#1e3238;box-shadow:0 2px 8px rgba(0,0,0,.14);display:flex;align-items:center;justify-content:center}
+.map-tools button:active{transform:scale(.95)}
+.map-tools button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.map-north{position:absolute;left:10px;top:8px;z-index:2;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:#33474f;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.map-attr{position:absolute;right:6px;bottom:5px;z-index:2;font-size:10.5px;font-weight:700;color:#3c4d55;background:rgba(255,255,255,.82);padding:1px 6px;border-radius:6px}
+.map-mode{position:absolute;left:8px;bottom:6px;z-index:2;font-size:12px;font-weight:800;color:#4a5a63;background:rgba(255,255,255,.9);padding:3px 9px;border-radius:8px}
+.map-follow-hint{position:absolute;left:50%;transform:translateX(-50%);top:9px;z-index:2;font-size:12.5px;font-weight:800;color:#33474f;background:rgba(255,255,255,.95);padding:5px 11px;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.12);white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:8px 11px;padding:8px 8px 10px;font-size:12px;font-weight:700;color:var(--muted);align-items:center}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.lg-line{width:22px;height:5px;border-radius:3px;background:var(--blue);display:inline-block}
+.lg-dash{width:22px;height:0;border-top:3px dashed var(--orange);display:inline-block}
+.lg-dot{width:12px;height:12px;border-radius:50%;display:inline-block;border:2.5px solid #fff;box-shadow:0 0 0 1.5px rgba(0,0,0,.12)}
+.lg-dot.start{background:var(--go)}
+.lg-dot.pause{background:var(--pause)}
+.lg-dot.end{background:var(--red)}
+
+/* ── 상태 표시 ─────────────────────────────── */
+.statebar{display:flex;align-items:center;gap:8px;padding:11px 14px;border-radius:16px;background:var(--card);border:1.5px solid var(--line);box-shadow:var(--shadow);flex-wrap:wrap;min-height:54px}
+.statebar[data-state="moving"]{background:#e9f8ef;border-color:#bfe3cd}
+.statebar[data-state="paused"]{background:#fff5e7;border-color:#f0d3a8}
+.st-dot{width:12px;height:12px;border-radius:50%;background:#9aa7b0;flex:none}
+.statebar[data-state="moving"] .st-dot{background:var(--go);animation:pulse 1.7s infinite}
+.statebar[data-state="paused"] .st-dot{background:var(--pause);animation:pulse 1.7s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(11,122,75,.45)}70%{box-shadow:0 0 0 9px rgba(11,122,75,0)}100%{box-shadow:0 0 0 0 rgba(11,122,75,0)}}
+#stateTitle{font-size:17.5px;font-weight:900;letter-spacing:-.3px}
+#stateSub{font-size:14px;font-weight:700;color:var(--muted)}
+.cur-speed{margin-left:auto;font-weight:900;color:var(--brand-d);font-size:15px;background:rgba(255,255,255,.75);padding:3px 10px;border-radius:12px;white-space:nowrap}
+
+/* ── 계기판 ───────────────────────────────── */
+.card{background:var(--card);border-radius:var(--radius);padding:16px 15px 15px;box-shadow:var(--shadow);border:1.5px solid #fff}
+.hero{display:flex;flex-direction:column;align-items:center;padding:2px 0 12px;border-bottom:1.5px dashed var(--line);margin-bottom:12px}
+.hero .lab{font-size:15px;font-weight:900;color:var(--muted);letter-spacing:.02em}
+.hero .num{display:flex;align-items:baseline;gap:6px;line-height:1;margin-top:2px}
+.hero .num #distNum{font-size:58px;font-weight:900;letter-spacing:-2.6px;font-variant-numeric:tabular-nums}
+.hero .unit{font-size:25px;font-weight:900;color:var(--muted)}
+.hero .sub{font-size:15px;font-weight:800;color:var(--faint);margin-top:5px;font-variant-numeric:tabular-nums}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:#f7fbfa;border:1.5px solid #e4eeec;border-radius:16px;padding:10px 12px 9px;min-width:0}
+.tile .lab{font-size:14.5px;font-weight:900;color:var(--muted);display:block;white-space:nowrap}
+.tile b{display:block;font-size:25px;font-weight:900;letter-spacing:-.7px;margin-top:1px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tile b em{font-style:normal;font-size:14px;font-weight:800;color:var(--muted);margin-left:2px}
+.tile small{display:block;font-size:12.5px;color:var(--faint);font-weight:700;margin-top:1px}
+.tile.move{border-color:#cfe8d9;background:#f3fbf6}
+.tile.rest{border-color:#f2ddc0;background:#fffaf2}
+.tiles2{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.tiles2 .tile{padding:9px 10px 8px}
+.tiles2 .tile .lab{font-size:13px}
+.tiles2 .tile b{font-size:22px;letter-spacing:-.5px}
+
+/* ── 남긴 기록 ─────────────────────────────── */
+.card-head{display:flex;align-items:center;gap:9px;margin-bottom:8px;flex-wrap:wrap}
+.card-head h2{font-size:20px;font-weight:900;letter-spacing:-.45px}
+.count{margin-left:auto;font-size:14px;font-weight:900;color:var(--brand-d);background:var(--brand-soft);padding:4px 11px;border-radius:20px}
+.lead{font-size:14.5px;color:#46555f;font-weight:700;line-height:1.5;margin:0 0 10px}
+.empty{font-size:14.5px;color:var(--faint);font-weight:700;padding:10px 2px}
+.mo-list{display:flex;flex-direction:column;gap:8px}
+.mo-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#f7fbfa;border:1.5px solid #e4eeec;border-radius:14px;padding:9px 11px;min-height:56px}
+.mo-item:active{background:#eef6f4}
+.mo-ico{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:19px;flex:none;background:#e7f1ef}
+.mo-ico.photo{background:#e6edfd}
+.mo-ico.audio{background:#f0e9fd}
+.mo-ico.memo{background:#e4f4f1}
+.mo-main{flex:1;min-width:0;display:flex;flex-direction:column}
+.mo-main b{font-size:15.5px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mo-main small{font-size:13px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mo-go{font-size:22px;color:var(--faint);font-weight:800;flex:none}
+
+/* ── 보관함 ───────────────────────────────── */
+.arc-list{display:flex;flex-direction:column;gap:9px}
+.arc-btn{width:100%;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:11px 13px;display:flex;flex-direction:column;gap:3px}
+.arc-btn:active{background:#f4f9f8;border-color:var(--brand-line)}
+.arc-date{font-size:12.5px;font-weight:800;color:var(--faint)}
+.arc-title{font-size:17px;font-weight:900;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.arc-stats{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13.5px;font-weight:800;color:var(--muted);margin-top:1px}
+.arc-stats b{color:var(--brand-d);font-size:15px}
+.arc-stats .mo{color:var(--violet)}
+
+/* ── 하단 버튼 ─────────────────────────────── */
+.actbar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1.5px solid var(--line);padding:9px 12px calc(9px + env(safe-area-inset-bottom))}
+.act-in{max-width:1040px;margin:0 auto}
+.hud{display:flex;align-items:baseline;gap:9px;padding:1px 4px 7px;font-size:14.5px;font-weight:800;color:#3b4c56;flex-wrap:wrap}
+.hud b{font-size:19px;font-weight:900;color:var(--brand-d);font-variant-numeric:tabular-nums}
+.hud .hud-state{margin-left:auto;font-size:13px;font-weight:900;color:var(--brand-d);background:var(--brand-soft);border-radius:10px;padding:2px 9px}
+.hud .hud-state.paused{color:var(--pause);background:#fff0dc}
+.a-row{display:flex;gap:9px}
+.act{flex:1;min-height:61px;border-radius:16px;font-size:19.5px;font-weight:900;color:#fff;display:flex;align-items:center;justify-content:center;gap:7px;letter-spacing:-.4px;box-shadow:0 4px 13px rgba(0,0,0,.16)}
+.act:active{transform:scale(.985)}
+.act.go{background:var(--go);box-shadow:0 4px 13px rgba(11,122,75,.3)}
+.act.pause{background:var(--pause);box-shadow:0 4px 13px rgba(194,104,10,.3)}
+.act.stop{background:var(--stop);box-shadow:0 4px 13px rgba(179,38,30,.28)}
+.act[disabled]{opacity:.5}
+.m-row{display:flex;gap:8px;margin-bottom:8px}
+.act-m{flex:1;min-height:49px;border-radius:14px;background:#fff;border:2px solid var(--brand-line);color:var(--brand-d);font-size:13.5px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:5px;padding:0 4px}
+.act-m:active{background:var(--brand-soft)}
+.act-m .ico{font-size:17px;line-height:1}
+.rec-row{display:flex;align-items:center;gap:9px;margin-bottom:8px;background:#fdeeec;border:1.5px solid #eab7b1;border-radius:14px;padding:7px 10px;min-height:49px}
+.rec-dot{width:12px;height:12px;border-radius:50%;background:var(--red);animation:blink 1.1s infinite}
+@keyframes blink{50%{opacity:.25}}
+.rec-row b{font-size:14.5px;color:var(--stop);white-space:nowrap}
+#recTime{font-size:17px;font-weight:900;font-variant-numeric:tabular-nums;color:#7d1b15;margin-left:2px}
+.r-save{margin-left:auto;min-height:37px;padding:0 13px;border-radius:11px;background:var(--stop);color:#fff;font-size:14px;font-weight:900}
+.r-cancel{min-width:37px;min-height:37px;border-radius:11px;background:#fff;border:1.5px solid #eab7b1;color:#7d1b15;font-size:15px;font-weight:900}
+
+/* ── 모달 · 토스트 ─────────────────────────── */
+.modal{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:14px}
+.modal-bg{position:absolute;inset:0;background:rgba(12,28,32,.52)}
+.modal-card{position:relative;background:#fff;border-radius:22px;width:100%;max-width:560px;max-height:88vh;overflow:auto;padding:17px 16px 15px;box-shadow:0 18px 60px rgba(0,0,0,.3);-webkit-overflow-scrolling:touch}
+.modal-head{display:flex;align-items:flex-start;gap:10px;margin-bottom:6px}
+.modal-head h2{flex:1;font-size:21px;font-weight:900;letter-spacing:-.5px;line-height:1.28}
+.modal-x{width:40px;height:40px;border-radius:12px;background:#f1f5f4;font-size:17px;font-weight:900;color:#3d4d58;flex:none;display:flex;align-items:center;justify-content:center}
+.modal-sub{font-size:14px;font-weight:700;color:var(--muted);margin:0 0 10px}
+.modal-body{font-size:16px;line-height:1.6}
+.modal-body p{margin:0 0 10px}
+.modal-acts{display:flex;gap:9px;margin-top:15px;flex-wrap:wrap}
+.mbtn{flex:1;min-height:54px;border-radius:14px;font-size:17px;font-weight:900;background:#eef3f2;color:#2b3b44;padding:0 12px;white-space:nowrap}
+.mbtn.primary{background:var(--brand);color:#fff;box-shadow:0 3px 10px rgba(15,118,110,.28)}
+.mbtn.danger{background:var(--stop);color:#fff}
+.mbtn.ghost{background:#fff;border:2px solid var(--line);color:#35464f}
+.mbtn:active{transform:scale(.985)}
+.fld{display:block;margin-top:11px}
+.fld>span{display:block;font-size:14px;font-weight:900;color:var(--muted);margin-bottom:5px}
+.fld input,.fld textarea{width:100%;border:2px solid var(--line);border-radius:13px;padding:11px 12px;font-size:16.5px;font-weight:700;background:#fbfdfd}
+.fld input:focus,.fld textarea:focus{border-color:var(--brand);outline:none;background:#fff}
+.fld textarea{resize:vertical;min-height:84px;line-height:1.5}
+.fld input[type=range]{border:0;background:transparent;accent-color:var(--brand);padding:0;min-height:32px}
+.fld input[type=checkbox]{accent-color:var(--brand)}
+.fin-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:4px}
+.fin-stats>div{background:#f5faf9;border:1.5px solid #e4eeec;border-radius:13px;padding:8px 11px}
+.fin-stats span{display:block;font-size:12.5px;font-weight:800;color:var(--muted)}
+.fin-stats b{font-size:19px;font-weight:900;font-variant-numeric:tabular-nums}
+.dnote{background:#f5faf9;border-left:4px solid var(--brand-line);border-radius:0 12px 12px 0;padding:9px 12px;font-size:15px;font-weight:700;color:#33454e;white-space:pre-wrap;margin:10px 0}
+.detail-map{height:270px;border-radius:15px;overflow:hidden;background:#e8efec;margin-bottom:12px;border:1.5px solid var(--line)}
+.detail-map canvas{display:block;width:100%;height:100%;touch-action:none}
+.dg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dg>div{background:#f6fbfa;border:1.5px solid #e4eeec;border-radius:13px;padding:8px 11px;min-width:0}
+.dg span{display:block;font-size:12.5px;font-weight:800;color:var(--muted)}
+.dg b{font-size:18px;font-weight:900;letter-spacing:-.3px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dm-title{font-size:15px;font-weight:900;color:var(--muted);margin:14px 0 7px}
+.mo-media{display:flex;flex-direction:column;gap:10px;margin-top:4px}
+.mo-media img,.mo-media video{width:100%;border-radius:14px;background:#0b1418;max-height:52vh;object-fit:contain}
+.mo-media audio{width:100%}
+.mo-head{display:flex;align-items:center;gap:11px;margin-bottom:8px}
+.mo-head .mo-big{width:48px;height:48px;border-radius:14px;background:#e4f4f1;display:flex;align-items:center;justify-content:center;font-size:24px;flex:none}
+.mo-head b{font-size:18px;font-weight:900;display:block}
+.mo-head .mo-sub{font-size:13px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(112px + env(safe-area-inset-bottom));z-index:90;display:flex;flex-direction:column;gap:8px;width:calc(100% - 28px);max-width:430px;pointer-events:none}
+body.has-tools .toasts{bottom:calc(212px + env(safe-area-inset-bottom))}
+@media (min-width:940px){
+  .hud{display:none}
+  .act-in{max-width:760px}
+  .col-a .statebar{order:-1}
+  .mapwrap{height:400px}
+  .toasts{left:auto;right:18px;transform:none;bottom:24px;width:380px}
+  body.has-tools .toasts{bottom:150px}
+}
+.toast{pointer-events:auto;background:#17323a;color:#fff;border-radius:14px;padding:12px 15px;font-size:15.5px;font-weight:800;line-height:1.4;box-shadow:0 8px 26px rgba(0,0,0,.3);display:flex;align-items:center;gap:10px;animation:tin .18s ease-out}
+.toast .t-act{margin-left:auto;background:#fff;color:#17323a;border-radius:10px;padding:7px 12px;font-size:14px;font-weight:900;flex:none}
+@keyframes tin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.warnbox{background:#fff5e7;border:1.5px solid #f0d3a8;color:#7c4a06;border-radius:12px;padding:10px 12px;font-size:14.5px;font-weight:800}
+.okbox{background:#eefaf3;border:1.5px solid #bfe3cd;color:#0a5d38;border-radius:12px;padding:10px 12px;font-size:14.5px;font-weight:800}
+@media (max-width:419px){
+  .hero .num #distNum{font-size:52px}
+  .tile b{font-size:23px}
+  .tm .tile b{}
+  .act{font-size:18px}
+}
+@media (prefers-reduced-motion:reduce){ *{animation:none !important;transition:none !important} }
+</style>
+</head>
+<body>
+
+<header class="appbar">
+  <div class="bar-in">
+    <div class="logo" aria-hidden="true">🗺️</div>
+    <div class="brand-tx">
+      <h1>용우 이동경로</h1>
+      <div class="sub">걸은 길 · 거리 · 걸음수 · 시간</div>
+    </div>
+    <button class="ibtn" id="btnSettings" aria-label="설정">⚙️</button>
+  </div>
+</header>
+
+<div class="statusbar">
+  <span class="gpschip" id="gpsChip"><i class="dot"></i><span id="gpsText">GPS 찾는 중…</span></span>
+  <button class="wakechip" id="wakeChip" aria-pressed="true" title="화면 꺼짐 방지"><span aria-hidden="true">🔆</span><span id="wakeText">화면 켜둠</span></button>
+</div>
+
+<main class="layout">
+  <div class="col-a">
+    <section class="mapcard" aria-label="이동 경로 지도">
+      <div class="mapwrap" id="mapWrap" data-mode="grid">
+        <canvas id="mapCanvas" aria-label="이동 경로 지도"></canvas>
+        <div class="map-north" aria-hidden="true">N</div>
+        <div class="map-tools">
+          <button id="btnZoomIn" aria-label="확대">＋</button>
+          <button id="btnZoomOut" aria-label="축소">－</button>
+          <button id="btnFit" aria-label="전체 경로 한눈에 보기">⤢</button>
+          <button id="btnFollow" class="on" aria-label="내 위치 따라가기" aria-pressed="true">🎯</button>
+        </div>
+        <div class="map-follow-hint" id="followHint" hidden>따라가기 꺼짐 · 🎯를 누르면 다시 따라갑니다</div>
+        <div class="map-mode" id="mapMode" hidden>인터넷 없음 · 간단 지도</div>
+        <div class="map-attr">© OpenStreetMap 기여자</div>
+      </div>
+      <div class="legend">
+        <span><i class="lg-line"></i>이동 경로</span>
+        <span><i class="lg-dash"></i>휴식 중 이동</span>
+        <span><i class="lg-dot start"></i>출발</span>
+        <span><i class="lg-dot pause"></i>잠깐 멈춤</span>
+        <span><i class="lg-dot end"></i>도착</span>
+      </div>
+    </section>
+
+    <div class="statebar" id="stateBar" data-state="idle" role="status" aria-live="polite">
+      <span class="st-dot"></span>
+      <b id="stateTitle">기록 전</b>
+      <span id="stateSub">아래 ‘기록 시작’을 누르세요</span>
+      <span class="cur-speed" id="curSpeed" hidden>지금 0.0 km/h</span>
+    </div>
+  </div>
+
+  <div class="col-b">
+    <section class="card" id="gaugeCard" aria-label="이동 계기판">
+      <div class="hero">
+        <span class="lab">이동 거리</span>
+        <div class="num"><span id="distNum">0.00</span><span class="unit">km</span></div>
+        <div class="sub" id="distSub">0 m</div>
+      </div>
+      <div class="tiles">
+        <div class="tile move">
+          <span class="lab">실제 이동시간</span>
+          <b id="moveT" data-ms="0">0초</b>
+          <small>걷고 있는 시간</small>
+        </div>
+        <div class="tile rest">
+          <span class="lab">휴식시간</span>
+          <b id="restT" data-ms="0">0초</b>
+          <small>잠깐 멈춘 시간</small>
+        </div>
+      </div>
+      <div class="tiles2">
+        <div class="tile">
+          <span class="lab">걸음수</span>
+          <b id="stepT" data-steps="0">0</b>
+        </div>
+        <div class="tile">
+          <span class="lab">평균 속도</span>
+          <b><span id="avgT">0.0</span><em>km/h</em></b>
+        </div>
+        <div class="tile">
+          <span class="lab">총 경과</span>
+          <b id="totalT" data-ms="0">0초</b>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" aria-label="이동 중 남긴 기록">
+      <div class="card-head">
+        <h2>이동 중 남긴 기록</h2>
+        <span class="count" id="momentCount">0개</span>
+      </div>
+      <p class="lead">기록 중에는 아래 <b>📷 사진/영상 · 🎙️ 음성기록 · 📝 메모</b> 버튼으로 그 자리에서 남길 수 있습니다. 남긴 곳은 지도에 핀으로 표시됩니다.</p>
+      <ul class="mo-list" id="momentList"><li class="empty">아직 남긴 기록이 없습니다.</li></ul>
+    </section>
+
+    <section class="card" id="archiveCard" aria-label="기록 보관함">
+      <div class="card-head">
+        <h2>기록 보관함</h2>
+        <span class="count" id="arcCount">0</span>
+      </div>
+      <p class="lead" id="arcEmpty">완료한 이동은 이 기기에 저장됩니다. 눌러서 지도와 기록을 다시 볼 수 있습니다.</p>
+      <ul class="arc-list" id="arcList"></ul>
+    </section>
+  </div>
+</main>
+
+<div class="actbar" id="actbar">
+  <div class="act-in">
+    <div class="hud" id="hud" hidden>
+      <b id="hudDist">0.00 km</b>
+      <span id="hudMove">이동 0초</span>
+      <span id="hudRest">휴식 0초</span>
+      <span id="hudState" class="hud-state">기록 중</span>
+    </div>
+    <div class="rec-row" id="recPanel" hidden>
+      <span class="rec-dot" aria-hidden="true"></span>
+      <b>음성 기록 중</b>
+      <span id="recTime">0:00</span>
+      <button class="r-save" id="btnRecSave">■ 저장</button>
+      <button class="r-cancel" id="btnRecCancel" aria-label="녹음 취소">✕</button>
+    </div>
+    <div class="m-row" id="momentRow" hidden>
+      <button class="act-m" id="btnPhoto"><span class="ico" aria-hidden="true">📷</span><span>사진/영상</span></button>
+      <button class="act-m" id="btnAudio"><span class="ico" aria-hidden="true">🎙️</span><span>음성기록</span></button>
+      <button class="act-m" id="btnMemo"><span class="ico" aria-hidden="true">📝</span><span>메모</span></button>
+    </div>
+    <div class="a-row">
+      <button class="act go" id="btnStart">▶ 기록 시작</button>
+      <button class="act pause" id="btnPause" hidden>⏸ 잠깐 멈춤</button>
+      <button class="act go" id="btnResume" hidden>▶ 다시 시작</button>
+      <button class="act stop" id="btnFinish" hidden>⏹ 기록 완료</button>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="fileInput" accept="image/*,video/*" multiple hidden>
+
+<div class="modal" id="modal" hidden>
+  <div class="modal-bg" id="modalBg"></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head">
+      <h2 id="modalTitle"></h2>
+      <button class="modal-x" id="modalClose" aria-label="닫기">✕</button>
+    </div>
+    <p class="modal-sub" id="modalSub" hidden></p>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-acts" id="modalActs"></div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<noscript><p style="padding:20px;font-size:17px">이 앱은 자바스크립트가 필요합니다. 브라우저 설정에서 자바스크립트를 켜 주세요.</p></noscript>
+
+<script>
+(function () {
+'use strict';
+
+/* ═══════════════════════════════════════════════════════════
+   0. 작은 도구들
+   ═══════════════════════════════════════════════════════════ */
+var $ = function (s, r) { return (r || document).querySelector(s); };
+var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+var WD = ['일', '월', '화', '수', '목', '금', '토'];
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+function uid() {
+  return 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+}
+function pad2(n) { return (n < 10 ? '0' : '') + n; }
+function fmtTime(t) {
+  var d = new Date(t), h = d.getHours(), ap = h < 12 ? '오전' : '오후';
+  h = h % 12 || 12;
+  return ap + ' ' + h + ':' + pad2(d.getMinutes());
+}
+function fmtDay(t) {
+  var d = new Date(t);
+  return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + WD[d.getDay()] + ')';
+}
+function fmtDateTime(t) {
+  var d = new Date(t);
+  return d.getFullYear() + '. ' + (d.getMonth() + 1) + '. ' + d.getDate() + '. (' + WD[d.getDay()] + ') ' + fmtTime(t);
+}
+function fmtDur(ms) {
+  var s = Math.max(0, Math.floor((ms || 0) / 1000));
+  var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+  if (h > 0) return h + '시간 ' + m + '분';
+  if (m > 0) return m + '분 ' + sec + '초';
+  return sec + '초';
+}
+function fmtClock(sec) {
+  sec = Math.max(0, Math.floor(sec));
+  return Math.floor(sec / 60) + ':' + pad2(sec % 60);
+}
+function fmtDist(m) {
+  if (m >= 1000) return (m / 1000).toFixed(2) + ' km';
+  return Math.round(m) + ' m';
+}
+function num(n) { return Math.round(n).toLocaleString('ko-KR'); }
+
+function haversine(a, b) {
+  var R = 6371000, rad = Math.PI / 180;
+  var dLat = (b.lat - a.lat) * rad, dLon = (b.lon - a.lon) * rad;
+  var la1 = a.lat * rad, la2 = b.lat * rad;
+  var h = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+          Math.cos(la1) * Math.cos(la2) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+
+/* ═══════════════════════════════════════════════════════════
+   1. 저장소 (설정 · 보관함 · IndexedDB 미디어)
+   ═══════════════════════════════════════════════════════════ */
+var LS_CFG = 'yongwoo-route-cfg-v1';
+var LS_REC = 'yongwoo-route-records-v1';
+var LS_SESSION = 'yongwoo-route-session-v1';
+var DEF_CFG = { stride: 0.70, wake: true, autoPause: true, autoPauseSec: 60, motion: true };
+
+function loadCfg() {
+  try {
+    var c = JSON.parse(localStorage.getItem(LS_CFG) || '{}');
+    return Object.assign({}, DEF_CFG, c || {});
+  } catch (e) { return Object.assign({}, DEF_CFG); }
+}
+var CFG = loadCfg();
+function saveCfg() { try { localStorage.setItem(LS_CFG, JSON.stringify(CFG)); } catch (e) {} }
+
+function loadRecords() {
+  try {
+    var a = JSON.parse(localStorage.getItem(LS_REC) || '[]');
+    return Array.isArray(a) ? a : [];
+  } catch (e) { return []; }
+}
+var RECORDS = loadRecords();
+function persistRecords() {
+  try { localStorage.setItem(LS_REC, JSON.stringify(RECORDS)); }
+  catch (e) { toast('저장 공간이 부족해 보관함에 넣지 못했습니다.'); }
+}
+
+var DB_NAME = 'yongwoo-route-media';
+var DB_STORE = 'media';
+var _db = null;
+function dbOpen() {
+  if (_db) return Promise.resolve(_db);
+  return new Promise(function (res, rej) {
+    if (!window.indexedDB) { rej(new Error('no-idb')); return; }
+    var req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = function () {
+      var d = req.result;
+      if (!d.objectStoreNames.contains(DB_STORE)) d.createObjectStore(DB_STORE, { keyPath: 'id' });
+    };
+    req.onsuccess = function () { _db = req.result; res(_db); };
+    req.onerror = function () { rej(req.error || new Error('idb')); };
+  });
+}
+function mediaPut(item) {
+  return dbOpen().then(function (db) {
+    return new Promise(function (res, rej) {
+      var tx = db.transaction(DB_STORE, 'readwrite');
+      tx.objectStore(DB_STORE).put(item);
+      tx.oncomplete = function () { res(item); };
+      tx.onerror = function () { rej(tx.error); };
+      tx.onabort = function () { rej(tx.error || new Error('abort')); };
+    });
+  });
+}
+function mediaGet(id) {
+  return dbOpen().then(function (db) {
+    return new Promise(function (res, rej) {
+      var tx = db.transaction(DB_STORE, 'readonly');
+      var rq = tx.objectStore(DB_STORE).get(id);
+      rq.onsuccess = function () { res(rq.result || null); };
+      rq.onerror = function () { rej(rq.error); };
+    });
+  }).catch(function () { return null; });
+}
+function mediaDel(id) {
+  return dbOpen().then(function (db) {
+    return new Promise(function (res) {
+      var tx = db.transaction(DB_STORE, 'readwrite');
+      tx.objectStore(DB_STORE).delete(id);
+      tx.oncomplete = function () { res(true); };
+      tx.onerror = function () { res(false); };
+    });
+  }).catch(function () { return false; });
+}
+function mediaCount() {
+  return dbOpen().then(function (db) {
+    return new Promise(function (res) {
+      var tx = db.transaction(DB_STORE, 'readonly');
+      var rq = tx.objectStore(DB_STORE).count();
+      rq.onsuccess = function () { res(rq.result); };
+      rq.onerror = function () { res(-1); };
+    });
+  }).catch(function () { return -1; });
+}
+
+/* ═══════════════════════════════════════════════════════════
+   2. 지도 (Canvas + OpenStreetMap 타일 + 그리드 폴백)
+   ═══════════════════════════════════════════════════════════ */
+var TILE = 256;
+var MAXZ = 19, MINZ = 13;
+/* 걷는 사람 기준 시간당 최대 속도(6 m/s ≈ 21.6 km/h). 이보다 빠른 좌표 변화는 GPS 튐으로 봅니다.
+   자동 검증에서는 시간을 압축해 이동시키므로 window.__YW_MAX_SPEED__ 로 늘립니다. */
+var MAX_SPEED = Number(window.__YW_MAX_SPEED__) || 6;
+var MAP_DEFAULT = { lat: 35.1796, lon: 129.0756 }; // 부산시청
+
+function MapView(cv, opts) {
+  this.cv = cv;
+  this.ctx = cv.getContext('2d');
+  this.opts = opts || {};
+  this.onMoment = this.opts.onMoment || null;
+  this.onFollowChange = this.opts.onFollowChange || null;
+  this.center = { lat: MAP_DEFAULT.lat, lon: MAP_DEFAULT.lon };
+  this.zoom = 16;
+  this.follow = this.opts.follow !== false;
+  this.current = null;
+  this.acc = 0;
+  this.route = { points: [], markers: [], links: [] };
+  this.moments = [];
+  this.tiles = new Map();
+  this.tileFailed = 0;
+  this.tileLoaded = 0;
+  this.grid = true;
+  this.tilesOff = false;
+  this.retryAt = 0;
+  this.pins = [];
+  this.w = 0; this.h = 0; this.dpr = 1;
+  this.dirty = true;
+  this._fitPending = false;
+  this._last = 0;
+  this.centered = false;
+  var ro = this;
+  this.ro = new ResizeObserver(function () { ro.resize(); });
+  this.ro.observe(cv.parentElement || cv);
+  this.resize();
+  this.bind();
+  this.loop = this.loop.bind(this);
+  this.raf = requestAnimationFrame(this.loop);
+  var self = this;
+  self._wrap = cv.closest('.mapwrap');
+}
+
+MapView.prototype.wpx = function (lat, lon, z) {
+  var n = Math.pow(2, z);
+  var x = (lon + 180) / 360 * n * TILE;
+  var s = Math.sin(lat * Math.PI / 180);
+  var y = (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * n * TILE;
+  return { x: x, y: y };
+};
+MapView.prototype.unwpx = function (x, y, z) {
+  var n = Math.pow(2, z);
+  var lon = x / (n * TILE) * 360 - 180;
+  var lat = Math.atan(Math.sinh(Math.PI * (1 - 2 * y / (n * TILE)))) * 180 / Math.PI;
+  return { lat: lat, lon: lon };
+};
+MapView.prototype.mpp = function (z) {
+  return 156543.03392 * Math.cos(this.center.lat * Math.PI / 180) / Math.pow(2, z);
+};
+MapView.prototype.resize = function () {
+  var el = this.cv.parentElement || this.cv;
+  var r = el.getBoundingClientRect();
+  var w = Math.round(r.width), h = Math.round(r.height);
+  if (!w || !h) return;
+  this.dpr = Math.min(2, window.devicePixelRatio || 1);
+  this.w = w; this.h = h;
+  this.cv.width = Math.round(w * this.dpr);
+  this.cv.height = Math.round(h * this.dpr);
+  this.dirty = true;
+  if (this._fitPending) { this._fitPending = false; this.fit(); }
+};
+
+MapView.prototype.loop = function () {
+  if (!this.cv.isConnected) return;
+  var t = performance.now();
+  if (this.dirty || t - this._last > 260) {
+    this._last = t;
+    this.draw();
+    this.dirty = false;
+  }
+  this.raf = requestAnimationFrame(this.loop);
+};
+MapView.prototype.destroy = function () {
+  cancelAnimationFrame(this.raf);
+  this.ro.disconnect();
+};
+MapView.prototype.setRoute = function (r) {
+  this.route = r || { points: [], markers: [], links: [] };
+  this.dirty = true;
+};
+MapView.prototype.setMoments = function (m) {
+  this.moments = m || [];
+  this.dirty = true;
+};
+MapView.prototype.setCurrent = function (lat, lon, acc) {
+  this.current = { lat: lat, lon: lon };
+  this.acc = acc || 0;
+  if (this.follow) this.center = { lat: lat, lon: lon };
+  this.dirty = true;
+};
+MapView.prototype.setGrid = function (on, force) {
+  if (this.grid === on && !force) return;
+  this.grid = on;
+  if (this._wrap) this._wrap.dataset.mode = on ? 'grid' : 'tiles';
+  var badge = $('#mapMode');
+  if (badge) badge.hidden = !on;
+  this.dirty = true;
+};
+MapView.prototype.zoomBy = function (d) {
+  this.zoom = Math.max(MINZ, Math.min(MAXZ, this.zoom + d));
+  this.dirty = true;
+};
+MapView.prototype.panBy = function (dx, dy) {
+  var c = this.wpx(this.center.lat, this.center.lon, this.zoom);
+  this.center = this.unwpx(c.x - dx, c.y - dy, this.zoom);
+  if (this.follow) {
+    this.follow = false;
+    if (this.onFollowChange) this.onFollowChange(false);
+  }
+  this.dirty = true;
+};
+MapView.prototype.fit = function () {
+  var pts = (this.route.points || []).slice();
+  if (this.current) pts.push(this.current);
+  (this.route.markers || []).forEach(function (m) { if (m.lat != null) pts.push(m); });
+  if (!pts.length) { this._fitPending = true; return; }
+  if (!this.w || !this.h) { this._fitPending = true; return; }
+  var pad = 40;
+  var chosen = MINZ, minLat = 90, maxLat = -90, minLon = 180, maxLon = -180;
+  pts.forEach(function (p) {
+    if (p.lat < minLat) minLat = p.lat;
+    if (p.lat > maxLat) maxLat = p.lat;
+    if (p.lon < minLon) minLon = p.lon;
+    if (p.lon > maxLon) maxLon = p.lon;
+  });
+  for (var z = MAXZ; z >= MINZ; z--) {
+    var a = this.wpx(maxLat, minLon, z), b = this.wpx(minLat, maxLon, z);
+    if (Math.abs(b.x - a.x) <= this.w - 2 * pad && Math.abs(b.y - a.y) <= this.h - 2 * pad) {
+      chosen = z; break;
+    }
+  }
+  var a2 = this.wpx(maxLat, minLon, chosen), b2 = this.wpx(minLat, maxLon, chosen);
+  this.center = this.unwpx((a2.x + b2.x) / 2, (a2.y + b2.y) / 2, chosen);
+  this.zoom = chosen;
+  if (this.follow) { this.follow = false; if (this.onFollowChange) this.onFollowChange(false); }
+  this.dirty = true;
+};
+
+MapView.prototype.bind = function () {
+  var cv = this.cv, self = this;
+  var dragging = false, sx = 0, sy = 0, lx = 0, ly = 0, moved = false;
+  cv.addEventListener('pointerdown', function (e) {
+    if (self.opts.interactive === false) return;
+    dragging = true; moved = false; sx = lx = e.clientX; sy = ly = e.clientY;
+    try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  cv.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    var dx = e.clientX - lx, dy = e.clientY - ly;
+    lx = e.clientX; ly = e.clientY;
+    if (Math.abs(e.clientX - sx) + Math.abs(e.clientY - sy) > 7) {
+      moved = true; self.panBy(dx, dy);
+    }
+  });
+  cv.addEventListener('pointerup', function (e) {
+    if (!dragging) return;
+    dragging = false;
+    if (!moved) {
+      var r = cv.getBoundingClientRect();
+      self.tap(e.clientX - r.left, e.clientY - r.top);
+    }
+  });
+  cv.addEventListener('pointercancel', function () { dragging = false; });
+  cv.addEventListener('wheel', function (e) {
+    if (self.opts.interactive === false) return;
+    e.preventDefault();
+    self.zoomBy(e.deltaY < 0 ? 1 : -1);
+  }, { passive: false });
+};
+
+MapView.prototype.tap = function (x, y) {
+  var hit = null, best = 24;
+  this.pins.forEach(function (p) {
+    var d = Math.hypot(p.x - x, p.y - y);
+    if (d < best) { best = d; hit = p.m; }
+  });
+  if (hit && this.onMoment) this.onMoment(hit);
+};
+
+MapView.prototype.draw = function () {
+  var ctx = this.ctx, w = this.w, h = this.h;
+  if (!w || !h) return;
+  ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  var z = this.zoom;
+  var c = this.wpx(this.center.lat, this.center.lon, z);
+  var ox = w / 2 - c.x, oy = h / 2 - c.y;
+  var self = this;
+  this.screen = function (lat, lon) {
+    var p = self.wpx(lat, lon, z);
+    return { x: p.x + ox, y: p.y + oy };
+  };
+  this.drawBase(ox, oy, z);
+  if (!this.tilesOff || Date.now() > this.retryAt) this.drawTiles(ox, oy, z);
+  this.drawRoute(z);
+  this.drawCurrent(z);
+};
+
+MapView.prototype.drawBase = function (ox, oy, z) {
+  var ctx = this.ctx, w = this.w, h = this.h;
+  var g = ctx.createLinearGradient(0, 0, 0, h);
+  g.addColorStop(0, '#eef5f2'); g.addColorStop(1, '#e6efec');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+
+  var mpp = this.mpp(z);
+  var nice = [5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 5000];
+  var stepM = nice[nice.length - 1];
+  for (var i = 0; i < nice.length; i++) { if (nice[i] / mpp >= 46) { stepM = nice[i]; break; } }
+  var step = stepM / mpp;
+  ctx.strokeStyle = 'rgba(15,118,110,.11)';
+  ctx.lineWidth = 1;
+  var x0 = ((ox % step) + step) % step;
+  for (var x = x0; x < w; x += step) {
+    ctx.beginPath(); ctx.moveTo(Math.round(x) + .5, 0); ctx.lineTo(Math.round(x) + .5, h); ctx.stroke();
+  }
+  var y0 = ((oy % step) + step) % step;
+  for (var y = y0; y < h; y += step) {
+    ctx.beginPath(); ctx.moveTo(0, Math.round(y) + .5); ctx.lineTo(w, Math.round(y) + .5); ctx.stroke();
+  }
+
+  // 축척 막대
+  var pick = 50;
+  var bars = [10, 20, 50, 100, 200, 500, 1000, 2000];
+  for (var k = 0; k < bars.length; k++) { if (bars[k] / mpp <= 130) pick = bars[k]; }
+  var bw = pick / mpp;
+  var bx = 12, by = h - 16;
+  ctx.fillStyle = 'rgba(255,255,255,.86)';
+  ctx.fillRect(bx - 5, by - 16, bw + 58, 24);
+  ctx.fillStyle = '#33474f';
+  ctx.fillRect(bx, by - 5, bw, 4);
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(bx, by - 5, bw / 2, 4);
+  ctx.strokeStyle = '#33474f'; ctx.lineWidth = 1;
+  ctx.strokeRect(bx + .5, by - 5.5, bw - 1, 3);
+  ctx.fillStyle = '#33474f';
+  ctx.font = '700 11px "Malgun Gothic","Noto Sans KR",sans-serif';
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  ctx.fillText(pick >= 1000 ? (pick / 1000) + ' km' : pick + ' m', bx + bw + 7, by + 1);
+};
+
+MapView.prototype.drawTiles = function (ox, oy, z) {
+  var ctx = this.ctx, w = this.w, h = this.h, self = this;
+  var n = Math.pow(2, z);
+  var x0 = Math.floor((-ox) / TILE), x1 = Math.floor((w - ox) / TILE);
+  var y0 = Math.floor((-oy) / TILE), y1 = Math.floor((h - oy) / TILE);
+  for (var y = y0; y <= y1; y++) {
+    if (y < 0 || y >= n) continue;
+    for (var x = x0; x <= x1; x++) {
+      var tx = ((x % n) + n) % n;
+      var key = z + '/' + tx + '/' + y;
+      var t = this.tiles.get(key);
+      if (!t) {
+        t = { state: 'load', img: new Image() };
+        t.img.crossOrigin = 'anonymous';
+        t.img.onload = function () {
+          this.__t.state = 'ok';
+          self.tileLoaded++;
+          self.tilesOff = false;
+          self.setGrid(false);
+          self.dirty = true;
+        }.bind({ __t: t });
+        t.img.onerror = function () {
+          this.__t.state = 'err';
+          self.tileFailed++;
+          if (self.tileLoaded === 0 && self.tileFailed >= 3) {
+            self.tilesOff = true;
+            self.retryAt = Date.now() + 60000;
+            self.setGrid(true, true);
+          }
+        }.bind({ __t: t });
+        t.img.src = 'https://tile.openstreetmap.org/' + z + '/' + tx + '/' + y + '.png';
+        this.tiles.set(key, t);
+      }
+      if (t.state === 'ok') {
+        ctx.drawImage(t.img, Math.round(x * TILE + ox), Math.round(y * TILE + oy), TILE, TILE);
+      }
+    }
+  }
+};
+
+MapView.prototype.drawRoute = function (z) {
+  var ctx = this.ctx, self = this;
+  var pts = this.route.points || [];
+  var links = this.route.links || [];
+  var markers = this.route.markers || [];
+
+  links.forEach(function (l) {
+    if (!l || !l.from || !l.to) return;
+    var a = self.screen(l.from.lat, l.from.lon), b = self.screen(l.to.lat, l.to.lon);
+    ctx.save();
+    ctx.setLineDash([8, 8]);
+    ctx.strokeStyle = 'rgba(194,104,10,.85)';
+    ctx.lineWidth = 4;
+    ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    ctx.restore();
+  });
+
+  if (pts.length > 1) {
+    var segs = [], cur = [];
+    pts.forEach(function (pt, i) {
+      if (i === 0 || pt.br) { if (cur.length > 1) segs.push(cur); cur = []; }
+      cur.push(self.screen(pt.lat, pt.lon));
+    });
+    if (cur.length > 1) segs.push(cur);
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    segs.forEach(function (sp) {
+      ctx.strokeStyle = 'rgba(255,255,255,.92)';
+      ctx.lineWidth = 9;
+      ctx.beginPath();
+      sp.forEach(function (p, i) { if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
+      ctx.stroke();
+      ctx.strokeStyle = '#1d4ed8';
+      ctx.lineWidth = 5;
+      ctx.stroke();
+    });
+  }
+
+  markers.forEach(function (m) {
+    if (m.lat == null || m.lon == null) return;
+    var p = self.screen(m.lat, m.lon);
+    if (m.type === 'start') self.marker(p.x, p.y, '#0b7a4b', '출', 11);
+    else if (m.type === 'end') self.marker(p.x, p.y, '#b3261e', '끝', 11);
+    else if (m.type === 'pause') self.pauseMark(p.x, p.y);
+    else if (m.type === 'resume') self.resumeMark(p.x, p.y);
+  });
+
+  this.pins = [];
+  (this.moments || []).forEach(function (m) {
+    if (m.lat == null || m.lon == null) return;
+    var p = self.screen(m.lat, m.lon);
+    self.momentPin(p.x, p.y, m);
+    self.pins.push({ x: p.x, y: p.y, m: m });
+  });
+};
+
+MapView.prototype.marker = function (x, y, color, text, r) {
+  var ctx = this.ctx;
+  ctx.save();
+  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fillStyle = color; ctx.fill();
+  ctx.lineWidth = 3; ctx.strokeStyle = '#fff'; ctx.stroke();
+  ctx.fillStyle = '#fff';
+  ctx.font = '900 11px "Malgun Gothic","Noto Sans KR",sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(text, x, y + .5);
+  ctx.restore();
+};
+MapView.prototype.pauseMark = function (x, y) {
+  var ctx = this.ctx;
+  ctx.save();
+  ctx.beginPath(); ctx.arc(x, y, 10, 0, Math.PI * 2);
+  ctx.fillStyle = '#c2680a'; ctx.fill();
+  ctx.lineWidth = 3; ctx.strokeStyle = '#fff'; ctx.stroke();
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(x - 4, y - 4, 2.6, 8);
+  ctx.fillRect(x + 1.4, y - 4, 2.6, 8);
+  ctx.restore();
+};
+MapView.prototype.resumeMark = function (x, y) {
+  var ctx = this.ctx;
+  ctx.save();
+  ctx.beginPath(); ctx.arc(x, y, 7, 0, Math.PI * 2);
+  ctx.fillStyle = '#0b7a4b'; ctx.fill();
+  ctx.lineWidth = 2.5; ctx.strokeStyle = '#fff'; ctx.stroke();
+  ctx.restore();
+};
+MapView.prototype.momentPin = function (x, y, m) {
+  var ctx = this.ctx;
+  var color = m.type === 'photo' ? '#1d4ed8' : m.type === 'audio' ? '#6d28d9' : '#0f766e';
+  var ico = m.type === 'photo' ? '📷' : m.type === 'audio' ? '🎙️' : '📝';
+  ctx.save();
+  ctx.beginPath(); ctx.arc(x, y, 15, 0, Math.PI * 2);
+  ctx.fillStyle = '#fff'; ctx.fill();
+  ctx.lineWidth = 3; ctx.strokeStyle = color; ctx.stroke();
+  ctx.font = '15px "Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(ico, x, y + 1);
+  ctx.restore();
+};
+
+MapView.prototype.drawCurrent = function (z) {
+  if (!this.current) return;
+  var ctx = this.ctx;
+  var p = this.screen(this.current.lat, this.current.lon);
+  var mpp = this.mpp(z);
+  if (this.acc && this.acc < 200) {
+    var r = this.acc / mpp;
+    if (r > 8) {
+      ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(29,78,216,.10)'; ctx.fill();
+      ctx.strokeStyle = 'rgba(29,78,216,.35)'; ctx.lineWidth = 1.5; ctx.stroke();
+    }
+  }
+  var t = (Date.now() % 2000) / 2000;
+  ctx.beginPath(); ctx.arc(p.x, p.y, 13 + t * 9, 0, Math.PI * 2);
+  ctx.strokeStyle = 'rgba(29,78,216,' + (0.45 * (1 - t)).toFixed(3) + ')';
+  ctx.lineWidth = 2.5; ctx.stroke();
+  ctx.beginPath(); ctx.arc(p.x, p.y, 9.5, 0, Math.PI * 2);
+  ctx.fillStyle = '#fff'; ctx.fill();
+  ctx.beginPath(); ctx.arc(p.x, p.y, 7, 0, Math.PI * 2);
+  ctx.fillStyle = '#1d4ed8'; ctx.fill();
+};
+
+/* ═══════════════════════════════════════════════════════════
+   3. 기록 상태
+   ═══════════════════════════════════════════════════════════ */
+var S = {
+  state: 'idle',            // idle | moving | paused
+  startedAt: 0, endedAt: 0, saved: false,
+  points: [], markers: [], links: [], moments: [],
+  distance: 0, movingMs: 0, restMs: 0, maxSpeed: 0,
+  lastTick: 0, lastMoveAt: 0, autoRest: false,
+  current: null, pausePos: null,
+  gpsAcc: null, gpsAt: 0
+};
+
+var map = null;
+var modalURLs = [];
+var detailMap = null;
+var SESSION_TIMER = 0;
+
+/* ═══════════════════════════════════════════════════════════
+   4. 화면 그리기
+   ═══════════════════════════════════════════════════════════ */
+function computeSteps() {
+  var gpsSteps = Math.round(S.distance / Math.max(0.3, CFG.stride));
+  if (CFG.motion && MOTION.steps > gpsSteps) {
+    return Math.min(MOTION.steps, Math.round(gpsSteps * 1.5) + 5);
+  }
+  return gpsSteps;
+}
+function currentSpeedKmh() {
+  var n = S.points.length;
+  if (n < 2) return 0;
+  var a = S.points[n - 1], b = S.points[n - 2];
+  if (Date.now() - a.t > 20000) return 0;
+  var dt = (a.t - b.t) / 1000;
+  if (dt <= 0) return 0;
+  return haversine(b, a) / dt * 3.6;
+}
+function elapsedMs() {
+  if (!S.startedAt) return 0;
+  return (S.state === 'idle' ? (S.endedAt || S.startedAt) : Date.now()) - S.startedAt;
+}
+
+function setT(sel, ms) {
+  var el = $(sel);
+  el.textContent = fmtDur(ms);
+  el.dataset.ms = String(Math.round(ms));
+}
+
+function render() {
+  var st = S.state;
+  var bar = $('#stateBar');
+  bar.dataset.state = st;
+
+  if (st === 'moving') {
+    $('#stateTitle').textContent = '기록 중';
+    $('#stateSub').textContent = S.autoRest ? '자동 정지 감지 · 휴식시간으로 쌓는 중' : '걷는 길을 지도에 그리고 있습니다';
+  } else if (st === 'paused') {
+    $('#stateTitle').textContent = '잠깐 멈춤';
+    $('#stateSub').textContent = '휴식시간이 쌓입니다 · ‘다시 시작’을 누르면 이어집니다';
+  } else if (S.saved) {
+    $('#stateTitle').textContent = '기록 완료';
+    $('#stateSub').textContent = '보관함에 저장했습니다 · 새 기록을 시작할 수 있습니다';
+  } else {
+    $('#stateTitle').textContent = '기록 전';
+    $('#stateSub').textContent = '아래 ‘기록 시작’을 누르세요';
+  }
+
+  var sp = currentSpeedKmh();
+  var cs = $('#curSpeed');
+  if (st === 'moving' || st === 'paused') {
+    cs.hidden = false;
+    cs.textContent = (st === 'paused' ? '휴식 중' : '지금 ' + sp.toFixed(1) + ' km/h');
+  } else cs.hidden = true;
+
+  $('#btnStart').hidden = st !== 'idle';
+  $('#btnStart').textContent = S.saved ? '▶ 새 기록 시작' : '▶ 기록 시작';
+  $('#btnPause').hidden = st !== 'moving';
+  $('#btnResume').hidden = st !== 'paused';
+  $('#btnFinish').hidden = !(st === 'moving' || st === 'paused');
+
+  var tools = st === 'moving' || st === 'paused';
+  $('#momentRow').hidden = !tools || !!REC;
+  $('#hud').hidden = !tools;
+  if (tools) {
+    $('#hudDist').textContent = (S.distance / 1000).toFixed(2) + ' km';
+    $('#hudMove').textContent = '이동 ' + fmtDur(S.movingMs);
+    $('#hudRest').textContent = '휴식 ' + fmtDur(S.restMs);
+    var hs = $('#hudState');
+    hs.textContent = st === 'paused' ? '잠깐 멈춤' : (S.autoRest ? '자동 정지' : '기록 중');
+    hs.classList.toggle('paused', st === 'paused');
+  }
+  document.body.classList.toggle('has-tools', tools);
+  ['#btnPhoto', '#btnAudio', '#btnMemo'].forEach(function (s) {
+    var b = $(s); if (b) b.disabled = !tools;
+  });
+
+  $('#distNum').textContent = (S.distance / 1000).toFixed(2);
+  $('#distNum').dataset.m = S.distance.toFixed(1);
+  $('#distSub').textContent = num(S.distance) + ' m';
+  setT('#moveT', S.movingMs);
+  setT('#restT', S.restMs);
+  setT('#totalT', elapsedMs());
+  $('#stepT').textContent = num(computeSteps());
+  $('#stepT').dataset.steps = String(computeSteps());
+
+  var avg = S.movingMs > 2000 ? (S.distance / (S.movingMs / 1000)) * 3.6 : 0;
+  $('#avgT').textContent = avg.toFixed(1);
+}
+
+function setGps(text, cls) {
+  var chip = $('#gpsChip');
+  chip.className = 'gpschip ' + (cls || '');
+  $('#gpsText').textContent = text;
+}
+function setFollowUI(on) {
+  var b = $('#btnFollow');
+  b.classList.toggle('on', !!on);
+  b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  $('#followHint').hidden = !!on;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   5. 위치 추적
+   ═══════════════════════════════════════════════════════════ */
+var WATCH = null;
+
+function startGeo() {
+  if (!navigator.geolocation) {
+    setGps('이 브라우저는 위치 기능을 지원하지 않습니다', 'bad');
+    return;
+  }
+  try {
+    WATCH = navigator.geolocation.watchPosition(onPos, onGeoErr, {
+      enableHighAccuracy: true, maximumAge: 0, timeout: 25000
+    });
+  } catch (e) {
+    setGps('위치 기능을 켤 수 없습니다', 'bad');
+  }
+}
+function onGeoErr(err) {
+  if (err && err.code === 1) setGps('위치 권한이 꺼져 있습니다 · 브라우저에서 허용해 주세요', 'bad');
+  else if (err && err.code === 3) setGps('GPS 신호를 기다리는 중…', 'warn');
+  else setGps('GPS 위치를 찾지 못했습니다', 'warn');
+}
+function onPos(pos) {
+  var lat = pos.coords.latitude, lon = pos.coords.longitude;
+  var acc = pos.coords.accuracy == null ? 0 : pos.coords.accuracy;
+  S.gpsAcc = acc; S.gpsAt = Date.now();
+  if (acc > 40) {
+    setGps('GPS 정확도 낮음 ±' + Math.round(acc) + 'm · 잠시 기다리는 중', 'warn');
+    return;
+  }
+  var t = Date.now();
+  S.current = { lat: lat, lon: lon, acc: acc, t: t };
+  setGps('GPS 좋음 ±' + Math.round(acc) + 'm', 'ok');
+  if (!map.centered) {
+    map.centered = true;
+    /* 보여 줄 경로가 이미 있으면(이어서 기록) 화면 맞춤을 깨지 않습니다. */
+    if (!map.route.points.length) {
+      map.center = { lat: lat, lon: lon };
+      map.zoom = 17;
+    }
+  }
+  map.setCurrent(lat, lon, acc);
+  if (S.state === 'moving') addPathPoint(lat, lon, t);
+  else if (S.state === 'paused') S.pausePos = { lat: lat, lon: lon };
+}
+
+function addPathPoint(lat, lon, t) {
+  var last = S.points[S.points.length - 1];
+  if (!last) {
+    S.points.push({ lat: lat, lon: lon, t: t });
+    if (!S.markers.some(function (m) { return m.type === 'start'; })) {
+      S.markers.push({ type: 'start', lat: lat, lon: lon, t: t });
+    }
+    S.lastMoveAt = t;
+    map.setRoute({ points: S.points, markers: S.markers, links: S.links });
+    render();
+    saveSessionSoon();
+    return;
+  }
+  var d = haversine(last, { lat: lat, lon: lon });
+  if (d < 3) return;                      // 미세 정지 노이즈
+  var dt = (t - last.t) / 1000;
+  if (dt > 0 && d / dt > MAX_SPEED) return;   // GPS 튐(걷는 속도로 볼 수 없음)
+  S.distance += d;
+  if (dt > 0) S.maxSpeed = Math.max(S.maxSpeed, d / dt * 3.6);
+  S.points.push({ lat: lat, lon: lon, t: t });
+  S.lastMoveAt = t;
+  if (S.autoRest) {
+    S.autoRest = false;
+    S.markers.push({ type: 'resume', lat: lat, lon: lon, t: t });
+    if (S.pausePos && haversine(S.pausePos, { lat: lat, lon: lon }) > 3) {
+      S.links.push({ from: S.pausePos, to: { lat: lat, lon: lon } });
+    }
+  }
+  map.setRoute({ points: S.points, markers: S.markers, links: S.links });
+  render();
+  saveSessionSoon();
+}
+
+/* ═══════════════════════════════════════════════════════════
+   6. 상태 전환 (시작 · 멈춤 · 다시 시작 · 완료)
+   ═══════════════════════════════════════════════════════════ */
+function flushTick() {
+  var now = Date.now();
+  if (S.state === 'moving') {
+    var dt = Math.max(0, now - S.lastTick);
+    S.lastTick = now;
+    if (CFG.autoPause && S.points.length && now - S.lastMoveAt > CFG.autoPauseSec * 1000) S.restMs += dt;
+    else S.movingMs += dt;
+  } else if (S.state === 'paused') {
+    var dt2 = Math.max(0, now - S.lastTick);
+    S.lastTick = now;
+    S.restMs += dt2;
+  } else S.lastTick = now;
+}
+
+function startRoute() {
+  if (S.state !== 'idle') return;
+  var now = Date.now();
+  S.state = 'moving';
+  S.startedAt = now; S.endedAt = 0; S.saved = false;
+  S.points = []; S.markers = []; S.links = []; S.moments = [];
+  S.distance = 0; S.movingMs = 0; S.restMs = 0; S.maxSpeed = 0;
+  S.lastTick = now; S.lastMoveAt = now; S.autoRest = false;
+  S.pausePos = null;
+  if (S.current) {
+    S.points.push({ lat: S.current.lat, lon: S.current.lon, t: now });
+    S.markers.push({ type: 'start', lat: S.current.lat, lon: S.current.lon, t: now });
+  }
+  map.setRoute({ points: S.points, markers: S.markers, links: S.links });
+  map.setMoments([]);
+  map.follow = true; setFollowUI(true);
+  if (S.current) { map.center = { lat: S.current.lat, lon: S.current.lon }; map.zoom = 17; }
+  map.dirty = true;
+  if (CFG.wake) acquireWake();
+  askMotion();
+  $('#momentList').innerHTML = '<li class="empty">아직 남긴 기록이 없습니다.</li>';
+  $('#momentCount').textContent = '0개';
+  render();
+  saveSession();
+  toast('기록을 시작했습니다. 화면을 켜 두고 걸으세요.');
+}
+
+function pauseRoute() {
+  if (S.state !== 'moving') return;
+  flushTick();
+  var now = Date.now();
+  S.state = 'paused';
+  S.lastTick = now;
+  S.autoRest = false;
+  var p = S.current || (S.points.length ? S.points[S.points.length - 1] : null);
+  S.pausePos = p ? { lat: p.lat, lon: p.lon } : null;
+  if (p) S.markers.push({ type: 'pause', lat: p.lat, lon: p.lon, t: now });
+  map.setRoute({ points: S.points, markers: S.markers, links: S.links });
+  render();
+  saveSession();
+  toast('잠깐 멈춤 — 휴식시간이 쌓입니다.');
+}
+
+function resumeRoute() {
+  if (S.state !== 'paused') return;
+  flushTick();
+  var now = Date.now();
+  S.state = 'moving';
+  S.lastTick = now; S.lastMoveAt = now; S.autoRest = false;
+  var p = S.current || (S.pausePos) || (S.points.length ? S.points[S.points.length - 1] : null);
+  if (p) {
+    S.markers.push({ type: 'resume', lat: p.lat, lon: p.lon, t: now });
+    var last = S.points.length ? S.points[S.points.length - 1] : null;
+    if (last && haversine(last, p) > 5) {
+      // 멈춘 동안 이동한 거리는 거리에 넣지 않고, 지도에서 점선으로만 잇습니다.
+      S.links.push({ from: { lat: last.lat, lon: last.lon }, to: { lat: p.lat, lon: p.lon } });
+      S.points.push({ lat: p.lat, lon: p.lon, t: now, br: true });
+    } else if (S.pausePos && haversine(S.pausePos, p) > 3) {
+      S.links.push({ from: S.pausePos, to: { lat: p.lat, lon: p.lon } });
+    }
+  }
+  map.setRoute({ points: S.points, markers: S.markers, links: S.links });
+  render();
+  saveSession();
+  toast('다시 기록합니다.');
+}
+
+function defaultTitle() {
+  var now = new Date(), h = now.getHours();
+  var part = h < 11 ? '오전' : h < 17 ? '오후' : h < 21 ? '저녁' : '밤';
+  return fmtDay(now.getTime()) + ' ' + part + ' 이동';
+}
+
+function askFinish() {
+  if (S.state !== 'moving' && S.state !== 'paused') return;
+  flushTick();
+  var steps = computeSteps();
+  openModal({
+    title: '기록을 마칠까요?',
+    sub: '저장하면 아래 보관함에서 언제든 다시 볼 수 있습니다.',
+    body:
+      '<div class="fin-stats">' +
+        '<div><span>이동 거리</span><b>' + fmtDist(S.distance) + '</b></div>' +
+        '<div><span>걸음수</span><b>' + num(steps) + '</b></div>' +
+        '<div><span>실제 이동시간</span><b>' + fmtDur(S.movingMs) + '</b></div>' +
+        '<div><span>휴식시간</span><b>' + fmtDur(S.restMs) + '</b></div>' +
+      '</div>' +
+      '<label class="fld"><span>기록 제목</span><input id="finTitle" maxlength="60" value="' + esc(defaultTitle()) + '"></label>' +
+      '<label class="fld"><span>총평 메모 (선택)</span><textarea id="finNote" rows="3" maxlength="500" placeholder="오늘 걸은 길에 대한 메모를 남겨 보세요."></textarea></label>' +
+      '<p class="lead" style="margin-top:10px">남긴 사진·음성·메모 ' + S.moments.length + '개도 함께 저장됩니다.</p>',
+    actions: [
+      { label: '계속 기록', cls: 'ghost' },
+      { label: '저장하고 마치기', cls: 'primary', id: 'btnSave', onClick: saveRoute }
+    ]
+  });
+}
+
+function saveRoute() {
+  if (S.distance < 10 && S.points.length < 2) {
+    toast('기록한 거리가 너무 짧습니다. 조금 더 걸으신 뒤 저장해 주세요.');
+    return false;
+  }
+  var titleEl = $('#finTitle'), noteEl = $('#finNote');
+  var title = (titleEl && titleEl.value || '').trim() || defaultTitle();
+  var note = (noteEl && noteEl.value || '').trim();
+  var now = Date.now();
+  flushTick();
+  if (S.current) S.markers.push({ type: 'end', lat: S.current.lat, lon: S.current.lon, t: now });
+  else if (S.points.length) {
+    var lp = S.points[S.points.length - 1];
+    S.markers.push({ type: 'end', lat: lp.lat, lon: lp.lon, t: now });
+  }
+  var secs = S.movingMs / 1000;
+  var rec = {
+    id: uid(), title: title, note: note,
+    startedAt: S.startedAt, endedAt: now,
+    distance: Math.round(S.distance * 10) / 10,
+    movingMs: Math.round(S.movingMs), restMs: Math.round(S.restMs),
+    steps: computeSteps(), stride: CFG.stride,
+    avgKmh: secs > 0 ? Math.round(S.distance / secs * 3.6 * 10) / 10 : 0,
+    maxKmh: Math.round(S.maxSpeed * 10) / 10,
+    points: S.points.map(function (p) { return [Math.round(p.lat * 1e6) / 1e6, Math.round(p.lon * 1e6) / 1e6, p.t, p.br ? 1 : 0]; }),
+    markers: S.markers.slice(), links: S.links.slice(), moments: S.moments.slice()
+  };
+  RECORDS.unshift(rec);
+  persistRecords();
+  clearSession();
+  S.state = 'idle'; S.saved = true; S.endedAt = now;
+  releaseWake();
+  renderArchive();
+  render();
+  map.setRoute({
+    points: rec.points.map(function (p) { return { lat: p[0], lon: p[1], t: p[2], br: !!p[3] }; }),
+    markers: rec.markers, links: rec.links
+  });
+  map.setMoments(rec.moments);
+  map.fit();
+  toast('보관함에 저장했습니다.', {
+    action: { label: '보기', fn: function () { openRecord(rec.id); } }
+  });
+}
+
+/* 자동 정지 감지 · 1초 감시 */
+setInterval(function () {
+  var now = Date.now();
+  if (S.state === 'moving') {
+    var dt = Math.max(0, now - S.lastTick);
+    S.lastTick = now;
+    if (CFG.autoPause && S.points.length && now - S.lastMoveAt > CFG.autoPauseSec * 1000) {
+      S.restMs += dt;
+      if (!S.autoRest) {
+        S.autoRest = true;
+        var p = S.points[S.points.length - 1];
+        S.markers.push({ type: 'pause', lat: p.lat, lon: p.lon, t: now, auto: true });
+        map.setRoute({ points: S.points, markers: S.markers, links: S.links });
+      }
+    } else S.movingMs += dt;
+  } else if (S.state === 'paused') {
+    var dt2 = Math.max(0, now - S.lastTick);
+    S.lastTick = now;
+    S.restMs += dt2;
+  } else S.lastTick = now;
+  if (S.state !== 'idle') render();
+}, 500);
+
+/* ═══════════════════════════════════════════════════════════
+   7. 세션 임시 저장 (앱이 꺼져도 이어서)
+   ═══════════════════════════════════════════════════════════ */
+function saveSessionSoon() {
+  if (SESSION_TIMER) return;
+  SESSION_TIMER = setTimeout(function () { SESSION_TIMER = 0; saveSession(); }, 2000);
+}
+function saveSession() {
+  if (S.state !== 'moving' && S.state !== 'paused') return;
+  try {
+    localStorage.setItem(LS_SESSION, JSON.stringify({
+      state: S.state, startedAt: S.startedAt,
+      movingMs: Math.round(S.movingMs), restMs: Math.round(S.restMs),
+      distance: S.distance, points: S.points.map(function (p) { return [p.lat, p.lon, p.t, p.br ? 1 : 0]; }),
+      markers: S.markers, links: S.links, moments: S.moments
+    }));
+  } catch (e) {}
+}
+function clearSession() { try { localStorage.removeItem(LS_SESSION); } catch (e) {} }
+function showRecovery(raw) {
+  try {
+    var s = JSON.parse(raw);
+    if (!s || !s.points || !s.points.length) return false;
+    openModal({
+      title: '완료하지 않은 기록이 있습니다',
+      sub: fmtDateTime(s.startedAt) + ' · ' + fmtDist(s.distance),
+      body: '<p class="warnbox">앱이 닫히기 전에 걷던 기록입니다. 이어서 기록하거나, 저장하지 않고 지울 수 있습니다.</p>' +
+            '<div class="fin-stats" style="margin-top:12px">' +
+            '<div><span>이동 거리</span><b>' + fmtDist(s.distance) + '</b></div>' +
+            '<div><span>이동 시간</span><b>' + fmtDur(s.movingMs) + '</b></div>' +
+            '</div>',
+      actions: [
+        { label: '지우기', cls: 'ghost', onClick: function () { clearSession(); } },
+        { label: '이어서 기록', cls: 'primary', onClick: function () { restoreSession(s); } }
+      ]
+    });
+    return true;
+  } catch (e) { return false; }
+}
+function restoreSession(s) {
+  S.state = 'paused';
+  S.startedAt = s.startedAt;
+  S.points = (s.points || []).map(function (p) { return { lat: p[0], lon: p[1], t: p[2], br: !!p[3] }; });
+  S.markers = s.markers || []; S.links = s.links || []; S.moments = s.moments || [];
+  S.distance = s.distance || 0; S.movingMs = s.movingMs || 0; S.restMs = s.restMs || 0;
+  S.lastTick = Date.now(); S.lastMoveAt = Date.now();
+  S.pausePos = S.points.length ? S.points[S.points.length - 1] : null;
+  map.setRoute({ points: S.points, markers: S.markers, links: S.links });
+  map.setMoments(S.moments);
+  map.fit();
+  renderMoments();
+  render();
+  toast('이어서 기록합니다. ‘다시 시작’을 누르세요.');
+}
+
+/* ═══════════════════════════════════════════════════════════
+   8. 이동 중 기록 (사진 · 음성 · 메모)
+   ═══════════════════════════════════════════════════════════ */
+var MOTION = { steps: 0, armed: false, lastT: 0 };
+var REC = null;
+
+function askMotion() {
+  try {
+    if (window.DeviceMotionEvent && typeof DeviceMotionEvent.requestPermission === 'function') {
+      DeviceMotionEvent.requestPermission().then(function (r) {
+        if (r === 'granted') window.addEventListener('devicemotion', onMotion);
+      }).catch(function () {});
+    } else if (window.DeviceMotionEvent) {
+      window.addEventListener('devicemotion', onMotion);
+    }
+  } catch (e) {}
+}
+function onMotion(e) {
+  if (!CFG.motion || S.state !== 'moving') return;
+  var a = e.accelerationIncludingGravity;
+  if (!a) return;
+  var mag = Math.sqrt((a.x || 0) * (a.x || 0) + (a.y || 0) * (a.y || 0) + (a.z || 0) * (a.z || 0));
+  var t = Date.now();
+  if (!MOTION.armed && mag > 12.2 && t - MOTION.lastT > 280) {
+    MOTION.armed = true; MOTION.lastT = t; MOTION.steps++;
+  } else if (MOTION.armed && mag < 10.5) {
+    MOTION.armed = false;
+  }
+}
+
+function momentPos() {
+  if (S.current) return { lat: S.current.lat, lon: S.current.lon };
+  if (S.points.length) { var p = S.points[S.points.length - 1]; return { lat: p.lat, lon: p.lon }; }
+  if (S.markers.length) { var m = S.markers[S.markers.length - 1]; if (m.lat != null) return { lat: m.lat, lon: m.lon }; }
+  return null;
+}
+
+function addMoment(m) {
+  S.moments.push(m);
+  map.setMoments(S.moments);
+  renderMoments();
+  saveSessionSoon();
+  var label = m.type === 'photo' ? '사진' : m.type === 'audio' ? '음성' : '메모';
+  toast(label + ' 기록을 이 지점에 남겼습니다.');
+}
+
+function renderMoments() {
+  $('#momentCount').textContent = S.moments.length + '개';
+  var box = $('#momentList');
+  if (!S.moments.length) {
+    box.innerHTML = '<li class="empty">아직 남긴 기록이 없습니다.</li>';
+    return;
+  }
+  box.innerHTML = S.moments.slice().sort(function (a, b) { return b.t - a.t; }).map(momentItem).join('');
+}
+
+var META = {
+  photo: { ico: '📷', label: '사진/영상' },
+  audio: { ico: '🎙️', label: '음성기록' },
+  memo: { ico: '📝', label: '메모' }
+};
+function momentTitle(m) {
+  if (m.type === 'photo') {
+    var n = (m.media || []).length;
+    var v = (m.media || []).some(function (x) { return x.kind === 'video'; });
+    return v ? (n > 1 ? '사진·영상 ' + n + '개' : '영상') : (n > 1 ? '사진 ' + n + '장' : '사진');
+  }
+  if (m.type === 'audio') return '음성 기록 ' + (m.dur ? m.dur + '초' : '');
+  return m.note || '메모';
+}
+function momentItem(m) {
+  var meta = META[m.type] || META.memo;
+  var sub = fmtTime(m.t) + (m.note && m.type !== 'memo' ? ' · ' + m.note : '');
+  if (m.type === 'memo' && m.note && m.note.length > 34) sub = fmtTime(m.t) + ' · ' + m.note.slice(0, 34) + '…';
+  return '<li><button class="mo-item" data-mid="' + esc(m.id) + '">' +
+    '<span class="mo-ico ' + m.type + '" aria-hidden="true">' + meta.ico + '</span>' +
+    '<span class="mo-main"><b>' + esc(momentTitle(m)) + '</b><small>' + esc(sub) + '</small></span>' +
+    '<span class="mo-go" aria-hidden="true">›</span></button></li>';
+}
+
+function shrinkImage(file) {
+  return new Promise(function (res) {
+    var url = URL.createObjectURL(file), img = new Image();
+    img.onload = function () {
+      var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+      if (w <= 1600 && h <= 1600 && file.size <= 400 * 1024) { URL.revokeObjectURL(url); res(null); return; }
+      var max = 1600, s = Math.min(1, max / Math.max(w, h));
+      w = Math.max(1, Math.round(w * s)); h = Math.max(1, Math.round(h * s));
+      var c = document.createElement('canvas'); c.width = w; c.height = h;
+      var ctx = c.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(url);
+      try {
+        c.toBlob(function (b) { res(b || null); }, 'image/jpeg', 0.82);
+      } catch (e) { res(null); }
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); res(null); };
+    img.src = url;
+  });
+}
+
+function handleFiles(files) {
+  if (!files || !files.length) return;
+  var pos = momentPos();
+  if (!pos) { toast('GPS 위치를 아직 찾지 못했습니다. 잠시 뒤 다시 시도해 주세요.'); return; }
+  if (!window.indexedDB) { toast('이 브라우저에서는 사진 저장이 제한됩니다.'); return; }
+  var list = Array.prototype.slice.call(files, 0, 8);
+  var media = [];
+  var chain = Promise.resolve();
+  list.forEach(function (f) {
+    chain = chain.then(function () {
+      var kind = (f.type || '').indexOf('video') === 0 ? 'video' : 'photo';
+      var name = f.name || (kind === 'video' ? '영상' : '사진');
+      var blobP = kind === 'photo' ? shrinkImage(f).catch(function () { return null; }) : Promise.resolve(null);
+      return blobP.then(function (nb) {
+        var blob = nb || f;
+        var mime = nb ? 'image/jpeg' : (f.type || 'application/octet-stream');
+        if (nb) name = name.replace(/\.[^.]+$/, '') + '.jpg';
+        if (blob.size > 80 * 1024 * 1024) { toast('80MB가 넘는 파일은 저장하지 않았습니다.'); return; }
+        var id = uid();
+        return mediaPut({ id: id, blob: blob, name: name, mime: mime, kind: kind, size: blob.size, created: Date.now() })
+          .then(function () { media.push({ id: id, name: name, mime: mime, kind: kind, size: blob.size }); })
+          .catch(function () { toast('파일을 저장하지 못했습니다(저장 공간 부족).'); });
+      });
+    });
+  });
+  chain.then(function () {
+    if (!media.length) return;
+    addMoment({ id: uid(), type: 'photo', lat: pos.lat, lon: pos.lon, t: Date.now(), media: media, note: '' });
+  });
+}
+
+function startAudio() {
+  if (REC) return;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
+    toast('이 브라우저는 음성 녹음을 지원하지 않습니다. 휴대폰 크롬·삼성 인터넷에서 사용해 주세요.');
+    return;
+  }
+  if (!momentPos()) { toast('GPS 위치를 아직 찾지 못했습니다.'); return; }
+  navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+    var mime = '';
+    try { if (MediaRecorder.isTypeSupported('audio/webm;codecs=opus')) mime = 'audio/webm;codecs=opus'; } catch (e) {}
+    var mr;
+    try {
+      mr = mime ? new MediaRecorder(stream, { mimeType: mime, audioBitsPerSecond: 32000 }) : new MediaRecorder(stream);
+    } catch (e) {
+      stream.getTracks().forEach(function (t) { t.stop(); });
+      toast('녹음을 시작할 수 없습니다. 잠시 뒤 다시 시도해 주세요.');
+      return;
+    }
+    var chunks = [];
+    mr.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+    mr.start(250);
+    REC = { mr: mr, chunks: chunks, stream: stream, startedAt: Date.now(), timer: 0 };
+    $('#recPanel').hidden = false;
+    $('#momentRow').hidden = true;
+    $('#recTime').textContent = '0:00';
+    REC.timer = setInterval(function () {
+      if (!REC) return;
+      $('#recTime').textContent = fmtClock((Date.now() - REC.startedAt) / 1000);
+    }, 250);
+    toast('녹음을 시작했습니다. ‘■ 저장’을 누르면 이 지점에 남습니다.');
+  }).catch(function () {
+    toast('마이크 권한이 없어 녹음할 수 없습니다. 폰 설정 → 사이트 권한에서 마이크를 허용해 주세요.');
+  });
+}
+
+function stopAudioTracks(rec) {
+  try { rec.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+  clearInterval(rec.timer);
+}
+function saveAudio() {
+  if (!REC) return;
+  var rec = REC; REC = null;
+  clearInterval(rec.timer);
+  $('#recPanel').hidden = true;
+  $('#momentRow').hidden = !(S.state === 'moving' || S.state === 'paused');
+  var dur = Math.round((Date.now() - rec.startedAt) / 1000);
+  var finish = function () {
+    stopAudioTracks(rec);
+    var blob = new Blob(rec.chunks, { type: rec.mr.mimeType || 'audio/webm' });
+    var pos = momentPos();
+    if (!blob.size || dur < 1) { toast('녹음된 소리가 없습니다.'); return; }
+    if (!pos) { toast('GPS 위치를 찾지 못했습니다.'); return; }
+    var id = uid();
+    mediaPut({ id: id, blob: blob, name: '음성_' + Date.now() + '.webm', mime: blob.type, kind: 'audio', size: blob.size, created: Date.now() })
+      .then(function () {
+        addMoment({ id: uid(), type: 'audio', lat: pos.lat, lon: pos.lon, t: Date.now(), dur: dur, note: '', media: [{ id: id, name: '음성 기록', mime: blob.type, kind: 'audio', size: blob.size }] });
+      })
+      .catch(function () { toast('음성을 저장하지 못했습니다(저장 공간 부족).'); });
+  };
+  try {
+    rec.mr.onstop = finish;
+    if (rec.mr.state !== 'inactive') rec.mr.stop(); else finish();
+  } catch (e) { finish(); }
+}
+function cancelAudio() {
+  if (!REC) return;
+  var rec = REC; REC = null;
+  clearInterval(rec.timer);
+  $('#recPanel').hidden = true;
+  $('#momentRow').hidden = !(S.state === 'moving' || S.state === 'paused');
+  try { rec.mr.onstop = null; rec.mr.stop(); } catch (e) {}
+  stopAudioTracks(rec);
+  toast('녹음을 취소했습니다.');
+}
+
+function openMemo() {
+  var pos = momentPos();
+  if (!pos) { toast('GPS 위치를 아직 찾지 못했습니다.'); return; }
+  openModal({
+    title: '이 지점에 메모',
+    sub: fmtTime(Date.now()) + ' · 지금 위치에 남깁니다',
+    body: '<label class="fld"><span>메모</span><textarea id="memoText" rows="4" maxlength="500" placeholder="예: 이 골목에 단감 가게가 새로 생겼다"></textarea></label>',
+    actions: [
+      { label: '취소', cls: 'ghost' },
+      {
+        label: '저장', cls: 'primary',
+        onClick: function () {
+          var v = ($('#memoText').value || '').trim();
+          if (!v) { toast('메모를 입력해 주세요.'); return false; }
+          addMoment({ id: uid(), type: 'memo', lat: pos.lat, lon: pos.lon, t: Date.now(), note: v, media: [] });
+        }
+      }
+    ]
+  });
+  setTimeout(function () { var t = $('#memoText'); if (t) t.focus(); }, 60);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   9. 남긴 기록 보기 · 삭제
+   ═══════════════════════════════════════════════════════════ */
+function openMoment(m, ctx) {
+  var media = m.media || [];
+  var meta = META[m.type] || META.memo;
+  var body = '<div class="mo-head"><span class="mo-big" aria-hidden="true">' + meta.ico + '</span>' +
+    '<div><b>' + esc(momentTitle(m)) + '</b><div class="mo-sub">' + fmtTime(m.t) + ' · ' +
+    m.lat.toFixed(5) + ', ' + m.lon.toFixed(5) + '</div></div></div>';
+  if (m.note) body += '<div class="dnote">' + esc(m.note) + '</div>';
+  if (media.length) body += '<div class="mo-media" id="moMedia"><p class="empty">불러오는 중…</p></div>';
+  openModal({
+    title: '남긴 기록',
+    body: body,
+    actions: [
+      {
+        label: '이 기록 지우기', cls: 'ghost',
+        onClick: function () { confirmDeleteMoment(m, ctx); return false; }
+      },
+      { label: '닫기', cls: 'primary' }
+    ]
+  });
+  if (!media.length) return;
+  var box = $('#moMedia');
+  Promise.all(media.map(function (x) { return mediaGet(x.id); })).then(function (items) {
+    if (!box || !box.isConnected) return;
+    box.innerHTML = '';
+    var any = false;
+    items.forEach(function (it, i) {
+      var met = media[i];
+      if (!it || !it.blob) {
+        var p = document.createElement('p');
+        p.className = 'warnbox';
+        p.textContent = '파일을 찾지 못했습니다: ' + (met.name || '');
+        box.appendChild(p);
+        return;
+      }
+      any = true;
+      var url = URL.createObjectURL(it.blob);
+      modalURLs.push(url);
+      if (met.kind === 'photo') {
+        var img = document.createElement('img');
+        img.src = url; img.alt = met.name || '사진'; img.loading = 'lazy';
+        box.appendChild(img);
+      } else if (met.kind === 'video') {
+        var v = document.createElement('video');
+        v.src = url; v.controls = true; v.playsInline = true; v.preload = 'metadata';
+        box.appendChild(v);
+      } else {
+        var au = document.createElement('audio');
+        au.src = url; au.controls = true; au.preload = 'metadata';
+        box.appendChild(au);
+      }
+    });
+    if (!any && !box.children.length) box.innerHTML = '<p class="empty">표시할 파일이 없습니다.</p>';
+  });
+}
+
+function confirmDeleteMoment(m, ctx) {
+  openModal({
+    title: '이 기록을 지울까요?',
+    sub: '사진·음성 파일도 함께 지워집니다. 되돌릴 수 없습니다.',
+    actions: [
+      { label: '취소', cls: 'ghost' },
+      { label: '지우기', cls: 'danger', onClick: function () { deleteMoment(m, ctx); } }
+    ]
+  });
+}
+function deleteMoment(m, ctx) {
+  return Promise.all((m.media || []).map(function (x) { return mediaDel(x.id); })).then(function () {
+    if (ctx && ctx.record) {
+      var r = ctx.record;
+      r.moments = (r.moments || []).filter(function (x) { return x.id !== m.id; });
+      persistRecords();
+      renderArchive();
+      if (detailCtx && detailCtx.id === r.id) openRecord(r.id);
+    } else {
+      S.moments = S.moments.filter(function (x) { return x.id !== m.id; });
+      map.setMoments(S.moments);
+      renderMoments();
+      saveSessionSoon();
+    }
+    toast('기록을 지웠습니다.');
+  });
+}
+
+/* ═══════════════════════════════════════════════════════════
+   10. 보관함 · GPX
+   ═══════════════════════════════════════════════════════════ */
+var detailCtx = null;
+
+function renderArchive() {
+  $('#arcCount').textContent = RECORDS.length;
+  $('#arcEmpty').hidden = RECORDS.length > 0;
+  var box = $('#arcList');
+  box.innerHTML = RECORDS.map(function (r) {
+    var mom = (r.moments || []).length;
+    return '<li><button class="arc-btn" data-id="' + esc(r.id) + '">' +
+      '<span class="arc-date">' + fmtDateTime(r.startedAt) + '</span>' +
+      '<span class="arc-title">' + esc(r.title) + '</span>' +
+      '<span class="arc-stats"><b>' + fmtDist(r.distance) + '</b>' +
+      '<span>걸음 ' + num(r.steps) + '</span>' +
+      '<span>이동 ' + fmtDur(r.movingMs) + '</span>' +
+      '<span>휴식 ' + fmtDur(r.restMs) + '</span>' +
+      (mom ? '<span class="mo">기록 ' + mom + '개</span>' : '') +
+      '</span></button></li>';
+  }).join('');
+}
+
+function openRecord(id) {
+  var r = RECORDS.filter(function (x) { return x.id === id; })[0];
+  if (!r) return;
+  detailCtx = { id: id };
+  var pts = (r.points || []).map(function (p) { return { lat: p[0], lon: p[1], t: p[2], br: !!p[3] }; });
+  var moms = r.moments || [];
+  var body =
+    '<div class="detail-map"><canvas id="detailCanvas"></canvas></div>' +
+    '<div class="dg">' +
+      '<div><span>이동 거리</span><b>' + fmtDist(r.distance) + '</b></div>' +
+      '<div><span>걸음수</span><b>' + num(r.steps) + '</b></div>' +
+      '<div><span>실제 이동시간</span><b>' + fmtDur(r.movingMs) + '</b></div>' +
+      '<div><span>휴식시간</span><b>' + fmtDur(r.restMs) + '</b></div>' +
+      '<div><span>평균 속도</span><b>' + (r.avgKmh || 0).toFixed(1) + ' km/h</b></div>' +
+      '<div><span>총 경과</span><b>' + fmtDur(r.endedAt - r.startedAt) + '</b></div>' +
+    '</div>' +
+    (r.note ? '<div class="dnote">' + esc(r.note) + '</div>' : '') +
+    '<div class="dm-title">남긴 기록 ' + moms.length + '개</div>' +
+    '<ul class="mo-list" id="arcMoments">' + (moms.length ? moms.slice().sort(function (a, b) { return b.t - a.t; }).map(momentItem).join('') : '<li class="empty">남긴 사진·음성·메모가 없습니다.</li>') + '</ul>';
+  openModal({
+    title: r.title,
+    sub: fmtDateTime(r.startedAt) + (r.note ? '' : ''),
+    body: body,
+    actions: [
+      { label: 'GPX 내보내기', cls: 'ghost', onClick: function () { exportGPX(r); return false; } },
+      { label: '이 기록 삭제', cls: 'ghost', onClick: function () { confirmDeleteRecordLeft(r); return false; } },
+      { label: '닫기', cls: 'primary' }
+    ]
+  });
+  var cv = $('#detailCanvas');
+  if (cv) {
+    if (detailMap) { detailMap.destroy(); detailMap = null; }
+    detailMap = new MapView(cv, {
+      follow: false,
+      onMoment: function (m) { openMoment(m, { record: r }); }
+    });
+    detailMap.setRoute({ points: pts, markers: r.markers || [], links: r.links || [] });
+    detailMap.setMoments(moms);
+    detailMap.fit();
+  }
+  var list = $('#arcMoments');
+  if (list) {
+    list.addEventListener('click', function (e) {
+      var b = e.target.closest('.mo-item');
+      if (!b) return;
+      var m = moms.filter(function (x) { return x.id === b.dataset.mid; })[0];
+      if (m) openMoment(m, { record: r });
+    });
+  }
+}
+
+function confirmDeleteRecordLeft(r) {
+  openModal({
+    title: '이 기록을 보관함에서 지울까요?',
+    sub: r.title,
+    body: '<p class="warnbox">지도·거리·남긴 사진과 음성까지 함께 지워집니다. 되돌릴 수 없습니다.</p>',
+    actions: [
+      { label: '취소', cls: 'ghost' },
+      { label: '지우기', cls: 'danger', onClick: function () { deleteRecord(r); } }
+    ]
+  });
+}
+function deleteRecord(r) {
+  var ids = [];
+  (r.moments || []).forEach(function (m) { (m.media || []).forEach(function (x) { ids.push(x.id); }); });
+  return Promise.all(ids.map(mediaDel)).then(function () {
+    RECORDS = RECORDS.filter(function (x) { return x.id !== r.id; });
+    persistRecords();
+    renderArchive();
+    detailCtx = null;
+    if (detailMap) { detailMap.destroy(); detailMap = null; }
+    toast('보관함에서 지웠습니다.');
+  });
+}
+
+function xmlEsc(s) {
+  return String(s == null ? '' : s).replace(/[<>&"']/g, function (c) {
+    return { '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;' }[c];
+  });
+}
+function buildGPX(r) {
+  var iso = function (t) { return new Date(t).toISOString(); };
+  var segs = [], cur = [];
+  (r.points || []).forEach(function (p, i) {
+    if (i === 0 || p[3]) { if (cur.length) segs.push(cur); cur = []; }
+    cur.push(p);
+  });
+  if (cur.length) segs.push(cur);
+  var trk = segs.map(function (seg) {
+    var pts = seg.map(function (p) {
+      return '   <trkpt lat="' + p[0].toFixed(6) + '" lon="' + p[1].toFixed(6) + '"><time>' + iso(p[2]) + '</time></trkpt>';
+    }).join('\n');
+    return '  <trkseg>\n' + pts + '\n  </trkseg>';
+  }).join('\n');
+  var wpts = (r.moments || []).map(function (m) {
+    var label = m.type === 'photo' ? '사진' : m.type === 'audio' ? '음성기록' : '메모';
+    var nm = label + (m.note ? ': ' + m.note : '');
+    return ' <wpt lat="' + m.lat.toFixed(6) + '" lon="' + m.lon.toFixed(6) + '"><time>' + iso(m.t) +
+      '</time><name>' + xmlEsc(nm) + '</name><desc>' + xmlEsc(label) + '</desc></wpt>';
+  }).join('\n');
+  return '<?xml version="1.0" encoding="UTF-8"?>\n' +
+    '<gpx version="1.1" creator="용우 이동경로" xmlns="http://www.topografix.com/GPX/1/1">\n' +
+    ' <metadata><name>' + xmlEsc(r.title) + '</name><time>' + iso(r.startedAt) + '</time></metadata>\n' +
+    (wpts ? wpts + '\n' : '') +
+    ' <trk><name>' + xmlEsc(r.title) + '</name><type>walking</type>\n' + trk + '\n </trk>\n</gpx>\n';
+}
+function exportGPX(r) {
+  if (!r.points || !r.points.length) { toast('내보낼 경로가 없습니다.'); return; }
+  var d = new Date(r.startedAt);
+  var fname = '용우이동경로_' + d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) +
+    '_' + pad2(d.getHours()) + pad2(d.getMinutes()) + '.gpx';
+  var blob = new Blob([buildGPX(r)], { type: 'application/gpx+xml;charset=utf-8' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = fname;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+  toast('GPX 파일을 내려받았습니다.');
+}
+
+/* ═══════════════════════════════════════════════════════════
+   11. 설정 · 화면 꺼짐 방지
+   ═══════════════════════════════════════════════════════════ */
+var wakeSentinel = null;
+function acquireWake() {
+  if (!('wakeLock' in navigator)) return Promise.resolve(false);
+  return navigator.wakeLock.request('screen').then(function (s) {
+    wakeSentinel = s;
+    s.addEventListener('release', function () { wakeSentinel = null; });
+    return true;
+  }).catch(function () { return false; });
+}
+function releaseWake() {
+  if (wakeSentinel) { try { wakeSentinel.release(); } catch (e) {} wakeSentinel = null; }
+}
+document.addEventListener('visibilitychange', function () {
+  if (document.visibilityState === 'visible' && CFG.wake && (S.state === 'moving' || S.state === 'paused') && !wakeSentinel) {
+    acquireWake();
+  }
+});
+function syncWakeUI() {
+  var b = $('#wakeChip');
+  var sup = 'wakeLock' in navigator;
+  b.classList.toggle('on', !!CFG.wake);
+  b.setAttribute('aria-pressed', CFG.wake ? 'true' : 'false');
+  $('#wakeText').textContent = !sup ? '절전 방지 미지원' : (CFG.wake ? '화면 켜둠' : '화면 절전 허용');
+}
+function toggleWake() {
+  CFG.wake = !CFG.wake;
+  saveCfg();
+  syncWakeUI();
+  if (CFG.wake) {
+    if (!('wakeLock' in navigator)) toast('이 브라우저는 화면 꺼짐 방지를 지원하지 않습니다. 화면 설정에서 ‘화면 켜짐’ 시간을 늘려 주세요.');
+    else {
+      if (S.state === 'moving' || S.state === 'paused') acquireWake();
+      toast('화면이 꺼지지 않게 합니다(기록 중).');
+    }
+  } else {
+    releaseWake();
+    toast('화면 절전을 허용합니다. 기록 중 화면이 꺼질 수 있습니다.');
+  }
+}
+
+function openSettings() {
+  var stride = CFG.stride;
+  openModal({
+    title: '설정',
+    body:
+      '<label class="fld"><span>보폭(걸음 길이) — 걸음수 계산</span>' +
+      '<div style="display:flex;align-items:center;gap:10px">' +
+        '<input type="range" id="setStride" min="0.50" max="1.00" step="0.01" value="' + stride + '" style="flex:1;padding:0">' +
+        '<b id="setStrideVal" style="font-size:20px;min-width:74px;text-align:right">' + stride.toFixed(2) + ' m</b>' +
+      '</div>' +
+      '<p class="lead" style="margin-top:6px">보통 성인 남성 0.70~0.75 m입니다. 걸음수가 실제와 다르면 조금씩 바꿔 보세요.</p></label>' +
+
+      '<label class="fld" style="display:flex;align-items:center;gap:10px;margin-top:14px">' +
+        '<input type="checkbox" id="setWake" ' + (CFG.wake ? 'checked' : '') + ' style="width:24px;height:24px;flex:none">' +
+        '<span style="margin:0">기록 중 화면 꺼짐 방지(Wake Lock)</span></label>' +
+
+      '<label class="fld" style="display:flex;align-items:center;gap:10px;margin-top:10px">' +
+        '<input type="checkbox" id="setAuto" ' + (CFG.autoPause ? 'checked' : '') + ' style="width:24px;height:24px;flex:none">' +
+        '<span style="margin:0">제자리에 오래 있으면 자동으로 휴식시간에 넣기</span></label>' +
+
+      '<label class="fld"><span>자동 정지 기준 시간</span>' +
+        '<select id="setAutoSec" style="width:100%;border:2px solid var(--line);border-radius:13px;padding:11px 12px;font-size:16.5px;font-weight:700;background:#fbfdfd">' +
+          [30, 45, 60, 90, 120].map(function (s) {
+            return '<option value="' + s + '"' + (CFG.autoPauseSec === s ? ' selected' : '') + '>' + s + '초 동안 움직임이 없으면</option>';
+          }).join('') +
+        '</select></label>' +
+
+      '<label class="fld" style="display:flex;align-items:center;gap:10px;margin-top:10px">' +
+        '<input type="checkbox" id="setMotion" ' + (CFG.motion ? 'checked' : '') + ' style="width:24px;height:24px;flex:none">' +
+        '<span style="margin:0">동작 센서로 걸음수 보정(지원 기기)</span></label>' +
+
+      '<p class="lead" style="margin-top:14px">기록은 이 기기 브라우저에 저장됩니다. 사진·음성은 기기 저장 공간(IndexedDB)에 보관되고 밖으로 전송되지 않습니다.</p>' +
+      '<p class="lead">지도 타일 © OpenStreetMap 기여자.</p>',
+    actions: [{ label: '닫기', cls: 'primary' }]
+  });
+  var range = $('#setStride');
+  range.addEventListener('input', function () {
+    $('#setStrideVal').textContent = Number(range.value).toFixed(2) + ' m';
+  });
+  range.addEventListener('change', function () {
+    CFG.stride = Number(range.value);
+    saveCfg();
+    render();
+    toast('보폭을 ' + CFG.stride.toFixed(2) + ' m로 바꿨습니다.');
+  });
+  $('#setWake').addEventListener('change', function (e) {
+    CFG.wake = e.target.checked; saveCfg(); syncWakeUI();
+    if (!CFG.wake) releaseWake();
+    else if (S.state !== 'idle') acquireWake();
+  });
+  $('#setAuto').addEventListener('change', function (e) { CFG.autoPause = e.target.checked; saveCfg(); });
+  $('#setAutoSec').addEventListener('change', function (e) { CFG.autoPauseSec = Number(e.target.value); saveCfg(); });
+  $('#setMotion').addEventListener('change', function (e) { CFG.motion = e.target.checked; saveCfg(); render(); });
+}
+
+/* ═══════════════════════════════════════════════════════════
+   12. 모달 · 토스트
+   ═══════════════════════════════════════════════════════════ */
+function openModal(opt) {
+  modalURLs.forEach(function (u) { try { URL.revokeObjectURL(u); } catch (e) {} });
+  modalURLs = [];
+  if (detailMap) { detailMap.destroy(); detailMap = null; }
+  $('#modalTitle').textContent = opt.title || '';
+  var sub = $('#modalSub');
+  sub.textContent = opt.sub || '';
+  sub.hidden = !opt.sub;
+  $('#modalBody').innerHTML = opt.body || '';
+  var acts = $('#modalActs');
+  acts.innerHTML = '';
+  (opt.actions || [{ label: '닫기', cls: 'primary' }]).forEach(function (a) {
+    var b = document.createElement('button');
+    b.className = 'mbtn ' + (a.cls || '');
+    b.textContent = a.label;
+    if (a.id) b.id = a.id;
+    b.addEventListener('click', function () {
+      var r = a.onClick ? a.onClick() : undefined;
+      if (r === false) return;
+      closeModal();
+    });
+    acts.appendChild(b);
+  });
+  $('#modal').hidden = false;
+  document.body.style.overflow = 'hidden';
+}
+function closeModal() {
+  $('#modal').hidden = true;
+  document.body.style.overflow = '';
+  modalURLs.forEach(function (u) { try { URL.revokeObjectURL(u); } catch (e) {} });
+  modalURLs = [];
+  if (detailMap) { detailMap.destroy(); detailMap = null; }
+  detailCtx = null;
+}
+function toast(msg, opt) {
+  opt = opt || {};
+  var box = $('#toasts');
+  var el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = msg;
+  if (opt.action) {
+    var b = document.createElement('button');
+    b.className = 't-act';
+    b.textContent = opt.action.label;
+    b.addEventListener('click', function () { el.remove(); opt.action.fn(); });
+    el.appendChild(b);
+  }
+  box.appendChild(el);
+  while (box.children.length > 2) box.firstElementChild.remove();
+  setTimeout(function () { el.style.opacity = '0'; el.style.transition = 'opacity .3s'; }, opt.ms || 4200);
+  setTimeout(function () { el.remove(); }, (opt.ms || 4200) + 350);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   13. 시작하기
+   ═══════════════════════════════════════════════════════════ */
+function init() {
+  map = new MapView($('#mapCanvas'), {
+    follow: true,
+    onFollowChange: setFollowUI,
+    onMoment: function (m) { openMoment(m, {}); }
+  });
+  map.setGrid(true);
+
+  $('#gpsChip').addEventListener('click', function () {
+    if (S.gpsAcc != null) toast('GPS 정확도 ±' + Math.round(S.gpsAcc) + 'm · ' + fmtTime(S.gpsAt));
+  });
+  $('#wakeChip').addEventListener('click', toggleWake);
+  $('#btnSettings').addEventListener('click', openSettings);
+  $('#btnStart').addEventListener('click', startRoute);
+  $('#btnPause').addEventListener('click', pauseRoute);
+  $('#btnResume').addEventListener('click', resumeRoute);
+  $('#btnFinish').addEventListener('click', askFinish);
+
+  $('#btnZoomIn').addEventListener('click', function () { map.zoomBy(1); });
+  $('#btnZoomOut').addEventListener('click', function () { map.zoomBy(-1); });
+  $('#btnFit').addEventListener('click', function () { map.fit(); toast('전체 경로를 한눈에 보여 드립니다.', { ms: 1800 }); });
+  $('#btnFollow').addEventListener('click', function () {
+    map.follow = !map.follow;
+    if (map.follow && map.current) { map.center = { lat: map.current.lat, lon: map.current.lon }; }
+    setFollowUI(map.follow);
+    map.dirty = true;
+  });
+
+  $('#modalClose').addEventListener('click', closeModal);
+  $('#modalBg').addEventListener('click', closeModal);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('#modal').hidden) closeModal(); });
+
+  $('#btnPhoto').addEventListener('click', function () { $('#fileInput').click(); });
+  $('#btnAudio').addEventListener('click', startAudio);
+  $('#btnMemo').addEventListener('click', openMemo);
+  $('#fileInput').addEventListener('change', function (e) {
+    handleFiles(e.target.files);
+    e.target.value = '';
+  });
+  $('#btnRecSave').addEventListener('click', saveAudio);
+  $('#btnRecCancel').addEventListener('click', cancelAudio);
+
+  $('#momentList').addEventListener('click', function (e) {
+    var b = e.target.closest('.mo-item');
+    if (!b) return;
+    var m = S.moments.filter(function (x) { return x.id === b.dataset.mid; })[0];
+    if (m) openMoment(m, {});
+  });
+  $('#arcList').addEventListener('click', function (e) {
+    var b = e.target.closest('.arc-btn');
+    if (b) openRecord(b.dataset.id);
+  });
+
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('[data-close]');
+    if (a) closeModal();
+  });
+
+  syncWakeUI();
+  renderArchive();
+  render();
+  startGeo();
+
+  // 이전에 하다 만 기록이 있으면 이어서
+  var raw = null;
+  try { raw = localStorage.getItem(LS_SESSION); } catch (e) {}
+  if (raw) {
+    if (!showRecovery(raw)) { try { localStorage.removeItem(LS_SESSION); } catch (e) {} }
+  }
+
+  window.addEventListener('pagehide', function () { saveSession(); });
+
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    navigator.serviceWorker.register('./sw.js').catch(function () {});
+  }
+
+  // 자동 검증용 손잡이
+  window.YW = {
+    stats: function () {
+      return {
+        state: S.state, distance: S.distance, movingMs: S.movingMs, restMs: S.restMs,
+        points: S.points.length, steps: computeSteps(), markers: S.markers.length,
+        moments: S.moments.length, saved: S.saved, zoom: map.zoom, follow: map.follow
+      };
+    },
+    mapMode: function () { return $('#mapWrap').dataset.mode; },
+    pins: function () { return (map.pins || []).map(function (p) { return { x: p.x, y: p.y, type: p.m.type, note: p.m.note || '' }; }); },
+    records: function () {
+      return RECORDS.map(function (r) { return { id: r.id, title: r.title, distance: r.distance, moments: (r.moments || []).length, points: (r.points || []).length }; });
+    },
+    momentList: function () { return S.moments.map(function (m) { return { id: m.id, type: m.type, note: m.note, media: (m.media || []).length }; }); },
+    mediaList: function () {
+      return dbOpen().then(function (db) {
+        return new Promise(function (res) {
+          var tx = db.transaction(DB_STORE, 'readonly');
+          var rq = tx.objectStore(DB_STORE).getAll();
+          rq.onsuccess = function () {
+            res((rq.result || []).map(function (x) { return { id: x.id, kind: x.kind, size: x.size, name: x.name, mime: x.mime }; }));
+          };
+          rq.onerror = function () { res([]); };
+        });
+      }).catch(function () { return []; });
+    },
+    cfg: function () { return Object.assign({}, CFG); },
+    mediaCount: mediaCount,
+    setCfg: function (k, v) { CFG[k] = v; saveCfg(); render(); }
+  };
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+else init();
+
+})();
+</script>
+</body>
+</html>
