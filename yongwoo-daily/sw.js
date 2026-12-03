@@ -1,6 +1,6 @@
 /* 매일 일정 & 업로드 캘린더 서비스 워커 — 인터넷이 없어도 앱이 열리도록 파일을 기기에 보관합니다.
    구글 로그인(GIS)·드라이브 API 요청은 캐시하지 않고 그대로 네트워크로 보냅니다. */
-var CACHE = 'yongwoo-daily-v1.0.0-r1';
+var CACHE = 'yongwoo-daily-v1.0.0-r2';
 var ASSETS = [
   './',
   './index.html',

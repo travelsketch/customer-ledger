@@ -1575,7 +1575,6 @@ input.err{border-color:var(--pink);box-shadow:0 0 0 4px rgba(236,72,153,.16)}
     var btn = $('#driveBtn'), sub = $('#driveSub'); if(!btn) return;
     var on = !!st.on;
     btn.classList.toggle('on', on && st.status !== 'offline' && st.status !== 'error');
-    $('#driveIco').textContent = on ? '☁️' : '☁️';
     $('#driveTitle').textContent = on ? '구글 드라이브 연결됨' : '구글 드라이브 연결';
     var s = st.label;
     if(!on) s = 'PC·폰 일정·체크 자동 맞춤';
