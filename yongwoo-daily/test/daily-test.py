@@ -356,6 +356,37 @@ def run_device(p, label, width, height, mobile, store):
     page.click('.cell[data-date="2026-12-10"]')
     page.wait_for_timeout(150)
 
+    # 11-2. 구글 로그인 스크립트를 못 받는 상황에서도 앱은 그대로 동작
+    #      (구글 스크립트를 가로막은 새 탭에서 확인 — 이 스텁은 그 탭에는 넣지 않는다)
+    ctx.route("https://accounts.google.com/**", lambda r: r.abort())
+    p2 = ctx.new_page()
+    p2_errors = []
+    p2.on("pageerror", lambda e: p2_errors.append(str(e)))
+    p2.goto(URL, wait_until="load")
+    p2.wait_for_timeout(300)
+    p2.click("#driveBtn")
+    p2.wait_for_timeout(150)
+    p2.click("#driveConnect")
+    wait_until(p2, lambda: txt(p2, "#drivePill") in ("오류", "미연결"), 12)
+    p2.wait_for_timeout(400)
+    check(f"[{label}] 구글 스크립트 실패 시 연결되지 않음",
+          txt(p2, "#drivePill") in ("오류", "미연결"), txt(p2, "#drivePill"))
+    sub_txt = txt(p2, "#driveSub")
+    check(f"[{label}] 실패 후 안내 문구", "연결하지 못했습니다" in sub_txt, sub_txt)
+    p2.click('[data-act="drive-close"]')
+    p2.wait_for_timeout(150)
+    p2.fill("#evText", "스크립트 실패 중 입력")
+    p2.click('#evForm button[type="submit"]')
+    p2.wait_for_timeout(200)
+    check(f"[{label}] 스크립트 실패에도 일정 입력 정상",
+          "스크립트 실패 중 입력" in txt(p2, "#eventList"), txt(p2, "#eventList"))
+    p2.click('#eventList .ev:has-text("스크립트 실패 중 입력") .del')
+    p2.wait_for_timeout(200)
+    check(f"[{label}] 스크립트 실패 중 페이지 오류 0", len(p2_errors) == 0, p2_errors)
+    p2.close()
+    ctx.unroute("https://accounts.google.com/**")
+    page.wait_for_timeout(200)
+
     # 12. 구글 드라이브 연결 (모의)
     page.click("#driveBtn")
     page.wait_for_timeout(150)
@@ -442,7 +473,8 @@ def run_device(p, label, width, height, mobile, store):
     check(f"[{label}] 페이지 오류 0건", len(errors["page"]) == 0, errors["page"])
     # 일부러 인터넷을 끊거나 새로고침할 때 중단된 구글 API 요청은 실패로 세지 않는다
     hard_fail = [u for u in errors["failed"]
-                 if not (u.startswith("https://www.googleapis.com") and "ERR_ABORTED" in u)]
+                 if not ((u.startswith("https://www.googleapis.com")
+                          or u.startswith("https://accounts.google.com")) and "ERR_ABORTED" in u)]
     check(f"[{label}] 네트워크 실패 0건", len(hard_fail) == 0,
           {"hard": hard_fail, "all": errors["failed"]})
 

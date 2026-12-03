@@ -1290,10 +1290,10 @@ input.err{border-color:var(--pink);box-shadow:0 0 0 4px rgba(236,72,153,.16)}
     }
     function pill(){
       if(running) return '동기화 중';
-      if(!isOn()) return '미연결';
       if(status === 'offline') return '오프라인';
-      if(status === 'auth') return '연결 확인';
       if(status === 'error') return '오류';
+      if(status === 'auth') return '연결 확인';
+      if(!isOn()) return '미연결';
       return lastSyncAt() ? '동기화됨' : '연결됨';
     }
     function paint(){
@@ -1577,11 +1577,11 @@ input.err{border-color:var(--pink);box-shadow:0 0 0 4px rgba(236,72,153,.16)}
     btn.classList.toggle('on', on && st.status !== 'offline' && st.status !== 'error');
     $('#driveTitle').textContent = on ? '구글 드라이브 연결됨' : '구글 드라이브 연결';
     var s = st.label;
-    if(!on) s = 'PC·폰 일정·체크 자동 맞춤';
-    else if(st.status === 'offline') s = '인터넷이 없어 이 기기에만 저장 중';
-    else if(st.status === 'auth') s = '다시 연결해 주세요';
-    else if(st.status === 'error') s = '동기화 오류 · 눌러서 다시 시도';
-    else if(st.running) s = '동기화 중…';
+    if(st.running) s = '동기화 중…';
+    else if(st.status === 'offline') s = on ? '인터넷이 없어 이 기기에만 저장 중' : '인터넷이 없어 연결할 수 없습니다';
+    else if(st.status === 'error') s = on ? '동기화 오류 · 눌러서 다시 시도' : '연결하지 못했습니다 · 다시 시도해 주세요';
+    else if(st.status === 'auth') s = on ? '다시 연결해 주세요' : '연결이 취소되었습니다 · 다시 시도해 주세요';
+    else if(!on) s = 'PC·폰 일정·체크 자동 맞춤';
     sub.textContent = s;
     sub.title = st.lastSyncAt ? new Date(st.lastSyncAt).toLocaleString('ko-KR') : '';
     var pillEl = $('#drivePill');
