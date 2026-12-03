@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="매일 일정 &amp; 업로드 캘린더">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7C3AED"/>
+      <stop offset="1" stop-color="#EC4899"/>
+    </linearGradient>
+    <linearGradient id="hd" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#6D28D9"/>
+      <stop offset="1" stop-color="#EC4899"/>
+    </linearGradient>
+    <clipPath id="page">
+      <rect x="105" y="125" width="302" height="282" rx="52"/>
+    </clipPath>
+  </defs>
+  <rect width="512" height="512" rx="105" fill="url(#bg)"/>
+  <rect x="105" y="125" width="302" height="282" rx="52" fill="#fff"/>
+  <g clip-path="url(#page)">
+    <rect x="105" y="125" width="302" height="86" fill="url(#hd)"/>
+  </g>
+  <rect x="172" y="84" width="29" height="77" rx="14.5" fill="#fff"/>
+  <rect x="311" y="84" width="29" height="77" rx="14.5" fill="#fff"/>
+  <path d="M172 294 L233 355 L353 218" fill="none" stroke="#6D28D9" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="177" cy="376" r="9" fill="#D8B4FE"/>
+  <circle cx="256" cy="376" r="9" fill="#D8B4FE"/>
+  <circle cx="335" cy="376" r="9" fill="#D8B4FE"/>
+</svg>
