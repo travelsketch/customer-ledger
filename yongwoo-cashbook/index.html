@@ -509,6 +509,7 @@ textarea{min-height:76px;resize:vertical;line-height:1.45}
       <button type="button" data-menu="backup">📤 백업</button>
       <button type="button" data-menu="restore">📥 복원</button>
       <button type="button" data-menu="print">🖨️ 인쇄</button>
+      <button type="button" data-menu="preview">👁️ 미리보기</button>
       <button type="button" id="btnSettings" aria-label="설정과 백업">⚙️ 설정</button>
     </div>
   </section>
@@ -3575,6 +3576,7 @@ else init();
   sync: function(){ if (window.CashDrive) CashDrive.sync(true); },
   backup: function(){ if (typeof exportJson === 'function') exportJson(true); },
   restore: function(){ var b = document.getElementById('btnRestorePick'); if (b) b.click(); },
-  print: function(){ var b = document.getElementById('btnPrint'); if (b) b.click(); }};</script>
+  print: function(){ var b = document.getElementById('btnPrint'); if (b) b.click(); },
+  preview: function(){ var b = document.getElementById('btnPreview'); if (b) b.click(); }};</script>
 </body>
 </html>
