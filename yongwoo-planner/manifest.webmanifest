@@ -1,0 +1,25 @@
+{
+  "id": "./",
+  "name": "용우웹앱기획",
+  "short_name": "웹앱기획",
+  "description": "만들고 싶은 웹앱 기획서를 적어 두고, 요약을 복사해 망고에게 제작을 맡기는 곳 — 제작된 웹앱 9종은 보관함에서 바로 엽니다.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#FAF8FF",
+  "theme_color": "#7C3AED",
+  "categories": ["productivity", "business", "utilities"],
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "새 기획서", "short_name": "새 기획서", "url": "./index.html" }
+  ]
+}
