@@ -4093,7 +4093,7 @@ function printEventHTML(e, o) {
 }
 function buildPrintDoc() {
   var o = printOpts();
-  var head = '<div class="pd-head"><span class="pd-name">YW일정표</span><span class="pd-date">' + esc(fmtLongDate(todayYMD())) + ' 출력</span></div>';
+  var head = '<div class="pd-head"><span class="pd-name">YW일정표2.0</span><span class="pd-date">' + esc(fmtLongDate(todayYMD())) + ' 출력</span></div>';
   var body = '';
   if (S.view === 'day') {
     var d = parseYMD(S.sel), evs = eventsOn(S.sel), h = holidayOf(S.sel);
@@ -4420,6 +4420,8 @@ function bindEvents() {
   $('#btnToday').addEventListener('click', goToday);
   $('#fab').addEventListener('click', function () { openEditor(newEvent(S.sel), true); });
   $('#btnSearch').addEventListener('click', function () {
+    /* 매일 화면에는 검색 창이 따로 없어, 검색은 일정표(월간) 화면에서 합니다 */
+    if (S.view === 'daily') { S.view = 'month'; setPrefs({ view: 'month' }); }
     S.searching = true;
     S.q = '';
     renderAll();
@@ -6410,6 +6412,7 @@ function importLegacyDailyDrive() {
 
   window.DlyView = {
     init: init,
+    reload: function () { reloadAll(); renderAll(); },
     activate: activate,
     refresh: refresh,
     render: refresh,
