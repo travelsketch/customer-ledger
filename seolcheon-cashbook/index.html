@@ -3391,7 +3391,7 @@ function bindEvents() {
 }
 function updateScopeNoteIfOpen() { if (!$('#exportModal').hidden) updateScopeNote(); }
 function closeTop() {
-  var order = ['photoModal', 'calcModal', 'sumModal', 'previewModal', 'printPreviewModal', 'exportModal', 'settingsModal', 'detailModal', 'formModal'];
+  var order = ['photoModal', 'formModal', 'calcModal', 'sumModal', 'previewModal', 'printPreviewModal', 'exportModal', 'settingsModal', 'detailModal'];  // 장부 미리보기 위에 뜬 수정 창이 먼저 닫히도록 (v1.4.0)
   for (var i = 0; i < order.length; i++) {
     var m = document.getElementById(order[i]);
     if (m && !m.hidden) {
