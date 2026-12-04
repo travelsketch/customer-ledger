@@ -370,7 +370,7 @@ main.layout{max-width:1240px;padding:8px 10px 6px;gap:10px}
 
 /* 지도 — 화면 높이에 맞춰 크게 */
 .mapcard{padding:6px 6px 0;border-radius:18px}
-.mapwrap{height:calc(100vh - 312px);height:calc(100svh - 312px);min-height:340px;max-height:760px;border-radius:13px}
+.mapwrap{height:calc(100vh - 366px);height:calc(100svh - 366px);min-height:500px;max-height:760px;border-radius:13px}
 .legend{padding:6px 6px 7px;gap:6px 9px;font-size:11.5px}
 .legend .lg-line,.legend .lg-dash{width:18px}
 .legend .lg-dot{width:10px;height:10px;border-width:2px}
@@ -435,6 +435,87 @@ body.map-full .modal{z-index:97}
 @media (max-height:700px) and (max-width:939px){
   .mapwrap{min-height:300px;height:calc(100svh - 268px)}
 }
+
+/* ══════════════════════════════════════════════════════════════
+   용우트랭글 (2026-12-04): 브이월드 지도 · 일출·일몰 · 날씨 · 이동경로 리포트
+   ══════════════════════════════════════════════════════════════ */
+
+/* 하늘 줄 — 지금 날씨 + 일출·일몰 (지도 아래, 범례 위) */
+.skybar{padding:5px 6px 0}
+.sky-in{display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px;background:linear-gradient(135deg,#F7F0FF 0%,#FFF7FB 100%);border:1.5px solid #E3D3FA;border-radius:12px;padding:5px 10px;min-height:36px;font-size:12.5px;font-weight:800;color:#3d3653;cursor:pointer;line-height:1.3}
+.sky-in:active{background:#F1E7FF}
+.sky-grp{display:inline-flex;align-items:center;gap:9px;flex-wrap:nowrap}
+.sky-item{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+.sky-item b{font-size:14.5px;font-weight:900;color:var(--brand-d);font-variant-numeric:tabular-nums;letter-spacing:-.3px}
+.sky-item .sk-lab{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.sky-item.err b,.sky-item.err{color:var(--pause)}
+body.map-full .skybar{display:none}
+
+/* 지도 종류 칩 (범례 줄 오른쪽) */
+.legend .map-src{margin-left:auto;min-height:30px;padding:0 9px;border-radius:10px;border:1.5px solid var(--brand-line);background:var(--brand-soft);color:var(--brand-d);font-size:11.5px;font-weight:900;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.legend .map-src:active{background:#EADDFF}
+
+/* 지도 선택 */
+.map-opts{display:flex;flex-direction:column;gap:8px}
+.map-opt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:9px 12px;min-height:58px}
+.map-opt .mo-ico{width:38px;height:38px;min-width:38px;border-radius:11px;background:#F4ECFF;display:flex;align-items:center;justify-content:center;font-size:19px;flex:none}
+.map-opt b{display:block;font-size:16px;font-weight:900;letter-spacing:-.3px}
+.map-opt small{display:block;font-size:12.5px;font-weight:700;color:var(--muted);line-height:1.35;white-space:normal}
+.map-opt.on{border-color:var(--brand);background:var(--brand-soft)}
+.map-opt.on b{color:var(--brand-d)}
+
+/* 보관함 — 리포트 버튼이 붙은 줄 */
+.arc-row{display:flex;align-items:stretch;gap:7px}
+.arc-row .arc-btn{flex:1 1 auto;min-width:0}
+.arc-rep{flex:0 0 auto;width:56px;border-radius:16px;border:1.5px solid var(--line);background:#fff;color:var(--brand-d);font-size:11px;font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.1}
+.arc-rep span{font-size:17px;line-height:1}
+.arc-rep:active{background:var(--brand-soft)}
+
+/* 이동경로 리포트 */
+.rep-sheet{background:#fff;color:#1d1a24;font-size:15px;line-height:1.5}
+.rep-brand{font-size:12.5px;font-weight:900;color:#6D28D9;letter-spacing:.02em}
+.rep-title{font-size:23px;font-weight:900;letter-spacing:-.6px;line-height:1.25;margin:3px 0 2px}
+.rep-sub{font-size:13.5px;font-weight:800;color:#6B6280;font-weight:800}
+.rep-snap{display:block;width:100%;height:auto;border-radius:14px;border:1.5px solid #EDE4FA;margin:12px 0 4px;background:#eef4f1}
+.rep-cap{font-size:11.5px;font-weight:700;color:#726A86;text-align:right;margin:0 0 4px}
+.rep-table{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:6px}
+.rep-table th,.rep-table td{padding:6px 2px;border-bottom:1px solid #EFE9F7;text-align:left;vertical-align:top}
+.rep-table th{width:34%;color:#6B6280;font-weight:800}
+.rep-table td{font-weight:900;color:#231A38;font-variant-numeric:tabular-nums}
+.rep-table td small{font-weight:800;color:#726A86;font-size:12.5px}
+.rep-block{margin-top:12px;padding-top:9px;border-top:1.5px dashed #EDE4FA}
+.rep-block h3{font-size:15px;font-weight:900;color:#4A3B6B;margin-bottom:5px}
+.rep-sky{font-size:14px;font-weight:800;color:#33474f;line-height:1.72}
+.rep-note{font-size:14px;font-weight:700;color:#3d4d58;white-space:pre-wrap}
+.rep-list{margin:0;padding:0;list-style:none;font-size:13.5px;font-weight:700;color:#3d4d58}
+.rep-list li{display:flex;gap:7px;padding:3px 0;border-bottom:1px dotted #EFE9F7;line-height:1.45}
+.rep-list .t{flex:none;color:#726A86;font-weight:800;font-variant-numeric:tabular-nums}
+.rep-list .k{flex:none;width:20px;text-align:center}
+.rep-photos{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.rep-photos img{width:100%;height:auto;border-radius:9px;display:block}
+.rep-foot{margin-top:14px;padding-top:8px;border-top:1px solid #EFE9F7;font-size:11.5px;font-weight:700;color:#8A819C;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.rep-empty{font-size:13.5px;font-weight:700;color:#8A819C}
+
+/* 리포트 인쇄(A4) — 앱 버튼은 숨기고 리포트 본문만 */
+#reportPrint{display:none}
+@media print{
+  @page{size:A4;margin:12mm}
+  html,body{background:#fff !important}
+  body.printing-report{padding:0 !important}
+  body.printing-report > *{display:none !important}
+  body.printing-report #reportPrint{display:block !important}
+  #reportPrint .rep-sheet{font-size:10.5pt}
+  #reportPrint .rep-title{font-size:17pt}
+  #reportPrint .rep-sub{font-size:10pt}
+  #reportPrint .rep-table{font-size:9.5pt}
+  #reportPrint .rep-table th,#reportPrint .rep-table td{padding:4px 2px}
+  #reportPrint .rep-snap{border:0;max-height:100mm;object-fit:contain;background:#fff}
+  #reportPrint .rep-photos{grid-template-columns:repeat(3,1fr)}
+  #reportPrint .rep-photos img{max-height:34mm;object-fit:cover}
+  #reportPrint .rep-block,#reportPrint .rep-table,#reportPrint .rep-photos{break-inside:avoid}
+  #reportPrint .rep-foot{margin-top:8mm}
+  #reportPrint .rep-noprint{display:none !important}
+}
 </style>
 </head>
 <body>
@@ -475,10 +556,24 @@ body.map-full .modal{z-index:97}
           <button id="btnFit" aria-label="전체 경로 한눈에 보기">⤢</button>
           <button id="btnFollow" class="on" aria-label="내 위치 따라가기" aria-pressed="true">🎯</button>
           <button id="btnFull" aria-label="지도 전체 화면" aria-pressed="false" title="지도 전체 화면">⛶</button>
+          <button id="btnMapType" aria-label="지도 종류 바꾸기" title="지도 종류 — 브이월드·위성·오픈스트리트맵">🗺️</button>
         </div>
         <div class="map-follow-hint" id="followHint" hidden>따라가기 꺼짐 · 🎯를 누르면 다시 따라갑니다</div>
         <div class="map-mode" id="mapMode" hidden>인터넷 없음 · 간단 지도</div>
-        <div class="map-attr">© OpenStreetMap 기여자</div>
+        <div class="map-attr" id="mapAttr">© OpenStreetMap 기여자</div>
+      </div>
+      <div class="skybar">
+        <div class="sky-in" id="skyIn" role="status" aria-live="polite" title="누르면 날씨를 새로 고칩니다">
+          <span class="sky-grp">
+            <span class="sky-item" id="skyNow"><span id="skyIcon" aria-hidden="true">⏳</span><b id="skyTemp">--</b><span id="skyText">날씨 확인 중…</span></span>
+            <span class="sky-item"><span aria-hidden="true">💧</span><span class="sk-lab">습도</span><b id="skyHum">--</b></span>
+            <span class="sky-item"><span aria-hidden="true">🌬️</span><span class="sk-lab">바람</span><b id="skyWind">--</b></span>
+          </span>
+          <span class="sky-grp">
+            <span class="sky-item"><span aria-hidden="true">🌅</span><span class="sk-lab">일출</span><b id="skySunrise">--:--</b></span>
+            <span class="sky-item"><span aria-hidden="true">🌇</span><span class="sk-lab">일몰</span><b id="skySunset">--:--</b></span>
+          </span>
+        </div>
       </div>
       <div class="legend">
         <span><i class="lg-line"></i>이동 경로</span>
@@ -597,6 +692,9 @@ body.map-full .modal{z-index:97}
 </div>
 
 <div class="toasts" id="toasts" aria-live="polite"></div>
+
+<!-- 인쇄·PDF 전용 자리: 화면에서는 숨기고 인쇄할 때만 리포트 본문을 보여 줍니다. -->
+<div id="reportPrint" aria-hidden="true"></div>
 
 <noscript><p style="padding:20px;font-size:17px">이 앱은 자바스크립트가 필요합니다. 브라우저 설정에서 자바스크립트를 켜 주세요.</p></noscript>
 
@@ -801,6 +899,11 @@ function MapView(cv, opts) {
   this.bearingTarget = 0;
   this.theta = 0;           // 캔버스 회전각(라디안) = -bearing
   this.northUp = this.opts.northUp === true;
+  /* 지도 종류 — osm | vworld | vworldSat (브이월드는 이 기기에 저장한 인증키로만) */
+  this.provider = 'osm';
+  this.wantProvider = 'osm';
+  this.key = '';
+  this.tileGen = 0;
   this.manualUntil = 0;     // 손으로 돌린 뒤 잠시 자동 회전을 멈춤
   this.headingGps = null; this.headingGpsAt = 0;
   this.headingCompass = null; this.headingCompassAt = 0;
@@ -815,6 +918,7 @@ function MapView(cv, opts) {
   this.loop = this.loop.bind(this);
   this.raf = requestAnimationFrame(this.loop);
   this._wrap = cv.closest('.mapwrap');
+  if (this.opts.provider) this.setProvider(this.opts.provider, this.opts.key || '');
 }
 
 /* ── 좌표 → 픽셀 ───────────────────────────────────────── */
@@ -898,6 +1002,61 @@ MapView.prototype.setGrid = function (on, force) {
   var badge = $('#mapMode');
   if (badge) badge.hidden = !on;
   this.dirty = true;
+};
+
+/* ── 지도 종류: 오픈스트리트맵 · 브이월드(일반/위성+지명) ───────
+   · 브이월드 WMTS 타일 주소는 오픈스트리트맵의 {z}/{x}/{y} 와 달리
+     {z}/{y}/{x} 순서입니다(경도·위도 자리가 바뀌니 주의).
+   · 키가 없거나 타일을 못 받으면 오픈스트리트맵 → 그리드 순서로 물러납니다. */
+var PROVIDERS = {
+  osm: { label: '오픈스트리트맵', chip: '오픈스트리트맵', attr: '© OpenStreetMap 기여자' },
+  vworld: { label: '브이월드 일반', chip: '브이월드 일반', attr: '© 국토교통부 VWorld' },
+  vworldSat: { label: '브이월드 위성', chip: '브이월드 위성', attr: '© 국토교통부 VWorld' }
+};
+MapView.prototype.setProvider = function (p, key) {
+  if (key != null) this.key = String(key || '').trim();
+  var want = PROVIDERS[p] ? p : 'osm';
+  var eff = (want === 'osm' || this.key) ? want : 'osm';
+  this.wantProvider = want;
+  if (eff !== this.provider || this.tilesOff) { this.provider = eff; this.clearTiles(); }
+  this.updateAttr();
+  this.dirty = true;
+  return this.provider;
+};
+MapView.prototype.clearTiles = function () {
+  this.tiles.clear();
+  this.tileLoaded = 0; this.tileFailed = 0;
+  this.tilesOff = false; this.retryAt = 0;
+  this.tileGen = (this.tileGen || 0) + 1;   // 이전에 띄운 타일의 결과는 무시
+};
+MapView.prototype.providerLayers = function () {
+  if (this.provider === 'vworld') return ['Base'];
+  if (this.provider === 'vworldSat') return ['Satellite', 'Hybrid'];
+  return ['osm'];
+};
+MapView.prototype.tileUrl = function (layer, z, x, y) {
+  if (layer === 'osm') return 'https://tile.openstreetmap.org/' + z + '/' + x + '/' + y + '.png';
+  var base = 'https://api.vworld.kr/req/wmts/1.0.0/' + this.key + '/' + layer + '/';
+  /* 브이월드: {z}/{y}/{x} 순서, 위성은 .jpeg */
+  if (layer === 'Satellite') return base + z + '/' + y + '/' + x + '.jpeg';
+  return base + z + '/' + y + '/' + x + '.png';
+};
+MapView.prototype.updateAttr = function () {
+  if (this.cv && this.cv.id !== 'mapCanvas') return;   // 보관함 상세 지도는 건드리지 않음
+  var meta = PROVIDERS[this.provider] || PROVIDERS.osm;
+  var a = document.getElementById('mapAttr');
+  if (a) a.textContent = meta.attr;
+  var btn = document.getElementById('btnMapType');
+  if (btn) btn.title = '지도 종류 — ' + meta.chip;
+};
+MapView.prototype.fallbackToOsm = function (why) {
+  if (this.provider === 'osm') return false;
+  this.provider = 'osm';
+  this.clearTiles();
+  this.updateAttr();
+  this.dirty = true;
+  if (why) toast(why, { ms: 5600 });
+  return true;
 };
 
 /* ── 회전형: 방향 받기 ─────────────────────────────────── */
@@ -1136,6 +1295,11 @@ MapView.prototype.drawGrid = function () {
 
 MapView.prototype.drawTiles = function () {
   var ctx = this.ctx, w = this.w, h = this.h, self = this;
+  if (this.provider !== 'osm' && (this._z < 6 || this._z > 19)) {
+    this.fallbackToOsm('브이월드 지도는 확대 단계 6~19에서 볼 수 있습니다. 오픈스트리트맵으로 바꿉니다.');
+  }
+  var prov = this.provider;
+  var layers = this.providerLayers();
   var z = this._z, n = Math.pow(2, z);
   var cc = Math.abs(Math.cos(this.theta || 0)), ss = Math.abs(Math.sin(this.theta || 0));
   var ex = (w * cc + h * ss) / 2 + TILE * 0.5;
@@ -1143,39 +1307,52 @@ MapView.prototype.drawTiles = function () {
   var cxw = w / 2 - this._ox, cyw = h / 2 - this._oy;
   var x0 = Math.floor((cxw - ex) / TILE), x1 = Math.floor((cxw + ex) / TILE);
   var y0 = Math.floor((cyw - ey) / TILE), y1 = Math.floor((cyw + ey) / TILE);
-  for (var y = y0; y <= y1; y++) {
-    if (y < 0 || y >= n) continue;
-    for (var x = x0; x <= x1; x++) {
-      var tx = ((x % n) + n) % n;
-      var key = z + '/' + tx + '/' + y;
-      var t = this.tiles.get(key);
-      if (!t) {
-        t = { state: 'load', img: new Image() };
-        t.img.crossOrigin = 'anonymous';
-        t.img.onload = function () {
-          this.__t.state = 'ok';
-          self.tileLoaded++;
-          self.tilesOff = false;
-          self.setGrid(false);
-          self.dirty = true;
-        }.bind({ __t: t });
-        t.img.onerror = function () {
-          this.__t.state = 'err';
-          self.tileFailed++;
-          if (self.tileLoaded === 0 && self.tileFailed >= 3) {
-            self.tilesOff = true;
-            self.retryAt = Date.now() + 60000;
-            self.setGrid(true, true);
-          }
-        }.bind({ __t: t });
-        t.img.src = 'https://tile.openstreetmap.org/' + z + '/' + tx + '/' + y + '.png';
-        this.tiles.set(key, t);
-      }
-      if (t.state === 'ok') {
-        ctx.drawImage(t.img, x * TILE + this._ox, y * TILE + this._oy, TILE + 1, TILE + 1);
+  for (var li = 0; li < layers.length; li++) {
+    var layer = layers[li];
+    for (var y = y0; y <= y1; y++) {
+      if (y < 0 || y >= n) continue;
+      for (var x = x0; x <= x1; x++) {
+        if (this.provider !== prov) return;   // 그리는 중에 지도 종류가 바뀌면 그만
+        var tx = ((x % n) + n) % n;
+        var key = this.provider + '|' + layer + '|' + z + '/' + tx + '/' + y;
+        var t = this.tiles.get(key);
+        if (!t) {
+          t = { state: 'load', img: new Image(), gen: this.tileGen };
+          /* 오픈스트리트맵만 CORS 를 요청합니다(브이월드 타일은 그대로 그리기만 함). */
+          if (this.provider === 'osm') t.img.crossOrigin = 'anonymous';
+          t.img.onload = function () {
+            if (this.__t.gen !== self.tileGen) return;
+            this.__t.state = 'ok';
+            self.tileLoaded++;
+            self.tilesOff = false;
+            self.setGrid(false);
+            self.dirty = true;
+          }.bind({ __t: t });
+          t.img.onerror = function () {
+            if (this.__t.gen !== self.tileGen) return;
+            this.__t.state = 'err';
+            self.tileFailed++;
+            if (self.tileLoaded === 0 && self.tileFailed >= 3) {
+              if (self.provider !== 'osm') {
+                self.fallbackToOsm('브이월드 지도를 받아 오지 못해 오픈스트리트맵으로 바꿉니다. (인증키·인터넷을 확인해 주세요)');
+              } else {
+                self.tilesOff = true;
+                self.retryAt = Date.now() + 60000;
+                self.setGrid(true, true);
+              }
+            }
+          }.bind({ __t: t });
+          t.img.src = this.tileUrl(layer, z, tx, y);
+          this.tiles.set(key, t);
+        }
+        if (t.state === 'ok') {
+          ctx.drawImage(t.img, x * TILE + this._ox, y * TILE + this._oy, TILE + 1, TILE + 1);
+        }
       }
     }
   }
+  /* 오래 걸어 확대·축소를 반복하면 타일이 쌓이므로 너무 많아지면 비웁니다. */
+  if (this.tiles.size > 900) this.tiles.clear();
 };
 
 MapView.prototype.drawRoute = function () {
@@ -1350,6 +1527,188 @@ MapView.prototype.syncNorthUI = function () {
     nd.style.transform = 'rotate(' + deg + 'deg)';
   }
 };
+
+/* ═══════════════════════════════════════════════════════════
+   2b. 하늘 — 일출·일몰 · 지금 날씨
+      · 일출·일몰은 기기에서 바로 계산(NOAA/SunCalc 방식)하므로
+        인터넷이 없어도 즉시 나옵니다.
+      · 날씨는 Open-Meteo 무료 API 로 받아 15분 동안 저장해 두고,
+        위치가 5km 넘게 바뀌면 다시 받아 옵니다.
+   ═══════════════════════════════════════════════════════════ */
+var SKY_LS = 'yongwoo-route-sky-v1';
+var RAD_ = Math.PI / 180;
+var SKY_TTL = 15 * 60 * 1000;      // 15분
+var SKY_FAR = 5000;                // 5km
+var SKY = { lat: null, lon: null, sun: null, sunKey: '', weather: null, at: 0, state: 'idle' };
+var SKY_FETCH = null;
+
+function toJulian(ms) { return ms / 86400000 - 0.5 + 2440588; }
+function fromJulian(j) { return (j + 0.5 - 2440588) * 86400000; }
+function solarMeanAnomaly(d) { return RAD_ * (357.5291 + 0.98560028 * d); }
+function eclipticLongitude(M) {
+  var C = RAD_ * (1.9148 * Math.sin(M) + 0.02 * Math.sin(2 * M) + 0.0003 * Math.sin(3 * M));
+  return M + C + RAD_ * 102.9372 + Math.PI;
+}
+function declination(L) { return Math.asin(Math.sin(RAD_ * 23.4397) * Math.sin(L)); }
+function julianCycle(d, lw) { return Math.round(d - 0.0009 - lw / (2 * Math.PI)); }
+function approxTransit(Ht, lw, n) { return 0.0009 + (Ht + lw) / (2 * Math.PI) + n; }
+function solarTransitJ(ds, M, L) { return 2451545 + ds + 0.0053 * Math.sin(M) - 0.0069 * Math.sin(2 * L); }
+function hourAngle(h, phi, d) {
+  var v = (Math.sin(h) - Math.sin(phi) * Math.sin(d)) / (Math.cos(phi) * Math.cos(d));
+  if (v < -1 || v > 1) return NaN;      // 백야·극야
+  return Math.acos(v);
+}
+
+/* 그 시각이 속한 날의 일출·일몰(기기 시간대 기준). 백야·극야면 null. */
+function sunTimes(ms, lat, lon) {
+  var RAD = RAD_;
+  var lw = RAD * -lon, phi = RAD * lat;
+  var d = toJulian(ms) - 2451545;
+  var n = julianCycle(d, lw);
+  var ds = approxTransit(0, lw, n);
+  var M = solarMeanAnomaly(ds);
+  var L = eclipticLongitude(M);
+  var dec = declination(L);
+  var Jnoon = solarTransitJ(ds, M, L);
+  var w = hourAngle(-0.833 * RAD, phi, dec);   // 해 윗부분이 지평선에 닿는 순간(대기 굴절 포함)
+  if (!isFinite(w)) return null;
+  var Jset = solarTransitJ(approxTransit(w, lw, n), M, L);
+  var Jrise = Jnoon - (Jset - Jnoon);
+  return { rise: fromJulian(Jrise), set: fromJulian(Jset), noon: fromJulian(Jnoon) };
+}
+function fmtHM(ms) {
+  if (ms == null || !isFinite(ms)) return '--:--';
+  var d = new Date(ms);
+  return pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+}
+
+/* WMO 날씨 코드 → 이모지 + 한글 */
+var WX = {
+  0: ['☀️', '맑음'], 1: ['🌤️', '대체로 맑음'], 2: ['⛅', '구름 조금'], 3: ['☁️', '흐림'],
+  45: ['🌫️', '안개'], 48: ['🌫️', '서리 안개'],
+  51: ['🌦️', '약한 이슬비'], 53: ['🌦️', '이슬비'], 55: ['🌧️', '강한 이슬비'],
+  56: ['🌧️', '어는 이슬비'], 57: ['🌧️', '어는 이슬비'],
+  61: ['🌧️', '약한 비'], 63: ['🌧️', '비'], 65: ['🌧️', '강한 비'],
+  66: ['🌧️', '어는 비'], 67: ['🌧️', '어는 비'],
+  71: ['🌨️', '약한 눈'], 73: ['🌨️', '눈'], 75: ['❄️', '많은 눈'], 77: ['🌨️', '눈 날림'],
+  80: ['🌦️', '약한 소나기'], 81: ['🌧️', '소나기'], 82: ['⛈️', '강한 소나기'],
+  85: ['🌨️', '눈 소나기'], 86: ['🌨️', '많은 눈 소나기'],
+  95: ['⛈️', '천둥번개'], 96: ['⛈️', '우박 동반 천둥번개'], 99: ['⛈️', '우박 동반 천둥번개']
+};
+function wxInfo(code) { return WX[code] || ['🌡️', '알 수 없음']; }
+
+function windToMs(v, unit) {
+  if (v == null || !isFinite(v)) return null;
+  var u = String(unit || '');
+  if (/km/i.test(u)) return v / 3.6;
+  if (/mph|mile/i.test(u)) return v * 0.44704;
+  if (/kn|knot/i.test(u)) return v * 0.514444;
+  return v;
+}
+function readSkyCache() {
+  try {
+    var c = JSON.parse(localStorage.getItem(SKY_LS) || 'null');
+    if (!c || !c.weather || c.ts == null) return null;
+    return c;
+  } catch (e) { return null; }
+}
+function writeSkyCache(lat, lon, w) {
+  try { localStorage.setItem(SKY_LS, JSON.stringify({ ts: Date.now(), lat: lat, lon: lon, weather: w })); } catch (e) {}
+}
+
+function renderSky() {
+  var w = SKY.weather;
+  var sun = SKY.sun;
+  var err = SKY.state === 'err' && !w;
+  var e1 = document.getElementById('skyTemp');
+  if (!e1) return;
+  document.getElementById('skyIcon').textContent = w ? wxInfo(w.code)[0] : (err ? '🌡️' : '⏳');
+  e1.textContent = (w && w.temp != null) ? (Math.round(w.temp * 10) / 10).toFixed(1) + '°C' : '--';
+  document.getElementById('skyText').textContent = w ? wxInfo(w.code)[1] : (err ? '날씨 정보 없음' : '날씨 확인 중…');
+  document.getElementById('skyHum').textContent = (w && w.hum != null) ? Math.round(w.hum) + '%' : '--';
+  document.getElementById('skyWind').textContent = (w && w.wind != null) ? (Math.round(w.wind * 10) / 10).toFixed(1) + ' m/s' : '--';
+  document.getElementById('skySunrise').textContent = sun ? fmtHM(sun.rise) : '--:--';
+  document.getElementById('skySunset').textContent = sun ? fmtHM(sun.set) : '--:--';
+  var now = document.getElementById('skyNow');
+  if (now) {
+    now.classList.toggle('err', !!err);
+    now.title = (SKY.lat != null ? '기준 위치 ' + SKY.lat.toFixed(4) + ', ' + SKY.lon.toFixed(4) : '') +
+      (w && w.at ? ' · ' + fmtTime(w.at) + ' 기준' : '');
+  }
+}
+
+function fetchWeather(lat, lon) {
+  if (SKY_FETCH) return SKY_FETCH;
+  if (!navigator.onLine) { SKY.state = 'err'; renderSky(); return Promise.resolve(null); }
+  SKY.state = SKY.weather ? 'ok' : 'loading';
+  renderSky();
+  var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + lat.toFixed(4) + '&longitude=' + lon.toFixed(4) +
+    '&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&timezone=Asia%2FSeoul';
+  SKY_FETCH = fetch(url, { cache: 'no-store' }).then(function (res) {
+    if (!res || !res.ok) throw new Error('http');
+    return res.json();
+  }).then(function (j) {
+    var c = j && j.current;
+    if (!c || c.temperature_2m == null) throw new Error('empty');
+    var units = j.current_units || {};
+    var w = {
+      temp: Number(c.temperature_2m),
+      hum: c.relative_humidity_2m == null ? null : Number(c.relative_humidity_2m),
+      code: Number(c.weather_code),
+      wind: windToMs(Number(c.wind_speed_10m), units.wind_speed_10m),
+      at: Date.now()
+    };
+    SKY.weather = w; SKY.at = Date.now(); SKY.state = 'ok';
+    writeSkyCache(lat, lon, w);
+    renderSky();
+    return w;
+  }).catch(function () {
+    SKY.state = 'err';       // 날씨만 ‘--’ 로 두고 일출·일몰은 그대로 유지
+    renderSky();
+    return null;
+  }).then(function (r) { SKY_FETCH = null; return r; });
+  return SKY_FETCH;
+}
+
+/* 위치·날짜가 바뀌면 일출·일몰을 다시 계산하고, 필요하면 날씨도 새로 받습니다. */
+function updateSky(lat, lon, force) {
+  var useLat = (lat == null || !isFinite(lat)) ? MAP_DEFAULT.lat : lat;
+  var useLon = (lon == null || !isFinite(lon)) ? MAP_DEFAULT.lon : lon;
+  SKY.lat = useLat; SKY.lon = useLon;
+  var noon = new Date(); noon.setHours(12, 0, 0, 0);
+  var key = useLat.toFixed(3) + ',' + useLon.toFixed(3) + ',' + noon.toDateString();
+  if (key !== SKY.sunKey) {
+    SKY.sunKey = key;
+    SKY.sun = sunTimes(noon.getTime(), useLat, useLon);
+  }
+  var c = readSkyCache();
+  var fresh = c && c.weather && (Date.now() - c.ts < SKY_TTL) &&
+    haversine({ lat: c.lat, lon: c.lon }, { lat: useLat, lon: useLon }) < SKY_FAR;
+  if (!force && fresh) {
+    SKY.weather = c.weather; SKY.state = 'ok';
+    renderSky();
+    return Promise.resolve(SKY.weather);
+  }
+  renderSky();
+  return fetchWeather(useLat, useLon);
+}
+
+/* 기록을 저장할 때 그날의 하늘을 함께 담아 둡니다(리포트에 쓰임). */
+function skyForSave() {
+  var p = S.points.length ? S.points[0] : (S.current || null);
+  var lat = p ? p.lat : SKY.lat, lon = p ? p.lon : SKY.lon;
+  var t = sunTimes(S.startedAt || Date.now(), lat == null ? MAP_DEFAULT.lat : lat, lon == null ? MAP_DEFAULT.lon : lon);
+  var w = SKY.weather;
+  return {
+    sunrise: t ? Math.round(t.rise) : null,
+    sunset: t ? Math.round(t.set) : null,
+    temp: w ? Math.round(w.temp * 10) / 10 : null,
+    code: w ? w.code : null,
+    hum: w && w.hum != null ? Math.round(w.hum) : null,
+    wind: w && w.wind != null ? Math.round(w.wind * 10) / 10 : null,
+    at: w ? w.at : null
+  };
+}
 
 /* ═══════════════════════════════════════════════════════════
    3. 기록 상태
@@ -1572,6 +1931,10 @@ function onPos(pos) {
     }
   }
   map.setCurrent(lat, lon, acc);
+  /* 위치가 크게 바뀌면 그곳 날씨로 다시 받아 오고, 일출·일몰도 다시 계산합니다. */
+  var farFromSky = (SKY.lat == null) ||
+    haversine({ lat: SKY.lat, lon: SKY.lon }, { lat: lat, lon: lon }) > 400;
+  if (farFromSky || !SKY.sun) updateSky(lat, lon, false);
   /* GPS가 알려 주는 진행 방향 (걷는 중일 때만 믿습니다) */
   var hd = pos.coords.heading, sp = pos.coords.speed;
   if (hd != null && isFinite(hd) && hd >= 0 && (sp == null || sp > 0.6)) map.setGpsHeading(hd);
@@ -1752,7 +2115,8 @@ function saveRoute() {
     avgKmh: secs > 0 ? Math.round(S.distance / secs * 3.6 * 10) / 10 : 0,
     maxKmh: Math.round(S.maxSpeed * 10) / 10,
     points: S.points.map(function (p) { return [Math.round(p.lat * 1e6) / 1e6, Math.round(p.lon * 1e6) / 1e6, p.t, p.br ? 1 : 0]; }),
-    markers: S.markers.slice(), links: S.links.slice(), moments: S.moments.slice()
+    markers: S.markers.slice(), links: S.links.slice(), moments: S.moments.slice(),
+    sky: skyForSave()
   };
   RECORDS.unshift(rec);
   persistRecords();
@@ -2176,7 +2540,7 @@ function renderArchive() {
   var box = $('#arcList');
   box.innerHTML = RECORDS.map(function (r) {
     var mom = (r.moments || []).length;
-    return '<li><button class="arc-btn" data-id="' + esc(r.id) + '">' +
+    return '<li class="arc-row"><button class="arc-btn" data-id="' + esc(r.id) + '">' +
       '<span class="arc-date">' + fmtDateTime(r.startedAt) + '</span>' +
       '<span class="arc-title">' + esc(r.title) + '</span>' +
       '<span class="arc-stats"><b>' + fmtDist(r.distance) + '</b>' +
@@ -2184,7 +2548,9 @@ function renderArchive() {
       '<span>이동 ' + fmtDur(r.movingMs) + '</span>' +
       '<span>휴식 ' + fmtDur(r.restMs) + '</span>' +
       (mom ? '<span class="mo">기록 ' + mom + '개</span>' : '') +
-      '</span></button></li>';
+      '</span></button>' +
+      '<button class="arc-rep" data-rep="' + esc(r.id) + '" aria-label="‘' + esc(r.title) + '’ 이동경로 리포트 보기">' +
+      '<span aria-hidden="true">📊</span>리포트</button></li>';
   }).join('');
 }
 
@@ -2212,9 +2578,10 @@ function openRecord(id) {
     sub: fmtDateTime(r.startedAt) + (r.note ? '' : ''),
     body: body,
     actions: [
+      { label: '📊 리포트', cls: 'primary', onClick: function () { openReport(r.id); return false; } },
       { label: 'GPX 내보내기', cls: 'ghost', onClick: function () { exportGPX(r); return false; } },
       { label: '이 기록 삭제', cls: 'ghost', onClick: function () { confirmDeleteRecordLeft(r); return false; } },
-      { label: '닫기', cls: 'primary' }
+      { label: '닫기', cls: 'ghost' }
     ]
   });
   var cv = $('#detailCanvas');
@@ -2310,6 +2677,412 @@ function exportGPX(r) {
 }
 
 /* ═══════════════════════════════════════════════════════════
+   10b. 이동경로 리포트 (화면 · 인쇄/PDF · HTML 내려받기)
+      · 경로 지도 스냅샷은 지금 보고 있는 지도 종류와 상관없이
+        오픈스트리트맵 타일로 따로 그립니다(CORS 가 열려 있어
+        사진처럼 파일로 만들 수 있습니다).
+      · 인터넷이 없으면 타일 없이 길만 그려 인쇄해도 읽힙니다.
+   ═══════════════════════════════════════════════════════════ */
+var REPORT = { id: null, snap: '', photos: [], sheet: '' };
+var REPORT_REQ = 0;
+
+function paceText(distance, movingMs) {
+  if (!distance || distance < 30 || !movingMs) return '--';
+  var mpk = (movingMs / 60000) / (distance / 1000);
+  var m = Math.floor(mpk), s = Math.round((mpk - m) * 60);
+  if (s >= 60) { m += 1; s -= 60; }
+  return m + "'" + pad2(s) + '"/km';
+}
+
+function blobToDataURL(blob) {
+  return new Promise(function (res) {
+    try {
+      var fr = new FileReader();
+      fr.onload = function () { res(String(fr.result || '')); };
+      fr.onerror = function () { res(''); };
+      fr.readAsDataURL(blob);
+    } catch (e) { res(''); }
+  });
+}
+
+function reportSky(r) {
+  var pts = r.points || [];
+  var lat = pts.length ? pts[0][0] : MAP_DEFAULT.lat;
+  var lon = pts.length ? pts[0][1] : MAP_DEFAULT.lon;
+  var s = r.sky || {};
+  var rise = (s.sunrise == null ? null : s.sunrise);
+  var set = (s.sunset == null ? null : s.sunset);
+  if (rise == null || set == null) {
+    var t = sunTimes(r.startedAt || Date.now(), lat, lon);
+    if (t) { rise = t.rise; set = t.set; }
+  }
+  return {
+    rise: rise, set: set,
+    temp: (s.temp == null ? null : Number(s.temp)),
+    code: (s.code == null ? null : Number(s.code)),
+    hum: (s.hum == null ? null : Number(s.hum)),
+    wind: (s.wind == null ? null : Number(s.wind))
+  };
+}
+
+/* 경로 지도 스냅샷 → JPEG data URL */
+function routeSnapshot(r, W, H) {
+  W = Math.round(W || 960); H = Math.round(H || 600);
+  var dpr = Math.min(2, window.devicePixelRatio || 1);
+  var pts = (r.points || []).map(function (p) { return { lat: p[0], lon: p[1], br: !!p[3] }; });
+  var moms = r.moments || [];
+  var marks = r.markers || [];
+  function proj(lat, lon, z) {
+    var n = Math.pow(2, z), s = Math.sin(lat * RAD_);
+    return {
+      x: (lon + 180) / 360 * n * TILE,
+      y: (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * n * TILE
+    };
+  }
+  var all = pts.slice();
+  moms.forEach(function (m) { if (m.lat != null) all.push({ lat: m.lat, lon: m.lon }); });
+  marks.forEach(function (m) { if (m.lat != null) all.push({ lat: m.lat, lon: m.lon }); });
+  if (!all.length) all.push({ lat: MAP_DEFAULT.lat, lon: MAP_DEFAULT.lon });
+  var minLat = 90, maxLat = -90, minLon = 180, maxLon = -180;
+  all.forEach(function (p) {
+    if (p.lat < minLat) minLat = p.lat;
+    if (p.lat > maxLat) maxLat = p.lat;
+    if (p.lon < minLon) minLon = p.lon;
+    if (p.lon > maxLon) maxLon = p.lon;
+  });
+  var pad = 42, z = MAXZ;
+  for (; z > 6; z--) {
+    var a = proj(maxLat, minLon, z), b = proj(minLat, maxLon, z);
+    if (Math.abs(b.x - a.x) <= W - pad * 2 && Math.abs(b.y - a.y) <= H - pad * 2) break;
+  }
+  z = Math.max(6, Math.min(MAXZ, z));
+  var a2 = proj(maxLat, minLon, z), b2 = proj(minLat, maxLon, z);
+  var ox = W / 2 - (a2.x + b2.x) / 2, oy = H / 2 - (a2.y + b2.y) / 2;
+  function P(lat, lon) { var p = proj(lat, lon, z); return { x: p.x + ox, y: p.y + oy }; }
+
+  var cv = document.createElement('canvas');
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  var ctx = cv.getContext('2d');
+
+  function paint(g, tiles, withTiles) {
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, W, H);
+    g.fillStyle = '#e8efec'; g.fillRect(0, 0, W, H);
+    if (withTiles && tiles) {
+      tiles.forEach(function (t) { if (t.ok) { try { g.drawImage(t.img, t.x, t.y, TILE + 1, TILE + 1); } catch (e) {} } });
+      g.fillStyle = 'rgba(255,255,255,.10)'; g.fillRect(0, 0, W, H);
+    } else {
+      /* 타일이 없을 때 — 격자를 옅게 깔아 지도 느낌만 냅니다 */
+      g.strokeStyle = 'rgba(124,58,237,.09)'; g.lineWidth = 1;
+      for (var gx = 0; gx < W; gx += 46) { g.beginPath(); g.moveTo(gx + .5, 0); g.lineTo(gx + .5, H); g.stroke(); }
+      for (var gy = 0; gy < H; gy += 46) { g.beginPath(); g.moveTo(0, gy + .5); g.lineTo(W, gy + .5); g.stroke(); }
+    }
+    /* 휴식 중 이동(점선) */
+    (r.links || []).forEach(function (l) {
+      if (!l || !l.from || !l.to) return;
+      var p1 = P(l.from.lat, l.from.lon), p2 = P(l.to.lat, l.to.lon);
+      g.save(); g.setLineDash([9, 8]); g.strokeStyle = 'rgba(194,104,10,.9)'; g.lineWidth = 4; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(p1.x, p1.y); g.lineTo(p2.x, p2.y); g.stroke(); g.restore();
+    });
+    /* 이동 경로 */
+    var segs = [], cur = [];
+    pts.forEach(function (p, i) {
+      if (i === 0 || p.br) { if (cur.length > 1) segs.push(cur); cur = []; }
+      cur.push(P(p.lat, p.lon));
+    });
+    if (cur.length > 1) segs.push(cur);
+    if (!segs.length && pts.length) segs.push([P(pts[0].lat, pts[0].lon)]);
+    g.lineJoin = 'round'; g.lineCap = 'round';
+    segs.forEach(function (sp) {
+      ['rgba(255,255,255,.95)|10', '#7C3AED|5.5'].forEach(function (spec) {
+        var bits = spec.split('|');
+        g.strokeStyle = bits[0]; g.lineWidth = Number(bits[1]);
+        g.beginPath();
+        sp.forEach(function (p, i) { if (i === 0) g.moveTo(p.x, p.y); else g.lineTo(p.x, p.y); });
+        g.stroke();
+      });
+    });
+    /* 출발·멈춤·도착 표시 */
+    (r.markers || []).forEach(function (m) {
+      if (m.lat == null) return;
+      var p = P(m.lat, m.lon);
+      if (m.type === 'start' || m.type === 'end') {
+        g.beginPath(); g.arc(p.x, p.y, 11, 0, Math.PI * 2);
+        g.fillStyle = m.type === 'start' ? '#0b7a4b' : '#b3261e'; g.fill();
+        g.lineWidth = 3; g.strokeStyle = '#fff'; g.stroke();
+        g.fillStyle = '#fff'; g.font = '900 11px "Malgun Gothic","Noto Sans KR",sans-serif';
+        g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillText(m.type === 'start' ? '출' : '끝', p.x, p.y + .5);
+      } else if (m.type === 'pause') {
+        g.beginPath(); g.arc(p.x, p.y, 9, 0, Math.PI * 2);
+        g.fillStyle = '#c2680a'; g.fill(); g.lineWidth = 2.5; g.strokeStyle = '#fff'; g.stroke();
+        g.fillStyle = '#fff'; g.fillRect(p.x - 4, p.y - 4, 2.4, 8); g.fillRect(p.x + 1.6, p.y - 4, 2.4, 8);
+      } else if (m.type === 'resume') {
+        g.beginPath(); g.arc(p.x, p.y, 6, 0, Math.PI * 2);
+        g.fillStyle = '#0b7a4b'; g.fill(); g.lineWidth = 2; g.strokeStyle = '#fff'; g.stroke();
+      }
+    });
+    /* 남긴 기록 핀 */
+    moms.forEach(function (m) {
+      if (m.lat == null) return;
+      var p = P(m.lat, m.lon);
+      var ico = m.type === 'photo' ? '📷' : m.type === 'audio' ? '🎙️' : '📝';
+      var col = m.type === 'photo' ? '#7C3AED' : m.type === 'audio' ? '#EC4899' : '#6D28D9';
+      g.beginPath(); g.arc(p.x, p.y, 13, 0, Math.PI * 2);
+      g.fillStyle = '#fff'; g.fill(); g.lineWidth = 3; g.strokeStyle = col; g.stroke();
+      g.font = '13px "Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif';
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(ico, p.x, p.y + 1);
+    });
+    /* 축척 막대 */
+    var mpp = 156543.03392 * Math.cos(((minLat + maxLat) / 2) * RAD_) / Math.pow(2, z);
+    var pick = 50, bars = [10, 20, 50, 100, 200, 500, 1000, 2000];
+    for (var k = 0; k < bars.length; k++) { if (bars[k] / mpp <= 150) pick = bars[k]; }
+    var bw = pick / mpp, bx = 16, by = H - 20;
+    g.fillStyle = 'rgba(255,255,255,.88)'; g.fillRect(bx - 6, by - 18, bw + 66, 26);
+    g.fillStyle = '#33474f'; g.fillRect(bx, by - 5, bw, 4);
+    g.fillStyle = '#fff'; g.fillRect(bx, by - 5, bw / 2, 4);
+    g.strokeStyle = '#33474f'; g.lineWidth = 1; g.strokeRect(bx + .5, by - 5.5, bw - 1, 3);
+    g.fillStyle = '#33474f'; g.font = '700 11px "Malgun Gothic","Noto Sans KR",sans-serif';
+    g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+    g.fillText(pick >= 1000 ? (pick / 1000) + ' km' : pick + ' m', bx + bw + 7, by + 1);
+    /* 북쪽 · 출처 */
+    g.textAlign = 'right'; g.textBaseline = 'top';
+    g.fillStyle = 'rgba(255,255,255,.88)'; g.fillRect(W - 44, 10, 34, 30);
+    g.fillStyle = '#b3261e'; g.font = '900 15px sans-serif'; g.fillText('▲', W - 14, 13);
+    g.fillStyle = '#33474f'; g.font = '800 10px "Malgun Gothic",sans-serif'; g.fillText('N', W - 14, 29);
+    g.textAlign = 'right'; g.textBaseline = 'bottom';
+    g.fillStyle = 'rgba(255,255,255,.86)'; g.font = '700 10.5px "Malgun Gothic",sans-serif';
+    g.fillText(withTiles ? '지도 © OpenStreetMap 기여자' : '경로 도식(오프라인)', W - 8, H - 6);
+    g.strokeStyle = 'rgba(124,58,237,.18)'; g.lineWidth = 2;
+    g.strokeRect(1, 1, W - 2, H - 2);
+  }
+
+  var tiles = [], jobs = [], n = Math.pow(2, z);
+  var cx0 = W / 2 - ox, cy0 = H / 2 - oy;
+  var tx0 = Math.floor((cx0 - W / 2) / TILE), tx1 = Math.floor((cx0 + W / 2) / TILE);
+  var ty0 = Math.floor((cy0 - H / 2) / TILE), ty1 = Math.floor((cy0 + H / 2) / TILE);
+  for (var ty = ty0; ty <= ty1; ty++) {
+    if (ty < 0 || ty >= n) continue;
+    for (var tx = tx0; tx <= tx1; tx++) {
+      (function (tx, ty) {
+        var img = new Image();
+        var rec = { img: img, x: tx * TILE + ox, y: ty * TILE + oy, ok: false };
+        tiles.push(rec);
+        jobs.push(new Promise(function (res) {
+          img.onload = function () { rec.ok = true; res(1); };
+          img.onerror = function () { rec.ok = false; res(0); };
+          try { img.crossOrigin = 'anonymous'; } catch (e) {}
+          img.src = 'https://tile.openstreetmap.org/' + z + '/' + (((tx % n) + n) % n) + '/' + ty + '.png';
+        }));
+      })(tx, ty);
+    }
+  }
+
+  return new Promise(function (resolve) {
+    var done = false;
+    var timer = setTimeout(finish, 4200);
+    if (!jobs.length) { finish(); return; }
+    Promise.all(jobs).then(finish);
+    function finish() {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      paint(ctx, tiles, true);
+      var url = '';
+      try { url = cv.toDataURL('image/jpeg', 0.86); } catch (e) { url = ''; }
+      if (!url) {
+        /* 타일이 캔버스를 오염시킨 경우(드물게) — 지도 없이 새 캔버스에 다시 그립니다 */
+        var cv2 = document.createElement('canvas');
+        cv2.width = cv.width; cv2.height = cv.height;
+        var ctx2 = cv2.getContext('2d');
+        paint(ctx2, null, false);
+        try { url = cv2.toDataURL('image/jpeg', 0.86); } catch (e2) { url = ''; }
+      }
+      resolve(url);
+    }
+  });
+}
+
+function reportPhotos(r) {
+  var slots = [], jobs = [];
+  (r.moments || []).slice().sort(function (a, b) { return a.t - b.t; }).forEach(function (m) {
+    (m.media || []).forEach(function (x) {
+      if (x.kind !== 'photo' || slots.length >= 12) return;
+      var slot = { name: x.name || '사진', url: '' };
+      slots.push(slot);
+      jobs.push(mediaGet(x.id).then(function (it) {
+        if (!it || !it.blob) return null;
+        return blobToDataURL(it.blob).then(function (u) { slot.url = u; });
+      }).catch(function () {}));
+    });
+  });
+  return Promise.all(jobs).then(function () {
+    return slots.filter(function (s) { return s.url; });
+  });
+}
+
+function buildSheet(r, snap, photos) {
+  photos = photos || [];
+  var st = reportSky(r);
+  var moms = (r.moments || []).slice().sort(function (a, b) { return a.t - b.t; });
+  var cnt = { photo: 0, audio: 0, memo: 0 };
+  moms.forEach(function (m) { cnt[m.type] = (cnt[m.type] || 0) + 1; });
+  var total = Math.max(0, (r.endedAt || 0) - (r.startedAt || 0));
+  var d0 = new Date(r.startedAt);
+  var dateLine = d0.getFullYear() + '. ' + (d0.getMonth() + 1) + '. ' + d0.getDate() + '. (' + WD[d0.getDay()] + ') ' +
+    fmtTime(r.startedAt) + ' ~ ' + fmtTime(r.endedAt || r.startedAt);
+  var wxLine;
+  if (st.code != null) {
+    var wi = wxInfo(st.code);
+    wxLine = wi[0] + ' ' + wi[1] +
+      (st.temp != null ? ' ' + st.temp.toFixed(1) + '°C' : '') +
+      (st.hum != null ? ' · 습도 ' + st.hum + '%' : '') +
+      (st.wind != null ? ' · 바람 ' + st.wind.toFixed(1) + ' m/s' : '');
+  } else {
+    wxLine = '기록 당시 날씨 정보는 남아 있지 않습니다.';
+  }
+  function row(k, v) { return '<tr><th>' + k + '</th><td>' + v + '</td></tr>'; }
+  var rows = '';
+  rows += row('이동 거리', (r.distance / 1000).toFixed(2) + ' km <small>(' + num(r.distance) + ' m)</small>');
+  rows += row('걸음 수', num(r.steps) + ' 걸음');
+  rows += row('이동 시간', fmtDur(r.movingMs));
+  rows += row('휴식 시간', fmtDur(r.restMs));
+  rows += row('총 시간', fmtDur(total) + ' <small>(' + fmtHM(r.startedAt) + ' ~ ' + fmtHM(r.endedAt) + ')</small>');
+  rows += row('평균 속도', (Number(r.avgKmh) || 0).toFixed(1) + ' km/h');
+  rows += row('평균 페이스', paceText(r.distance, r.movingMs));
+  rows += row('일출·일몰', '🌅 일출 ' + fmtHM(st.rise) + ' · 🌇 일몰 ' + fmtHM(st.set));
+  rows += row('그날 날씨', wxLine);
+  rows += row('남긴 기록', '📷 사진 ' + cnt.photo + ' · 🎙️ 음성 ' + cnt.audio + ' · 📝 메모 ' + cnt.memo);
+  var list = moms.length ? '<ul class="rep-list">' + moms.map(function (m) {
+    var ico = (META[m.type] || META.memo).ico;
+    var tx = m.type === 'memo' ? (m.note || '메모') : momentTitle(m) + (m.note ? ' · ' + m.note : '');
+    return '<li><span class="t">' + fmtHM(m.t) + '</span><span class="k">' + ico + '</span><span>' + esc(tx) + '</span></li>';
+  }).join('') + '</ul>' : '<div class="rep-empty">남긴 사진·음성·메모가 없습니다.</div>';
+  var photoHTML = photos.length ? '<div class="rep-photos">' + photos.map(function (p) {
+    return '<img src="' + p.url + '" alt="' + esc(p.name || '사진') + '">';
+  }).join('') + '</div>' : '';
+  var h = [];
+  h.push('<div class="rep-brand">🗺️ 용우트랭글 · 이동경로 리포트</div>');
+  h.push('<h2 class="rep-title">' + esc(r.title || '이동 기록') + '</h2>');
+  h.push('<div class="rep-sub">' + esc(dateLine) + '</div>');
+  h.push('<img class="rep-snap" alt="이동 경로 지도" src="' + (snap || '') + '">');
+  h.push('<div class="rep-cap">이동 경로 · 지도 © OpenStreetMap 기여자</div>');
+  h.push('<table class="rep-table">' + rows + '</table>');
+  if (r.note) h.push('<div class="rep-block"><h3>총평</h3><div class="rep-note">' + esc(r.note) + '</div></div>');
+  h.push('<div class="rep-block"><h3>남긴 기록 ' + moms.length + '개</h3>' + list + photoHTML + '</div>');
+  h.push('<div class="rep-foot"><span>용우트랭글 · 이동경로 리포트</span><span>' + fmtDateTime(Date.now()) + ' 생성</span></div>');
+  return '<div class="rep-sheet">' + h.join('') + '</div>';
+}
+
+var REPORT_DOC_CSS = [
+  '*{box-sizing:border-box}',
+  'body{margin:0;padding:18px 16px 40px;background:#F6F3FB;color:#1d1a24;',
+  '  font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","맑은 고딕","Noto Sans KR",system-ui,sans-serif;',
+  '  font-size:15px;line-height:1.5}',
+  '.rep-doc{max-width:820px;margin:0 auto;background:#fff;border-radius:16px;box-shadow:0 8px 30px rgba(109,40,217,.10);padding:22px 20px}',
+  '.rep-brand{font-size:12.5px;font-weight:900;color:#6D28D9}',
+  '.rep-title{font-size:23px;font-weight:900;letter-spacing:-.6px;margin:3px 0 2px}',
+  '.rep-sub{font-size:13.5px;font-weight:800;color:#6B6280}',
+  '.rep-snap{display:block;width:100%;height:auto;border-radius:14px;border:1.5px solid #EDE4FA;margin:12px 0 4px;background:#eef4f1}',
+  '.rep-cap{font-size:11.5px;font-weight:700;color:#726A86;text-align:right;margin:0 0 4px}',
+  '.rep-table{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:6px}',
+  '.rep-table th,.rep-table td{padding:6px 2px;border-bottom:1px solid #EFE9F7;text-align:left;vertical-align:top}',
+  '.rep-table th{width:34%;color:#6B6280;font-weight:800}',
+  '.rep-table td{font-weight:900;font-variant-numeric:tabular-nums}',
+  '.rep-table td small{font-weight:800;color:#726A86;font-size:12.5px}',
+  '.rep-block{margin-top:12px;padding-top:9px;border-top:1.5px dashed #EDE4FA}',
+  '.rep-block h3{font-size:15px;font-weight:900;color:#4A3B6B;margin:0 0 5px}',
+  '.rep-note{font-size:14px;font-weight:700;white-space:pre-wrap}',
+  '.rep-list{margin:0;padding:0;list-style:none;font-size:13.5px;font-weight:700}',
+  '.rep-list li{display:flex;gap:7px;padding:3px 0;border-bottom:1px dotted #EFE9F7}',
+  '.rep-list .t{flex:none;color:#726A86;font-weight:800}',
+  '.rep-list .k{flex:none;width:20px;text-align:center}',
+  '.rep-list span:last-child{flex:1;min-width:0}',
+  '.rep-photos{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}',
+  '.rep-photos img{width:100%;height:auto;border-radius:9px;display:block}',
+  '.rep-foot{margin-top:14px;padding-top:8px;border-top:1px solid #EFE9F7;font-size:11.5px;font-weight:700;color:#8A819C;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}',
+  '.rep-empty{font-size:13.5px;font-weight:700;color:#8A819C}',
+  '.rep-docbtns{margin:16px auto 0;max-width:820px;text-align:center}',
+  '.rep-docbtns button{min-height:48px;padding:0 20px;border:0;border-radius:14px;background:#7C3AED;color:#fff;',
+  '  font-size:16px;font-weight:900;cursor:pointer}',
+  '@media print{@page{size:A4;margin:12mm}body{background:#fff;padding:0;font-size:10.5pt}',
+  '  .rep-doc{box-shadow:none;border-radius:0;padding:0;max-width:none}',
+  '  .rep-noprint{display:none !important}',
+  '  .rep-title{font-size:17pt}.rep-table{font-size:9.5pt}.rep-table th,.rep-table td{padding:4px 2px}',
+  '  .rep-snap{border:0;max-height:100mm;object-fit:contain}',
+  '  .rep-photos img{max-height:34mm;object-fit:cover}',
+  '  .rep-block,.rep-table,.rep-photos{break-inside:avoid}}'
+].join('\n');
+
+function buildReportDoc(r, snap, photos) {
+  return '<!DOCTYPE html>\n<html lang="ko">\n<head>\n<meta charset="utf-8">\n' +
+    '<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
+    '<title>' + esc('이동경로 리포트 · ' + (r.title || '')) + '</title>\n<style>\n' + REPORT_DOC_CSS + '\n</style>\n</head>\n<body class="rep-doc">\n' +
+    buildSheet(r, snap, photos) + '\n' +
+    '<div class="rep-docbtns rep-noprint"><button type="button" onclick="window.print()">🖨️ 인쇄 / PDF 저장</button></div>\n' +
+    '</body>\n</html>\n';
+}
+
+function openReport(id) {
+  var r = RECORDS.filter(function (x) { return x.id === id; })[0];
+  if (!r) { toast('리포트로 만들 기록을 찾지 못했습니다.'); return; }
+  REPORT = { id: r.id, snap: '', photos: [], sheet: '' };
+  var token = ++REPORT_REQ;
+  openModal({
+    title: '📊 이동경로 리포트',
+    sub: '경로 지도와 사진을 준비하고 있습니다…',
+    body: '<p class="empty">잠시만 기다려 주세요…</p>',
+    actions: [{ label: '닫기', cls: 'ghost' }]
+  });
+  Promise.all([routeSnapshot(r, 980, 600), reportPhotos(r)]).then(function (res) {
+    if (token !== REPORT_REQ) return;
+    var snap = res[0] || '', photos = res[1] || [];
+    REPORT = { id: r.id, snap: snap, photos: photos, sheet: buildSheet(r, snap, photos) };
+    $('#modalTitle').textContent = '📊 이동경로 리포트';
+    $('#modalSub').hidden = true;
+    $('#modalBody').innerHTML = '<div id="reportSheet">' + REPORT.sheet + '</div>';
+    setModalActions([
+      { label: '🖨️ 인쇄 / PDF 저장', cls: 'primary', onClick: function () { printReport(r); return false; } },
+      { label: '⬇️ 리포트 다운로드', cls: 'ghost', onClick: function () { downloadReport(r); return false; } },
+      { label: '닫기', cls: 'ghost' }
+    ]);
+  }).catch(function () {
+    $('#modalBody').innerHTML = '<p class="warnbox">리포트를 만들지 못했습니다. 잠시 뒤 다시 시도해 주세요.</p>';
+  });
+}
+
+function printReport(r) {
+  var host = document.getElementById('reportPrint');
+  if (!host) return;
+  host.innerHTML = (REPORT.id === r.id && REPORT.sheet) ? REPORT.sheet : buildSheet(r, REPORT.snap, REPORT.photos || []);
+  document.body.classList.add('printing-report');
+  var after = function () { document.body.classList.remove('printing-report'); };
+  window.addEventListener('afterprint', after, { once: true });
+  setTimeout(function () {
+    try { window.print(); } catch (e) {}
+    setTimeout(after, 30000);        // 인쇄 창을 닫지 않은 브라우저를 위해
+  }, 80);
+}
+
+function downloadReport(r) {
+  if (!REPORT.sheet || REPORT.id !== r.id) { toast('리포트를 아직 만드는 중입니다. 잠시 뒤 다시 눌러 주세요.'); return; }
+  var html = buildReportDoc(r, REPORT.snap, REPORT.photos || []);
+  var d = new Date();
+  var name = '용우트랭글_리포트_' + d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) +
+    '_' + pad2(d.getHours()) + pad2(d.getMinutes()) + '.html';
+  var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function () { try { URL.revokeObjectURL(a.href); } catch (e) {} a.remove(); }, 6000);
+  toast('리포트 파일을 내려받았습니다. 브라우저에서 열어 인쇄(→PDF)할 수 있습니다.');
+}
+
+/* ═══════════════════════════════════════════════════════════
    11. 설정 · 화면 꺼짐 방지
    ═══════════════════════════════════════════════════════════ */
 var wakeSentinel = null;
@@ -2352,6 +3125,89 @@ function toggleWake() {
   }
 }
 
+/* ── 지도 종류 · 브이월드 인증키 ─────────────────────────── */
+var MAP_CHOICES = [
+  { v: 'osm', ico: '🗺️', label: '오픈스트리트맵', sub: '인증키 없이 바로 쓰는 기본 지도' },
+  { v: 'vworld', ico: '🇰🇷', label: '브이월드 일반', sub: '국토교통부 지도 · 한국 지명이 자세함(무료 인증키 필요)' },
+  { v: 'vworldSat', ico: '🛰️', label: '브이월드 위성(지명 포함)', sub: '항공사진 위에 도로·지명을 겹쳐 보여 줌' }
+];
+function mapSettingsBody() {
+  var cur = CFG.mapProvider || 'osm';
+  return '<div class="fld"><span>지도 종류</span><div class="map-opts" id="mapOpts">' +
+    MAP_CHOICES.map(function (c) {
+      return '<button type="button" class="map-opt' + (cur === c.v ? ' on' : '') + '" data-p="' + c.v + '">' +
+        '<span class="mo-ico" aria-hidden="true">' + c.ico + '</span>' +
+        '<span><b>' + c.label + '</b><small>' + c.sub + '</small></span></button>';
+    }).join('') + '</div></div>' +
+    '<label class="fld"><span>브이월드 API 인증키</span>' +
+      '<input type="text" id="setVKey" autocomplete="off" spellcheck="false" ' +
+      'placeholder="인증키를 붙여넣으세요" value="' + esc(CFG.vworldKey || '') + '" ' +
+      'style="width:100%;border:2px solid var(--line);border-radius:13px;padding:11px 12px;font-size:16px;font-weight:700;background:#fbfdfd">' +
+      '<p class="lead" style="margin-top:6px">vworld.kr → OPEN API → 인증키 발급(무료)에서 받은 키를 넣어 주세요. ' +
+      '<b>키는 이 기기 브라우저에만 저장</b>되고 앱 파일·공개 저장소에는 절대 들어가지 않습니다.</p></label>';
+}
+function wireMapSettings() {
+  var box = $('#mapOpts');
+  if (box) box.addEventListener('click', function (e) {
+    var b = e.target.closest('.map-opt');
+    if (!b) return;
+    CFG.mapProvider = b.getAttribute('data-p');
+    saveCfg();
+    Array.prototype.forEach.call(box.children, function (x) { x.classList.toggle('on', x === b); });
+    applyMapProvider(true);
+  });
+  var k = $('#setVKey');
+  if (k) {
+    k.addEventListener('change', function () {
+      CFG.vworldKey = (k.value || '').trim();
+      saveCfg();
+      applyMapProvider(true);
+      if (CFG.vworldKey) toast('브이월드 인증키를 이 기기에 저장했습니다.');
+    });
+  }
+}
+function applyMapProvider(talk) {
+  if (!map) return null;
+  var want = CFG.mapProvider || 'osm';
+  var eff = map.setProvider(want, CFG.vworldKey || '');
+  if (talk) {
+    if (want !== 'osm' && eff === 'osm') {
+      toast('브이월드 인증키가 없어 오픈스트리트맵으로 보여 드립니다. 설정에서 인증키를 넣어 주세요.', { ms: 6200 });
+    } else {
+      toast((PROVIDERS[eff] || PROVIDERS.osm).label + ' 지도로 바꿨습니다.');
+    }
+  }
+  return eff;
+}
+function openMapPicker() {
+  openModal({
+    title: '지도 선택',
+    sub: '브이월드는 국토교통부 지도·항공사진이라 한국 지명이 더 자세합니다. 무료 인증키가 필요합니다.',
+    body: mapSettingsBody(),
+    actions: [{ label: '닫기', cls: 'primary' }]
+  });
+  wireMapSettings();
+}
+/* 주소 뒤에 #vworld=키 를 붙여 열면 키를 저장하고 주소에서는 지웁니다(노출 방지). */
+function consumeHashKey() {
+  var h = location.hash || '';
+  var m = /(?:^#|&)vworld=([^&]*)/.exec(h);
+  if (!m) return false;
+  var k = '';
+  try { k = decodeURIComponent(m[1] || '').trim(); } catch (e) { k = (m[1] || '').trim(); }
+  var rest = h.replace(/(?:^#|&)vworld=[^&]*/, '').replace(/^&/, '');
+  if (rest === '#' || rest === '') rest = '';
+  try {
+    history.replaceState(null, '', location.pathname + location.search + rest);
+  } catch (e) {}
+  if (!k) return false;
+  CFG.vworldKey = k;
+  if (!CFG.mapProvider || CFG.mapProvider === 'osm') CFG.mapProvider = 'vworld';
+  saveCfg();
+  toast('브이월드 인증키를 이 기기에 저장했습니다. (주소창에서는 지웠습니다)', { ms: 5200 });
+  return true;
+}
+
 function openSettings() {
   var stride = CFG.stride;
   openModal({
@@ -2383,8 +3239,13 @@ function openSettings() {
         '<input type="checkbox" id="setMotion" ' + (CFG.motion ? 'checked' : '') + ' style="width:24px;height:24px;flex:none">' +
         '<span style="margin:0">동작 센서로 걸음수 보정(지원 기기)</span></label>' +
 
+      '<div style="margin-top:16px;padding-top:12px;border-top:1.5px dashed var(--line)">' +
+        '<h3 style="font-size:16px;font-weight:900;color:var(--brand-d);margin-bottom:2px">지도</h3>' +
+        mapSettingsBody() +
+      '</div>' +
+
       '<p class="lead" style="margin-top:14px">기록은 이 기기 브라우저에 저장됩니다. 사진·음성은 기기 저장 공간(IndexedDB)에 보관되고 밖으로 전송되지 않습니다.</p>' +
-      '<p class="lead">지도 타일 © OpenStreetMap 기여자.</p>',
+      '<p class="lead">지도 타일은 오픈스트리트맵 또는 브이월드에서, 날씨는 Open-Meteo에서 받아 옵니다(현재 위치 좌표가 함께 전달됩니다).</p>',
     actions: [{ label: '닫기', cls: 'primary' }]
   });
   var range = $('#setStride');
@@ -2405,23 +3266,16 @@ function openSettings() {
   $('#setAuto').addEventListener('change', function (e) { CFG.autoPause = e.target.checked; saveCfg(); });
   $('#setAutoSec').addEventListener('change', function (e) { CFG.autoPauseSec = Number(e.target.value); saveCfg(); });
   $('#setMotion').addEventListener('change', function (e) { CFG.motion = e.target.checked; saveCfg(); render(); });
+  wireMapSettings();
 }
 
 /* ═══════════════════════════════════════════════════════════
    12. 모달 · 토스트
    ═══════════════════════════════════════════════════════════ */
-function openModal(opt) {
-  modalURLs.forEach(function (u) { try { URL.revokeObjectURL(u); } catch (e) {} });
-  modalURLs = [];
-  if (detailMap) { detailMap.destroy(); detailMap = null; }
-  $('#modalTitle').textContent = opt.title || '';
-  var sub = $('#modalSub');
-  sub.textContent = opt.sub || '';
-  sub.hidden = !opt.sub;
-  $('#modalBody').innerHTML = opt.body || '';
+function setModalActions(list) {
   var acts = $('#modalActs');
   acts.innerHTML = '';
-  (opt.actions || [{ label: '닫기', cls: 'primary' }]).forEach(function (a) {
+  (list || [{ label: '닫기', cls: 'primary' }]).forEach(function (a) {
     var b = document.createElement('button');
     b.className = 'mbtn ' + (a.cls || '');
     b.textContent = a.label;
@@ -2433,6 +3287,17 @@ function openModal(opt) {
     });
     acts.appendChild(b);
   });
+}
+function openModal(opt) {
+  modalURLs.forEach(function (u) { try { URL.revokeObjectURL(u); } catch (e) {} });
+  modalURLs = [];
+  if (detailMap) { detailMap.destroy(); detailMap = null; }
+  $('#modalTitle').textContent = opt.title || '';
+  var sub = $('#modalSub');
+  sub.textContent = opt.sub || '';
+  sub.hidden = !opt.sub;
+  $('#modalBody').innerHTML = opt.body || '';
+  setModalActions(opt.actions || [{ label: '닫기', cls: 'primary' }]);
   $('#modal').hidden = false;
   document.body.style.overflow = 'hidden';
 }
@@ -2467,12 +3332,22 @@ function toast(msg, opt) {
    13. 시작하기
    ═══════════════════════════════════════════════════════════ */
 function init() {
+  consumeHashKey();
   map = new MapView($('#mapCanvas'), {
     follow: true,
+    provider: CFG.mapProvider || 'osm',
+    key: CFG.vworldKey || '',
     onFollowChange: setFollowUI,
     onMoment: function (m) { openMoment(m, {}); }
   });
   map.setGrid(true);
+
+  $('#btnMapType').addEventListener('click', openMapPicker);
+  $('#skyIn').addEventListener('click', function () {
+    updateSky(SKY.lat, SKY.lon, true).then(function (w) {
+      toast(w ? '지금 날씨를 새로 고쳤습니다.' : '날씨를 받아 오지 못했습니다. 일출·일몰은 그대로 보여 드립니다.', { ms: 3200 });
+    });
+  });
 
   $('#gpsChip').addEventListener('click', function () {
     if (S.gpsAcc != null) toast('GPS 정확도 ±' + Math.round(S.gpsAcc) + 'm · ' + fmtTime(S.gpsAt));
@@ -2532,6 +3407,8 @@ function init() {
     if (m) openMoment(m, {});
   });
   $('#arcList').addEventListener('click', function (e) {
+    var rp = e.target.closest('[data-rep]');
+    if (rp) { openReport(rp.getAttribute('data-rep')); return; }
     var b = e.target.closest('.arc-btn');
     if (b) openRecord(b.dataset.id);
   });
@@ -2544,6 +3421,9 @@ function init() {
   syncWakeUI();
   renderArchive();
   render();
+  updateSky(null, null, false);          // 위치를 받기 전에는 부산 기준 좌표
+  setInterval(function () { updateSky(SKY.lat, SKY.lon, false); }, SKY_TTL);
+  window.addEventListener('online', function () { updateSky(SKY.lat, SKY.lon, true); });
   startGeo();
 
   // 이전에 하다 만 기록이 있으면 이어서
@@ -2604,7 +3484,58 @@ function init() {
     },
     cfg: function () { return Object.assign({}, CFG); },
     mediaCount: mediaCount,
-    setCfg: function (k, v) { CFG[k] = v; saveCfg(); render(); }
+    setCfg: function (k, v) { CFG[k] = v; saveCfg(); render(); },
+    /* ── 날씨·일출/일몰 ── */
+    sky: function () {
+      return {
+        sunrise: SKY.sun ? fmtHM(SKY.sun.rise) : null,
+        sunset: SKY.sun ? fmtHM(SKY.sun.set) : null,
+        riseMs: SKY.sun ? SKY.sun.rise : null,
+        setMs: SKY.sun ? SKY.sun.set : null,
+        state: SKY.state,
+        temp: SKY.weather ? SKY.weather.temp : null,
+        code: SKY.weather ? SKY.weather.code : null,
+        text: SKY.weather ? wxInfo(SKY.weather.code)[1] : null,
+        icon: SKY.weather ? wxInfo(SKY.weather.code)[0] : null,
+        hum: SKY.weather ? SKY.weather.hum : null,
+        wind: SKY.weather ? SKY.weather.wind : null,
+        lat: SKY.lat, lon: SKY.lon
+      };
+    },
+    refreshSky: function () { return updateSky(SKY.lat, SKY.lon, true).then(function () { return null; }); },
+    sunFor: function (ms, lat, lon) {
+      var t = sunTimes(ms, lat, lon);
+      return t ? { rise: fmtHM(t.rise), set: fmtHM(t.set) } : null;
+    },
+    /* ── 지도 종류 ── */
+    mapSrc: function () {
+      return {
+        provider: map.provider, want: map.wantProvider, key: !!map.key,
+        label: (PROVIDERS[map.provider] || PROVIDERS.osm).label,
+        attr: (document.getElementById('mapAttr') || {}).textContent || ''
+      };
+    },
+    tileUrl: function (layer, z, x, y) { return map.tileUrl(layer, z, x, y); },
+    tileCoord: function (lat, lon) { return map.wpx(lat, lon, map.zoom); },
+    setProvider: function (p, key) {
+      CFG.mapProvider = p;
+      if (key != null) CFG.vworldKey = key;
+      saveCfg();
+      return applyMapProvider(true);
+    },
+    /* ── 리포트 ── */
+    report: function (id) { openReport(id); },
+    reportState: function () {
+      return {
+        id: REPORT.id, snap: (REPORT.snap || '').slice(0, 30),
+        snapLen: (REPORT.snap || '').length,
+        photos: (REPORT.photos || []).length,
+        sheetLen: (REPORT.sheet || '').length,
+        printed: !!document.getElementById('reportPrint') &&
+          document.getElementById('reportPrint').innerHTML.length > 0
+      };
+    },
+    pace: function (d, ms) { return paceText(d, ms); }
   };
 }
 

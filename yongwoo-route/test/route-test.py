@@ -16,11 +16,18 @@
  12) 이름 ‘용우트랭글’, 지도 화면 확대(높이 500px 이상), 전체 화면 토글
  13) 회전형 지도: 걷는 방향으로 회전 · 나침반 · 북쪽 고정 전환 · 두 손가락 회전
      · 회전 후에도 타일/경로/핀 좌표가 정확히 일치(탭 판정 포함)
+ 14) 일출·일몰(천문 계산) 표시 · 실시간 날씨(모의 응답) · 15분 캐시 · 실패 시 폴백
+ 15) 브이월드 WMTS: #vworld=키 저장·주소에서 제거, {z}/{y}/{x} 타일 주소 형식,
+     위성+하이브리드 두 겹 요청, 키 없음/타일 실패 시 오픈스트리트맵 폴백
+ 16) 이동경로 리포트: 열기(상세·보관함), 요약·일출/일몰·날씨·핀/사진 포함,
+     A4 인쇄용 DOM(@media print), 리포트 HTML 내려받기
 
 실행: python3 apps/yongwoo-route/test/route-test.py
 """
+import base64
 import io
 import json
+import math
 import os
 import re
 import socketserver
@@ -107,24 +114,49 @@ def make_photo(w, h):
 
 
 PHOTO = make_photo(3000, 2250)   # 약 1MB, 압축 대상
+PHOTO_SMALL = make_photo(600, 400)
+
+# 요청 기록(브이월드 타일 주소 형식 확인용)
+REQS = []
+
+# 모의 날씨 응답 — 흐림(코드 3), 12.3°C, 습도 66%, 바람 18km/h(=5.0 m/s)
+WEATHER_MOCK = {
+    "latitude": 35.15, "longitude": 129.06, "utc_offset_seconds": 32400,
+    "current_units": {"temperature_2m": "°C", "relative_humidity_2m": "%",
+                      "weather_code": "wmo code", "wind_speed_10m": "km/h"},
+    "current": {"time": "2026-12-04T21:30", "interval": 900, "temperature_2m": 12.3,
+                "relative_humidity_2m": 66, "weather_code": 3, "wind_speed_10m": 18.0},
+}
+
+
+def tile_xy(lat, lon, z):
+    """위도·경도 → 타일 번호(오픈스트리트맵·브이월드 공통 XYZ)."""
+    n = 2 ** z
+    x = int((lon + 180) / 360 * n)
+    s = math.sin(math.radians(lat))
+    y = int((0.5 - math.log((1 + s) / (1 - s)) / (4 * math.pi)) * n)
+    return x, y
 
 
 def setup_context(browser, viewport, geoloc=None, perms=None, tiles=True, max_speed=120,
-                  init_scripts=None):
+                  init_scripts=None, weather="default", vworld="ok"):
     ctx = browser.new_context(
         viewport=viewport,
         geolocation=geoloc,
         permissions=perms or [],
         service_workers="block",
         locale="ko-KR",
+        accept_downloads=True,
     )
     ctx.add_init_script(f"window.__YW_MAX_SPEED__ = {max_speed};")
+    ctx.add_init_script("window.__printed = 0; window.print = function () { window.__printed++; };")
     if init_scripts:
         ctx.add_init_script(init_scripts)
     page = ctx.new_page()
     errors = []
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
     page.on("pageerror", lambda e: errors.append(str(e)))
+    page.on("request", lambda r: REQS.append(r.url))
     dialogs = []
     page.on("dialog", lambda d: (dialogs.append(d.type), d.dismiss()))
     if tiles == "real":
@@ -135,6 +167,19 @@ def setup_context(browser, viewport, geoloc=None, perms=None, tiles=True, max_sp
             headers={"Access-Control-Allow-Origin": "*", "Cache-Control": "max-age=600"}))
     else:
         page.route("https://tile.openstreetmap.org/**", lambda r: r.fulfill(status=404, body=""))
+    # 날씨(Open-Meteo) — default: 모의 응답 / fail: 500 / none: 건드리지 않음
+    if weather == "default":
+        page.route("https://api.open-meteo.com/**", lambda r: r.fulfill(
+            status=200, content_type="application/json", body=json.dumps(WEATHER_MOCK),
+            headers={"Access-Control-Allow-Origin": "*"}))
+    elif weather == "fail":
+        page.route("https://api.open-meteo.com/**", lambda r: r.fulfill(status=500, body=""))
+    # 브이월드 타일 — ok: 모의 타일 / err: 404
+    if vworld == "ok":
+        page.route("https://api.vworld.kr/**", lambda r: r.fulfill(
+            status=200, content_type="image/png", body=TILE_PNG))
+    elif vworld == "err":
+        page.route("https://api.vworld.kr/**", lambda r: r.fulfill(status=404, body=""))
     return ctx, page, errors, dialogs
 
 
@@ -456,6 +501,9 @@ def mobile(browser):
     check("저장 걸음수 일치", abs(stored["steps"] - total_steps) <= 2, f"{stored['steps']} vs {total_steps}")
     check("세션 임시저장 지움", page.evaluate("localStorage.getItem('yongwoo-route-session-v1')") is None)
     check("남긴 기록 3개 함께 저장", len(stored["moments"]) == 3, len(stored["moments"]))
+    check("기록에 그날 일출·일몰도 함께 담김",
+          bool(stored.get("sky")) and stored["sky"].get("sunrise") and stored["sky"].get("sunset"),
+          stored.get("sky"))
 
     # ── 새로고침 후 유지 ────────────────────────────────────
     page.reload(wait_until="load")
@@ -797,6 +845,320 @@ def previews(browser):
         ctx.close()
 
 
+REPORT_REC = {
+    "id": "rep-1", "title": "12월 4일 오후 · 부전동 산책", "note": "골목을 돌아 전포천까지. 바람이 시원했다.",
+    "startedAt": 1796360400000, "endedAt": 1796364000000,
+    "distance": 1834.5, "movingMs": 1500000, "restMs": 300000, "steps": 2621, "stride": 0.7,
+    "avgKmh": 4.4, "maxKmh": 6.2,
+    "points": [[35.1575, 129.0595, 1796360400000, 0], [35.1580, 129.0605, 1796360700000, 0],
+               [35.1586, 129.0618, 1796361000000, 0], [35.1592, 129.0630, 1796361300000, 0]],
+    "markers": [{"type": "start", "lat": 35.1575, "lon": 129.0595, "t": 1796360400000},
+                {"type": "pause", "lat": 35.1580, "lon": 129.0605, "t": 1796360700000},
+                {"type": "resume", "lat": 35.1580, "lon": 129.0605, "t": 1796360900000},
+                {"type": "end", "lat": 35.1592, "lon": 129.0630, "t": 1796364000000}],
+    "links": [],
+    "moments": [
+        {"id": "rm1", "type": "memo", "lat": 35.1586, "lon": 129.0618, "t": 1796361000000,
+         "note": "단감 가게가 새로 생겼다. 다음엔 지갑 챙기기.", "media": []},
+        {"id": "rm2", "type": "photo", "lat": 35.1592, "lon": 129.0630, "t": 1796361300000,
+         "note": "", "media": [{"id": "rep-media-1", "name": "산책사진.jpg", "mime": "image/jpeg",
+                                "kind": "photo", "size": len(PHOTO_SMALL)}]},
+    ],
+    "sky": {"sunrise": 1796336239000, "sunset": 1796371986000, "temp": 9.6, "code": 3,
+            "hum": 75, "wind": 5.0, "at": 1796360400000},
+}
+
+PUT_MEDIA_JS = """async ([b64, id]) => {
+  const bin = atob(b64), arr = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+  const blob = new Blob([arr], { type: 'image/jpeg' });
+  await new Promise((res, rej) => {
+    const rq = indexedDB.open('yongwoo-route-media', 1);
+    rq.onupgradeneeded = () => { if (!rq.result.objectStoreNames.contains('media')) rq.result.createObjectStore('media', { keyPath: 'id' }); };
+    rq.onerror = rej;
+    rq.onsuccess = () => {
+      const db = rq.result;
+      const tx = db.transaction('media', 'readwrite');
+      tx.objectStore('media').put({ id: id, blob: blob, name: '산책사진.jpg', mime: 'image/jpeg',
+                                    kind: 'photo', size: blob.size, created: Date.now() });
+      tx.oncomplete = () => res(1);
+      tx.onerror = () => rej(tx.error);
+    };
+  });
+  return 1;
+}"""
+
+
+def sky_maps_report(browser):
+    print("\n[일출·일몰 · 날씨 · 브이월드 지도]")
+    ctx, page, errors, dialogs = setup_context(
+        browser,
+        {"width": 390, "height": 844},
+        {"latitude": START[0], "longitude": START[1], "accuracy": 8},
+        ["geolocation"],
+    )
+    page.goto(BASE + "/index.html", wait_until="load")
+    page.wait_for_function("window.YW && window.YW.sky().sunrise !== null", timeout=10000)
+    page.wait_for_function("document.getElementById('gpsText').textContent.indexOf('좋음') >= 0", timeout=8000)
+
+    # ── 일출·일몰 ────────────────────────────────────────────
+    sky = page.evaluate("window.YW.sky()")
+    check("일출 HH:MM 표시", re.match(r"^\d\d:\d\d$", sky["sunrise"] or "") is not None, sky["sunrise"])
+    check("일몰 HH:MM 표시", re.match(r"^\d\d:\d\d$", sky["sunset"] or "") is not None, sky["sunset"])
+    rh, rm = [int(v) for v in sky["sunrise"].split(":")]
+    sh, sm = [int(v) for v in sky["sunset"].split(":")]
+    check("일출이 한국 범위(04:30~08:30)", (4, 30) <= (rh, rm) <= (8, 30), sky["sunrise"])
+    check("일몰이 한국 범위(16:30~20:30)", (16, 30) <= (sh, sm) <= (20, 30), sky["sunset"])
+    check("일몰이 일출보다 뒤", sh * 60 + sm > rh * 60 + rm, f"{sky['sunrise']} → {sky['sunset']}")
+    check("일출·일몰이 GPS 위치 기준",
+          abs(sky["lat"] - START[0]) < 0.01 and abs(sky["lon"] - START[1]) < 0.01, (sky["lat"], sky["lon"]))
+    txt = page.inner_text("#skyIn")
+    check("지도 위 하늘 줄에 일출·일몰", "🌅" in txt and "🌇" in txt and sky["sunrise"] in txt and sky["sunset"] in txt, txt)
+
+    # ── 날씨(모의 응답) ───────────────────────────────────────
+    page.wait_for_function("window.YW.sky().state === 'ok'", timeout=8000)
+    w = page.evaluate("window.YW.sky()")
+    check("현재 기온 12.3°C", abs((w["temp"] or 0) - 12.3) < 0.01, w["temp"])
+    check("날씨 상태 ‘흐림’(코드 3)", w["text"] == "흐림" and w["icon"] == "☁️", (w["icon"], w["text"]))
+    check("습도 66%", round(w["hum"] or 0) == 66, w["hum"])
+    check("풍속 km/h → m/s 변환(5.0)", abs((w["wind"] or 0) - 5.0) < 0.06, w["wind"])
+    txt = page.inner_text("#skyIn")
+    check("하늘 줄에 기온·상태·습도·풍속", all(x in txt for x in ("12.3°C", "흐림", "66%", "5.0 m/s")), txt)
+
+    # ── 15분 캐시 ───────────────────────────────────────────
+    REQS.clear()
+    page.reload(wait_until="load")
+    page.wait_for_function("window.YW && window.YW.sky().state === 'ok'", timeout=10000)
+    page.wait_for_timeout(400)
+    check("15분 캐시 — 다시 열면 날씨 요청 없음",
+          len([u for u in REQS if "open-meteo" in u]) == 0, [u for u in REQS if "open-meteo" in u][:2])
+    check("캐시로 날씨 유지", "12.3°C" in page.inner_text("#skyIn"), page.inner_text("#skyIn"))
+
+    page.evaluate("""() => {
+      const k = 'yongwoo-route-sky-v1';
+      const c = JSON.parse(localStorage.getItem(k));
+      c.ts = Date.now() - 16 * 60 * 1000;
+      localStorage.setItem(k, JSON.stringify(c));
+    }""")
+    REQS.clear()
+    page.reload(wait_until="load")
+    page.wait_for_function("window.YW && window.YW.sky().state === 'ok'", timeout=10000)
+    page.wait_for_timeout(600)
+    check("캐시가 15분을 넘으면 새로 받아 옴",
+          len([u for u in REQS if "open-meteo" in u]) >= 1, len([u for u in REQS if "open-meteo" in u]))
+
+    # ── 지도 종류: 키 없음 → 오픈스트리트맵 ─────────────────
+    page.evaluate("window.YW.setProvider('vworld', '')")
+    page.wait_for_timeout(400)
+    s = page.evaluate("window.YW.mapSrc()")
+    check("브이월드 키 없음 → 오픈스트리트맵 유지", s["provider"] == "osm" and s["want"] == "vworld", s)
+    check("키 없음 안내", "인증키" in page.inner_text("#toasts"), page.inner_text("#toasts")[:80])
+    check("오픈스트리트맵 출처 표시", "OpenStreetMap" in page.inner_text("#mapAttr"), page.inner_text("#mapAttr"))
+
+    # ── #vworld=키 → 저장하고 주소에서 제거 ────────────────
+    page.goto(BASE + "/index.html#vworld=TEST-KEY-77")
+    page.reload(wait_until="load")
+    page.wait_for_function("window.YW && window.YW.mapSrc().key === true", timeout=10000)
+    page.wait_for_function("document.getElementById('gpsText').textContent.indexOf('좋음') >= 0", timeout=8000)
+    check("주소 #vworld=키 → 기기에 저장", page.evaluate("window.YW.cfg().vworldKey") == "TEST-KEY-77",
+          page.evaluate("window.YW.cfg().vworldKey"))
+    check("주소창에서는 키를 지움", "vworld" not in page.evaluate("location.hash"), page.evaluate("location.href"))
+    s = page.evaluate("window.YW.mapSrc()")
+    check("브이월드 일반 지도 활성", s["provider"] == "vworld" and s["want"] == "vworld", s)
+    check("브이월드 출처 표시", "국토교통부 VWorld" in page.inner_text("#mapAttr"), page.inner_text("#mapAttr"))
+
+    # 타일 주소가 {z}/{y}/{x} 순서인지 — 앱 타일이 아니라 좌표로 따로 계산해 확인
+    page.wait_for_timeout(1800)
+    zoom = page.evaluate("window.YW.mapView().zoom")
+    centre = page.evaluate("window.YW.mapView()")
+    tx, ty = tile_xy(START[0], START[1], zoom)
+    vw = [u for u in REQS if "api.vworld.kr" in u]
+    check("브이월드 타일 요청", len(vw) > 0, len(vw))
+    pat = re.compile(r"/wmts/1\.0\.0/TEST-KEY-77/Base/(\d+)/(\d+)/(\d+)\.png$")
+    hits = [m for m in (pat.search(u) for u in vw) if m]
+    check("브이월드 타일 주소에 키가 들어감", len(hits) > 0, vw[:2])
+    exact = [m for m in hits if int(m.group(1)) == zoom and int(m.group(2)) == ty and int(m.group(3)) == tx]
+    check("타일 주소가 {z}/{y}/{x} 순서", len(exact) > 0,
+          f"zoom={zoom} x={tx} y={ty} · 요청 예: {vw[:2]}")
+    swapped = [m for m in hits if int(m.group(2)) == tx and int(m.group(3)) == ty and tx != ty]
+    check("위도·경도(x·y)가 뒤바뀌지 않음", len(swapped) == 0, swapped[:1])
+    check("회전형 지도가 브이월드에서도 동작", page.evaluate("window.YW.mapView()").get("northUp") is False)
+
+    # ── 위성 + 지명(Hybrid) 두 겹 ───────────────────────────
+    page.click("#btnMapType")
+    page.wait_for_selector("#mapOpts")
+    page.locator('.map-opt[data-p="vworldSat"]').click()
+    page.wait_for_timeout(1800)
+    s = page.evaluate("window.YW.mapSrc()")
+    check("지도 선택 창에서 위성(지명) 고르기", s["provider"] == "vworldSat", s)
+    sat = [u for u in REQS if "/Satellite/" in u]
+    hyb = [u for u in REQS if "/Hybrid/" in u]
+    check("위성 타일(.jpeg) 요청", len(sat) > 0 and sat[0].endswith(".jpeg"), sat[:1])
+    check("지명 레이어(.png)도 함께 요청", len(hyb) > 0 and hyb[0].endswith(".png"), hyb[:1])
+    ps = re.compile(r"/Satellite/(\d+)/(\d+)/(\d+)\.jpeg$")
+    ph = re.compile(r"/Hybrid/(\d+)/(\d+)/(\d+)\.png$")
+    zs = page.evaluate("window.YW.mapView().zoom")
+    tx2, ty2 = tile_xy(START[0], START[1], zs)
+    for name, arr, ptn in (("위성", sat, ps), ("지명", hyb, ph)):
+        ms = [m for m in (ptn.search(u) for u in arr) if m]
+        ok = [m for m in ms if int(m.group(1)) == zs and int(m.group(2)) == ty2 and int(m.group(3)) == tx2]
+        check(f"{name} 타일도 {{z}}/{{y}}/{{x}} 순서", len(ok) > 0, f"zoom={zs} x={tx2} y={ty2}")
+    check("위성에서도 출처 표시", "VWorld" in page.inner_text("#mapAttr"))
+    page.screenshot(path=str(ART / "mobile-vworld-sat.png"))
+    page.click("#modalClose")
+    page.wait_for_timeout(200)
+
+    # 오픈스트리트맵으로 되돌리기
+    page.evaluate("window.YW.setProvider('osm')")
+    page.wait_for_timeout(900)
+    check("오픈스트리트맵으로 되돌리기", page.evaluate("window.YW.mapSrc()")["provider"] == "osm"
+          and "OpenStreetMap" in page.inner_text("#mapAttr"))
+
+    check("지도·날씨 콘솔 오류 0건", len(errors) == 0, errors[:3])
+    check("지도·날씨 기본 대화상자 미사용", len(dialogs) == 0)
+    ctx.close()
+
+    # ── 날씨 API 실패 → 일출·일몰은 남고 날씨만 ‘--’ ───────
+    print("\n[날씨 API 실패 · 브이월드 타일 실패 폴백]")
+    ctx, page, errors, dialogs = setup_context(
+        browser, {"width": 390, "height": 844},
+        {"latitude": START[0], "longitude": START[1], "accuracy": 8},
+        ["geolocation"], weather="fail")
+    page.goto(BASE + "/index.html", wait_until="load")
+    page.wait_for_function("window.YW && window.YW.sky().state === 'err'", timeout=10000)
+    page.wait_for_timeout(300)
+    txt = page.inner_text("#skyIn")
+    check("날씨 실패 → 기온 ‘--’", "--" in txt, txt)
+    check("날씨 실패 → 일출·일몰은 그대로", re.search(r"\d\d:\d\d", txt) is not None, txt)
+    check("날씨 실패 → 안내 문구", "날씨 정보 없음" in txt or "확인 중" in txt, txt)
+    real = [e for e in errors if "Failed to load resource" not in e and "500" not in e]
+    check("날씨 실패 → 오류 없이 동작", len(real) == 0, real[:3])
+    ctx.close()
+
+    ctx, page, errors, dialogs = setup_context(
+        browser, {"width": 390, "height": 844},
+        {"latitude": START[0], "longitude": START[1], "accuracy": 8},
+        ["geolocation"], vworld="err",
+        init_scripts="localStorage.setItem('yongwoo-route-cfg-v1', JSON.stringify({mapProvider:'vworld', vworldKey:'BAD-KEY'}));")
+    page.goto(BASE + "/index.html", wait_until="load")
+    page.wait_for_function("window.YW && window.YW.mapMode() === 'tiles'", timeout=15000)
+    page.wait_for_timeout(1200)
+    s = page.evaluate("window.YW.mapSrc()")
+    check("브이월드 타일 실패 → 오픈스트리트맵으로 자동 전환",
+          s["provider"] == "osm" and s["want"] == "vworld", s)
+    check("자동 전환 뒤 출처도 오픈스트리트맵", "OpenStreetMap" in page.inner_text("#mapAttr"), page.inner_text("#mapAttr"))
+    check("자동 전환 안내", "브이월드" in page.inner_text("#toasts"), page.inner_text("#toasts")[:90])
+    real = [e for e in errors if "Failed to load resource" not in e]
+    check("폴백 오류 없이 동작", len(real) == 0, real[:3])
+    ctx.close()
+
+    # ── 이동경로 리포트 ─────────────────────────────────────
+    print("\n[이동경로 리포트 · 인쇄(A4) · 내려받기]")
+    ctx, page, errors, dialogs = setup_context(
+        browser, {"width": 390, "height": 844},
+        {"latitude": START[0], "longitude": START[1], "accuracy": 8}, ["geolocation"])
+    page.goto(BASE + "/index.html", wait_until="load")
+    page.wait_for_function("window.YW && window.YW.stats().points >= 0", timeout=8000)
+    page.evaluate("(r) => localStorage.setItem('yongwoo-route-records-v1', JSON.stringify([r]))", REPORT_REC)
+    page.evaluate(PUT_MEDIA_JS, [base64.b64encode(PHOTO_SMALL).decode(), "rep-media-1"])
+    page.reload(wait_until="load")
+    page.wait_for_function("window.YW && window.YW.records().length === 1", timeout=8000)
+
+    # 상세 보기 → 📊 리포트
+    page.click(".arc-btn")
+    page.wait_for_selector("#detailCanvas")
+    page.get_by_role("button", name="📊 리포트").click()
+    page.wait_for_selector("#reportSheet", timeout=15000)
+    page.wait_for_timeout(500)
+    sheet = page.inner_text("#reportSheet")
+    check("상세에서 리포트 열림", "이동경로 리포트" in page.inner_text("#modalTitle"), page.inner_text("#modalTitle"))
+    check("리포트: 제목·날짜·시작/종료", "부전동 산책" in sheet and "2026. 12. 4." in sheet and "14:00 ~ 15:00" in sheet, sheet[:120])
+    check("리포트: 총 거리·걸음수", "1.83 km" in sheet and "2,621 걸음" in sheet)
+    check("리포트: 이동·휴식·총 시간", "25분 0초" in sheet and "5분 0초" in sheet and "1시간" in sheet)
+    check("리포트: 평균 속도·페이스", "4.4 km/h" in sheet and re.search(r"\d+'\d\d\"/km", sheet) is not None,
+          re.findall(r"\d+'\d\d\"/km", sheet))
+    check("리포트: 일출·일몰", "일출" in sheet and "일몰" in sheet and re.search(r"\d\d:\d\d", sheet) is not None)
+    check("리포트: 기록 당시 날씨", "흐림" in sheet and "9.6°C" in sheet)
+    check("리포트: 경로 지도 스냅샷(이미지)", page.evaluate("""() => {
+        const im = document.querySelector('#reportSheet img.rep-snap');
+        return !!im && im.src.indexOf('data:image/jpeg') === 0 && im.naturalWidth > 200;
+    }"""), page.evaluate("document.querySelector('#reportSheet img.rep-snap').naturalWidth"))
+    check("리포트: 남긴 핀·메모·사진 요약",
+          "단감 가게" in sheet and page.locator("#reportSheet .rep-photos img").count() == 1,
+          page.locator("#reportSheet .rep-photos img").count())
+    page.screenshot(path=str(ART / "mobile-report.png"))
+
+    # 인쇄 / PDF 저장
+    page.get_by_role("button", name="🖨️ 인쇄 / PDF 저장").click()
+    page.wait_for_timeout(500)
+    check("인쇄 버튼 → window.print 호출", page.evaluate("window.__printed") == 1, page.evaluate("window.__printed"))
+    check("인쇄용 리포트가 #reportPrint에 들어감", page.evaluate(
+        "document.getElementById('reportPrint').innerHTML.indexOf('부전동 산책') >= 0"))
+    check("인쇄 후에도 리포트 창은 열려 있음", page.locator("#reportSheet").is_visible())
+    page.emulate_media(media="print")
+    check("인쇄 화면: 앱 버튼(상단·기록·모달) 숨김", page.evaluate("""() => {
+        const disp = (s) => { const e = document.querySelector(s); return e ? getComputedStyle(e).display : 'none'; };
+        return disp('.appbar') === 'none' && disp('#actbar') === 'none' && disp('.statusbar') === 'none' && disp('main.layout') === 'none' && disp('#modal') === 'none';
+    }"""))
+    check("인쇄 화면: 리포트 본문은 보임", page.evaluate("getComputedStyle(document.getElementById('reportPrint')).display") != "none")
+    check("인쇄 화면: 요약 표·경로 지도 포함", page.evaluate("""() => {
+        const h = document.getElementById('reportPrint');
+        return !!h.querySelector('.rep-table') && !!h.querySelector('img.rep-snap') &&
+               h.innerText.indexOf('평균 페이스') >= 0;
+    }"""))
+    page.pdf(path=str(ART / "mobile-report.pdf"), format="A4", print_background=True)
+    page.emulate_media(media="screen")
+    pdf = (ART / "mobile-report.pdf").read_bytes()
+    check("A4 PDF로 저장됨(1쪽 이상)", len(pdf) > 20000 and pdf.count(b"/Type /Page") >= 1,
+          f"{len(pdf)/1024:.0f}KB, {pdf.count(b'/Type /Page')}쪽")
+
+    # 리포트 내려받기
+    with page.expect_download(timeout=20000) as di:
+        page.get_by_role("button", name="⬇️ 리포트 다운로드").click()
+    dl = di.value
+    out = ART / "downloaded-report.html"
+    dl.save_as(str(out))
+    html = out.read_text("utf-8")
+    check("리포트 파일 이름(.html)", dl.suggested_filename.startswith("용우트랭글_리포트_") and dl.suggested_filename.endswith(".html"),
+          dl.suggested_filename)
+    check("내려받은 파일: 혼자 열리는 HTML", html.startswith("<!DOCTYPE html>") and "</html>" in html)
+    check("내려받은 파일: 제목·요약 표", "부전동 산책" in html and "평균 페이스" in html and "1.83 km" in html)
+    check("내려받은 파일: 경로 지도·사진이 안에 들어 있음", html.count("data:image/jpeg;base64,") >= 2,
+          html.count("data:image/jpeg;base64,"))
+    check("내려받은 파일: 일출·일몰·날씨 포함", "일출" in html and "일몰" in html and "흐림" in html)
+    check("내려받은 파일: A4 인쇄 스타일 포함", "@page" in html and "size:A4" in html)
+    check("내려받은 파일: 인쇄 버튼 포함", "window.print()" in html)
+
+    # 보관함 카드의 📊 버튼으로도 열림
+    page.click("#modalClose")
+    page.wait_for_timeout(300)
+    page.click(".arc-rep")
+    page.wait_for_selector("#reportSheet", timeout=15000)
+    page.wait_for_timeout(300)
+    check("보관함 카드 📊 리포트로도 열림", page.locator("#reportSheet").is_visible())
+    page.click("#modalClose")
+    page.wait_for_timeout(200)
+
+    # 날씨 기록이 없는 옛 기록도 리포트가 됨
+    old = dict(REPORT_REC)
+    old["id"] = "rep-old"
+    old["sky"] = None
+    page.evaluate("(r) => localStorage.setItem('yongwoo-route-records-v1', JSON.stringify([r]))", old)
+    page.reload(wait_until="load")
+    page.wait_for_function("window.YW && window.YW.records().length === 1", timeout=8000)
+    page.click(".arc-rep")
+    page.wait_for_selector("#reportSheet", timeout=15000)
+    page.wait_for_timeout(300)
+    oldsheet = page.inner_text("#reportSheet")
+    check("옛 기록도 일출·일몰은 계산해 표시", "일출" in oldsheet and re.search(r"\d\d:\d\d", oldsheet) is not None)
+    check("옛 기록의 날씨는 안내 문구", "남아 있지 않습니다" in oldsheet, oldsheet[oldsheet.find("날씨"):][:40])
+    page.click("#modalClose")
+
+    check("리포트 콘솔 오류 0건", len(errors) == 0, errors[:3])
+    check("리포트 기본 대화상자 미사용", len(dialogs) == 0)
+    ctx.close()
+
+
 def main():
     httpd = serve()
     print(f"사진 원본 {len(PHOTO)/1024/1024:.2f}MB")
@@ -810,6 +1172,7 @@ def main():
         fallback(browser)
         mic_denied(browser)
         pc(browser)
+        sky_maps_report(browser)
         previews(browser)
         browser.close()
     httpd.shutdown()
