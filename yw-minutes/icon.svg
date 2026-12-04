@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="YW회의록">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6D28D9"/>
+      <stop offset="0.55" stop-color="#7C3AED"/>
+      <stop offset="1" stop-color="#DB2777"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="108" fill="url(#bg)"/>
+
+  <!-- 흰 회의록 종이 -->
+  <rect x="112" y="74" width="258" height="344" rx="34" fill="#ffffff"/>
+  <!-- 보라 머리띠 -->
+  <path d="M112 108a34 34 0 0 1 34-34h190a34 34 0 0 1 34 34v30H112z" fill="#7C3AED"/>
+  <rect x="146" y="96" width="104" height="18" rx="9" fill="#E9D5FF"/>
+
+  <!-- 본문 줄 -->
+  <rect x="146" y="188" width="188" height="20" rx="10" fill="#6D28D9"/>
+  <rect x="146" y="230" width="188" height="18" rx="9" fill="#DDD6FE"/>
+  <rect x="146" y="268" width="188" height="18" rx="9" fill="#DDD6FE"/>
+  <rect x="146" y="306" width="124" height="18" rx="9" fill="#DDD6FE"/>
+
+  <!-- 확인 배지 -->
+  <circle cx="366" cy="366" r="78" fill="#EC4899" stroke="#ffffff" stroke-width="18"/>
+  <path d="M326 368l27 28 50-58" fill="none" stroke="#ffffff" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
