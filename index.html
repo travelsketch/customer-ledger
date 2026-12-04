@@ -3132,19 +3132,29 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
      - 처음 띄울 때만 스크립트를 불러오고, 실패·오프라인에는 조용히 안내만 합니다.
      ========================================================= */
   var postcodeLoad = null;
+  // 2026-12-20부터 t1.daumcdn.net 주소는 종료 예정 → 새 주소(t1.kakaocdn.net)를 먼저 쓰고, 안 되면 옛 주소로 한 번 더 시도합니다.
+  var POSTCODE_SRC = [
+    'https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js',
+    'https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js'
+  ];
   function loadPostcodeScript(){
     if(window.daum && window.daum.Postcode) return Promise.resolve();
     if(postcodeLoad) return postcodeLoad;
     postcodeLoad = new Promise(function(resolve, reject){
-      var s = document.createElement('script');
-      s.src = 'https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js';
-      s.async = true;
-      s.onload = function(){
-        if(window.daum && window.daum.Postcode) resolve();
-        else { postcodeLoad = null; reject(new Error('postcode-unavailable')); }
-      };
-      s.onerror = function(){ postcodeLoad = null; reject(new Error('postcode-failed')); };
-      document.head.appendChild(s);
+      var i = 0;
+      function next(){
+        if(i >= POSTCODE_SRC.length){ postcodeLoad = null; reject(new Error('postcode-failed')); return; }
+        var s = document.createElement('script');
+        s.src = POSTCODE_SRC[i++];
+        s.async = true;
+        s.onload = function(){
+          if(window.daum && window.daum.Postcode) resolve();
+          else next();
+        };
+        s.onerror = function(){ try{ s.parentNode.removeChild(s); }catch(e){} next(); };
+        document.head.appendChild(s);
+      }
+      next();
     });
     return postcodeLoad;
   }
