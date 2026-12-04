@@ -2345,7 +2345,7 @@ input.err{border-color:var(--pink);box-shadow:0 0 0 4px rgba(236,72,153,.16)}
     }).catch(function(){ return localOnly(); });
   }
   /* 이 앱의 일정을 용우일정표 파일에 보태기(용우일정표 자료는 그대로) */
-  function schedPayloadWrite(fileId, p){
+  function schedPayloadWrite(fileId, p, dry){
     if(!p || p.app !== SCHED_APP || !Array.isArray(p.items)) return 0;
     var items = p.items.slice();
     var deleted = (p.deleted && typeof p.deleted === 'object') ? p.deleted : {};
@@ -2377,6 +2377,7 @@ input.err{border-color:var(--pink);box-shadow:0 0 0 4px rgba(236,72,153,.16)}
       return false;
     });
     if(!dirty) return 0;
+    if(dry) return 1;          /* 바뀔 것이 있는지만 확인 */
     p.items = items;
     p.deleted = deleted;
     p.rev = Math.max(now(), Number(p.rev) + 1 || 0);
@@ -2390,15 +2391,29 @@ input.err{border-color:var(--pink);box-shadow:0 0 0 4px rgba(236,72,153,.16)}
   }
   function schedPush(){
     if(!drive.isOn() || !navigator.onLine) return Promise.resolve(0);
+    /* 1) 먼저 가진 사본으로 바뀔 것이 있는지 보고, 2) 있을 때만 새로 받아 안전하게 씁니다.
+       (다른 기기·용우일정표에서 그사이 바뀠 내용을 덮어쓰지 않도록) */
+    var held;
     if(schedRaw && schedInfo && schedRawId === schedInfo.id){
-      return Promise.resolve(schedPayloadWrite(schedInfo.id, schedRaw));
+      held = Promise.resolve({ id: schedInfo.id, p: schedRaw });
+    }else{
+      held = schedFindFile().then(function(f){
+        schedInfo = f;
+        if(!f) return null;
+        return schedDownloadJson(f.id).then(function(p){
+          schedRaw = p;
+          schedRawId = f.id;
+          return { id: f.id, p: p };
+        });
+      });
     }
-    if(!schedInfo) return schedFindFile().then(function(f){
-      schedInfo = f;
-      if(!f) return 0;
-      return schedDownloadJson(f.id).then(function(p){ return schedPayloadWrite(f.id, p); });
+    return held.then(function(hit){
+      if(!hit) return 0;
+      if(!schedPayloadWrite(hit.id, hit.p, true)) return 0;
+      return schedDownloadJson(hit.id).then(function(fresh){
+        return Promise.resolve(schedPayloadWrite(hit.id, fresh, false));
+      });
     }).catch(function(){ return 0; });
-    return schedDownloadJson(schedInfo.id).then(function(p){ return schedPayloadWrite(schedInfo.id, p); }).catch(function(){ return 0; });
   }
   /* 같은 브라우저에 용우일정표 자료가 있으면 그쪽 localStorage 에도 함께 적어 둡니다 */
   function schedLocalWrite(){
