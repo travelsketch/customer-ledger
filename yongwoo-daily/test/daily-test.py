@@ -2,6 +2,9 @@
 """Playwright 점검: 매일 일정 & 업로드 캘린더 (PWA + 구글 드라이브 모의 동기화)
 
 - 모바일 390x844 / PC 1280x800 에서 UI·기능·레이아웃
+- 일정·할 일·루틴·고정·상시 항목 수정(구글 캘린더 PATCH·용우일정표 파일 반영)
+- 사진·영상·파일 첨부(자동 압축·IndexedDB·크게 보기·내려받기·삭제·되돌리기)
+- 인쇄 / PDF 미리보기(하루·이번 달, @media print)
 - 구글 드라이브(appDataFolder) 요청을 가로채 메모리 파일로 흉내내고,
   기기 두 대(폰·PC)의 변경이 병합되는지 확인한다.
 """
@@ -14,6 +17,7 @@ import time
 from urllib.parse import urlparse, parse_qs, unquote
 
 from playwright.sync_api import sync_playwright
+from PIL import Image
 
 APP = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 OUT = os.path.abspath(os.path.dirname(__file__))
@@ -22,6 +26,33 @@ PORT = 8931
 URL = f"http://127.0.0.1:{PORT}/index.html"
 FILE_NAME = "yongwoo-daily-sync.json"
 SCHED_NAME = "yongwoo-schedule-sync.json"
+
+# 점검용 첨부 파일 (사진·영상·문서)
+PHOTO = os.path.join(ART, "test-photo.png")
+VIDEO = os.path.join(ART, "test-video.mp4")
+PDF = os.path.join(ART, "test-doc.pdf")
+TEXT = os.path.join(ART, "test-note.txt")
+
+
+def make_test_files():
+    """사진은 자동 압축되는지 보려고 잡음(노이즈)이 많은 큰 PNG로 만든다."""
+    os.makedirs(ART, exist_ok=True)
+    if not os.path.exists(PHOTO) or os.path.getsize(PHOTO) < 1000000:
+        w, h = 1800, 1200
+        img = Image.frombytes("RGB", (w, h), os.urandom(w * h * 3))
+        img.save(PHOTO)
+    if not os.path.exists(VIDEO):
+        open(VIDEO, "wb").write(b"\x00\x00\x00\x18ftypmp42" + b"\x00" * 4000)
+    if not os.path.exists(PDF):
+        open(PDF, "wb").write(
+            b"%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n"
+            b"2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n"
+            b"3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 200 200]/Contents 4 0 R>>endobj\n"
+            b"4 0 obj<</Length 44>>stream\n1 1 1 rg 0 0 200 200 re f\nendstream endobj\n"
+            b"trailer<</Root 1 0 R>>\n%%EOF"
+        )
+    if not os.path.exists(TEXT):
+        open(TEXT, "w", encoding="utf-8").write("점검용 메모 파일")
 
 RESULTS = []
 
@@ -177,7 +208,7 @@ def install_drive(ctx, store):
                           "start": body.get("start", {}), "end": body.get("end", {}),
                           "updated": "U" + gid}
                     store.events[gid] = ev
-                    store.cal_posts.append(ev)
+                    store.cal_posts.append(json.loads(json.dumps(ev)))
                     route.fulfill(status=200, headers=cors, content_type="application/json",
                                   body=json.dumps(ev))
                     return
@@ -305,6 +336,29 @@ def open_page(ctx, store, record_requests=None, seed_local=None):
 
 def read_local(page, key):
     return page.evaluate("k => localStorage.getItem(k)", key)
+
+
+IDB_READ = """() => new Promise((resolve) => {
+  const rq = indexedDB.open('yongwooDailyFiles', 1);
+  rq.onsuccess = () => {
+    const db = rq.result;
+    if (!db.objectStoreNames.contains('files')) { resolve([]); return; }
+    const r = db.transaction('files', 'readonly').objectStore('files').getAll();
+    r.onsuccess = () => resolve((r.result || []).map(a => ({
+      id: a.id, name: a.name, type: a.type, size: a.size, kind: a.kind, date: a.date,
+      w: a.width || 0, h: a.height || 0, blobSize: (a.blob && a.blob.size) || 0
+    })));
+    r.onerror = () => resolve([]);
+  };
+  rq.onerror = () => resolve([]);
+})"""
+
+
+def idb_files(page):
+    try:
+        return page.evaluate(IDB_READ)
+    except Exception:  # noqa: BLE001
+        return []
 
 
 def day_events(page, ds):
@@ -453,6 +507,226 @@ def run_device(p, label, width, height, mobile, store):
     page.wait_for_timeout(150)
     check(f"[{label}] 상시 삭제 되돌리기", txt(page, "#alwaysCount") == "1/1", txt(page, "#alwaysCount"))
 
+    # 8-2. ✏️ 일정 · 할 일 · 루틴 · 고정 일정 · 상시 항목 수정
+    page.click('.cell[data-date="2026-12-14"]')
+    page.wait_for_timeout(180)
+    page.fill("#evTime", "09:30")
+    page.fill("#evText", "수정 전 일정")
+    page.click('#evForm button[type="submit"]')
+    page.wait_for_timeout(200)
+    check(f"[{label}] 수정 버튼 있음", page.locator('#eventList .ev:has-text("수정 전 일정") .edit').count() == 1)
+    page.click('#eventList .ev:has-text("수정 전 일정") .edit')
+    page.wait_for_timeout(220)
+    check(f"[{label}] 일정 수정 시트 열림", page.locator("#editSheet").is_visible())
+    check(f"[{label}] 수정 시트 제목", txt(page, "#editTitle") == "일정 수정", txt(page, "#editTitle"))
+    check(f"[{label}] 기존 시간·제목 불러옴", page.input_value("#editTime") == "09:30"
+          and page.input_value("#editText") == "수정 전 일정",
+          [page.input_value("#editTime"), page.input_value("#editText")])
+    page.fill("#editText", "수정한 일정")
+    page.fill("#editTime", "11:15")
+    page.fill("#editMemo", "메모 저장 확인")
+    page.click("#editSave")
+    page.wait_for_timeout(280)
+    row = txt(page, "#eventList")
+    check(f"[{label}] 일정 제목·시간 수정", "수정한 일정" in row and "11:15" in row and "수정 전 일정" not in row, row)
+    check(f"[{label}] 일정 메모 표시", "메모 저장 확인" in row, row)
+    check(f"[{label}] 수정 시트 닫힘", not page.locator("#editSheet").is_visible())
+    ev_raw = day_events(page, "2026-12-14")
+    check(f"[{label}] 수정 내용 기기 저장", any(e["text"] == "수정한 일정" and e.get("memo") == "메모 저장 확인"
+                                                and e.get("time") == "11:15" for e in ev_raw), ev_raw)
+
+    # 그날만 할 일 수정
+    page.fill("#todoText", "수정 전 할 일")
+    page.click('#todoForm button[type="submit"]')
+    page.wait_for_timeout(180)
+    page.click('#todoList .check-item:has-text("수정 전 할 일") .edit')
+    page.wait_for_timeout(220)
+    check(f"[{label}] 할 일 수정 시트", txt(page, "#editTitle") == "할 일 수정", txt(page, "#editTitle"))
+    page.fill("#editText", "수정한 할 일")
+    page.click("#editSave")
+    page.wait_for_timeout(250)
+    check(f"[{label}] 할 일 수정 저장", "수정한 할 일" in txt(page, "#todoList") and "수정 전 할 일" not in txt(page, "#todoList"),
+          txt(page, "#todoList"))
+
+    # 업로드 루틴 이름 수정 (확인 뒤 원래 이름으로 되돌린다)
+    page.click('#routineList .check-item:has-text("유튜브") .edit')
+    page.wait_for_timeout(220)
+    check(f"[{label}] 루틴 수정 시트", txt(page, "#editTitle") == "업로드 루틴 수정", txt(page, "#editTitle"))
+    page.fill("#editText", "유튜브 수정")
+    page.click("#editSave")
+    page.wait_for_timeout(250)
+    check(f"[{label}] 루틴 이름 수정", "유튜브 수정" in txt(page, "#routineList"), txt(page, "#routineList"))
+    page.click('#routineList .check-item:has-text("유튜브 수정") .edit')
+    page.wait_for_timeout(220)
+    page.fill("#editText", "유튜브")
+    page.click("#editSave")
+    page.wait_for_timeout(250)
+    check(f"[{label}] 루틴 이름 되돌림", "유튜브 수정" not in txt(page, "#routineList") and "유튜브" in txt(page, "#routineList"),
+          txt(page, "#routineList"))
+
+    # 고정 일정 수정
+    page.click("#fixedManageBtn")
+    page.wait_for_timeout(150)
+    page.fill("#fxTime", "08:10")
+    page.fill("#fxText", "고정 수정 전")
+    page.click('#fxForm button[type="submit"]')
+    page.wait_for_timeout(200)
+    page.click('#fxList .manage-item:has-text("고정 수정 전") .edit')
+    page.wait_for_timeout(220)
+    check(f"[{label}] 고정 일정 수정 시트", txt(page, "#editTitle") == "고정 일정 수정"
+          and page.locator("#editDaysWrap").is_visible(), txt(page, "#editTitle"))
+    page.fill("#editText", "고정 수정 후")
+    page.fill("#editTime", "07:45")
+    page.click("#editSave")
+    page.wait_for_timeout(280)
+    check(f"[{label}] 고정 일정 수정 저장", "고정 수정 후" in txt(page, "#fxList") and "07:45" in txt(page, "#fxList"),
+          txt(page, "#fxList"))
+    check(f"[{label}] 고정 일정 화면 반영", "고정 수정 후" in txt(page, "#fixedList") and "07:45" in txt(page, "#fixedList"),
+          txt(page, "#fixedList"))
+    page.click('#fxList .manage-item:has-text("고정 수정 후") .del')
+    page.wait_for_timeout(200)
+    page.click("#fixedManageBtn")
+    page.wait_for_timeout(150)
+
+    # 상시 체크리스트 수정
+    page.fill("#alwaysText", "상시 수정 전")
+    page.click('#alwaysForm button[type="submit"]')
+    page.wait_for_timeout(180)
+    page.click('#alwaysList .check-item:has-text("상시 수정 전") .edit')
+    page.wait_for_timeout(220)
+    page.fill("#editText", "상시 수정 후")
+    page.click("#editSave")
+    page.wait_for_timeout(250)
+    check(f"[{label}] 상시 항목 수정", "상시 수정 후" in txt(page, "#alwaysList"), txt(page, "#alwaysList"))
+    page.click('#alwaysList .check-item:has-text("상시 수정 후") .del')
+    page.wait_for_timeout(200)
+
+    # 8-3. 📷 이날 사진 · 영상 · 파일 첨부 (IndexedDB)
+    check(f"[{label}] 사진/영상·파일 버튼", page.locator('[data-act="pick-media"]').count() == 1
+          and page.locator('[data-act="pick-file"]').count() == 1
+          and page.locator('[data-act="pick-cam"]').count() == 1)
+    check(f"[{label}] 촬영 입력 capture 지원", page.get_attribute("#camPick", "capture") == "environment"
+          and "video" in (page.get_attribute("#camPick", "accept") or ""), page.get_attribute("#camPick", "accept"))
+    page.set_input_files("#mediaPick", PHOTO)
+    ok = wait_until(page, lambda: page.locator("#attGrid .att-tile").count() == 1, 15)
+    check(f"[{label}] 사진 첨부", ok and txt(page, "#attCount") == "1개", txt(page, "#attCount"))
+    check(f"[{label}] 사진 썸네일", page.locator("#attGrid img.att-thumb").count() == 1)
+    recs = idb_files(page)
+    shot = next((r for r in recs if r.get("kind") == "photo"), None)
+    check(f"[{label}] 사진 자동 압축(1600px·JPEG)", bool(shot) and shot["name"].lower().endswith(".jpg")
+          and max(shot["w"], shot["h"]) <= 1600 and shot["blobSize"] < os.path.getsize(PHOTO),
+          shot)
+    page.set_input_files("#mediaPick", VIDEO)
+    ok = wait_until(page, lambda: page.locator("#attGrid .att-tile").count() == 2, 15)
+    check(f"[{label}] 영상 첨부", ok and "test-video.mp4" in txt(page, "#attGrid") and "영상" in txt(page, "#attGrid"),
+          txt(page, "#attGrid"))
+    page.set_input_files("#filePick", [PDF, TEXT])
+    ok = wait_until(page, lambda: page.locator("#attGrid .att-tile").count() == 4, 15)
+    check(f"[{label}] 문서 파일 첨부 2개", ok and txt(page, "#attCount") == "4개", txt(page, "#attCount"))
+    recs = idb_files(page)
+    check(f"[{label}] IndexedDB(yongwooDailyFiles) 보관", len(recs) == 4
+          and all(r.get("blobSize", 0) > 0 for r in recs), recs)
+    check(f"[{label}] 파일 이름·크기 표시", "test-doc.pdf" in txt(page, "#attGrid") and "test-note.txt" in txt(page, "#attGrid")
+          and "KB" in txt(page, "#attGrid"), txt(page, "#attGrid"))
+    check(f"[{label}] 날짜 패널 첨부 개수 배지", "4" in txt(page, "#dayFlags"), txt(page, "#dayFlags"))
+
+    # 크게 보기 + 내려받기
+    page.locator("#attGrid .att-tile").first.locator(".att-open").click()
+    page.wait_for_timeout(350)
+    check(f"[{label}] 사진 크게 보기", page.locator("#attViewer").is_visible()
+          and page.locator("#viewBody img").count() == 1, txt(page, "#viewName"))
+    with page.expect_download() as dl_info:
+        page.click("#viewFoot a.main")
+    check(f"[{label}] 사진 내려받기", dl_info.value.suggested_filename.lower().endswith(".jpg"),
+          dl_info.value.suggested_filename)
+    page.click('[data-act="view-close"]')
+    page.wait_for_timeout(200)
+    check(f"[{label}] 크게 보기 닫힘", not page.locator("#attViewer").is_visible())
+
+    # 영상·문서 미리보기
+    page.locator('#attGrid .att-tile:has-text("test-video.mp4") .att-open').click()
+    page.wait_for_timeout(300)
+    check(f"[{label}] 영상 재생 화면", page.locator("#viewBody video").count() == 1)
+    page.click('[data-act="view-close"]')
+    page.wait_for_timeout(150)
+    page.locator('#attGrid .att-tile:has-text("test-doc.pdf") .att-open').click()
+    page.wait_for_timeout(300)
+    check(f"[{label}] PDF 미리보기", page.locator("#viewBody iframe").count() == 1)
+    page.click('[data-act="view-close"]')
+    page.wait_for_timeout(150)
+
+    # 삭제 + 6초 되돌리기
+    page.locator("#attGrid .att-tile").first.locator(".att-x").click()
+    ok = wait_until(page, lambda: page.locator("#attGrid .att-tile").count() == 3, 8)
+    check(f"[{label}] 첨부 삭제", ok and txt(page, "#attCount") == "3개", txt(page, "#attCount"))
+    page.click("#toastUndo")
+    ok = wait_until(page, lambda: page.locator("#attGrid .att-tile").count() == 4, 8)
+    check(f"[{label}] 첨부 삭제 되돌리기", ok and txt(page, "#attCount") == "4개", txt(page, "#attCount"))
+    check(f"[{label}] 첨부 후 콘솔 오류 0", len(errors["console"]) == 0, errors["console"])
+
+    # 8-4. 🖨️ 인쇄 / PDF 미리보기
+    page.click('[data-act="print-open"]')
+    page.wait_for_timeout(400)
+    check(f"[{label}] 인쇄 미리보기 열림", page.locator("#printModal").is_visible())
+    check(f"[{label}] A4 종이 미리보기", page.locator("#printPreview .paper").count() == 1)
+    pv = txt(page, "#printPreview")
+    check(f"[{label}] 하루 인쇄 내용(날짜·일정·메모)", "2026년 12월 14일" in pv and "수정한 일정" in pv
+          and "메모 저장 확인" in pv, pv[:240])
+    check(f"[{label}] 하루 인쇄에 할 일·체크", "수정한 할 일" in pv and "유튜브" in pv, pv[:240])
+    check(f"[{label}] 하루 인쇄에 첨부 목록", "test-doc.pdf" in pv and "사진" in pv, pv[-240:])
+    page.click('[data-act="print-scope"][data-scope="month"]')
+    page.wait_for_timeout(400)
+    check(f"[{label}] 이번 달 전체 표", page.locator("#printPreview .pp-cal").count() == 1
+          and page.locator("#printPreview .pp-cal td").count() >= 28,
+          page.locator("#printPreview .pp-cal td").count())
+    check(f"[{label}] 월간 인쇄 제목", "2026년 12월 일정표" in txt(page, "#printPreview"), txt(page, "#printPreview")[:160])
+    check(f"[{label}] 월간 일정 모아보기", "이 달의 일정 모아보기" in txt(page, "#printPreview"))
+    page.click('[data-act="print-scope"][data-scope="day"]')
+    page.wait_for_timeout(350)
+    w_fit = page.evaluate("() => document.querySelector('#printPreview .paper').getBoundingClientRect().width")
+    page.click("#printZoom")
+    page.wait_for_timeout(300)
+    w_big = page.evaluate("() => document.querySelector('#printPreview .paper').getBoundingClientRect().width")
+    check(f"[{label}] 미리보기 크게 보기", w_big >= w_fit - 1 and w_big > 700, [w_fit, w_big])
+    page.click("#printZoom")
+    page.wait_for_timeout(300)
+    w_back = page.evaluate("() => document.querySelector('#printPreview .paper').getBoundingClientRect().width")
+    check(f"[{label}] 미리보기 화면 맞춤", abs(w_back - w_fit) < 4, [w_fit, w_back])
+    page.uncheck("#printChecks")
+    page.wait_for_timeout(300)
+    check(f"[{label}] 체크 항목 빼기", "매일 업로드" not in txt(page, "#printPreview"), txt(page, "#printPreview")[:200])
+    page.check("#printChecks")
+    page.wait_for_timeout(300)
+    check(f"[{label}] 체크 항목 포함", "매일 업로드" in txt(page, "#printPreview"))
+    page.evaluate("window.__printed = 0; window.print = function(){ window.__printed += 1; }; 0")
+    page.click("#printGo")
+    page.wait_for_timeout(400)
+    check(f"[{label}] 인쇄 버튼이 인쇄 창 호출", page.evaluate("() => window.__printed") == 1,
+          page.evaluate("() => window.__printed"))
+    check(f"[{label}] 인쇄용 본문 채움", page.locator("#printRoot .paper").count() == 1
+          and "용우매일일정표" in txt(page, "#printRoot"))
+    page.emulate_media(media="print")
+    page.wait_for_timeout(250)
+    pst = page.evaluate("""() => ({
+        main: getComputedStyle(document.querySelector('main')).display,
+        root: getComputedStyle(document.querySelector('#printRoot')).display,
+        modal: getComputedStyle(document.querySelector('#printModal')).display,
+        appbar: getComputedStyle(document.querySelector('.appbar')).display
+      })""")
+    check(f"[{label}] @media print 에서 앱 UI 숨김", pst["main"] == "none" and pst["appbar"] == "none"
+          and pst["modal"] == "none", pst)
+    check(f"[{label}] @media print 에서 종이만 표시", pst["root"] == "block", pst)
+    page.screenshot(path=os.path.join(OUT, f"preview-print-{'mobile' if mobile else 'pc'}.png"), full_page=False)
+    pdf_path = os.path.join(OUT, f"preview-print-{'mobile' if mobile else 'pc'}.pdf")
+    page.pdf(path=pdf_path, prefer_css_page_size=True, print_background=True)
+    check(f"[{label}] A4 PDF 파일 생성", os.path.exists(pdf_path) and os.path.getsize(pdf_path) > 5000,
+          os.path.getsize(pdf_path) if os.path.exists(pdf_path) else 'none')
+    page.emulate_media(media="screen")
+    page.wait_for_timeout(150)
+    page.click('[data-act="print-close"]')
+    page.wait_for_timeout(200)
+    check(f"[{label}] 인쇄 미리보기 닫힘", not page.locator("#printModal").is_visible())
+
     # 9. 동기화 표시 초기 상태
     check(f"[{label}] 연동 버튼 기본 제목", txt(page, "#driveTitle") == "구글 연동(드라이브·캘린더)", txt(page, "#driveTitle"))
     check(f"[{label}] 헤더 이름 용우매일일정표", "용우매일일정표" in txt(page, ".brand-tx h1"), txt(page, ".brand-tx h1"))
@@ -573,6 +847,22 @@ def run_device(p, label, width, height, mobile, store):
     check(f"[{label}] 저장 후 자동 업로드", ok, store.uploads)
     check(f"[{label}] 업로드 1회 이상", store.uploads > before, store.uploads)
 
+    # 13-2. 수정한 내용도 드라이브에 반영
+    page.click('.cell[data-date="2026-12-14"]')
+    page.wait_for_timeout(180)
+    page.click('#eventList .ev:has-text("수정한 일정") .edit')
+    page.wait_for_timeout(220)
+    page.fill("#editText", "수정한 일정(저장 확인)")
+    page.click("#editSave")
+    ok = wait_until(page, lambda: any(e["text"] == "수정한 일정(저장 확인)"
+                                      for e in (store.record()["days"].get("2026-12-14") or {}).get("events", [])), 12)
+    check(f"[{label}] 수정 내용 드라이브 반영", ok,
+          (store.record()["days"].get("2026-12-14") or {}).get("events"))
+    check(f"[{label}] 수정 뒤에도 일정 한 건",
+          len([e for e in (store.record()["days"].get("2026-12-14") or {}).get("events", [])
+               if e["text"].startswith("수정한 일정")]) == 1,
+          (store.record()["days"].get("2026-12-14") or {}).get("events"))
+
     # 14. 오프라인 동작 (동기화가 끝난 것을 확인한 뒤 인터넷을 끊는다)
     wait_until(page, lambda: txt(page, "#drivePill") == "동기화됨", 8)
     page.wait_for_timeout(400)
@@ -601,6 +891,11 @@ def run_device(p, label, width, height, mobile, store):
           page.locator('#routineList .check-item:has-text("유튜브")').get_attribute("aria-checked") == "true")
     check(f"[{label}] 새로고침 후 연결 유지", txt(page, "#drivePill") in ("동기화됨", "동기화 중"),
           txt(page, "#drivePill"))
+    # 15-2. 새로고침해도 첨부(IndexedDB) 유지
+    page.click('.cell[data-date="2026-12-14"]')
+    ok = wait_until(page, lambda: page.locator("#attGrid .att-tile").count() == 4, 12)
+    check(f"[{label}] 새로고침 후 첨부 유지", ok and txt(page, "#attCount") == "4개", txt(page, "#attCount"))
+    check(f"[{label}] 새로고침 후 썸네일 복구", page.locator("#attGrid img.att-thumb").count() == 1)
     man = page.evaluate("""async () => {
         const r = await fetch('./manifest.json'); return [r.status, (await r.json()).short_name];
       }""")
@@ -621,10 +916,12 @@ def run_device(p, label, width, height, mobile, store):
     # 17. 오류 점검
     check(f"[{label}] 콘솔 에러 0건", len(errors["console"]) == 0, errors["console"])
     check(f"[{label}] 페이지 오류 0건", len(errors["page"]) == 0, errors["page"])
-    # 일부러 인터넷을 끊거나 새로고침할 때 중단된 구글 API 요청은 실패로 세지 않는다
+    # 일부러 인터넷을 끊거나 새로고침할 때 중단된 구글 API 요청과,
+    # 첨부 내려받기에서 blob: 주소를 받은 뒤 끊기는 요청은 실패로 세지 않는다
     hard_fail = [u for u in errors["failed"]
-                 if not ((u.startswith("https://www.googleapis.com")
-                          or u.startswith("https://accounts.google.com")) and "ERR_ABORTED" in u)]
+                 if not (((u.startswith("https://www.googleapis.com")
+                          or u.startswith("https://accounts.google.com")) and "ERR_ABORTED" in u)
+                         or (u.startswith("blob:") and "ERR_ABORTED" in u))]
     check(f"[{label}] 네트워크 실패 0건", len(hard_fail) == 0,
           {"hard": hard_fail, "all": errors["failed"]})
 
@@ -973,6 +1270,86 @@ def run_calendar(p):
     ok = wait_until(page, lambda: any(x["summary"] == "오프라인 일정" for x in store.cal_posts), 15)
     check("[연동] 복귀 후 밀린 일정 올림", ok, [x["summary"] for x in store.cal_posts])
 
+    # 8-1) ✏️ 구글 일정 수정 → PATCH
+    page.click('.cell[data-date="2026-12-19"]')
+    page.wait_for_timeout(280)
+    ok = wait_until(page, lambda: any(e.get("gcalId") for e in day_events(page, "2026-12-19")), 12)
+    check("[수정] 구글 일정에 gcalId", ok, day_events(page, "2026-12-19"))
+    page.click('#eventList .ev:has-text("오프라인 일정") .edit')
+    page.wait_for_timeout(260)
+    check("[수정] 구글 일정 수정 안내", "구글" in txt(page, "#editNote"), txt(page, "#editNote"))
+    page.fill("#editText", "오프라인 일정 수정")
+    page.fill("#editTime", "16:40")
+    page.fill("#editMemo", "메모 패치")
+    page.click("#editSave")
+    ok = wait_until(page, lambda: any((p["body"] or {}).get("summary") == "오프라인 일정 수정"
+                                      for p in store.cal_patches), 15)
+    check("[수정] 구글 캘린더 PATCH", ok, store.cal_patches)
+    patched = [p for p in store.cal_patches if (p["body"] or {}).get("summary") == "오프라인 일정 수정"]
+    body = patched[-1]["body"] if patched else {}
+    check("[수정] PATCH 본문(시간·메모)",
+          body.get("start", {}).get("dateTime") == "2026-12-19T16:40:00+09:00"
+          and body.get("description") == "메모 패치", body)
+    check("[수정] 새 일정을 또 만들지 않음",
+          not any(x["summary"] == "오프라인 일정 수정" for x in store.cal_posts),
+          {"posts": [x["summary"] for x in store.cal_posts],
+           "events": day_events(page, "2026-12-19"),
+           "patches": [p["id"] for p in store.cal_patches]})
+    check("[수정] 화면에도 반영", "오프라인 일정 수정" in txt(page, "#eventList"), txt(page, "#eventList"))
+    check("[수정] 같은 일정 한 줄 유지",
+          page.locator('#eventList .ev:has-text("오프라인 일정")').count() == 1)
+
+    # 8-2) ✏️ 용우일정표 일정 수정 → 일정표 파일의 그 항목만 고침
+    page.click('.cell[data-date="2026-12-10"]')
+    page.wait_for_timeout(280)
+    page.click('#eventList .ev.sched:has-text("일정표 회의") .edit')
+    page.wait_for_timeout(260)
+    check("[수정] 일정표 일정 수정 시트", txt(page, "#editTitle") == "일정표 일정 수정", txt(page, "#editTitle"))
+    page.fill("#editText", "일정표 회의 변경")
+    page.fill("#editTime", "08:30")
+    page.fill("#editMemo", "일정표 메모")
+    page.click("#editSave")
+    ok = wait_until(page, lambda: bool(store.sched())
+                    and any(i.get("id") == "s1" and i.get("title") == "일정표 회의 변경" for i in store.sched()["items"]), 15)
+    check("[수정] 용우일정표 파일 반영", ok,
+          [(i.get("id"), i.get("title")) for i in (store.sched() or {}).get("items", [])])
+    sched_item = next((i for i in (store.sched() or {}).get("items", []) if i.get("id") == "s1"), {})
+    check("[수정] 일정표 시간·메모 저장",
+          sched_item.get("start") == "08:30" and sched_item.get("allDay") is False
+          and sched_item.get("memo") == "일정표 메모", sched_item)
+    check("[수정] 일정표 다른 항목·첨부 보존",
+          any(i.get("id") == "s2" for i in (store.sched() or {}).get("items", []))
+          and bool((store.sched() or {}).get("files"))
+          and store.sched()["files"][0].get("data") == "QUJD", (store.sched() or {}).get("files"))
+    check("[수정] 화면에 바뀐 일정표 일정", "일정표 회의 변경" in txt(page, "#eventList"), txt(page, "#eventList"))
+    loc = page.evaluate("() => JSON.parse(localStorage.getItem('yongwooSchedule.events.v1') || '[]')")
+    check("[수정] 같은 브라우저 일정표 자료 보존",
+          any(i.get("id") == "s9" for i in loc),
+          [(i.get("id"), i.get("title")) for i in loc])
+
+    # 8-3) 구글 일정을 고치면 같은 gcalId의 용우일정표 항목도 맞춤
+    page.click('.cell[data-date="2026-12-15"]')
+    page.wait_for_timeout(280)
+    page.click('#eventList .ev:has-text("거래처 방문") .edit')
+    page.wait_for_timeout(260)
+    page.fill("#editText", "거래처 방문 변경")
+    page.fill("#editTime", "13:20")
+    page.click("#editSave")
+    ok = wait_until(page, lambda: any((p["body"] or {}).get("summary") == "거래처 방문 변경"
+                                      for p in store.cal_patches), 15)
+    check("[수정] 구글 일정 PATCH(같은 gcalId)", ok, [p["id"] for p in store.cal_patches])
+    ok = wait_until(page, lambda: bool(store.sched())
+                    and any(i.get("id") == "s2" and i.get("title") == "거래처 방문 변경"
+                            for i in store.sched()["items"]), 15)
+    check("[수정] 같은 gcalId 일정표 항목도 수정", ok,
+          [(i.get("id"), i.get("title")) for i in (store.sched() or {}).get("items", [])])
+    s2 = next((i for i in (store.sched() or {}).get("items", []) if i.get("id") == "s2"), {})
+    check("[수정] 일정표 항목 시간·구글표시",
+          s2.get("start") == "13:20" and s2.get("allDay") is False and bool(s2.get("gcalDirty")), s2)
+    check("[수정] 일정표 첨부·다른 일정 보존",
+          bool((store.sched() or {}).get("files"))
+          and any(i.get("id") == "s1" for i in (store.sched() or {}).get("items", [])))
+
     # 9) 캘린더 권한 부족 → 다시 허용
     store.perm_denied = True
     page.click("#syncNowBtn")
@@ -1030,6 +1407,7 @@ def run_calendar(p):
 
 def main():
     os.makedirs(ART, exist_ok=True)
+    make_test_files()
     handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=APP)
     http.server.SimpleHTTPRequestHandler.log_message = lambda *a, **k: None
     httpd = http.server.ThreadingHTTPServer(("127.0.0.1", PORT), handler)
