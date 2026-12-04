@@ -109,6 +109,11 @@ a{color:var(--primary)}
   font-size:17px;font-weight:700;color:var(--primary);text-decoration:none;
   min-height:44px;padding:0 2px;font-variant-numeric:tabular-nums;
 }
+.cphone .ccarrier{
+  display:inline-flex;align-items:center;margin-left:6px;padding:1px 8px;border-radius:999px;
+  background:var(--purple-soft);color:var(--purple-d);font-size:12.5px;font-weight:800;
+  font-variant-numeric:normal;letter-spacing:-.1px;
+}
 .cphone .dot{width:5px;height:5px;border-radius:50%;background:var(--line-strong)}
 .cline{display:flex;gap:6px;font-size:15px;color:var(--ink-soft);margin-top:1px}
 .cline .k{color:var(--muted);flex:0 0 auto;font-size:13.5px;padding-top:2px}
@@ -209,8 +214,9 @@ a{color:var(--primary)}
 .field-row{display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:10px}
 .field-row > .field{margin-bottom:12px}
 .card-block{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:var(--shadow)}
-.section-head{display:flex;align-items:center;gap:10px;margin:18px 0 10px}
+.section-head{display:flex;align-items:center;gap:10px;margin:18px 0 10px;flex-wrap:wrap}
 .section-head h3{font-size:17px;font-weight:800;flex:1}
+.sh-actions{display:flex;gap:6px;flex-wrap:wrap}
 .ins-block{border:1.5px solid var(--line);border-radius:14px;padding:12px 12px 4px;margin-bottom:12px;background:#fbfdff}
 .ins-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 .ins-head strong{font-size:15.5px;color:var(--primary-dark);flex:1}
@@ -527,6 +533,58 @@ button.att-thumb{padding:0;border:0}
 .p-attach figcaption{font-size:7pt;color:#33414f;padding:1px 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* ================= 인쇄 ================= */
+/* ================= 우편번호 / 도로명 검색 ================= */
+.zip-row{grid-template-columns:130px minmax(0,1fr)}
+.addr-search .btn{min-height:54px;font-size:15.5px;padding:0 10px;line-height:1.2}
+.postcode-back{
+  position:fixed;inset:0;z-index:80;background:#fff;
+  display:flex;flex-direction:column;
+}
+.postcode-back[hidden]{display:none}
+.postcode-head{
+  display:flex;align-items:center;gap:10px;
+  padding:12px 14px;padding-top:calc(12px + env(safe-area-inset-top));
+  background:#fff;border-bottom:1px solid var(--line);
+}
+.postcode-head h2{font-size:18px;font-weight:800;flex:1;letter-spacing:-.2px}
+.postcode-embed{flex:1;min-height:0;background:#fff}
+.postcode-embed iframe{display:block;width:100%;height:100%;border:0}
+
+/* ================= 가입보험현황 미리보기 (A4 공식 서식) ================= */
+.ins-prev-back{z-index:70}
+.ins-prev-back .modal-sheet{background:#F4F1FA}
+.ins-prev-back .modal-body{background:#F4F1FA;padding:12px 12px 20px}
+.ins-sheet{
+  background:#fff;border:1px solid var(--line-strong);border-radius:10px;
+  padding:20px 16px 22px;color:#111;max-width:794px;margin:0 auto;
+  box-shadow:0 2px 10px rgba(37,27,54,.06);
+}
+.ins-sheet .is-head{border-bottom:2.5px solid #111;padding-bottom:9px;margin-bottom:14px}
+.ins-sheet .is-title{font-size:21px;font-weight:900;text-align:center;letter-spacing:8px;text-indent:8px}
+.ins-sheet .is-sub{text-align:center;font-size:12.5px;font-weight:700;color:#444;margin-top:5px;letter-spacing:-.2px}
+.ins-sheet .is-block{margin-bottom:11px;break-inside:avoid;page-break-inside:avoid}
+.ins-sheet .is-blk-head{display:flex;align-items:baseline;gap:8px;font-size:13px;font-weight:900;margin-bottom:4px;letter-spacing:-.2px}
+.ins-sheet .is-blk-head .fee{margin-left:auto;font-weight:900}
+.ins-sheet .is-blk-head .off{color:#b3261e}
+.ins-sheet table{width:100%;border-collapse:collapse;table-layout:fixed}
+.ins-sheet th,.ins-sheet td{
+  border:1px solid #333;padding:5px 7px;font-size:12.5px;line-height:1.45;
+  vertical-align:top;overflow-wrap:anywhere;color:#111;
+}
+.ins-sheet th{background:#F1F1F1;font-weight:800;width:20%;text-align:left;font-size:12px}
+.ins-sheet td{width:30%}
+.ins-sheet td.na{color:#999}
+.ins-sheet .is-sum{
+  margin-top:14px;border:2px solid #111;padding:9px 12px;font-size:13px;font-weight:900;
+  display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap
+}
+.ins-sheet .is-empty{border:1px dashed #999;padding:26px;text-align:center;font-size:13px;color:#555;font-weight:700}
+.ins-sheet .is-foot{margin-top:9px;font-size:11px;color:#666;text-align:right;line-height:1.5}
+@media print{
+  .ins-sheet{border:0;border-radius:0;padding:0;max-width:none;box-shadow:none}
+  .ins-sheet th{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+
 @media print{
   @page{size:A4 portrait;margin:12mm 10mm}
   html,body{background:#fff !important;font-size:10pt}
@@ -775,7 +833,7 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
 .sel-rows{display:grid;gap:5px;margin-top:4px}
 .sel-tail{margin-top:10px;padding-top:8px;border-top:1px dashed #e6e9f3}
 .sel-row{display:flex;gap:8px;font-size:14.5px;font-weight:600;color:var(--ink-soft);line-height:1.45}
-.sel-row .k{flex:0 0 42px;color:var(--muted);font-weight:800}
+.sel-row .k{flex:0 0 auto;min-width:58px;color:var(--muted);font-weight:800}
 .sel-row .v{flex:1;min-width:0;white-space:pre-wrap}
 .sel-ins{margin-top:10px;display:grid;gap:8px}
 .sel-ins .si{border:1.5px solid var(--line);border-radius:12px;padding:9px 11px;background:#FCFAFF}
@@ -787,6 +845,7 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
 .sel-empty{font-size:14px;font-weight:700;color:var(--faint)}
 .sel-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 .sel-actions .btn{flex:1;min-width:104px}
+.sel-actions .sel-prev-btn{flex:1 1 100%;border-color:var(--purple-line);color:var(--purple-d)}
 
 /* ── 고객 카드 마감 ── */
 .card{
@@ -994,6 +1053,30 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
   </div>
 </div>
 
+<!-- 가입보험현황 미리보기 (모달 위에 겹쳐 열림) -->
+<div class="modal-backdrop ins-prev-back" id="insPrev" hidden>
+  <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="insPrevTitle">
+    <div class="modal-head">
+      <h2 id="insPrevTitle">👁️ 가입보험현황 미리보기</h2>
+      <button class="modal-close" id="insPrevClose" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body" id="insPrevBody"></div>
+    <div class="modal-foot">
+      <button class="btn outline" id="insPrevClose2">닫기</button>
+      <button class="btn primary" id="insPrevPrint">🖨️ 인쇄 / PDF 저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- 우편번호 / 도로명 검색 (카카오 우편번호 서비스) -->
+<div class="postcode-back" id="postcodeLayer" hidden>
+  <div class="postcode-head">
+    <h2>📮 우편번호 / 도로명 검색</h2>
+    <button class="modal-close" id="postcodeClose" aria-label="주소 검색 닫기">✕</button>
+  </div>
+  <div class="postcode-embed" id="postcodeEmbed"></div>
+</div>
+
 <!-- 확인창 -->
 <div class="confirm-back" id="confirm" hidden>
   <div class="confirm-box" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle">
@@ -1007,10 +1090,10 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
 <div class="preview" id="preview" hidden>
   <div class="preview-toolbar">
     <button class="btn outline" id="btnPreviewClose">닫기</button>
-    <div class="pt-title">인쇄 미리보기<span class="pt-sub" id="previewMeta"></span></div>
+    <div class="pt-title"><span id="ptTitle">인쇄 미리보기</span><span class="pt-sub" id="previewMeta"></span></div>
     <button class="btn primary" id="btnDoPrint">🖨 인쇄</button>
   </div>
-  <div class="preview-sub">
+  <div class="preview-sub" id="previewSub">
     <label class="pt-chk" id="ptChkWrap"><input type="checkbox" id="chkPrintPhotos"> 첨부 사진도 인쇄</label>
     <span class="pt-note" id="ptAttachNote">첨부 사진 없음</span>
   </div>
@@ -1098,7 +1181,7 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
      저장소
      ========================================================= */
   var STORE_KEY = 'customerLedger.v1';
-  var APP_VERSION = '1.5.1';
+  var APP_VERSION = '1.6.0';
   var DAY = 86400000;
 
   var db = { version: 1, customers: [], rev: 0, deleted: {}, fileIds: {} };
@@ -1149,6 +1232,7 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
         version: 1, customers: db.customers, rev: db.rev, deleted: db.deleted, fileIds: db.fileIds
       }));
       if(DriveSync) DriveSync.markChange();
+      publishBirthdays();
       return true;
     }catch(e){
       if(!saveWarned){
@@ -1218,6 +1302,218 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
     if(m < 0 || (m === 0 && t.getDate() < d.getDate())) a--;
     return a;
   }
+
+  /* =========================================================
+     주민등록번호 (생년월일 칸을 대신합니다)
+     - 기존 자료의 birth(YYYY-MM-DD · 6자리)는 그대로 읽고 그대로 보여 줍니다.
+     - 새로 넣는 13자리는 rrn 에 표준형(YYMMDD-GXXXXXX)으로 보관합니다.
+     - 뒤 7자리(성별·지역·검증숫자)는 달력·인쇄·내보내기 어디에도 쓰지 않습니다.
+     ========================================================= */
+  function formatRRN(raw){
+    var d = digits(raw);
+    if(d.length === 13) return d.slice(0, 6) + '-' + d.slice(6);
+    return String(raw == null ? '' : raw).trim();
+  }
+  // 13자리 주민등록번호 → 생년월일(YYYY-MM-DD). 7번째 숫자로 세기를 가립니다.
+  function rrnBirthISO(rrn){
+    var d = digits(rrn);
+    if(d.length !== 13) return '';
+    var g = d.charAt(6), century;
+    if(g === '1' || g === '2' || g === '5' || g === '6') century = 1900;
+    else if(g === '3' || g === '4' || g === '7' || g === '8') century = 2000;
+    else if(g === '9' || g === '0') century = 1800;
+    else return '';
+    var iso = (century + parseInt(d.slice(0, 2), 10)) + '-' + d.slice(2, 4) + '-' + d.slice(4, 6);
+    return parseDate(iso) ? iso : '';
+  }
+  function normalizeRRN(raw){
+    var d = digits(raw);
+    if(d.length !== 13) return '';
+    return rrnBirthISO(d) ? (d.slice(0, 6) + '-' + d.slice(6)) : '';
+  }
+  // 입력칸 글자 → {rrn, birth}. 13자리는 주민등록번호, 6·8자리는 생년월일로 읽습니다.
+  function readIdInput(raw){
+    var s = String(raw == null ? '' : raw).trim();
+    if(!s) return { rrn: '', birth: '' };
+    var d = digits(s);
+    if(d.length === 13){
+      var rrn = normalizeRRN(d);
+      return { rrn: rrn, birth: rrn ? rrnBirthISO(rrn) : '' };
+    }
+    return { rrn: '', birth: normalizeBirth(s) };
+  }
+  // 화면에 보여 줄 주민등록번호 (새 자료 rrn, 옛 자료 birth 그대로)
+  function idText(c){
+    if(!c) return '';
+    if(c.rrn) return c.rrn;
+    return c.birth ? String(c.birth) : '';
+  }
+
+  /* =========================================================
+     생일 · 양력/음력 (1900~2050, 한국천문연구원 기준 표를 내장)
+     표 한 칸 = 그 해의 윤달번호(4bit) · 윤달 30일 여부(1bit) · 1~12월 큰달 여부(12bit)
+     ========================================================= */
+  var LUNAR_CODES = [
+    0x104bd, 0x004ae, 0x00a57, 0x0a54d, 0x00d26, 0x00d95, 0x09655, 0x0056a, 0x009ad, 0x0455d,
+    0x004ae, 0x0ca5b, 0x00a4d, 0x00d25, 0x0ada9, 0x00b55, 0x0056a, 0x04ada, 0x0095d, 0x0e4bb,
+    0x0049b, 0x00a4b, 0x0ab4b, 0x006a9, 0x00ad4, 0x08bb5, 0x002b6, 0x0095b, 0x04537, 0x00497,
+    0x0c656, 0x00e4a, 0x00ea5, 0x0b6a9, 0x005b5, 0x002b6, 0x078ae, 0x0092e, 0x0fc8d, 0x00c95,
+    0x00d4a, 0x0dd8a, 0x00b69, 0x0056d, 0x0925b, 0x0025d, 0x0092d, 0x04d2b, 0x00a95, 0x0ed55,
+    0x00b4a, 0x00b55, 0x0b555, 0x004db, 0x0025b, 0x07857, 0x0052b, 0x10a9b, 0x00695, 0x006aa,
+    0x0caea, 0x00ab5, 0x004b6, 0x08aae, 0x00a57, 0x00527, 0x06726, 0x00d95, 0x0e6b5, 0x0056a,
+    0x009ad, 0x0a4dd, 0x004ae, 0x00a4e, 0x08d4d, 0x00d25, 0x10d59, 0x00b54, 0x00d6a, 0x0d95a,
+    0x0095b, 0x0049b, 0x08a9b, 0x00a4b, 0x14b27, 0x006a5, 0x006d4, 0x0cb75, 0x002b6, 0x0095b,
+    0x0a4b7, 0x00497, 0x0064b, 0x0674a, 0x00ea5, 0x106d9, 0x005ad, 0x002b6, 0x0a96e, 0x0092e,
+    0x00c96, 0x08e95, 0x00d4a, 0x00da5, 0x04755, 0x0056c, 0x0eabb, 0x0025d, 0x0092d, 0x0acab,
+    0x00a95, 0x00b4a, 0x07b4a, 0x00b55, 0x1255d, 0x004ba, 0x00a5b, 0x0a557, 0x0052b, 0x00a95,
+    0x08b95, 0x006aa, 0x00ad5, 0x046b5, 0x004b6, 0x0ca6e, 0x00a57, 0x00527, 0x0a6a6, 0x00d93,
+    0x005aa, 0x06b6a, 0x0096d, 0x164af, 0x004ae, 0x00a4d, 0x0dd0d, 0x00d25, 0x00d52, 0x0add4,
+    0x00b6a, 0x0096d, 0x0455b, 0x0049b, 0x0ea57, 0x00a4b, 0x00b25, 0x0bb25, 0x006d4, 0x00ada,
+    0x078b5
+  ];
+  var LUNAR_BASE = new Date(1900, 0, 31);      // 음력 1900-01-01 = 양력 1900-01-31
+  var WEEK_KO = ['일', '월', '화', '수', '목', '금', '토'];
+
+  function dateAdd(d, n){
+    var x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    x.setDate(x.getDate() + n);
+    return x;
+  }
+  function lInfo(y){ return (y >= 1900 && y <= 2050) ? LUNAR_CODES[y - 1900] : 0; }
+  function lunarLeapMonth(y){ return lInfo(y) >> 13; }
+  function lunarLeapDays(y){ return ((lInfo(y) >> 12) & 1) ? 30 : 29; }
+  function lunarBig(y, m){ return !!(lInfo(y) & (0x800 >> (m - 1))); }
+  function lunarMonthDays(y, m, leap){
+    if(leap) return lunarLeapDays(y);
+    return lunarBig(y, m) ? 30 : 29;
+  }
+  function lunarYearDays(y){
+    var t = 0, m;
+    for(m = 1; m <= 12; m++) t += lunarMonthDays(y, m);
+    if(lunarLeapMonth(y)) t += lunarLeapDays(y);
+    return t;
+  }
+  // 음력 날짜 → 양력 Date. 그 해에 없는 날(음력 30일)은 그 달 마지막 날로 맞춥니다.
+  function lunarToSolar(y, m, d, leap){
+    if(!(y >= 1900 && y <= 2050) || !(m >= 1 && m <= 12) || !(d >= 1)) return null;
+    var lm = lunarLeapMonth(y);
+    if(leap && lm !== m) leap = false;
+    var limit = leap ? lunarLeapDays(y) : lunarMonthDays(y, m);
+    if(d > limit) d = limit;
+    var t = 0, yy, mm;
+    for(yy = 1900; yy < y; yy++) t += lunarYearDays(yy);
+    for(mm = 1; mm < m; mm++){
+      t += lunarMonthDays(y, mm);
+      if(lm === mm) t += lunarLeapDays(y);
+    }
+    if(leap) t += lunarMonthDays(y, m);
+    t += d - 1;
+    return dateAdd(LUNAR_BASE, t);
+  }
+  function solarToLunar(date){
+    if(!date) return null;
+    var t = Math.round((new Date(date.getFullYear(), date.getMonth(), date.getDate()) - LUNAR_BASE) / DAY);
+    if(t < 0) return null;
+    var y = 1900, days;
+    while(y <= 2050){
+      days = lunarYearDays(y);
+      if(t < days) break;
+      t -= days;
+      y++;
+    }
+    if(y > 2050) return null;
+    var lm = lunarLeapMonth(y), m = 1, leap = false;
+    while(m <= 12){
+      days = lunarMonthDays(y, m);
+      if(t < days) return { year: y, month: m, day: t + 1, leap: false };
+      t -= days;
+      if(lm === m){
+        days = lunarLeapDays(y);
+        if(t < days) return { year: y, month: m, day: t + 1, leap: true };
+        t -= days;
+      }
+      m++;
+    }
+    return null;
+  }
+
+  // '12-25' · '1225' · '2026-12-25' → {m, d}
+  function parseMonthDay(raw){
+    var s = String(raw == null ? '' : raw).trim();
+    if(!s) return null;
+    var m = /^(\d{4})[-.\/](\d{1,2})[-.\/](\d{1,2})$/.exec(s);
+    if(m) s = m[2] + '-' + m[3];
+    m = /^(\d{1,2})\s*[-.\/월]\s*(\d{1,2})\s*일?$/.exec(s);
+    if(!m){
+      var d4 = digits(s);
+      if(d4.length === 4) m = [s, d4.slice(0, 2), d4.slice(2)];
+      else return null;
+    }
+    var mm = parseInt(m[1], 10), dd = parseInt(m[2], 10);
+    if(!(mm >= 1 && mm <= 12) || !(dd >= 1 && dd <= 31)) return null;
+    return { m: mm, d: dd };
+  }
+  function monthDayText(md){
+    if(!md) return '';
+    return md.m + '월 ' + md.d + '일';
+  }
+  function normalizeMonthDay(raw){
+    var md = parseMonthDay(raw);
+    if(!md) return '';
+    var max = new Date(2024, md.m, 0).getDate();   // 윤년 기준 그 달 마지막 날
+    if(md.d > max) return '';
+    return pad2(md.m) + '-' + pad2(md.d);
+  }
+  function birthdayTypeOf(c){
+    return (c && c.birthdayType === 'lunar') ? 'lunar' : 'solar';
+  }
+  // 고객의 생일(월·일). 생일 칸이 비어 있으면 주민등록번호의 생년월일을 양력 생일로 봅니다.
+  function birthdayOf(c){
+    if(!c) return null;
+    var md = parseMonthDay(c.birthday || '');
+    if(md) return md;
+    var b = parseDate(c.birth || '');
+    return b ? { m: b.getMonth() + 1, d: b.getDate() } : null;
+  }
+  // 이 고객에게 생일을 따로 적어 두었는지 (주민등록번호에서 짐작한 것과 구분)
+  function hasOwnBirthday(c){ return !!(c && parseMonthDay(c.birthday || '')); }
+  function birthdayLabel(c){
+    var md = birthdayOf(c);
+    if(!md) return '';
+    return (birthdayTypeOf(c) === 'lunar' ? '음력 ' : '양력 ') + monthDayText(md);
+  }
+  // 그 해의 생일 양력 날짜
+  function birthdayInYear(c, year){
+    var md = birthdayOf(c);
+    if(!md) return null;
+    if(birthdayTypeOf(c) === 'lunar'){
+      var d = lunarToSolar(year, md.m, md.d, false);
+      if(d) return d;
+      return lunarToSolar(year, md.m, lunarMonthDays(year, md.m), false);
+    }
+    var d2 = new Date(year, md.m - 1, md.d);
+    if(d2.getMonth() !== md.m - 1) return null;   // 2월 29일 등
+    return d2;
+  }
+  function nextBirthday(c){
+    var md = birthdayOf(c);
+    if(!md) return null;
+    var today = startOfToday();
+    for(var y = today.getFullYear(); y <= today.getFullYear() + 1; y++){
+      var d = birthdayInYear(c, y);
+      if(d && d >= today) return { date: d, days: Math.round((d - today) / DAY), year: y };
+    }
+    return null;
+  }
+  function birthdayLine(c){
+    var md = birthdayOf(c);
+    if(!md) return '';
+    var nb = nextBirthday(c);
+    var txt = birthdayLabel(c);
+    if(nb) txt += ' · ' + nb.date.getFullYear() + '년 ' + (nb.date.getMonth() + 1) + '월 ' + nb.date.getDate() + '일(' + WEEK_KO[nb.date.getDay()] + ')'
+              + (nb.days === 0 ? ' 오늘' : ' D-' + nb.days);
+    return txt;
+  }
   function formatPhone(v){
     var d = digits(v);
     if(d.length === 11) return d.slice(0,3) + '-' + d.slice(3,7) + '-' + d.slice(7);
@@ -1226,6 +1522,18 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
     if(d.length === 8) return d.slice(0,4) + '-' + d.slice(4);
     if(d.length === 7) return d.slice(0,3) + '-' + d.slice(3);
     return String(v == null ? '' : v).trim();
+  }
+
+  function addrText(c){
+    if(!c) return '';
+    var a = String(c.address || '').trim();
+    var d = String(c.addressDetail || '').trim();
+    return d ? (a ? a + ' ' + d : d) : a;
+  }
+  function addrLine(c){
+    var z = String((c && c.zipCode) || '').trim();
+    var a = addrText(c);
+    return (z ? '(우 ' + z + ') ' : '') + a;
   }
 
   function monthlyTotal(c){
@@ -1311,6 +1619,13 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
 
   /* ---------- 가입보험현황 — 유지상태 ---------- */
   var INS_STATUS = ['정상', '실효', '해지'];
+
+  /* ---------- 휴대전화 통신사 ---------- */
+  var CARRIERS = ['SKT', 'KT', 'LG U+', 'SKT 알뜰폰', 'KT 알뜰폰', 'LG U+ 알뜰폰', '기타'];
+  function carrierOf(c){
+    var v = c && c.carrier ? String(c.carrier).trim() : '';
+    return CARRIERS.indexOf(v) >= 0 ? v : '';
+  }
   function insStatus(i){
     var s = i && i.status ? String(i.status) : '';
     return INS_STATUS.indexOf(s) >= 0 ? s : '정상';
@@ -1328,12 +1643,26 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
   function normalizeCustomer(raw){
     var c = raw && typeof raw === 'object' ? raw : {};
     var ins = Array.isArray(c.insurances) ? c.insurances : [];
+    var rrn = normalizeRRN(c.rrn || '');
+    var birth = rrn ? rrnBirthISO(rrn) : normalizeBirth(c.birth || '');
+    var ids = (c.birthdayEventIds && typeof c.birthdayEventIds === 'object') ? c.birthdayEventIds : {};
+    var bdayIds = {};
+    Object.keys(ids).forEach(function(k){
+      if(/^\d{4}$/.test(k) && ids[k]) bdayIds[k] = String(ids[k]);
+    });
     return {
       id: c.id || uid(),
       name: String(c.name || '').trim(),
-      birth: normalizeBirth(c.birth || ''),
+      rrn: rrn,                                             // 주민등록번호 (YYMMDD-GXXXXXX)
+      birth: birth,                                         // 생년월일 (주민등록번호에서 얻거나 옛 자료 그대로)
+      birthday: normalizeMonthDay(c.birthday || ''),        // 생일 (MM-DD)
+      birthdayType: (c.birthdayType === 'lunar') ? 'lunar' : 'solar',
+      birthdayEventIds: bdayIds,                            // 연도별 구글 캘린더 일정 ID
       phone: String(c.phone || '').trim(),
-      address: String(c.address || '').trim(),
+      carrier: (CARRIERS.indexOf(String(c.carrier || '').trim()) >= 0) ? String(c.carrier).trim() : '',   // 통신사 (없으면 미지정)
+      zipCode: String(c.zipCode || '').replace(/[^0-9]/g, '').slice(0, 5),   // 우편번호
+      address: String(c.address || '').trim(),                              // 도로명 주소 (옛 자료는 그대로)
+      addressDetail: String(c.addressDetail || '').trim(),                  // 상세 주소
       carNumber: String(c.carNumber || '').trim(),
       memo: String(c.memo || '').trim(),
       files: (Array.isArray(c.files) ? c.files : []).map(function(f){
@@ -1374,7 +1703,7 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
      필터 / 정렬
      ========================================================= */
   function haystack(c){
-    var parts = [c.name, c.phone, digits(c.phone), c.address, c.carNumber, digits(c.carNumber), c.memo, c.birth];
+    var parts = [c.name, c.phone, digits(c.phone), c.carrier, c.address, c.addressDetail, c.zipCode, c.carNumber, digits(c.carNumber), c.memo, c.birth, c.rrn, c.birthday, birthdayLabel(c)];
     (c.insurances || []).forEach(function(i){
       parts.push(i.company, i.product, i.policyNo, i.startDate, i.endDate, i.contractor, i.insured, i.status, i.callCenter, i.memo, i.payDay);
       (i.customFields || []).forEach(function(f){ parts.push(f.label, f.value); });
@@ -1406,7 +1735,8 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
       if(haystack(c).indexOf(q) !== -1) return true;
       if(qNumeric && qd && (digits(c.phone).indexOf(qd) !== -1 ||
                             digits(c.carNumber).indexOf(qd) !== -1 ||
-                            digits(c.birth).indexOf(qd) !== -1)) return true;
+                            digits(c.birth).indexOf(qd) !== -1 ||
+                            digits(c.rrn).indexOf(qd) !== -1)) return true;
       return false;
     });
     arr.sort(function(a, b){
@@ -1461,7 +1791,10 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
     if(age !== null && age >= 0) html += '<span class="cage">만 ' + age + '세</span>';
     html += '    </div>';
     if(c.phone){
-      html += '    <a class="cphone" href="tel:' + esc(digits(c.phone)) + '" data-tel="1">📞 ' + esc(formatPhone(c.phone)) + '</a>';
+      html += '    <a class="cphone" href="tel:' + esc(digits(c.phone)) + '" data-tel="1">📞 ' + esc(formatPhone(c.phone)) +
+              (carrierOf(c) ? '<span class="ccarrier">' + esc(carrierOf(c)) + '</span>' : '') + '</a>';
+    }else if(carrierOf(c)){
+      html += '    <div class="cline"><span class="k">통신사</span><span class="v">' + esc(carrierOf(c)) + '</span></div>';
     }
     if(c.address) html += '    <div class="cline"><span class="k">주소</span><span class="v">' + esc(c.address) + '</span></div>';
     if(c.carNumber) html += '    <div class="cline"><span class="k">차량</span><span class="v">' + esc(c.carNumber) + '</span></div>';
@@ -1615,9 +1948,14 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
     if(c.sample) h += '<span class="badge sample">샘플</span>';
     h += '</div>';
     if(c.phone) h += '<a class="sel-phone" href="tel:' + esc(digits(c.phone)) + '">📞 ' + esc(formatPhone(c.phone)) + '</a>';
+    if(carrierOf(c)) h += '<div class="sel-rows"><div class="sel-row"><span class="k">통신사</span><span class="v">' + esc(carrierOf(c)) + '</span></div></div>';
 
     var rows = [];
-    if(c.address) rows.push(['주소', c.address]);
+    if(idText(c)) rows.push(['주민번호', idText(c)]);
+    var bl = birthdayLine(c);
+    if(bl) rows.push(['생일', bl]);
+    if(c.zipCode) rows.push(['우편번호', c.zipCode]);
+    if(addrText(c)) rows.push(['주소', addrText(c)]);
     if((c.files || []).length) rows.push(['첨부', c.files.length + '개']);
     if(rows.length){
       h += '<div class="sel-rows">' + rows.map(function(r){
@@ -1664,6 +2002,7 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
     }
 
     h += '<div class="sel-actions">' +
+         '<button type="button" class="btn outline sel-prev-btn" data-sel-act="insprev">👁️ 가입보험현황 미리보기</button>' +
          '<button type="button" class="btn primary" data-sel-act="detail">상세 · 수정</button>' +
          '<button type="button" class="btn outline" data-sel-act="print">🖨️ 인쇄</button></div>';
     return h;
@@ -1787,6 +2126,8 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
     if(!$('#lightbox').hidden){ closeLightbox(); return; }
     if(!$('#calc').hidden){ closeCalc(); return; }
     if(!$('#confirm').hidden){ $('#confirm').hidden = true; return; }
+    if(!$('#postcodeLayer').hidden){ closePostcode(); return; }
+    if(!$('#insPrev').hidden){ closeInsPreview(); return; }
     if(!$('#preview').hidden){ closePreview(); return; }
     if(!$('#modal').hidden){ closeModal(); }
   });
@@ -1937,7 +2278,9 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
       if(act){
         var picked = customerById(state.panelId);
         if(!picked) return;
-        if(act.getAttribute('data-sel-act') === 'detail') openDetail(picked.id);
+        var what = act.getAttribute('data-sel-act');
+        if(what === 'detail') openDetail(picked.id);
+        else if(what === 'insprev') openInsPreview(picked);
         else openPrint([picked], picked.name + ' 1명');
         return;
       }
@@ -2020,14 +2363,19 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
     }
     body += '</div>';
     body += '<div class="info-card">';
-    body += infoRow('생년월일', c.birth ? c.birth + (age !== null ? ' (만 ' + age + '세)' : '') : '');
+    var idv = idText(c);
+    body += infoRow('주민등록번호', idv ? (idv + (age !== null && age >= 0 ? ' (만 ' + age + '세)' : '')) : '');
+    body += infoRow('생일', birthdayLine(c));
     body += infoRow('휴대전화', c.phone ? formatPhone(c.phone) : '');
-    body += infoRow('주소', c.address);
+    if(carrierOf(c)) body += infoRow('통신사', carrierOf(c));
+    if(c.zipCode) body += infoRow('우편번호', c.zipCode);
+    body += infoRow('주소', addrText(c));
     body += '</div>';
     body += '<div class="d-summary"><span>가입보험현황 ' + ins.length + '건' +
             (offCount ? ' (해지 ' + offCount + '건)' : '') +
             ((c.files || []).length ? ' · 첨부 ' + c.files.length + '개' : '') + '</span>' +
             '<span>월 <b>' + total.toLocaleString('ko-KR') + '원</b></span></div>';
+    body += '<button type="button" class="btn outline block ins-prev-open" id="dInsPrev">👁️ 가입보험현황 미리보기</button>';
     body += ins.length ? ins.map(insCardHTML).join('') :
       '<div class="empty" style="margin:8px 0"><h2>가입보험현황이 없습니다</h2><p>수정에서 보험을 추가할 수 있습니다.</p></div>';
     // 차량번호 · 고객 비고는 가입보험현황 아래(맨 아래쪽)에 둡니다.
@@ -2057,6 +2405,7 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
         $('#dEdit').addEventListener('click', function(){ closeModal(); setTimeout(function(){ openEditor(id); }, 60); });
         $('#dDel').addEventListener('click', function(){ askDelete(c); });
         $('#dPrint').addEventListener('click', function(){ closeModal(); setTimeout(function(){ openPrint([c], c.name + ' 1명'); }, 60); });
+        $('#dInsPrev').addEventListener('click', function(){ openInsPreview(c); });
       }
     });
   }
@@ -2129,6 +2478,14 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
       '</div>';
   }
 
+  // 통신사 고르기 (선택 안 함 + 7가지)
+  function carrierOptionsHTML(cur){
+    var now = (CARRIERS.indexOf(String(cur || '').trim()) >= 0) ? String(cur).trim() : '';
+    return '<option value="">선택 안 함</option>' + CARRIERS.map(function(c){
+      return '<option value="' + esc(c) + '"' + (c === now ? ' selected' : '') + '>' + esc(c) + '</option>';
+    }).join('');
+  }
+
   function openEditor(id){
     var c = id ? db.customers.filter(function(x){ return x.id === id; })[0] : null;
     var editing = !!c;
@@ -2145,20 +2502,43 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
     body += '<div class="card-block">';
     body += '<label class="field"><span class="label">고객이름 <span class="req">*</span></span>' +
             '<input id="f_name" value="' + esc(draft.name) + '" placeholder="예) 홍길동" enterkeyhint="next"></label>';
+    body += '<label class="field"><span class="label">주민등록번호</span>' +
+            '<input id="f_rrn" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="14" value="' + esc(draft.rrn || draft.birth || '') + '" placeholder="651206-1234567">' +
+            '<span class="hint">6자리만 넣어도 됩니다. 뒤 7자리는 달력·인쇄에 쓰지 않습니다.</span></label>';
     body += '<div class="field-row">' +
-            '<label class="field"><span class="label">생년월일</span>' +
-            '<input id="f_birth" inputmode="numeric" value="' + esc(draft.birth) + '" placeholder="560907">' +
-            '<span class="hint">6자리 또는 8자리로 입력해도 됩니다.</span></label>' +
             '<label class="field"><span class="label">휴대전화</span>' +
             '<input id="f_phone" type="tel" inputmode="tel" value="' + esc(draft.phone) + '" placeholder="010-1234-5678">' +
             '<span class="hint">저장하면 눌러서 전화할 수 있습니다.</span></label>' +
+            '<label class="field"><span class="label">통신사</span>' +
+            '<select id="f_carrier">' + carrierOptionsHTML(draft.carrier) + '</select>' +
+            '<span class="hint">전화 걸 때 어느 통신사인지 바로 보입니다.</span></label>' +
             '</div>';
-    body += '<label class="field"><span class="label">주소</span>' +
-            '<input id="f_address" value="' + esc(draft.address) + '" placeholder="예) 부산 사하구 당리동"></label>';
-    body += '</div>';
+    body += '<div class="field-row">' +
+            '<label class="field"><span class="label">생일</span>' +
+            '<input id="f_bday" inputmode="numeric" autocomplete="off" value="' + esc(draft.birthday || '') + '" placeholder="예) 12-25">' +
+            '<span class="hint">월·일만 넣으면 됩니다. 비우면 주민등록번호의 생년월일을 씁니다.</span></label>' +
+            '<label class="field"><span class="label">생일 기준</span>' +
+            '<select id="f_bday_type"><option value="solar">양력(陽曆)</option><option value="lunar">음력(陰曆)</option></select></label>' +
+            '</div>';
+    body += '<p class="form-note bday-note" id="bdayPreview"></p>';
+    body += '<div class="card-block">';
+    body += '<div class="field-row zip-row">' +
+            '<label class="field"><span class="label">우편번호</span>' +
+            '<input id="f_zip" inputmode="numeric" maxlength="5" autocomplete="off" value="' + esc(draft.zipCode || '') + '" placeholder="48058"></label>' +
+            '<label class="field addr-search"><span class="label">&nbsp;</span>' +
+            '<button type="button" class="btn outline block" id="btnAddrSearch">📮 우편번호 / 도로명 검색</button></label>' +
+            '</div>' +
+            '<label class="field"><span class="label">도로명 주소</span>' +
+            '<input id="f_address" value="' + esc(draft.address) + '" placeholder="예) 부산광역시 해운대구 센텀중앙로 97"></label>' +
+            '<label class="field" style="margin-bottom:2px"><span class="label">상세 주소</span>' +
+            '<input id="f_address_detail" value="' + esc(draft.addressDetail || '') + '" placeholder="예) 101동 1004호"></label>' +
+            '<span class="hint" style="display:block;margin-top:6px">‘📮 우편번호 / 도로명 검색’을 누르면 지번·도로명으로 찾아 우편번호와 도로명 주소를 채워 드립니다. 검색이 안 되면 직접 적으셔도 됩니다.</span>' +
+            '</div>';
 
     body += '<div class="section-head"><h3>가입보험현황</h3>' +
-            '<button type="button" class="btn small outline" id="btnAddIns">＋ 보험 추가</button></div>';
+            '<div class="sh-actions">' +
+            '<button type="button" class="btn small outline" id="btnInsPrev">👁️ 미리보기</button>' +
+            '<button type="button" class="btn small outline" id="btnAddIns">＋ 보험 추가</button></div></div>';
     body += '<div id="insWrap">' + draft.insurances.map(function(i, k){ return insBlockHTML(i, k + 1); }).join('') + '</div>';
     body += '<div class="ins-total"><span>이 고객 월 보험료 합계</span><b id="insTotal">0원</b></div>';
     body += '<p class="form-note">원수사명 · 상품명 · 증권번호 · 계약일자 · 만기일자 · 계약자 · 피보험자 · 보험료 · 유지상태 · 고객센터 · 비고를 보험 건마다 적을 수 있습니다. 보험마다 ‘＋ 보험 항목 추가’로 특약·담보·인수 조건 같은 항목을 원하는 만큼 더할 수 있습니다. 모두 입력하지 않아도 저장되고, 보험을 2건 이상이면 ‘＋ 보험 추가’를 누르세요. 유지상태가 ‘해지’인 보험은 월 합계에서 빼고 계산합니다.</p>';
@@ -2194,8 +2574,11 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
       },
       after: function(){
         var wrap = $('#insWrap');
-        var birth = $('#f_birth');
+        var rrnEl = $('#f_rrn');
+        var bdEl = $('#f_bday');
+        var bdTypeEl = $('#f_bday_type');
         var phone = $('#f_phone');
+        bdTypeEl.value = (draft.birthdayType === 'lunar') ? 'lunar' : 'solar';
 
         /* ---------- 첨부 파일 ---------- */
         var keepFiles = (draft.files || []).map(function(f){ return { id: f.id, name: f.name, type: f.type, size: f.size }; });
@@ -2425,40 +2808,78 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
           }
         });
 
-        // 생년월일 자동 변환
-        birth.addEventListener('blur', function(){
-          var n = normalizeBirth(birth.value);
-          if(n) birth.value = n;
+        // 주민등록번호 자동 하이픈 · 생일 미리보기
+        function bdayDraft(){
+          return {
+            name: $('#f_name').value.trim(),
+            rrn: rrnEl.value,
+            birth: readIdInput(rrnEl.value).birth,
+            birthday: bdEl.value,
+            birthdayType: bdTypeEl.value
+          };
+        }
+        function updateBdayNote(){
+          var note = $('#bdayPreview');
+          if(!note) return;
+          var d = bdayDraft();
+          var md = parseMonthDay(d.birthday || '');
+          if(!md){
+            var guess = birthdayOf(d);
+            note.textContent = guess
+              ? ('생일을 비우면 주민등록번호의 생년월일(' + monthDayText(guess) + ')을 양력 생일로 해마다 알려 드립니다.')
+              : '생일을 넣으면 구글 캘린더·삼성 캘린더에 해마다 표시되고, .ics 파일로 네이버 캘린더에도 넣을 수 있습니다.';
+            return;
+          }
+          var line = birthdayLine(d);
+          note.textContent = (line || monthDayText(md)) +
+            (bdTypeEl.value === 'lunar' ? ' · 음력 생일은 해마다 양력 날짜가 바뀝니다.' : '');
+        }
+        rrnEl.addEventListener('input', function(){
+          var d = digits(rrnEl.value).slice(0, 13);
+          var out = d.length > 6 ? (d.slice(0, 6) + '-' + d.slice(6)) : d;
+          if(out !== rrnEl.value) rrnEl.value = out;
+          rrnEl.closest('.field').classList.remove('bad');
+          updateBdayNote();
         });
-        birth.addEventListener('input', function(){ $('#f_birth').closest('.field').classList.remove('bad'); });
-        // 전화번호 자동 하이픈
+        rrnEl.addEventListener('blur', function(){
+          var d = digits(rrnEl.value);
+          if(d.length === 8) rrnEl.value = normalizeBirth(d) || rrnEl.value;   // YYYYMMDD 는 생년월일로
+          updateBdayNote();
+        });
+        bdEl.addEventListener('input', function(){
+          bdEl.closest('.field').classList.remove('bad');
+          updateBdayNote();
+        });
+        bdEl.addEventListener('blur', function(){
+          var v = normalizeMonthDay(bdEl.value);
+          if(v) bdEl.value = v;
+          updateBdayNote();
+        });
+        bdTypeEl.addEventListener('change', updateBdayNote);
+        $('#f_name').addEventListener('input', updateBdayNote);
+        updateBdayNote();
+        // 전화·주소 자동 처리
         phone.addEventListener('blur', function(){
           if(digits(phone.value).length >= 9) phone.value = formatPhone(phone.value);
+        });
+        $('#btnAddrSearch').addEventListener('click', function(){
+          openPostcode(function(p){
+            if(p.zipCode) $('#f_zip').value = p.zipCode;
+            if(p.address) $('#f_address').value = p.address;
+            var dt = $('#f_address_detail');
+            if(dt) dt.focus();
+            toast('우편번호와 도로명 주소를 넣었습니다. 상세 주소(동·호수)를 이어서 적어 주세요.');
+          });
+        });
+        $('#f_zip').addEventListener('input', function(){
+          this.value = this.value.replace(/[^0-9]/g, '').slice(0, 5);
         });
 
         updateTotal();
 
-        function doSave(){
-          var err = $('#formError');
-          err.hidden = true;
-          var name = $('#f_name').value.trim();
-          if(!name){
-            err.textContent = '고객이름을 입력해 주세요.';
-            err.hidden = false;
-            $('#f_name').closest('.field').classList.add('bad');
-            $('#f_name').focus();
-            return;
-          }
-          var birthVal = $('#f_birth').value.trim();
-          var birthIso = birthVal ? normalizeBirth(birthVal) : '';
-          if(birthVal && !birthIso){
-            err.textContent = '생년월일을 확인해 주세요. 예) 560907 또는 1956-09-07';
-            err.hidden = false;
-            $('#f_birth').closest('.field').classList.add('bad');
-            $('#f_birth').focus();
-            return;
-          }
-          var ins = $$('.ins-block', wrap).map(function(b){
+        // 지금 입력칸에 적혀 있는 가입보험현황 (저장·미리보기가 같은 함수를 씁니다)
+        function collectIns(){
+          return $$('.ins-block', wrap).map(function(b){
             function val(f){ var el = b.querySelector('[data-f="' + f + '"]'); return el ? String(el.value || '').trim() : ''; }
             var st = val('status');
             var cfs = $$('.cf-row', b).map(function(r){
@@ -2491,14 +2912,61 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
                    i.insured || i.monthlyFee || i.payDay || i.callCenter || i.memo || i.status !== '정상' ||
                    (i.customFields && i.customFields.length);
           });
+        }
+
+        $('#btnInsPrev').addEventListener('click', function(){
+          showInsPreview({
+            name: $('#f_name').value.trim() || '(이름 미입력)',
+            insurances: collectIns(),
+            formMode: true
+          });
+        });
+
+        function doSave(){
+          var err = $('#formError');
+          err.hidden = true;
+          var name = $('#f_name').value.trim();
+          if(!name){
+            err.textContent = '고객이름을 입력해 주세요.';
+            err.hidden = false;
+            $('#f_name').closest('.field').classList.add('bad');
+            $('#f_name').focus();
+            return;
+          }
+          var idRaw = rrnEl.value.trim();
+          var idIn = readIdInput(idRaw);
+          if(idRaw && !idIn.birth && !idIn.rrn){
+            err.textContent = '주민등록번호를 확인해 주세요. 예) 651206-1234567 (생년월일 6자리만 넣어도 됩니다)';
+            err.hidden = false;
+            rrnEl.closest('.field').classList.add('bad');
+            rrnEl.focus();
+            return;
+          }
+          var bdayRaw = bdEl.value.trim();
+          var bdayNorm = bdayRaw ? normalizeMonthDay(bdayRaw) : '';
+          if(bdayRaw && !bdayNorm){
+            err.textContent = '생일을 확인해 주세요. 예) 12-25';
+            err.hidden = false;
+            bdEl.closest('.field').classList.add('bad');
+            bdEl.focus();
+            return;
+          }
+          var ins = collectIns();
 
           var keep = keepFiles.filter(function(f){ return removedFiles.indexOf(f.id) === -1; });
           var payload = {
             id: editing ? c.id : uid(),
             name: name,
-            birth: birthIso,
+            rrn: idIn.rrn,
+            birth: idIn.birth,
+            birthday: bdayNorm,
+            birthdayType: bdTypeEl.value === 'lunar' ? 'lunar' : 'solar',
+            birthdayEventIds: editing ? (c.birthdayEventIds || {}) : {},
             phone: $('#f_phone').value.trim(),
+            carrier: CARRIERS.indexOf(String($('#f_carrier').value || '').trim()) >= 0 ? String($('#f_carrier').value).trim() : '',
+            zipCode: $('#f_zip').value.replace(/[^0-9]/g, '').slice(0, 5),
             address: $('#f_address').value.trim(),
+            addressDetail: $('#f_address_detail').value.trim(),
             carNumber: $('#f_car').value.trim(),
             memo: $('#f_memo').value.trim(),
             sample: editing ? !!c.sample : false,
@@ -2521,6 +2989,7 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
             closeModal();
             render();
             toast(editing ? '수정했습니다.' : '고객을 추가했습니다.');
+            afterCustomerSaved(payload);
             if(editing) setTimeout(function(){ openDetail(payload.id); }, 180);
           }
 
@@ -2569,6 +3038,7 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
       save();
       closeModal();
       render();
+      BirthdayCal.clearCustomer(c);
       toast(c.name + ' 고객을 삭제했습니다.', '되돌리기', function(){
         db.customers = snap;
         save();
@@ -2579,12 +3049,160 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
   }
 
   /* =========================================================
+     👁️ 가입보험현황 미리보기 — 가입보험현황만 A4 서식으로
+     ========================================================= */
+  var insPrevData = null;
+
+  function isThTd(k, v){
+    var t = String(v == null ? '' : v).trim();
+    return '<th>' + esc(k) + '</th><td' + (t ? '' : ' class="na"') + '>' + (t ? esc(t) : '-') + '</td>';
+  }
+
+  function insSheetHTML(c){
+    c = c || {};
+    var list = (c.insurances || []).filter(function(i){
+      if(!i) return false;
+      return !!(i.company || i.product || i.policyNo || i.startDate || i.endDate || i.contractor ||
+                i.insured || num(i.monthlyFee) || i.payDay || i.callCenter || i.memo ||
+                i.status === '해지' || i.status === '실효' || (i.customFields && i.customFields.length));
+    });
+    var live = list.filter(function(i){ return insStatus(i) !== '해지'; });
+    var total = list.reduce(function(s, i){ return s + (isLiveIns(i) ? num(i.monthlyFee) : 0); }, 0);
+    var d = new Date();
+    var stamp = d.getFullYear() + '.' + pad2(d.getMonth() + 1) + '.' + pad2(d.getDate());
+    var h = '<div class="is-head">' +
+      '<div class="is-title">가입보험현황</div>' +
+      '<div class="is-sub">' + esc(c.name || '') + ' 님 · 가입보험 ' + list.length + '건 · 출력 ' + stamp + '</div>' +
+      '</div>';
+    if(!list.length){
+      h += '<div class="is-empty">가입보험현황이 없습니다.</div>';
+    }
+    list.forEach(function(i, k){
+      var st = insStatus(i);
+      var rows = [
+        ['원수사명', i.company, '상품명', i.product],
+        ['증권번호', i.policyNo, '유지상태', st],
+        ['계약일자', i.startDate, '만기일자', i.endDate],
+        ['계약자', i.contractor, '피보험자', i.insured],
+        ['보험료', num(i.monthlyFee) ? num(i.monthlyFee).toLocaleString('ko-KR') + '원' : '', '납입일', i.payDay ? '매월 ' + parseInt(i.payDay, 10) + '일' : ''],
+        ['고객센터', i.callCenter, '비고', i.memo]
+      ];
+      h += '<div class="is-block">' +
+        '<div class="is-blk-head"><span>보험 ' + (k + 1) + ' · ' + esc(i.company || '원수사 미입력') + '</span>' +
+        (st !== '정상' ? '<span class="' + (st === '해지' ? 'off' : '') + '">' + esc(st) + '</span>' : '') +
+        '<span class="fee">' + num(i.monthlyFee).toLocaleString('ko-KR') + '원</span></div>' +
+        '<table>' + rows.map(function(r){ return '<tr>' + isThTd(r[0], r[1]) + isThTd(r[2], r[3]) + '</tr>'; }).join('');
+      (i.customFields || []).forEach(function(f){
+        if(!f || (!f.label && !f.value)) return;
+        h += '<tr><th>' + esc(f.label || '추가 항목') + '</th><td colspan="3">' + esc(f.value || '') + '</td></tr>';
+      });
+      h += '</table></div>';
+    });
+    h += '<div class="is-sum"><span>가입보험 ' + list.length + '건' +
+      (list.length - live.length ? ' (해지 ' + (list.length - live.length) + '건 제외)' : '') + '</span>' +
+      '<span>월 보험료 합계 ' + total.toLocaleString('ko-KR') + '원</span></div>' +
+      '<div class="is-foot">YW고객관리대장 · 가입보험현황만 출력합니다<br>(연락처·주소·고객 비고·주민등록번호는 넣지 않습니다)</div>';
+    return h;
+  }
+
+  function showInsPreview(c){
+    insPrevData = c;
+    var body = $('#insPrevBody');
+    body.innerHTML = '<div class="ins-sheet">' + insSheetHTML(c) + '</div>';
+    body.scrollTop = 0;
+    $('#insPrev').hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
+  function openInsPreview(c){ if(c) showInsPreview(c); }
+  function closeInsPreview(){
+    $('#insPrev').hidden = true;
+    if($('#modal').hidden && $('#preview').hidden) document.body.style.overflow = '';
+  }
+  $('#insPrevClose').addEventListener('click', closeInsPreview);
+  $('#insPrevClose2').addEventListener('click', closeInsPreview);
+  $('#insPrevPrint').addEventListener('click', function(){
+    if(!insPrevData){ return; }
+    var target = insPrevData;
+    closeInsPreview();
+    setTimeout(function(){ printInsuranceOnly(target); }, 80);
+  });
+
+  /* =========================================================
+     📮 우편번호 / 도로명 검색 (카카오 우편번호 서비스 · 키 불필요 · 무료)
+     - 처음 띄울 때만 스크립트를 불러오고, 실패·오프라인에는 조용히 안내만 합니다.
+     ========================================================= */
+  var postcodeLoad = null;
+  function loadPostcodeScript(){
+    if(window.daum && window.daum.Postcode) return Promise.resolve();
+    if(postcodeLoad) return postcodeLoad;
+    postcodeLoad = new Promise(function(resolve, reject){
+      var s = document.createElement('script');
+      s.src = 'https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js';
+      s.async = true;
+      s.onload = function(){
+        if(window.daum && window.daum.Postcode) resolve();
+        else { postcodeLoad = null; reject(new Error('postcode-unavailable')); }
+      };
+      s.onerror = function(){ postcodeLoad = null; reject(new Error('postcode-failed')); };
+      document.head.appendChild(s);
+    });
+    return postcodeLoad;
+  }
+  function closePostcode(){
+    $('#postcodeLayer').hidden = true;
+    $('#postcodeEmbed').innerHTML = '';
+    if($('#modal').hidden && $('#preview').hidden) document.body.style.overflow = '';
+  }
+  function openPostcode(onPick){
+    var have = !!(window.daum && window.daum.Postcode);
+    if(!have && !navigator.onLine){
+      toast('인터넷이 없어 주소 검색을 열 수 없습니다. 직접 입력해 주세요.');
+      return;
+    }
+    if(!have) toast('주소 검색을 준비하는 중…');
+    loadPostcodeScript().then(function(){
+      if(!(window.daum && window.daum.Postcode)){
+        postcodeLoad = null;
+        toast('주소 검색을 불러오지 못했습니다. 직접 입력해 주세요.');
+        return;
+      }
+      var box = $('#postcodeEmbed');
+      box.innerHTML = '';
+      $('#toast').hidden = true;
+      $('#postcodeLayer').hidden = false;
+      document.body.style.overflow = 'hidden';
+      try{
+        new window.daum.Postcode({
+          width: '100%',
+          height: '100%',
+          oncomplete: function(data){
+            var pick = data || {};
+            var zip = String(pick.zonecode || '').replace(/[^0-9]/g, '');
+            var road = String(pick.roadAddress || pick.jibunAddress || pick.address || '').trim();
+            closePostcode();
+            if(zip || road) onPick({ zipCode: zip, address: road });
+          },
+          onclose: function(state){ if(state === 'COMPLETE_CLOSE') closePostcode(); }
+        }).embed(box);
+      }catch(e){
+        console.warn('주소 검색을 열지 못했습니다.', e);
+        closePostcode();
+        toast('주소 검색을 열지 못했습니다. 직접 입력해 주세요.');
+      }
+    }).catch(function(){
+      toast('주소 검색을 불러오지 못했습니다. 직접 입력해 주세요.');
+    });
+  }
+  $('#postcodeClose').addEventListener('click', closePostcode);
+
+  /* =========================================================
      인쇄 미리보기
      ========================================================= */
   var printPull = [];   // 현재 미리보기의 고객 목록
   var printLabel = '';
   var printPhotos = false;   // 첨부 사진을 인쇄에 포함할지
   var printUrls = [];
+  var printKind = 'customers';   // customers | ins(가입보험현황만)
 
   function sheetHTML(customers){
     var now = new Date();
@@ -2610,11 +3228,12 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
       h += '  <div class="p-cust-head">';
       h += '    <span class="p-idx">' + (idx + 1) + '</span>';
       h += '    <span class="p-name">' + esc(c.name) + '</span>';
-      if(c.birth) h += '<span class="p-sub">' + esc(c.birth) + (age !== null && age >= 0 ? ' (만 ' + age + '세)' : '') + '</span>';
-      if(c.phone) h += '<span class="p-sub">☎ ' + esc(formatPhone(c.phone)) + '</span>';
+      if(idText(c)) h += '<span class="p-sub">주민 ' + esc(idText(c)) + (age !== null && age >= 0 ? ' (만 ' + age + '세)' : '') + '</span>';
+      if(birthdayOf(c)) h += '<span class="p-sub">생일 ' + esc(birthdayLabel(c)) + '</span>';
+      if(c.phone) h += '<span class="p-sub">☎ ' + esc(formatPhone(c.phone)) + (carrierOf(c) ? ' · ' + esc(carrierOf(c)) : '') + '</span>';
       h += '  </div>';
       h += '  <div class="p-info">';
-      if(c.address) h += '<span><b>주소</b>' + esc(c.address) + '</span>';
+      if(addrText(c)) h += '<span><b>주소</b>' + esc(addrLine(c)) + '</span>';
       if(c.carNumber) h += '<span><b>차량</b>' + esc(c.carNumber) + '</span>';
       if(c.memo) h += '<span><b>비고</b>' + esc(c.memo) + '</span>';
       var cFiles = c.files || [];
@@ -2728,6 +3347,13 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
   function reprintSheet(){
     printUrls.forEach(function(u){ try{ URL.revokeObjectURL(u); }catch(e){} });
     printUrls = [];
+    if(printKind === 'ins'){
+      var one = printPull[0] || {};
+      $('#sheet').innerHTML = '<div class="ins-sheet">' + insSheetHTML(one) + '</div>';
+      $('#previewMeta').textContent = (one.name ? one.name + ' 님 · ' : '') + '가입보험현황';
+      requestAnimationFrame(fitSheet);
+      return;
+    }
     $('#sheet').innerHTML = sheetHTML(printPull);
     $('#previewMeta').textContent = printLabel + ' · 월 ' +
       printPull.reduce(function(s, c){ return s + monthlyTotal(c); }, 0).toLocaleString('ko-KR') + '원';
@@ -2739,12 +3365,37 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
   function openPrint(customers, label){
     if(!customers || !customers.length){ toast('인쇄할 고객이 없습니다.'); return; }
     $('#toast').hidden = true;
+    printKind = 'customers';
+    $('#ptTitle').textContent = '인쇄 미리보기';
+    $('#previewSub').hidden = false;
     printPull = customers.slice();
     printLabel = label || (customers.length + '명');
     $('#preview').hidden = false;
     document.body.style.overflow = 'hidden';
     $('#previewScroll').scrollTop = 0;
     reprintSheet();
+  }
+
+  // 가입보험현황만 A4로 인쇄 / PDF 저장 (주민등록번호·연락처·고객 비고는 넣지 않음)
+  function printInsuranceOnly(c){
+    if(!c) return;
+    $('#toast').hidden = true;
+    printKind = 'ins';
+    $('#ptTitle').textContent = '가입보험현황';
+    $('#previewSub').hidden = true;
+    printPull = [c];
+    printLabel = c.name || '';
+    $('#preview').hidden = false;
+    document.body.style.overflow = 'hidden';
+    $('#previewScroll').scrollTop = 0;
+    reprintSheet();
+    setTimeout(function(){
+      var prev = document.title;
+      var d = new Date();
+      document.title = '가입보험현황_' + (c.name || '') + '_' + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate());
+      try{ window.print(); }catch(e){ toast('이 브라우저에서는 인쇄를 열 수 없습니다.'); }
+      setTimeout(function(){ document.title = prev; }, 1500);
+    }, 320);
   }
 
   function closePreview(){
@@ -3292,10 +3943,11 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
 
   // CSV 한 줄 = 보험 한 건 (보험 없는 고객은 빈 칸으로 한 줄)
   function csvRows(){
-    var cols = ['고객이름','생년월일','휴대전화','주소','차량번호','고객비고','원수사명','상품명','증권번호','계약일자','만기일자','계약자','피보험자','보험료','납입일','유지상태','고객센터','보험비고','추가항목'];
+    var cols = ['고객이름','주민등록번호','생일','생일구분','휴대전화','통신사','우편번호','주소','상세주소','차량번호','고객비고','원수사명','상품명','증권번호','계약일자','만기일자','계약자','피보험자','보험료','납입일','유지상태','고객센터','보험비고','추가항목'];
     var rows = [cols];
     db.customers.forEach(function(c){
-      var base = [c.name, c.birth, formatPhone(c.phone), c.address, c.carNumber, c.memo];
+      var md = birthdayOf(c);
+      var base = [c.name, idText(c), md ? pad2(md.m) + '-' + pad2(md.d) : '', md ? (birthdayTypeOf(c) === 'lunar' ? '음력' : '양력') : '', formatPhone(c.phone), carrierOf(c), c.zipCode || '', c.address, c.addressDetail || '', c.carNumber, c.memo];
       var ins = (c.insurances || []);
       if(!ins.length){
         rows.push(base.concat(['','','','','','','','','','','','','']));
@@ -3448,14 +4100,17 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
 
   function xlsxSheets(){
     var sorted = db.customers.slice().sort(function(a, b){ return String(a.name).localeCompare(String(b.name), 'ko'); });
-    var cust = [['번호','고객이름','생년월일','나이','휴대전화','주소','차량번호','비고','가입보험(건)','월보험료 합계(원)','첨부파일(개)']];
+    var cust = [['번호','고객이름','주민등록번호','생일','생일구분','나이','휴대전화','통신사','우편번호','주소','상세주소','차량번호','비고','가입보험(건)','월보험료 합계(원)','첨부파일(개)']];
     var insr = [['번호','고객이름','휴대전화','원수사명','상품명','증권번호','계약일자','만기일자','계약자','피보험자','보험료(원)','납입일','유지상태','고객센터','비고','추가항목']];
     var n = 0;
     sorted.forEach(function(c, k){
       var age = ageOf(c.birth);
+      var bmd = birthdayOf(c);
       cust.push([
-        k + 1, c.name, c.birth || '', (age !== null && age >= 0) ? age : '',
-        formatPhone(c.phone), c.address, c.carNumber, c.memo,
+        k + 1, c.name, idText(c), bmd ? pad2(bmd.m) + '-' + pad2(bmd.d) : '',
+        bmd ? (birthdayTypeOf(c) === 'lunar' ? '음력' : '양력') : '',
+        (age !== null && age >= 0) ? age : '',
+        formatPhone(c.phone), carrierOf(c), c.zipCode || '', c.address, c.addressDetail || '', c.carNumber, c.memo,
         (c.insurances || []).length, { v: monthlyTotal(c), m: 1 }, (c.files || []).length
       ]);
       (c.insurances || []).forEach(function(i){
@@ -3536,7 +4191,7 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
       { name: 'xl/workbook.xml', data: WB },
       { name: 'xl/_rels/workbook.xml.rels', data: WBRELS },
       { name: 'xl/styles.xml', data: STYLES },
-      { name: 'xl/worksheets/sheet1.xml', data: worksheetXML(s.customers, [5, 12, 12, 6, 15, 26, 12, 24, 10, 15, 10]) },
+      { name: 'xl/worksheets/sheet1.xml', data: worksheetXML(s.customers, [5, 12, 16, 8, 6, 6, 15, 12, 9, 26, 18, 12, 24, 10, 15, 10]) },
       { name: 'xl/worksheets/sheet2.xml', data: worksheetXML(s.insurances, [5, 12, 15, 14, 26, 16, 12, 12, 12, 12, 12, 12, 9, 14, 22, 24]) }
     ];
     return new Blob(zipStore(entries), { type: XLSX_MIME });
@@ -3620,7 +4275,7 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
   function sampleCustomers(){
     return [
       {
-        name: '김영수', birth: '1958-02-14', phone: '010-1234-5678',
+        name: '김영수', birth: '1958-02-14', phone: '010-1234-5678', carrier: 'SKT',
         address: '부산 사하구 당리동 123-4', carNumber: '45나 1234',
         memo: '보험료 카드결재 매월 25일', sample: true,
         insurances: [
@@ -3632,7 +4287,7 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
         ]
       },
       {
-        name: '이정숙', birth: '1956-09-07', phone: '010-2345-6789',
+        name: '이정숙', birth: '1956-09-07', phone: '010-2345-6789', carrier: 'KT',
         address: '부산 부산진구 전포대로 275', carNumber: '12가 3456',
         memo: '지인 소개 · 오후에 연락이 편함', sample: true,
         insurances: [
@@ -3649,7 +4304,7 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
         ]
       },
       {
-        name: '박명자', birth: '1971-11-02', phone: '010-3456-7890',
+        name: '박명자', birth: '1971-11-02', phone: '010-3456-7890', carrier: 'LG U+',
         address: '부산 해운대구 좌동 1450', carNumber: '07다 8899',
         memo: '남편 보험도 같이 상담', sample: true,
         insurances: [
@@ -3666,7 +4321,7 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
         ]
       },
       {
-        name: '최동수', birth: '1965-04-21', phone: '010-4567-8901',
+        name: '최동수', birth: '1965-04-21', phone: '010-4567-8901', carrier: 'SKT 알뜰폰',
         address: '부산 북구 화명동 2100', carNumber: '',
         memo: '만기 3개월 전에 다시 연락', sample: true,
         insurances: [
@@ -3762,6 +4417,10 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
     body += '  <button class="set-item" id="sDrive"><span class="si-ico">☁️</span><span class="si-main"><span class="si-title">구글 드라이브 자동 연동</span><span class="si-sub">' + esc(DriveSync.label()) + ' · PC와 폰 자료를 자동으로 맞춥니다</span></span><span>›</span></button>';
     body += '</div>';
 
+    body += '<div class="set-group"><h3>🎂 생일</h3>';
+    body += '  <button class="set-item" id="sBirthday"><span class="si-ico">🎂</span><span class="si-main"><span class="si-title">생일 캘린더 연동</span><span class="si-sub">생일 ' + birthdayItems().length + '명 · ' + esc(BirthdayCal.status()) + ' · 네이버는 .ics로</span></span><span>›</span></button>';
+    body += '</div>';
+
     body += '<div class="set-group"><h3>자료 관리</h3>';
     body += '  <button class="set-item" id="sSample"><span class="si-ico">🧪</span><span class="si-main"><span class="si-title">샘플 데이터 넣기</span><span class="si-sub">연습용 고객 4명 (샘플 표시됨)</span></span><span>›</span></button>';
     body += '  <button class="set-item" id="sRmSample"><span class="si-ico">🧹</span><span class="si-main"><span class="si-title">샘플만 지우기</span><span class="si-sub">직접 등록한 고객은 그대로</span></span><span>›</span></button>';
@@ -3787,6 +4446,7 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
         $('#sRmSample').addEventListener('click', function(){ closeModal(); removeSamples(); });
         $('#sClear').addEventListener('click', clearAll);
         $('#sDrive').addEventListener('click', function(){ closeModal(); openDriveSheet(); });
+        $('#sBirthday').addEventListener('click', function(){ closeModal(); setTimeout(openBirthdaySheet, 80); });
         $('#sInstall').addEventListener('click', function(){
           if(installEvent){
             installEvent.prompt();
@@ -3811,9 +4471,78 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
    ═══════════════════════════════════════════════════════════════ */
 var DRIVE_DEFAULT_CLIENT_ID = '91800638138-023926bb7buaaqi853kdire6j29plj8o.apps.googleusercontent.com';
 
+/* ── 구글 로그인(GIS)은 한 번만 불러오고, 드라이브와 캘린더가 토큰 하나를 같이 씁니다.
+      동의 범위도 한 번에 받습니다: 드라이브 앱 전용 공간 + 캘린더 일정 ── */
+var loadGisOnce = (function(){
+  var p = null;
+  return function(){
+    if(window.google && window.google.accounts && window.google.accounts.oauth2) return Promise.resolve();
+    if(p) return p;
+    p = new Promise(function(resolve, reject){
+      if(!navigator.onLine){ p = null; reject(new Error('offline')); return; }
+      var s = document.createElement('script');
+      s.src = 'https://accounts.google.com/gsi/client';
+      s.async = true;
+      s.defer = true;
+      s.onload = function(){
+        if(window.google && window.google.accounts && window.google.accounts.oauth2) resolve();
+        else { p = null; reject(new Error('gsi-unavailable')); }
+      };
+      s.onerror = function(){ p = null; reject(new Error('gsi-failed')); };
+      document.head.appendChild(s);
+    });
+    return p;
+  };
+})();
+
+var GoogleToken = (function(){
+  var SCOPE = 'https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/calendar.events';
+  var token = '', exp = 0, waiting = null;
+  function request(interactive, clientId){
+    return loadGisOnce().then(function(){
+      return new Promise(function(resolve, reject){
+        var done = false;
+        function finish(err, tk){
+          if(done) return;
+          done = true;
+          if(tk){ resolve(tk); } else { reject(err || new Error('no-token')); }
+        }
+        try{
+          var client = window.google.accounts.oauth2.initTokenClient({
+            client_id: clientId,
+            scope: SCOPE,
+            callback: function(resp){
+              if(resp && resp.access_token){
+                token = resp.access_token;
+                exp = Date.now() + (Number(resp.expires_in) || 3600) * 1000 - 90000;
+                finish(null, token);
+              }else{
+                finish(new Error(resp && resp.error ? resp.error : 'no-token'));
+              }
+            },
+            error_callback: function(err){ finish(new Error(err && err.type ? err.type : 'popup')); }
+          });
+          client.requestAccessToken({ prompt: interactive ? 'consent' : '' });
+        }catch(e){ finish(e); }
+      });
+    });
+  }
+  function get(interactive, clientId){
+    if(token && Date.now() < exp) return Promise.resolve(token);
+    if(waiting) return waiting;
+    waiting = request(interactive, clientId).then(function(tk){ waiting = null; return tk; }, function(err){ waiting = null; throw err; });
+    return waiting;
+  }
+  return {
+    scope: SCOPE,
+    get: get,
+    clear: function(){ token = ''; exp = 0; }
+  };
+})();
+
 function createDriveSync(opt) {
   'use strict';
-  var SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
+  var SCOPE = GoogleToken.scope;
   var KEY = opt.settingsKey;
   var FILE = opt.fileName;
   var MAX_ONE = opt.maxFileBytes || (8 * 1024 * 1024);
@@ -3863,54 +4592,18 @@ function createDriveSync(opt) {
   }
   function setStatus(s, msg) { status = s; if (msg !== undefined) note = msg; paint(); }
 
-  /* ── GIS 스크립트 (필요할 때만, 온라인일 때만) ── */
+  /* ── GIS 스크립트·토큰: 드라이브와 캘린더가 함께 쓰는 하나의 토큰 ── */
   function loadGis() {
-    if (window.google && window.google.accounts && window.google.accounts.oauth2) return Promise.resolve();
     if (gsiPromise) return gsiPromise;
-    gsiPromise = new Promise(function (resolve, reject) {
-      if (!navigator.onLine) { reject(new Error('offline')); return; }
-      var s = document.createElement('script');
-      s.src = 'https://accounts.google.com/gsi/client';
-      s.async = true;
-      s.defer = true;
-      s.onload = function () {
-        if (window.google && window.google.accounts && window.google.accounts.oauth2) { resolve(); }
-        else { gsiPromise = null; reject(new Error('gsi-unavailable')); }
-      };
-      s.onerror = function () { gsiPromise = null; reject(new Error('gsi-failed')); };
-      document.head.appendChild(s);
-    });
+    gsiPromise = loadGisOnce();
     return gsiPromise;
   }
 
   function askToken(interactive) {
     return loadGis().then(function () {
-      return new Promise(function (resolve, reject) {
-        var done = false;
-        function finish(err, tk) {
-          if (done) return;
-          done = true;
-          if (tk) { resolve(tk); } else { reject(err || new Error('no-token')); }
-        }
-        try {
-          var client = window.google.accounts.oauth2.initTokenClient({
-            client_id: clientId(),
-            scope: SCOPE,
-            callback: function (resp) {
-              if (resp && resp.access_token) {
-                token = resp.access_token;
-                tokenExp = Date.now() + (Number(resp.expires_in) || 3600) * 1000 - 90000;
-                finish(null, token);
-              } else {
-                finish(new Error(resp && resp.error ? resp.error : 'no-token'));
-              }
-            },
-            error_callback: function (err) {
-              finish(new Error(err && err.type ? err.type : 'popup'));
-            }
-          });
-          client.requestAccessToken({ prompt: interactive ? 'consent' : '' });
-        } catch (e) { finish(e); }
+      return GoogleToken.get(interactive, clientId()).then(function (tk) {
+        token = tk;
+        return tk;
       });
     });
   }
@@ -3940,6 +4633,7 @@ function createDriveSync(opt) {
     }).then(function (res) {
       if (res.status !== 401) return res;
       token = '';
+      GoogleToken.clear();
       return ensureToken(false).then(function (tk) {
         o.headers.Authorization = 'Bearer ' + tk;
         return timeoutFetch(url, o);
@@ -4141,6 +4835,7 @@ function createDriveSync(opt) {
     setConf({ on: false, lastSyncRev: 0 });
     token = '';
     tokenExp = 0;
+    GoogleToken.clear();
     if (timer) { clearTimeout(timer); timer = null; }
     setStatus('off');
     return Promise.resolve(true);
@@ -4269,6 +4964,7 @@ function createDriveSync(opt) {
     lastSaved = {};
     db.customers.forEach(function(c){ lastSaved[c.id] = JSON.stringify(c); });
     persistLocal();
+    publishBirthdays();
     return idbDelete(Object.keys(db.deleted)).catch(function(){}).then(function(){
       return idbPutAll(recs);
     }).catch(function(){}).then(function(){
@@ -4317,6 +5013,9 @@ function createDriveSync(opt) {
     if(on){
       body += '<div class="set-group">';
       body += '  <button class="set-item" id="dSync"><span class="si-ico">🔄</span><span class="si-main"><span class="si-title">지금 동기화</span><span class="si-sub">' + (last ? '마지막 동기화: ' + DriveSync.ago(last) : '아직 동기화한 적이 없습니다') + '</span></span><span>›</span></button>';
+      if(DriveSync.status() === 'auth' || DriveSync.status() === 'error'){
+        body += '  <button class="set-item" id="dReconnect"><span class="si-ico">🔑</span><span class="si-main"><span class="si-title">구글 권한 다시 허용</span><span class="si-sub">캘린더 권한이 더해져 한 번 더 ‘허용’을 눌러야 할 수 있습니다</span></span><span>›</span></button>';
+      }
       body += '  <button class="set-item danger" id="dOff"><span class="si-ico">🔌</span><span class="si-main"><span class="si-title">연결 해제</span><span class="si-sub">이 기기의 자료는 그대로 두고 자동 동기화만 끕니다</span></span><span>›</span></button>';
       body += '</div>';
     }else{
@@ -4362,6 +5061,18 @@ function createDriveSync(opt) {
             toast(ok ? '동기화했습니다.' : '지금은 동기화하지 못했습니다. 연결 상태를 확인해 주세요.');
           });
         });
+        var reBtn = $('#dReconnect');
+        if(reBtn) reBtn.addEventListener('click', function(){
+          reBtn.disabled = true;
+          toast('구글 창에서 ‘허용’을 눌러 주세요.');
+          DriveSync.connect().then(function(){
+            closeModal();
+            toast('구글 권한을 다시 받았습니다. 이제 자동으로 동기화됩니다.');
+          }).catch(function(){
+            reBtn.disabled = false;
+            toast('권한을 받지 못했습니다. 잠시 뒤 다시 시도해 주세요.');
+          });
+        });
         var offBtn = $('#dOff');
         if(offBtn) offBtn.addEventListener('click', function(){
           ask({
@@ -4385,6 +5096,382 @@ function createDriveSync(opt) {
   }
 
   $('#driveBarBtn').addEventListener('click', openDriveSheet);
+
+  /* ═══════════════════════════════════════════════════════════════
+     🎂 생일 — 같은 브라우저 저장소 · 구글 캘린더 · 네이버(.ics)
+     - 일정에는 고객명과 생일(양/음력)만 넣습니다. 주민등록번호는 넣지 않습니다.
+     ═══════════════════════════════════════════════════════════════ */
+  var BDAY_KEY = 'customerLedger.birthdays.v1';
+
+  // 다른 앱(YW매일일정표·YW일정표)이 같은 오리진에서 읽어 갈 수 있는 표준 생일 목록
+  function birthdayItems(){
+    var thisYear = new Date().getFullYear();
+    return db.customers.filter(function(c){ return !!birthdayOf(c); }).map(function(c){
+      var md = birthdayOf(c);
+      var a = birthdayInYear(c, thisYear), b = birthdayInYear(c, thisYear + 1);
+      return {
+        id: c.id,
+        name: c.name,
+        birthday: pad2(md.m) + '-' + pad2(md.d),
+        birthdayType: birthdayTypeOf(c),
+        birthDate: c.birth || '',
+        solarThisYear: a ? ymd(a) : '',
+        solarNextYear: b ? ymd(b) : ''
+      };
+    });
+  }
+  function publishBirthdays(){
+    var items = [];
+    try{
+      items = birthdayItems();
+      localStorage.setItem(BDAY_KEY, JSON.stringify({
+        app: 'customer-ledger', version: 1, updatedAt: Date.now(), items: items
+      }));
+    }catch(e){}
+    return items;
+  }
+
+  /* ---------- .ics (네이버 캘린더 가져오기용) ---------- */
+  function icsEsc(s){
+    return String(s == null ? '' : s)
+      .replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,')
+      .replace(/\r?\n/g, '\\n');
+  }
+  function icsFold(line){
+    var LIMIT = 73, out = '', buf = '', bytes = 0;
+    for(var i = 0; i < line.length; i++){
+      var ch = line.charAt(i);
+      var code = line.charCodeAt(i);
+      var n;
+      if(code < 0x80) n = 1;
+      else if(code < 0x800) n = 2;
+      else if(code >= 0xD800 && code <= 0xDBFF){ ch = line.substr(i, 2); i++; n = 4; }
+      else n = 3;
+      if(bytes + n > LIMIT){ out += buf + '\r\n '; buf = ''; bytes = 0; }
+      buf += ch;
+      bytes += n;
+    }
+    return out + buf;
+  }
+  function icsStampUtc(){
+    var d = new Date();
+    return d.getUTCFullYear() + pad2(d.getUTCMonth() + 1) + pad2(d.getUTCDate()) + 'T' +
+      pad2(d.getUTCHours()) + pad2(d.getUTCMinutes()) + pad2(d.getUTCSeconds()) + 'Z';
+  }
+  function buildICS(customers, years){
+    var out = ['BEGIN:VCALENDAR', 'VERSION:2.0',
+      'PRODID:-//YW Customer Ledger//Birthday KO//KO', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
+    var stamp = icsStampUtc();
+    (customers || []).forEach(function(c){
+      var md = birthdayOf(c);
+      if(!md) return;
+      (years || []).forEach(function(y){
+        var d = birthdayInYear(c, y);
+        if(!d) return;
+        out.push('BEGIN:VEVENT');
+        out.push('UID:ywbday-' + c.id + '-' + y + '@customer-ledger');
+        out.push('DTSTAMP:' + stamp);
+        out.push('DTSTART;VALUE=DATE:' + ymd(d).replace(/-/g, ''));
+        out.push('DTEND;VALUE=DATE:' + ymd(dateAdd(d, 1)).replace(/-/g, ''));
+        out.push('SUMMARY:' + icsEsc('🎂 ' + c.name + ' 님 생일'));
+        out.push('DESCRIPTION:' + icsEsc('YW고객관리대장 · ' + (birthdayTypeOf(c) === 'lunar' ? '음력 ' : '양력 ') + monthDayText(md)));
+        out.push('TRANSP:TRANSPARENT');
+        out.push('END:VEVENT');
+      });
+    });
+    out.push('END:VCALENDAR');
+    return out.map(icsFold).join('\r\n') + '\r\n';
+  }
+  function birthdayYears(count){
+    var y0 = new Date().getFullYear(), out = [];
+    for(var i = 0; i < (count || 10); i++) out.push(y0 + i);
+    return out;
+  }
+  function downloadBirthdayICS(){
+    var list = db.customers.filter(function(c){ return !!birthdayOf(c); });
+    if(!list.length){ toast('생일이 있는 고객이 없습니다. 고객을 수정해 생일을 넣어 주세요.'); return; }
+    download(new Blob([buildICS(list, birthdayYears(10))], { type: 'text/calendar;charset=utf-8' }),
+      'YW고객관리대장_생일_' + ymd(new Date()) + '.ics');
+    toast('생일 ' + list.length + '명 · 앞으로 10년치를 .ics로 저장했습니다.');
+  }
+
+  /* ---------- 구글 캘린더(primary) 자동 생성·갱신 ---------- */
+  var BirthdayCal = (function(){
+    var KEY = 'customerLedger.calendar.v1';
+    var chain = Promise.resolve();
+
+    function conf(){ try{ return JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e){ return {}; } }
+    function setConf(patch){
+      var c = conf();
+      for(var k in patch) if(Object.prototype.hasOwnProperty.call(patch, k)) c[k] = patch[k];
+      try{ localStorage.setItem(KEY, JSON.stringify(c)); }catch(e){}
+    }
+    function isOn(){ return !!conf().on; }
+    function clientId(){
+      try{
+        var c = JSON.parse(localStorage.getItem('customerLedger.drive.v1')) || {};
+        return String(c.clientId || '').trim() || DRIVE_DEFAULT_CLIENT_ID;
+      }catch(e){ return DRIVE_DEFAULT_CLIENT_ID; }
+    }
+    function agoText(t){
+      if(!t) return '';
+      var d = Date.now() - t;
+      if(d < 60000) return '방금';
+      if(d < 3600000) return Math.floor(d / 60000) + '분 전';
+      if(d < 86400000) return Math.floor(d / 3600000) + '시간 전';
+      return Math.floor(d / 86400000) + '일 전';
+    }
+    function statusText(){
+      if(!isOn()) return '미연결';
+      var t = Number(conf().lastSyncAt) || 0;
+      return t ? '연결됨 · ' + agoText(t) + ' 반영' : '연결됨 · 반영 대기';
+    }
+    function evUrl(id){
+      return 'https://www.googleapis.com/calendar/v3/calendars/primary/events' + (id ? '/' + encodeURIComponent(id) : '');
+    }
+    function api(url, opts){
+      return GoogleToken.get(false, clientId()).then(function(tk){
+        var o = opts || {};
+        o.headers = o.headers || {};
+        o.headers.Authorization = 'Bearer ' + tk;
+        return fetch(url, o);
+      });
+    }
+    function needOk(res){
+      if(res.status === 204) return Promise.resolve({});
+      if(!res.ok) throw new Error('http-' + res.status);
+      return res.json().catch(function(){ return {}; });
+    }
+    // 일정 본문 — 고객명과 생일만. 주민등록번호·연락처는 넣지 않습니다.
+    function eventBody(c, year){
+      var md = birthdayOf(c);
+      var d = md ? birthdayInYear(c, year) : null;
+      if(!d) return null;
+      var lunar = birthdayTypeOf(c) === 'lunar';
+      return {
+        summary: '🎂 ' + c.name + ' 님 생일 (' + (lunar ? '음력' : '양력') + ')',
+        description: 'YW고객관리대장 생일 · ' + (lunar ? '음력 ' : '양력 ') + monthDayText(md) + ' (양력 ' + ymd(d) + ')',
+        start: { date: ymd(d) },
+        end: { date: ymd(dateAdd(d, 1)) },
+        transparency: 'transparent',
+        reminders: { useDefault: true },
+        extendedProperties: { private: { ywBirthday: '1', ywCustomerId: String(c.id) } }
+      };
+    }
+    function createEvent(c, year){
+      var body = eventBody(c, year);
+      if(!body) return Promise.resolve('');
+      return api(evUrl(''), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json; charset=UTF-8' },
+        body: JSON.stringify(body)
+      }).then(needOk).then(function(j){ return String((j && j.id) || ''); });
+    }
+    function putEvent(c, evId, year){
+      if(!evId) return createEvent(c, year);
+      var body = eventBody(c, year);
+      if(!body) return Promise.resolve('');
+      return api(evUrl(evId), {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json; charset=UTF-8' },
+        body: JSON.stringify(body)
+      }).then(function(res){
+        if(res.status === 404 || res.status === 410) return createEvent(c, year);   // 사용자가 지운 일정은 새로
+        return needOk(res).then(function(){ return evId; });
+      });
+    }
+    function removeEvent(evId){
+      if(!evId) return Promise.resolve(true);
+      return api(evUrl(evId), { method: 'DELETE' }).then(function(res){
+        if(!res.ok && res.status !== 404 && res.status !== 410) throw new Error('http-' + res.status);
+        return true;
+      });
+    }
+    function handleError(err){
+      var m = String((err && err.message) || err || '');
+      console.warn('생일 캘린더 반영 실패', m);
+      if(m === 'http-403'){
+        setConf({ on: false });
+        toast('구글 캘린더 권한이 끝났습니다. 설정 → 🎂 생일에서 다시 연결해 주세요.');
+      }
+    }
+    function clearCustomer(c){
+      if(!isOn() || !c) return Promise.resolve(false);
+      var ids = c.birthdayEventIds || {};
+      var keys = Object.keys(ids);
+      if(!keys.length){ c.birthdayEventIds = {}; return Promise.resolve(true); }
+      return Promise.all(keys.map(function(y){
+        return removeEvent(ids[y]).then(function(){}, function(){});
+      })).then(function(){ c.birthdayEventIds = {}; save(); return true; });
+    }
+    function syncCustomer(c){
+      if(!c || !isOn() || !navigator.onLine) return Promise.resolve(false);
+      function run(){
+        if(!birthdayOf(c)) return clearCustomer(c).then(function(){ return true; });
+        var ids = c.birthdayEventIds || (c.birthdayEventIds = {});
+        var y0 = new Date().getFullYear();
+        var want = [y0, y0 + 1];
+        var jobs = [];
+        Object.keys(ids).forEach(function(y){
+          if(want.indexOf(Number(y)) === -1){
+            jobs.push(removeEvent(ids[y]).then(function(){ delete ids[y]; }, function(){ delete ids[y]; }));
+          }
+        });
+        want.forEach(function(y){
+          if(!birthdayInYear(c, y)) return;
+          jobs.push(putEvent(c, ids[y] || '', y).then(function(id){ if(id) ids[y] = id; }));
+        });
+        return Promise.all(jobs).then(function(){
+          setConf({ lastSyncAt: Date.now() });
+          save();
+          return true;
+        });
+      }
+      var p = chain.then(run, run);
+      chain = p.then(function(){}, function(){});
+      return p.catch(function(err){ handleError(err); return false; });
+    }
+    function syncAll(list){
+      if(!isOn() || !navigator.onLine) return Promise.resolve(0);
+      var todo = (list || db.customers).filter(function(c){ return !!birthdayOf(c); });
+      var done = 0;
+      return todo.reduce(function(p, c){
+        return p.then(function(){ return syncCustomer(c).then(function(ok){ if(ok) done++; }); });
+      }, Promise.resolve()).then(function(){
+        setConf({ lastSyncAt: Date.now() });
+        return done;
+      });
+    }
+    function connect(){
+      if(!navigator.onLine) return Promise.reject(new Error('offline'));
+      return GoogleToken.get(true, clientId()).then(function(){
+        setConf({ on: true });
+        return syncAll(db.customers);
+      }).catch(function(err){
+        if(String((err && err.message) || '') !== 'offline') setConf({ on: false });
+        throw err;
+      });
+    }
+    function disconnect(){
+      setConf({ on: false, lastSyncAt: 0 });
+      return Promise.resolve(true);
+    }
+    return {
+      isOn: isOn,
+      status: statusText,
+      connect: connect,
+      disconnect: disconnect,
+      syncCustomer: syncCustomer,
+      syncAll: syncAll,
+      clearCustomer: clearCustomer
+    };
+  })();
+
+  function afterCustomerSaved(c){
+    publishBirthdays();
+    if(c) BirthdayCal.syncCustomer(c);
+  }
+
+  /* ---------- 생일 설정 화면 ---------- */
+  function openBirthdaySheet(){
+    var items = birthdayItems();
+    var q = [];
+    if(typeof localStorage !== 'undefined'){
+      try{ q.push(localStorage.getItem('yongwooSchedule.events.v1') ? 1 : 0); }
+      catch(e){ q.push(0); }
+    }
+    var hasSched = q[0] === 1;
+    var h = '';
+    h += '<div class="set-group">';
+    h += '  <div class="stat-row" style="padding:16px 16px 6px">' +
+      '<div class="stat"><div class="sv" id="bdayCount">' + items.length + '명</div><div class="sl">생일 등록</div></div>' +
+      '<div class="stat" style="flex:1.5"><div class="sv" id="bdayCalStatus" style="font-size:16px">' + esc(BirthdayCal.status()) + '</div><div class="sl">구글 캘린더</div></div>' +
+      '</div>';
+    h += '  <div style="padding:0 16px 16px;color:var(--muted);font-size:14px;line-height:1.6">' +
+      '생일을 넣어 두면 해마다 구글 캘린더(기본 캘린더)에 종일 일정으로 들어갑니다. 삼성 휴대폰 캘린더와 YW매일일정표에는 그 일정이 그대로 보입니다. 일정에는 <b>고객명과 생일(양/음력)</b>만 들어가고 주민등록번호·연락처는 넣지 않습니다.</div>';
+    h += '</div>';
+
+    h += '<div class="set-group"><h3>일정에 넣기</h3>';
+    if(BirthdayCal.isOn()){
+      h += '  <button class="set-item" id="bCalSync"><span class="si-ico">🔄</span><span class="si-main"><span class="si-title">모든 생일 지금 반영</span><span class="si-sub">' + items.length + '명의 이번 해·다음 해 생일을 구글 캘린더에 다시 맞춥니다</span></span><span>›</span></button>';
+      h += '  <button class="set-item danger" id="bCalOff"><span class="si-ico">🔌</span><span class="si-main"><span class="si-title">구글 캘린더 연결 해제</span><span class="si-sub">이미 만든 일정은 지우지 않고 그대로 둡니다</span></span><span>›</span></button>';
+    }else{
+      h += '  <button class="set-item" id="bCalOn"><span class="si-ico">🔗</span><span class="si-main"><span class="si-title">구글 캘린더 연결</span><span class="si-sub">‘허용’을 누르면 등록된 생일이 캘린더에 들어갑니다</span></span><span>›</span></button>';
+    }
+    h += '  <button class="set-item" id="bIcs"><span class="si-ico">📅</span><span class="si-main"><span class="si-title">생일 .ics 파일 내려받기</span><span class="si-sub">네이버 캘린더 ‘캘린더 가져오기’에 쓰는 파일 (앞으로 10년치)</span></span><span>›</span></button>';
+    h += '</div>';
+
+    h += '<div class="set-group"><h3>생일 목록</h3>';
+    if(!items.length){
+      h += '  <div class="set-item" style="border-top:0"><span class="si-ico">🎂</span><span class="si-main"><span class="si-title">아직 생일이 없습니다</span><span class="si-sub">고객을 눌러 수정 → 생일에 월·일과 양력/음력을 넣어 주세요</span></span></div>';
+    }else{
+      items.slice(0, 50).forEach(function(it){
+        var d = it.solarNextYear || it.solarThisYear;
+        var bits = (it.birthdayType === 'lunar' ? '음력 ' : '양력 ') + it.birthday.replace('-', '월 ') + '일';
+        if(d) bits += ' · ' + d.slice(0, 4) + '년 ' + parseInt(d.slice(5, 7), 10) + '월 ' + parseInt(d.slice(8, 10), 10) + '일';
+        h += '  <div class="set-item" style="border-top:1px solid #f1f4f8"><span class="si-ico">🎂</span><span class="si-main"><span class="si-title">' + esc(it.name) + '</span><span class="si-sub">' + esc(bits) + '</span></span></div>';
+      });
+      if(items.length > 50) h += '  <div class="set-item" style="border-top:1px solid #f1f4f8"><span class="si-main"><span class="si-sub">외 ' + (items.length - 50) + '명 더 있습니다.</span></span></div>';
+    }
+    h += '</div>';
+
+    h += '<div class="set-group"><h3>연동 상태</h3>';
+    h += '  <div class="set-item" style="border-top:0"><span class="si-ico">🗓️</span><span class="si-main"><span class="si-title">YW매일일정표 · YW일정표</span><span class="si-sub">' +
+      (hasSched ? '이 브라우저에서 일정표 자료를 찾았습니다. 생일 목록을 같은 저장소(' + BDAY_KEY + ')에 ' + items.length + '건 적어 두었습니다.' : '같은 주소(travelsketch.github.io)에서 열면 생일 목록을 참고할 수 있게 저장해 두었습니다. 구글 캘린더에 넣으면 두 앱에서도 일정으로 보입니다.') +
+      '</span></span></div>';
+    h += '  <div class="set-item" style="border-top:1px solid #f1f4f8"><span class="si-ico">🇰🇷</span><span class="si-main"><span class="si-title">네이버 캘린더</span><span class="si-sub">① .ics 내려받기 → ② 네이버 캘린더 PC의 ‘＋ 캘린더 추가 → 캘린더 가져오기’에서 그 파일을 고르면 새 캘린더로 들어갑니다.</span></span></div>';
+    h += '  <div class="set-item" style="border-top:1px solid #f1f4f8"><span class="si-ico">🔗</span><span class="si-main"><span class="si-title">구글 캘린더를 구독으로 받기</span><span class="si-sub">PC 구글 캘린더 설정 → 해당 캘린더 → ‘캘린더 통합 → 비공개 주소(iCal)’ 복사 → 네이버 캘린더 ‘URL로 구독’에 붙여넣기</span></span></div>';
+    h += '</div>';
+
+    openModal({
+      title: '🎂 생일 캘린더 연동',
+      body: h,
+      after: function(){
+        var onBtn = $('#bCalOn');
+        if(onBtn) onBtn.addEventListener('click', function(){
+          if(!navigator.onLine){ toast('인터넷에 연결된 뒤 다시 눌러 주세요.'); return; }
+          onBtn.disabled = true;
+          toast('구글 창에서 ‘허용’을 눌러 주세요.');
+          BirthdayCal.connect().then(function(n){
+            toast('구글 캘린더에 생일 ' + n + '명을 넣었습니다.');
+            openBirthdaySheet();
+          }).catch(function(err){
+            onBtn.disabled = false;
+            var m = String((err && err.message) || '');
+            if(m === 'access_denied' || m === 'popup_closed') toast('허용을 누르지 않아 연결하지 않았습니다.');
+            else if(m === 'popup' || m === 'popup_failed_to_open') toast('팝업이 막혔습니다. 브라우저의 팝업 차단을 풀고 다시 눌러 주세요.');
+            else toast('연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요.');
+          });
+        });
+        var syncBtn = $('#bCalSync');
+        if(syncBtn) syncBtn.addEventListener('click', function(){
+          syncBtn.disabled = true;
+          toast('생일을 구글 캘린더에 맞추는 중…');
+          BirthdayCal.syncAll(db.customers).then(function(n){
+            toast('생일 ' + n + '명을 구글 캘린더에 반영했습니다.');
+            openBirthdaySheet();
+          }).catch(function(){
+            syncBtn.disabled = false;
+            toast('지금은 반영하지 못했습니다. 연결 상태를 확인해 주세요.');
+          });
+        });
+        var offBtn = $('#bCalOff');
+        if(offBtn) offBtn.addEventListener('click', function(){
+          ask({
+            title: '구글 캘린더 연결을 해제할까요?',
+            message: '이미 캘린더에 들어간 생일 일정은 그대로 남고, 자동 반영만 멈춥니다.',
+            confirmLabel: '연결 해제',
+            danger: true
+          }).then(function(ok){
+            if(!ok) return;
+            BirthdayCal.disconnect().then(function(){ openBirthdaySheet(); toast('연결을 해제했습니다.'); });
+          });
+        });
+        var icsBtn = $('#bIcs');
+        if(icsBtn) icsBtn.addEventListener('click', downloadBirthdayICS);
+      }
+    });
+  }
 
   /* =========================================================
      파일 선택 (가져오기)
@@ -4442,6 +5529,27 @@ function createDriveSync(opt) {
     driveApply: driveApply,
     calcValue: calcCurrentValue,
     printPhotos: function(){ return printPhotos; },
+    // 생일 · 주민등록번호 · 가입보험현황 미리보기 (검사용)
+    birthday: {
+      list: birthdayItems,
+      publish: publishBirthdays,
+      cal: BirthdayCal,
+      ics: function(){ return buildICS(db.customers.filter(function(c){ return !!birthdayOf(c); }), birthdayYears(10)); },
+      icsYears: birthdayYears,
+      sheet: openBirthdaySheet,
+      next: nextBirthday,
+      inYear: birthdayInYear,
+      of: birthdayOf,
+      label: birthdayLabel,
+      line: birthdayLine
+    },
+    lunar: { toSolar: lunarToSolar, fromSolar: solarToLunar },
+    carriers: CARRIERS,
+    carrierOf: carrierOf,
+    rrn: { normalize: normalizeRRN, birth: rrnBirthISO, read: readIdInput, text: idText },
+    insSheet: insSheetHTML,
+    openInsPreview: openInsPreview,
+    printIns: printInsuranceOnly,
     menu: {
       sync: function(){ return DriveSync.sync(true); },
       backup: function(){ exportJSON(); },
