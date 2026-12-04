@@ -1,4 +1,4 @@
-"""용우트랭글 아이콘 만들기 — 걸은 길(금색 선)과 출발·도착 핀.
+"""YW트랭글 아이콘 만들기 — 걸은 길(금색 선)과 출발·도착 핀.
 실행: python3 apps/yongwoo-route/test/make-icons.py
 """
 from pathlib import Path

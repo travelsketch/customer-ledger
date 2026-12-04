@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>용우 전송함 — 폰 사진·영상을 PC로</title>
+<title>YW 전송함 — 폰 사진·영상을 PC로</title>
 <meta name="description" content="휴대폰의 사진과 영상을 원본 그대로 구글 드라이브의 '용우 전송함 (폰→PC)' 폴더로 보내고, PC에서 바로 내려받는 앱입니다.">
 <meta name="theme-color" content="#7C3AED">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="용우 전송함">
+<meta name="apple-mobile-web-app-title" content="YW 전송함">
 <meta name="color-scheme" content="light">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
@@ -207,7 +207,7 @@ footer{max-width:900px;margin:0 auto;padding:6px 18px 10px;text-align:center;fon
 }
 @media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
 
-/* ══ 공통 테마 (2026-12-04): ‘용우매일일정표’ 보라·핑크로 메뉴 색상 통일 ══ */
+/* ══ 공통 테마 (2026-12-04): ‘YW매일일정표’ 보라·핑크로 메뉴 색상 통일 ══ */
 .appbar{
   background:linear-gradient(120deg,#6D28D9 0%,#7C3AED 52%,#DB2777 100%);
   border-bottom:0; color:#fff; box-shadow:0 6px 18px rgba(124,58,237,.22);
@@ -218,7 +218,7 @@ footer{max-width:900px;margin:0 auto;padding:6px 18px 10px;text-align:center;fon
 .appbar .ibtn:active{background:rgba(255,255,255,.18)}
 .appbar .ibtn .badge{background:#EC4899}
 
-/* ══ 공통 헤더·메뉴 바 (용우매일일정표와 통일 · 2026-12-04) ══ */
+/* ══ 공통 헤더·메뉴 바 (YW매일일정표와 통일 · 2026-12-04) ══ */
 .appbar,.topbar{
   background:linear-gradient(120deg,#6D28D9 0%,#7C3AED 52%,#DB2777 100%);
   border-bottom:0;color:#fff;padding:calc(12px + env(safe-area-inset-top)) 14px 13px;
@@ -311,7 +311,7 @@ footer{max-width:900px;margin:0 auto;padding:6px 18px 10px;text-align:center;fon
   <div class="bar-in">
     <div class="logo" aria-hidden="true">📲</div>
     <div class="brand-tx">
-      <h1>용우 전송함</h1>
+      <h1>YW 전송함</h1>
       <div class="sub" id="subLine">폰 사진·영상을 PC로, 원본 그대로</div>
     </div>
     <div class="date-chip" aria-label="오늘 날짜"><b id="dateChipBig">12월 4일</b><span id="dateChipSub">금요일</span></div>
@@ -410,7 +410,7 @@ footer{max-width:900px;margin:0 auto;padding:6px 18px 10px;text-align:center;fon
 </main>
 
 <footer>
-  용우 전송함 v1.0.0 · 사진·영상은 내 구글 드라이브에만 저장됩니다.
+  YW 전송함 v1.0.0 · 사진·영상은 내 구글 드라이브에만 저장됩니다.
 </footer>
 
 <div id="toastWrap" aria-live="polite" aria-atomic="false"></div>
@@ -438,7 +438,7 @@ footer{max-width:900px;margin:0 auto;padding:6px 18px 10px;text-align:center;fon
 <script>
 'use strict';
 /* ══════════════════════════════════════════════════════════════
-   용우 전송함 — 폰 사진·영상을 구글 드라이브 폴더로 보내고 PC에서 받기
+   YW 전송함 — 폰 사진·영상을 구글 드라이브 폴더로 보내고 PC에서 받기
    · 자료는 내 구글 드라이브의 ‘용우 전송함 (폰→PC)’ 폴더에만 저장됩니다.
    · 큰 영상도 끊기지 않게 나눠 올리는 Resumable Upload를 씁니다.
    ══════════════════════════════════════════════════════════════ */
@@ -1841,7 +1841,7 @@ function openSettings() {
 
   var row3 = document.createElement('div');
   row3.className = 'set-row';
-  row3.innerHTML = '<div><div>버전</div><span class="sr-sub">용우 전송함 v' + APP_VERSION + ' · 사진·영상은 내 드라이브에만 저장</span></div>';
+  row3.innerHTML = '<div><div>버전</div><span class="sr-sub">YW 전송함 v' + APP_VERSION + ' · 사진·영상은 내 드라이브에만 저장</span></div>';
   body.appendChild(row1);
   body.appendChild(row2);
   body.appendChild(row3);
@@ -1860,7 +1860,7 @@ function openSettings() {
   adv.appendChild(inp);
   var hint = document.createElement('div');
   hint.className = 'fine';
-  hint.textContent = '비워 두면 용우 앱들이 쓰는 기본 클라이언트를 씁니다.';
+  hint.textContent = '비워 두면 YW 앱들이 쓰는 기본 클라이언트를 씁니다.';
   adv.appendChild(hint);
   body.appendChild(adv);
 
@@ -2031,7 +2031,7 @@ else init();
 </script>
 
 <script>
-/* 공통 메뉴 바: 날짜 칩 + 알약 버튼 동작 (용우매일일정표와 같은 모양) */
+/* 공통 메뉴 바: 날짜 칩 + 알약 버튼 동작 (YW매일일정표와 같은 모양) */
 (function () {
   var d = new Date(), wk = '일월화수목금토'[d.getDay()];
   var b = document.getElementById('dateChipBig'), s = document.getElementById('dateChipSub');

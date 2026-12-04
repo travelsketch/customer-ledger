@@ -1,5 +1,5 @@
 """
-용우 전송함 — 자동 검증 (Playwright + 모의 Google Drive API)
+YW 전송함 — 자동 검증 (Playwright + 모의 Google Drive API)
 
 검증 항목
   1) 연결 전 안내 → 구글 드라이브 연결(폴더 조회/생성) → 연결 상태 표시
@@ -393,7 +393,7 @@ def main():
         page.goto(BASE + "/index.html", wait_until="load")
         page.wait_for_timeout(300)
 
-        check("앱 제목", "용우 전송함" in page.title(), page.title())
+        check("앱 제목", "YW 전송함" in page.title(), page.title())
         check("연결 전 상태 문구", page.inner_text("#connText") == "구글 드라이브 연결하기",
               page.inner_text("#connText"))
         check("보내기 큰 버튼 높이 ≥ 60px",

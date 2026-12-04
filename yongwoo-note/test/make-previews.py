@@ -1,4 +1,4 @@
-"""용우노트 화면 예시 그림 만들기 (연습용 샘플 노트만 넣은 깨끗한 상태).
+"""YW노트 화면 예시 그림 만들기 (연습용 샘플 노트만 넣은 깨끗한 상태).
 
 만드는 파일: preview-mobile.png, preview-editor.png, preview-print.png, preview-draw.png
 실행: python3 apps/yongwoo-note/test/make-previews.py

@@ -1,4 +1,4 @@
-"""용우웹앱기획 PWA 설치·오프라인 확인 (실서버).
+"""YW웹앱기획 PWA 설치·오프라인 확인 (실서버).
 
 사용: python3 apps/yongwoo-planner/test/pwa-check.py [URL]
 """
@@ -65,15 +65,15 @@ async def main():
         ok("installable (0 errors)", not errs2, str(res.get("installabilityErrors")))
         man = await cdp.send("Page.getAppManifest")
         ok("manifest parsed by chrome", not man.get("errors"), str(man.get("errors"))[:200])
-        ok("chrome manifest name", "용우웹앱기획" in (man.get("data") or ""), (man.get("url") or ""))
+        ok("chrome manifest name", "YW웹앱기획" in (man.get("data") or ""), (man.get("url") or ""))
 
         # 오프라인에서도 열린다
         await ctx.set_offline(True)
         try:
             await page.reload(timeout=15000)
             await page.wait_for_timeout(800)
-            ok("offline opens", await page.title() == "용우웹앱기획", await page.title())
-            ok("offline renders", "용우웹앱기획" in await page.inner_text(".brand"))
+            ok("offline opens", await page.title() == "YW웹앱기획", await page.title())
+            ok("offline renders", "YW웹앱기획" in await page.inner_text(".brand"))
             ok("offline shelf data", await page.evaluate("() => document.querySelectorAll('#libGrid .app').length") >= 0)
         except Exception as e:
             ok("offline opens", False, str(e)[:120])

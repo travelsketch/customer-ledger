@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>용우노트</title>
+<title>YW노트</title>
 <meta name="description" content="삼성 노트처럼 쓰는 휴대폰 노트 — 폴더·체크리스트·손글씨·사진·PDF·A4 인쇄·백업. 자료는 이 기기에 저장되고 원하면 구글 드라이브로 PC·폰이 자동으로 맞춰집니다.">
 <meta name="theme-color" content="#7C3AED">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="용우노트">
+<meta name="apple-mobile-web-app-title" content="YW노트">
 <meta name="color-scheme" content="light">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
@@ -337,7 +337,7 @@ body.selecting .cn-sel{display:flex}
   @page{size:A4;margin:15mm 14mm 16mm}
 }
 
-/* ══ 공통 테마 (2026-12-04): ‘용우매일일정표’ 보라·핑크로 메뉴 색상 통일 ══ */
+/* ══ 공통 테마 (2026-12-04): ‘YW매일일정표’ 보라·핑크로 메뉴 색상 통일 ══ */
 .appbar{
   background:linear-gradient(120deg,#6D28D9 0%,#7C3AED 52%,#DB2777 100%);
   border-bottom:0; color:#fff; box-shadow:0 6px 18px rgba(124,58,237,.22);
@@ -348,7 +348,7 @@ body.selecting .cn-sel{display:flex}
 .appbar .ibtn:active{background:rgba(255,255,255,.18)}
 .appbar .ibtn .badge{background:#EC4899}
 
-/* ══ 공통 헤더·메뉴 바 (용우매일일정표와 통일 · 2026-12-04) ══ */
+/* ══ 공통 헤더·메뉴 바 (YW매일일정표와 통일 · 2026-12-04) ══ */
 .appbar,.topbar{
   background:linear-gradient(120deg,#6D28D9 0%,#7C3AED 52%,#DB2777 100%);
   border-bottom:0;color:#fff;padding:calc(12px + env(safe-area-inset-top)) 14px 13px;
@@ -450,7 +450,7 @@ body.selecting .cn-sel{display:flex}
           <path d="M13.6 17.2l1.9-5.4 1.6.55-1.9 5.4-2.1 1.35z" fill="#EC4899"></path>
         </svg>
       </span>
-      <div class="brand-tx"><h1>용우노트</h1><span class="sub" id="barSub">이 기기에 저장됩니다</span></div>
+      <div class="brand-tx"><h1>YW노트</h1><span class="sub" id="barSub">이 기기에 저장됩니다</span></div>
       <div class="date-chip" aria-label="오늘 날짜"><b id="dateChipBig">12월 4일</b><span id="dateChipSub">금요일</span></div>
     </div>
   </header>
@@ -639,12 +639,12 @@ body.selecting .cn-sel{display:flex}
 <script>
 'use strict';
 /* ═══════════════════════════════════════════════════════════════
-   용우노트 — 삼성 노트 스타일 휴대폰 노트 (단일 파일 PWA)
+   YW노트 — 삼성 노트 스타일 휴대폰 노트 (단일 파일 PWA)
    자료는 이 기기의 IndexedDB 에 저장되고, 원하면 구글 드라이브
    앱 전용 공간(appDataFolder)으로 PC·폰 자동 동기화합니다.
    ═══════════════════════════════════════════════════════════════ */
 
-var APP_NAME = '용우노트';
+var APP_NAME = 'YW노트';
 var APP_VERSION = '1.2.1';
 var DB_NAME = 'yongwoo-note';
 var DB_VER = 1;
@@ -1948,13 +1948,13 @@ function printNoteHTML(n, opts) {
   }
   var tags = tagsOf(n);
   if (tags.length) h += '<div class="pn-tags">태그 · ' + tags.map(esc).join(' · ') + '</div>';
-  h += '<div class="pn-foot"><span>용우노트</span><span>' + fmtDateTime(Date.now()) + '</span></div>';
+  h += '<div class="pn-foot"><span>YW노트</span><span>' + fmtDateTime(Date.now()) + '</span></div>';
   h += '</article>';
   return h;
 }
 function buildPrintDoc(list, opts) {
   var o = opts || { photos: true, files: true };
-  var h = '<div class="pd-head"><span class="pd-name">용우노트</span><span class="pd-date">출력 ' + fmtDateTime(Date.now()) + ' · 노트 ' + list.length + '개</span></div>';
+  var h = '<div class="pd-head"><span class="pd-name">YW노트</span><span class="pd-date">출력 ' + fmtDateTime(Date.now()) + ' · 노트 ' + list.length + '개</span></div>';
   list.forEach(function (n) { h += printNoteHTML(n, o); });
   return h;
 }
@@ -2019,8 +2019,8 @@ function exportTxt(n) {
     t += '\n[첨부 ' + ats.length + '개]\n';
     ats.forEach(function (a) { t += ' - ' + a.name + ' (' + fmtSize(a.size) + ')\n'; });
   }
-  t += '\n— 용우노트\n';
-  downloadBlob(new Blob([t], { type: 'text/plain;charset=utf-8' }), '용우노트-' + safeName(n.title) + '-' + isoOf(new Date()) + '.txt');
+  t += '\n— YW노트\n';
+  downloadBlob(new Blob([t], { type: 'text/plain;charset=utf-8' }), 'YW노트-' + safeName(n.title) + '-' + isoOf(new Date()) + '.txt');
   toast('텍스트 파일로 내보냈습니다');
 }
 function blobToB64(blob) {
@@ -2051,7 +2051,7 @@ function exportJSON() {
       folders: S.folders, notes: S.notes, attachments: files.filter(Boolean)
     };
     var txt = JSON.stringify(payload);
-    downloadBlob(new Blob([txt], { type: 'application/json;charset=utf-8' }), '용우노트-백업-' + isoOf(new Date()) + '.json');
+    downloadBlob(new Blob([txt], { type: 'application/json;charset=utf-8' }), 'YW노트-백업-' + isoOf(new Date()) + '.json');
     toast('백업 파일을 내려받았습니다 · 노트 ' + S.notes.length + '개 · ' + fmtSize(txt.length));
   }).catch(function (err) {
     toast('백업 파일을 만들지 못했습니다 — ' + (err && err.message ? err.message : ''));
@@ -2064,7 +2064,7 @@ function handleRestoreFile(file) {
     var p = null;
     try { p = JSON.parse(fr.result); } catch (e) { p = null; }
     if (!p || p.app !== 'yongwoo-note' || !Array.isArray(p.notes)) {
-      toast('용우노트 백업 파일이 아닙니다');
+      toast('YW노트 백업 파일이 아닙니다');
       return;
     }
     closeSheet();
@@ -2142,7 +2142,7 @@ function openMainMenu() {
   h += '<button class="sheet-row" data-m="trash" type="button"><span class="sr-l"><span class="sr-ico">🗑</span><span class="sr-tx">휴지통<small>삭제한 노트 복구·영구 삭제</small></span></span><span class="sr-v">' + trash + '개</span></button>';
   h += '<button class="sheet-row" data-m="samples" type="button"><span class="sr-l"><span class="sr-ico">📚</span><span class="sr-tx">' + (samples ? '연습용 샘플 노트 지우기' : '연습용 샘플 노트 넣기') + '<small>' + (samples ? samples + '개 들어 있습니다' : '가상의 내용으로 기능을 익혀 보세요') + '</small></span></span></button>';
   h += '<button class="sheet-row" data-m="about" type="button"><span class="sr-l"><span class="sr-ico">ℹ️</span><span class="sr-tx">앱 정보<small>버전 ' + APP_VERSION + ' · 저장 방식</small></span></span></button>';
-  openSheet('menu', '용우노트', h);
+  openSheet('menu', 'YW노트', h);
 }
 
 function openAbout() {
@@ -3765,7 +3765,7 @@ else init();
 </script>
 
 <script>
-/* 공통 메뉴 바: 날짜 칩 + 알약 버튼 동작 (용우매일일정표와 같은 모양) */
+/* 공통 메뉴 바: 날짜 칩 + 알약 버튼 동작 (YW매일일정표와 같은 모양) */
 (function () {
   var d = new Date(), wk = '일월화수목금토'[d.getDay()];
   var b = document.getElementById('dateChipBig'), s = document.getElementById('dateChipSub');

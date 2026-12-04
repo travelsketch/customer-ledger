@@ -23,16 +23,16 @@ with sync_playwright() as p:
     page.goto(BASE, wait_until="load")
     page.wait_for_timeout(1200)
     check("주소 그대로 열림", page.url.rstrip("/") == BASE.rstrip("/"), page.url)
-    check("제목", page.title() == "용우노트", page.title())
-    check("상단 제목", page.locator(".brand-tx h1").inner_text() == "용우노트")
+    check("제목", page.title() == "YW노트", page.title())
+    check("상단 제목", page.locator(".brand-tx h1").inner_text() == "YW노트")
     check("빈 상태/목록 렌더", page.locator("#folderBar .fchip").count() == 8)
 
     man = page.evaluate("fetch('./manifest.webmanifest').then(r=>r.json())")
-    check("manifest name", man["name"] == "용우노트" and man["short_name"] == "용우노트")
+    check("manifest name", man["name"] == "YW노트" and man["short_name"] == "YW노트")
     check("start_url 상대경로", man["start_url"] == "./index.html", man["start_url"])
     check("scope 상대경로", man["scope"] == "./", man["scope"])
     check("배포 버전 v1.2.1", page.evaluate("APP_VERSION") == "1.2.1", page.evaluate("APP_VERSION"))
-    check("서비스 워커 캐시 v1.2.1-r2", page.evaluate("fetch('./sw.js').then(r=>r.text()).then(t=>t.indexOf('yongwoo-note-v1.2.1-r2')>=0)"))
+    check("서비스 워커 캐시 v1.2.1-r4", page.evaluate("fetch('./sw.js').then(r=>r.text()).then(t=>t.indexOf('yongwoo-note-v1.2.1-r4')>=0)"))
     check("폴더 추가 버튼", page.locator("#folderBar [data-folder='__add']").count() == 1)
     check("선택 막대 이동 버튼", page.locator("#selMove").count() == 1)
 
@@ -81,7 +81,7 @@ with sync_playwright() as p:
     ctx.set_offline(True)
     page.reload(wait_until="load")
     page.wait_for_timeout(1200)
-    check("오프라인에서도 열림", page.locator(".brand-tx h1").inner_text() == "용우노트")
+    check("오프라인에서도 열림", page.locator(".brand-tx h1").inner_text() == "YW노트")
     check("오프라인 노트 유지", page.locator("#pinList .card-note, #noteList .card-note").count() >= 4,
           str(page.locator("#pinList .card-note, #noteList .card-note").count()))
     page.screenshot(path="/workspace/scratch/live-note-offline.png")
@@ -92,9 +92,9 @@ with sync_playwright() as p:
     check("콘솔 오류 0건", len(errs) == 0, str(errs[:4]))
 
     print("\n[다른 앱이 그대로인지]")
-    for url, name in [("https://travelsketch.github.io/customer-ledger/", "용우고객관리대장"),
-                      ("https://travelsketch.github.io/customer-ledger/yongwoo-cashbook/", "용우입출금관리대장"),
-                      ("https://travelsketch.github.io/customer-ledger/yongwoo-schedule/", "용우일정표"),
+    for url, name in [("https://travelsketch.github.io/customer-ledger/", "YW고객관리대장"),
+                      ("https://travelsketch.github.io/customer-ledger/yongwoo-cashbook/", "YW입출금관리대장"),
+                      ("https://travelsketch.github.io/customer-ledger/yongwoo-schedule/", "YW일정표"),
                       ("https://travelsketch.github.io/customer-ledger/yongwoo-disease/", "예외질환 검색기")]:
         p2 = ctx.new_page()
         p2.goto(url, wait_until="domcontentloaded")

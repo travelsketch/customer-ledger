@@ -4,7 +4,7 @@
 설계사가 현장에서 쓰던 참고 사이트의 자료만 가져오고, 홍보·타사 브랜딩(성부장 팀, 인스타·카톡 배너, 상담 유도 등)은 모두 뺐습니다.
 
 - 주소: <https://travelsketch.github.io/customer-ledger/yongwoo-disease/>
-- 같은 저장소의 다른 앱: 루트(용우고객관리대장) · `yongwoo-cashbook/` · `yongwoo-note/` · `yongwoo-schedule/`
+- 같은 저장소의 다른 앱: 루트(YW고객관리대장) · `yongwoo-cashbook/` · `yongwoo-note/` · `yongwoo-schedule/`
 
 ## 무엇을 할 수 있나
 

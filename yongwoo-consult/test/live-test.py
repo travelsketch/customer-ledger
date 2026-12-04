@@ -101,7 +101,7 @@ def run(p, label, width, height, mobile):
         const r = await fetch('manifest.json');
         return {status: r.status, body: await r.json()};
     }""")
-    check(f"[{label}] manifest 정상", man["status"] == 200 and man["body"]["name"] == "용우보험상담도우미",
+    check(f"[{label}] manifest 정상", man["status"] == 200 and man["body"]["name"] == "YW보험상담도우미",
           man["body"].get("name"))
     check(f"[{label}] 가로 스크롤 없음",
           page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"))

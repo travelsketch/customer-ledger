@@ -1,4 +1,4 @@
-# 용우 전송함 — 폰 사진·영상을 PC로
+# YW 전송함 — 폰 사진·영상을 PC로
 
 **주소: <https://travelsketch.github.io/customer-ledger/yongwoo-transfer/>**
 

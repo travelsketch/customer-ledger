@@ -1,5 +1,5 @@
 """
-용우노트 웹앱 자동 검증 (Playwright + 로컬 HTTP 서버, 모바일 412x915)
+YW노트 웹앱 자동 검증 (Playwright + 로컬 HTTP 서버, 모바일 412x915)
 - 노트 작성·서식(굵게/기울임/밑줄/형광펜/글자크기/글머리/체크리스트)·페이지 스타일
 - 폴더 추가·이동·삭제, 핀 고정, 즐겨찾기, 검색, 정렬, 보기 전환
 - 사진 첨부 자동 압축(긴 변 1600px·JPEG 80%), 카메라 입력, 손글씨 그리기
@@ -149,14 +149,14 @@ def main():
 
         print("\n[1] 기본 화면")
         goto()
-        check("앱 제목", page.title() == "용우노트", page.title())
-        check("상단 제목", page.locator(".brand-tx h1").inner_text() == "용우노트")
+        check("앱 제목", page.title() == "YW노트", page.title())
+        check("상단 제목", page.locator(".brand-tx h1").inner_text() == "YW노트")
         check("빈 상태 안내", page.locator("#empty").is_visible())
         chips = page.locator("#folderBar .fchip").all_inner_texts()
         check("기본 폴더 4개 + 전체·즐겨찾기·휴지통", len(chips) == 8 and "업무" in chips and "고객" in chips and "농장" in chips and "개인" in chips, str(chips))
 
         man = page.evaluate("fetch('./manifest.webmanifest').then(r=>r.json())")
-        check("manifest 이름", man["name"] == "용우노트" and man["short_name"] == "용우노트", man.get("name"))
+        check("manifest 이름", man["name"] == "YW노트" and man["short_name"] == "YW노트", man.get("name"))
         sizes = [i.get("sizes") for i in man["icons"]]
         check("manifest 아이콘 192/512/maskable", "192x192" in sizes and "512x512" in sizes and any(i.get("purpose") == "maskable" for i in man["icons"]), str(sizes))
         check("매니페스트 링크", page.locator("link[rel=manifest]").count() == 1)
@@ -353,7 +353,7 @@ def main():
         page.wait_for_timeout(700)
         check("인쇄 미리보기 열림", page.locator("#printModal").is_visible())
         paper = page.locator("#previewPaper").inner_text()
-        check("인쇄 제목 '용우노트'", "용우노트" in paper)
+        check("인쇄 제목 'YW노트'", "YW노트" in paper)
         check("인쇄 본문 포함", "검증용 업무 노트" in paper and "둘째 줄입니다" in paper)
         check("인쇄물 체크리스트", page.locator("#previewPaper .todo").count() >= 1)
         check("인쇄물 그림", page.locator("#previewPaper .pn-body img").count() >= 1)
@@ -376,7 +376,7 @@ def main():
         with page.expect_download() as dl:
             page.click("[data-e='txt']")
         d = dl.value
-        check("TXT 파일 이름", d.suggested_filename.startswith("용우노트-") and d.suggested_filename.endswith(".txt"), d.suggested_filename)
+        check("TXT 파일 이름", d.suggested_filename.startswith("YW노트-") and d.suggested_filename.endswith(".txt"), d.suggested_filename)
         txt_path = ART / "note.txt"
         d.save_as(str(txt_path))
         txt = txt_path.read_text(encoding="utf-8")
@@ -390,7 +390,7 @@ def main():
         with page.expect_download() as dl2:
             page.click("[data-m='backup']")
         d2 = dl2.value
-        check("JSON 백업 파일 이름", d2.suggested_filename == f"용우노트-백업-{time.strftime('%Y-%m-%d')}.json", d2.suggested_filename)
+        check("JSON 백업 파일 이름", d2.suggested_filename == f"YW노트-백업-{time.strftime('%Y-%m-%d')}.json", d2.suggested_filename)
         backup_path = ART / "backup.json"
         d2.save_as(str(backup_path))
         data = json.loads(backup_path.read_text(encoding="utf-8"))
@@ -547,7 +547,7 @@ def main():
         ctx.set_offline(True)
         page.reload(wait_until="load")
         page.wait_for_timeout(1000)
-        check("오프라인에서도 앱 열림", page.locator(".brand-tx h1").inner_text() == "용우노트")
+        check("오프라인에서도 앱 열림", page.locator(".brand-tx h1").inner_text() == "YW노트")
         check("오프라인에서도 노트 보임", page.locator("#noteList .card-note, #pinList .card-note").count() >= 3)
         page.screenshot(path=str(ROOT / "screenshot-offline.png"))
         page.evaluate("openEditor(S.notes[0], false)")

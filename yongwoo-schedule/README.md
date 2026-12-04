@@ -1,11 +1,11 @@
-# 용우일정표
+# YW일정표
 
 일간·주간·월간·연간이 한 번에 연동되는 연간일정표 웹앱(PWA)입니다.
 음력과 한국 공휴일을 표시하고, 메모·사진·파일을 붙여 두고, A4로 인쇄하고,
 구글 드라이브로 PC와 안드로이드폰의 일정을 맞추고, **구글 캘린더와 양방향으로 동기화**합니다.
 
 - 주소: <https://travelsketch.github.io/customer-ledger/yongwoo-schedule/>
-- 같은 저장소의 다른 앱: 루트(용우고객관리대장) · `yongwoo-cashbook/` · `yongwoo-note/`
+- 같은 저장소의 다른 앱: 루트(YW고객관리대장) · `yongwoo-cashbook/` · `yongwoo-note/`
 
 ## 무엇을 할 수 있나
 

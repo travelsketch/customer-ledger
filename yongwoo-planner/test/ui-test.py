@@ -1,4 +1,4 @@
-"""용우웹앱기획 PWA — 로컬/실서버 공통 UI 시험.
+"""YW웹앱기획 PWA — 로컬/실서버 공통 UI 시험.
 
 사용: python3 apps/yongwoo-planner/test/ui-test.py [URL]
   기본 URL = http://localhost:8765/index.html (로컬 http.server)
@@ -29,12 +29,12 @@ OUT = "/workspace/apps/yongwoo-planner/.test-artifacts"
 os.makedirs(OUT, exist_ok=True)
 
 EXPECTED_APPS = [
-    ("용우고객관리대장", "https://travelsketch.github.io/customer-ledger/"),
-    ("용우입출금관리대장", "https://travelsketch.github.io/customer-ledger/yongwoo-cashbook/"),
-    ("용우노트", "https://travelsketch.github.io/customer-ledger/yongwoo-note/"),
-    ("용우일정표", "https://travelsketch.github.io/customer-ledger/yongwoo-schedule/"),
-    ("용우매일일정표", "https://travelsketch.github.io/customer-ledger/yongwoo-daily/"),
-    ("용우트랭글", "https://travelsketch.github.io/customer-ledger/yongwoo-route/"),
+    ("YW고객관리대장", "https://travelsketch.github.io/customer-ledger/"),
+    ("YW입출금관리대장", "https://travelsketch.github.io/customer-ledger/yongwoo-cashbook/"),
+    ("YW노트", "https://travelsketch.github.io/customer-ledger/yongwoo-note/"),
+    ("YW일정표", "https://travelsketch.github.io/customer-ledger/yongwoo-schedule/"),
+    ("YW매일일정표", "https://travelsketch.github.io/customer-ledger/yongwoo-daily/"),
+    ("YW트랭글", "https://travelsketch.github.io/customer-ledger/yongwoo-route/"),
     ("예외질환 검색기", "https://travelsketch.github.io/customer-ledger/yongwoo-disease/"),
     ("보험 상담 도우미", "https://travelsketch.github.io/customer-ledger/yongwoo-consult/"),
     ("GA 업무 체크리스트", "https://travelsketch.github.io/customer-ledger/yongwoo-ga-checklist/"),
@@ -100,7 +100,7 @@ async def run_mobile(p):
     await page.goto(URL)
     await page.wait_for_timeout(700)
 
-    ok("m title", await page.title() == "용우웹앱기획", await page.title())
+    ok("m title", await page.title() == "YW웹앱기획", await page.title())
     ok("m html data-wide", await page.evaluate("() => document.documentElement.hasAttribute('data-wide')"))
     ok("m lang ko", await page.evaluate("() => document.documentElement.lang") == "ko")
     ok("m theme-color", await page.get_attribute("meta[name='theme-color']", "content") == "#7C3AED")
@@ -120,7 +120,7 @@ async def run_mobile(p):
         ok("m type " + path, kind in (r.headers.get("content-type", "")), r.headers.get("content-type", ""))
 
     man = json.loads(await (await ctx.request.get(BASE + "/manifest.webmanifest")).text())
-    ok("m manifest name", man.get("name") == "용우웹앱기획", man.get("name"))
+    ok("m manifest name", man.get("name") == "YW웹앱기획", man.get("name"))
     ok("m manifest short_name", man.get("short_name") == "웹앱기획", man.get("short_name"))
     ok("m manifest standalone", man.get("display") == "standalone")
     ok("m manifest icons 4", len(man.get("icons", [])) == 4, str(len(man.get("icons", []))))
@@ -139,9 +139,9 @@ async def run_mobile(p):
     ok("m tabs 2", await count(page, ".tab") == 2)
 
     # ── 기획서 저장 ──
-    await page.fill("#f-title", "용우보험만기관리")
+    await page.fill("#f-title", "YW보험만기관리")
     await page.fill("#f-purpose", "고객 보험 만기·납입일을 한눈에 보기")
-    await page.select_option("#f-ref", "용우고객관리대장")
+    await page.select_option("#f-ref", "YW고객관리대장")
     await page.click(".chip[data-feat='검색·필터']")
     await page.fill("#f-notes", "첫 화면에 이번 달 만기 고객 3명을 크게 보여 주세요.")
     await page.click("#btnSave")
@@ -151,11 +151,11 @@ async def run_mobile(p):
         .map(k=>JSON.parse(localStorage.getItem(k)))""")
     ok("m save 1 spec", len(specs) == 1, str(len(specs)))
     s0 = specs[0] if specs else {}
-    ok("m save fields", s0.get("title") == "용우보험만기관리" and s0.get("referenceApp") == "용우고객관리대장"
+    ok("m save fields", s0.get("title") == "YW보험만기관리" and s0.get("referenceApp") == "YW고객관리대장"
        and "검색·필터" in (s0.get("features") or []) and s0.get("status") == "구상 중", json.dumps(s0, ensure_ascii=False)[:160])
     ok("m save principles", s0.get("principles") == ["github", "pc"], str(s0.get("principles")))
     ok("m card shown", await count(page, "#cards .spec[data-id]") == 1)
-    ok("m card title", "용우보험만기관리" in await page.inner_text("#cards"))
+    ok("m card title", "YW보험만기관리" in await page.inner_text("#cards"))
     ok("m toast saved", "저장했어요" in await page.inner_text("#toast"))
 
     # ── 망고에게 제작 맡기기 (카드) : 클립보드 + 안내 시트 ──
@@ -164,9 +164,9 @@ async def run_mobile(p):
     ok("m sheet open", not await page.evaluate("() => document.getElementById('askSheet').hidden"))
     ok("m sheet title 복사", "복사됐어요" in await page.inner_text("#askTitle"))
     lead = await page.inner_text("#askLead")
-    ok("m sheet lead 붙여넣기", "붙여넣어" in lead and "용우보험만기관리" in lead, lead[:80])
+    ok("m sheet lead 붙여넣기", "붙여넣어" in lead and "YW보험만기관리" in lead, lead[:80])
     body = await page.inner_text("#askText")
-    ok("m copied text title", "■ 앱 이름: 용우보험만기관리" in body, body[:120])
+    ok("m copied text title", "■ 앱 이름: YW보험만기관리" in body, body[:120])
     ok("m copied text purpose", "고객 보험 만기·납입일을 한눈에 보기" in body)
     ok("m copied text features", "검색·필터" in body)
     ok("m copied text principle", "travelsketch/customer-ledger" in body and "PC 연동" in body)
@@ -180,7 +180,7 @@ async def run_mobile(p):
         async with page.expect_download(timeout=5000) as dl:
             await page.click("#askExport")
         d = await dl.value
-        ok("m sheet export download", "용우웹앱기획" in d.suggested_filename, d.suggested_filename)
+        ok("m sheet export download", "YW웹앱기획" in d.suggested_filename, d.suggested_filename)
     except Exception as e:
         ok("m sheet export download", False, str(e)[:80])
 
@@ -190,16 +190,16 @@ async def run_mobile(p):
     # ── 수정 ──
     await page.click("#cards .spec [data-act='edit']")
     await page.wait_for_timeout(200)
-    ok("m edit prefill", await page.input_value("#f-title") == "용우보험만기관리")
+    ok("m edit prefill", await page.input_value("#f-title") == "YW보험만기관리")
     ok("m edit note", "고치는 중" in await page.inner_text("#editNoteTxt"))
-    await page.fill("#f-title", "용우보험만기관리 v2")
+    await page.fill("#f-title", "YW보험만기관리 v2")
     await page.click("#btnSave")
     await page.wait_for_timeout(300)
     specs = await page.evaluate("""() => Object.keys(localStorage).filter(k=>k.startsWith('spec:'))
         .map(k=>JSON.parse(localStorage.getItem(k)))""")
     ok("m edit keeps 1 spec", len(specs) == 1, str(len(specs)))
-    ok("m edit title", specs and specs[0].get("title") == "용우보험만기관리 v2", specs[0].get("title") if specs else "")
-    ok("m edit card", "용우보험만기관리 v2" in await page.inner_text("#cards"))
+    ok("m edit title", specs and specs[0].get("title") == "YW보험만기관리 v2", specs[0].get("title") if specs else "")
+    ok("m edit card", "YW보험만기관리 v2" in await page.inner_text("#cards"))
 
     # ── 상태 변경 ──
     await page.select_option("#cards .spec select[data-act='status']", "배포 완료")
@@ -212,7 +212,7 @@ async def run_mobile(p):
     await page.click("#askTop")
     await page.wait_for_timeout(350)
     body2 = await page.inner_text("#askText")
-    ok("m top ask copies latest", "용우보험만기관리 v2" in body2, body2[:80])
+    ok("m top ask copies latest", "YW보험만기관리 v2" in body2, body2[:80])
     await page.click("#askClose")
 
     # ── 보관함 ──
@@ -265,8 +265,8 @@ async def run_mobile(p):
 
     # 모바일 화면 캡처 (기획서 하나 다시 넣고)
     await page.evaluate("""() => localStorage.setItem('spec:p1', JSON.stringify({
-        id:'p1', title:'용우보험만기관리', purpose:'고객 보험 만기·납입일을 한눈에 보기',
-        referenceApp:'용우고객관리대장', features:['검색·필터','체크리스트·알림','엑셀·JSON 백업'],
+        id:'p1', title:'YW보험만기관리', purpose:'고객 보험 만기·납입일을 한눈에 보기',
+        referenceApp:'YW고객관리대장', features:['검색·필터','체크리스트·알림','엑셀·JSON 백업'],
         deployTarget:'GitHub Pages 웹앱 (폰 홈 화면 설치)', notes:'첫 화면에 이번 달 만기 고객을 크게 보여 주세요.',
         status:'구상 중', deployUrl:'', principles:['github','pc'],
         createdAt:'2026-12-04T10:00:00.000Z', updatedAt:'2026-12-04T10:00:00.000Z'}))""")
@@ -294,7 +294,7 @@ async def run_desktop(p):
     await page.goto(URL)
     await page.wait_for_timeout(600)
 
-    ok("d title", await page.title() == "용우웹앱기획")
+    ok("d title", await page.title() == "YW웹앱기획")
     ok("d brand subtitle", "기획서" in await page.inner_text(".brand p"))
     # 2단 배치 (작성란 왼쪽 440px, 목록 오른쪽)
     boxes = await page.evaluate("""() => {
@@ -308,7 +308,7 @@ async def run_desktop(p):
        str(await page.evaluate("() => [document.documentElement.scrollWidth, innerWidth]")))
 
     # 저장 → 상단 망고 버튼 복사
-    await page.fill("#f-title", "용우영업일지")
+    await page.fill("#f-title", "YW영업일지")
     await page.fill("#f-purpose", "하루 영업 활동을 3줄로 남기기")
     await page.click("#btnSave")
     await page.wait_for_timeout(300)
@@ -318,7 +318,7 @@ async def run_desktop(p):
     await page.wait_for_timeout(400)
     ok("d sheet open", not await page.evaluate("() => document.getElementById('askSheet').hidden"))
     body = await page.inner_text("#askText")
-    ok("d top copies latest", "용우영업일지" in body and "GitHub" in body, body[:80])
+    ok("d top copies latest", "YW영업일지" in body and "GitHub" in body, body[:80])
     clip = await page.evaluate("() => navigator.clipboard.readText()")
     ok("d clipboard equals", clip.strip() == body.strip())
     await page.evaluate("() => window.scrollTo(0, 0)")

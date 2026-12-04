@@ -1,6 +1,6 @@
 /* GA 업무 체크리스트 서비스 워커 — 인터넷이 없어도 앱이 열리도록 파일을 기기에 보관합니다.
    앱은 외부 서버와 통신하지 않고, 체크·메모 내용은 이 기기의 localStorage 에만 저장됩니다. */
-var CACHE = 'yongwoo-ga-checklist-v1.0.0';
+var CACHE = 'yongwoo-ga-checklist-v1.0.0-r1';   // 앱 이름 변경(YW) — 캐시 갱신용
 var ASSETS = [
   './',
   './index.html',
