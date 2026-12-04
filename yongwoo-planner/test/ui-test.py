@@ -24,6 +24,7 @@ from playwright.async_api import async_playwright
 URL = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8765/index.html"
 P = urlparse(URL)
 ORIGIN = "%s://%s" % (P.scheme, P.netloc)
+BASE = URL[:-len("index.html")].rstrip("/") if URL.endswith("index.html") else URL.rstrip("/")
 OUT = "/workspace/apps/yongwoo-planner/.test-artifacts"
 os.makedirs(OUT, exist_ok=True)
 
@@ -114,11 +115,11 @@ async def run_mobile(p):
                        ("icon-512.png", "image/png"),
                        ("icon-512-maskable.png", "image/png"),
                        ("sw.js", "javascript")]:
-        r = await ctx.request.get(ORIGIN + "/" + path)
+        r = await ctx.request.get(BASE + "/" + path)
         ok("m http 200 " + path, r.status == 200, str(r.status))
         ok("m type " + path, kind in (r.headers.get("content-type", "")), r.headers.get("content-type", ""))
 
-    man = json.loads(await (await ctx.request.get(ORIGIN + "/manifest.webmanifest")).text())
+    man = json.loads(await (await ctx.request.get(BASE + "/manifest.webmanifest")).text())
     ok("m manifest name", man.get("name") == "용우웹앱기획", man.get("name"))
     ok("m manifest short_name", man.get("short_name") == "웹앱기획", man.get("short_name"))
     ok("m manifest standalone", man.get("display") == "standalone")
