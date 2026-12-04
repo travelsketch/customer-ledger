@@ -269,6 +269,31 @@ a{color:var(--primary)}
 .st-chip.st-lapse{background:var(--warn-soft);color:var(--warn)}
 .st-chip.st-term{background:var(--danger-soft);color:var(--danger)}
 .ins-head .st-chip{flex:none}
+/* 가입보험현황 — 보험 건마다 붙이는 추가 항목 */
+.cf-wrap{margin:0 0 10px;border-top:1px dashed #dde3ee;padding-top:9px}
+.cf-head{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.cf-title{flex:1;font-size:14.5px;font-weight:800;color:var(--ink-soft)}
+.cf-list{display:grid;gap:8px}
+.cf-row{display:grid;grid-template-columns:minmax(0,1fr) 40px;gap:6px}
+.cf-row input{
+  min-width:0;min-height:46px;padding:9px 12px;border-radius:10px;
+  border:1.5px solid var(--line-strong);background:#fff;color:var(--ink);font-size:16px
+}
+.cf-row input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(124,58,237,.15)}
+.cf-row input::placeholder{color:#9aa7b6}
+.cf-row .cf-label{grid-column:1;grid-row:1;font-weight:700}
+.cf-row .cf-value{grid-column:1 / -1;grid-row:2}
+.cf-del{
+  grid-column:2;grid-row:1;width:40px;height:46px;border-radius:10px;
+  border:1.5px solid var(--line-strong);background:#fff;color:var(--danger);font-size:15px;font-weight:800
+}
+.cf-empty{margin:0;font-size:13.5px;color:var(--muted)}
+@media(min-width:720px){
+  .cf-row{grid-template-columns:minmax(0,220px) minmax(0,1fr) 40px}
+  .cf-row .cf-label{grid-column:1;grid-row:1}
+  .cf-row .cf-value{grid-column:2;grid-row:1}
+  .cf-del{grid-column:3;grid-row:1}
+}
 .igrid{margin-top:8px;border-top:1px dashed #e6e9f3;padding-top:7px;display:grid;gap:3px}
 .igrid .irow{display:flex;gap:8px;font-size:14px;line-height:1.5}
 .igrid .irow .k{flex:0 0 66px;color:var(--muted);font-weight:700}
@@ -748,6 +773,7 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
   color:var(--purple-d);font-weight:800;font-size:17px;text-decoration:none;font-variant-numeric:tabular-nums;
 }
 .sel-rows{display:grid;gap:5px;margin-top:4px}
+.sel-tail{margin-top:10px;padding-top:8px;border-top:1px dashed #e6e9f3}
 .sel-row{display:flex;gap:8px;font-size:14.5px;font-weight:600;color:var(--ink-soft);line-height:1.45}
 .sel-row .k{flex:0 0 42px;color:var(--muted);font-weight:800}
 .sel-row .v{flex:1;min-width:0;white-space:pre-wrap}
@@ -1072,7 +1098,7 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
      저장소
      ========================================================= */
   var STORE_KEY = 'customerLedger.v1';
-  var APP_VERSION = '1.5.0';
+  var APP_VERSION = '1.5.1';
   var DAY = 86400000;
 
   var db = { version: 1, customers: [], rev: 0, deleted: {}, fileIds: {} };
@@ -1333,7 +1359,12 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
           payDay: String(i.payDay || '').replace(/[^0-9]/g, '').slice(0,2),
           status: INS_STATUS.indexOf(String(i.status || '')) >= 0 ? String(i.status) : '정상',   // 유지상태
           callCenter: String(i.callCenter || '').trim(),    // 고객센터
-          memo: String(i.memo || '').trim()                 // 비고
+          memo: String(i.memo || '').trim(),                // 비고
+          // 보험 건마다 따로 붙이는 추가 항목 [{ id, label, value }]
+          customFields: (Array.isArray(i.customFields) ? i.customFields : []).map(function(f){
+            f = f && typeof f === 'object' ? f : {};
+            return { id: String(f.id || uid()), label: String(f.label || '').trim(), value: String(f.value || '').trim() };
+          }).filter(function(f){ return f.label || f.value; })
         };
       })
     };
@@ -1344,7 +1375,10 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
      ========================================================= */
   function haystack(c){
     var parts = [c.name, c.phone, digits(c.phone), c.address, c.carNumber, digits(c.carNumber), c.memo, c.birth];
-    (c.insurances || []).forEach(function(i){ parts.push(i.company, i.product, i.policyNo, i.startDate, i.endDate, i.contractor, i.insured, i.status, i.callCenter, i.memo, i.payDay); });
+    (c.insurances || []).forEach(function(i){
+      parts.push(i.company, i.product, i.policyNo, i.startDate, i.endDate, i.contractor, i.insured, i.status, i.callCenter, i.memo, i.payDay);
+      (i.customFields || []).forEach(function(f){ parts.push(f.label, f.value); });
+    });
     (c.files || []).forEach(function(f){ parts.push(f.name); });
     return parts.join(' ').toLowerCase();
   }
@@ -1584,8 +1618,6 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
 
     var rows = [];
     if(c.address) rows.push(['주소', c.address]);
-    if(c.carNumber) rows.push(['차량', c.carNumber]);
-    if(c.memo) rows.push(['비고', c.memo]);
     if((c.files || []).length) rows.push(['첨부', c.files.length + '개']);
     if(rows.length){
       h += '<div class="sel-rows">' + rows.map(function(r){
@@ -1609,6 +1641,10 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
       }
       if(i.callCenter) bits.push('☎ ' + i.callCenter);
       if(i.memo) bits.push(i.memo);
+      (i.customFields || []).forEach(function(f){
+        if(!f || (!f.label && !f.value)) return;
+        bits.push((f.label || '추가 항목') + ' ' + f.value);
+      });
       var st = insStatus(i);
       h += '<div class="si' + (st === '해지' ? ' is-off' : '') + '"><span class="fee">' + num(i.monthlyFee).toLocaleString('ko-KR') + '원</span>' +
            '<b>' + statusChipHTML(st) + ' ' + esc(i.company || '원수사 미입력') + '</b>' +
@@ -1616,6 +1652,16 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
            (bits.length ? '<small>' + esc(bits.join(' · ')) + '</small>' : '') + '</div>';
     });
     h += '</div>';
+
+    // 차량번호 · 고객 비고는 가입보험현황 아래(맨 아래쪽)에 둡니다.
+    var tail = [];
+    if(c.carNumber) tail.push(['차량', c.carNumber]);
+    if(c.memo) tail.push(['비고', c.memo]);
+    if(tail.length){
+      h += '<div class="sel-rows sel-tail">' + tail.map(function(r){
+        return '<div class="sel-row"><span class="k">' + esc(r[0]) + '</span><span class="v">' + esc(r[1]) + '</span></div>';
+      }).join('') + '</div>';
+    }
 
     h += '<div class="sel-actions">' +
          '<button type="button" class="btn primary" data-sel-act="detail">상세 · 수정</button>' +
@@ -1940,6 +1986,10 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
       rows.push(['고객센터', digits(cc) ? '<a href="tel:' + esc(digits(cc)) + '">' + esc(cc) + '</a>' : esc(cc)]);
     }
     if(i.memo) rows.push(['비고', esc(i.memo)]);
+    (i.customFields || []).forEach(function(f){
+      if(!f || (!f.label && !f.value)) return;
+      rows.push([f.label || '추가 항목', esc(f.value)]);
+    });
 
     return '<div class="ins-card' + (st === '해지' ? ' is-off' : '') + '">' +
       '<div class="itop"><span class="icomp">' + esc(i.company || '원수사 미입력') + '</span>' +
@@ -1973,8 +2023,6 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
     body += infoRow('생년월일', c.birth ? c.birth + (age !== null ? ' (만 ' + age + '세)' : '') : '');
     body += infoRow('휴대전화', c.phone ? formatPhone(c.phone) : '');
     body += infoRow('주소', c.address);
-    body += infoRow('차량번호', c.carNumber);
-    body += infoRow('비고', c.memo);
     body += '</div>';
     body += '<div class="d-summary"><span>가입보험현황 ' + ins.length + '건' +
             (offCount ? ' (해지 ' + offCount + '건)' : '') +
@@ -1982,6 +2030,13 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
             '<span>월 <b>' + total.toLocaleString('ko-KR') + '원</b></span></div>';
     body += ins.length ? ins.map(insCardHTML).join('') :
       '<div class="empty" style="margin:8px 0"><h2>가입보험현황이 없습니다</h2><p>수정에서 보험을 추가할 수 있습니다.</p></div>';
+    // 차량번호 · 고객 비고는 가입보험현황 아래(맨 아래쪽)에 둡니다.
+    body += '<div class="d-tail">';
+    body += '<div class="info-card">';
+    body += infoRow('차량번호', c.carNumber);
+    body += infoRow('비고', c.memo);
+    body += '</div>';
+    body += '</div>';
     body += attachDetailHTML(c);
 
     detailUrls.forEach(function(u){ try{ URL.revokeObjectURL(u); }catch(e){} });
@@ -2015,6 +2070,16 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
     return INS_STATUS.map(function(s){
       return '<option value="' + esc(s) + '"' + (s === now ? ' selected' : '') + '>' + esc(s) + '</option>';
     }).join('');
+  }
+
+  // 보험 건마다 따로 붙이는 추가 항목 한 줄 — 항목명 + 내용
+  function cfRowHTML(f){
+    f = f || {};
+    return '<div class="cf-row" data-cf-id="' + esc(f.id || uid()) + '">' +
+      '<input class="cf-label" data-cf="label" value="' + esc(f.label || '') + '" placeholder="항목명 (예: 특약)" aria-label="추가 항목명" autocapitalize="off">' +
+      '<button type="button" class="cf-del" data-act="delCf" aria-label="추가 항목 삭제">✕</button>' +
+      '<input class="cf-value" data-cf="value" value="' + esc(f.value || '') + '" placeholder="내용" aria-label="추가 항목 내용">' +
+      '</div>';
   }
 
   function insBlockHTML(i, idx){
@@ -2054,6 +2119,13 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
       '</div>' +
       '<label class="field"><span class="label">비고</span>' +
       '<input data-f="memo" value="' + esc(i.memo || '') + '" placeholder="예) 20년 갱신형 · 특약 3개"></label>' +
+      '<div class="cf-wrap">' +
+        '<div class="cf-head"><span class="cf-title">추가 항목</span>' +
+        '<button type="button" class="btn small outline" data-act="addCf">＋ 보험 항목 추가</button></div>' +
+        '<div class="cf-list" data-cf-list>' +
+          ((i.customFields || []).map(cfRowHTML).join('') || '<p class="cf-empty">이 보험에만 필요한 항목을 자유롭게 붙일 수 있습니다.</p>') +
+        '</div>' +
+      '</div>' +
       '</div>';
   }
 
@@ -2083,17 +2155,22 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
             '</div>';
     body += '<label class="field"><span class="label">주소</span>' +
             '<input id="f_address" value="' + esc(draft.address) + '" placeholder="예) 부산 사하구 당리동"></label>';
-    body += '<label class="field"><span class="label">차량번호</span>' +
-            '<input id="f_car" value="' + esc(draft.carNumber) + '" placeholder="예) 12가 3456"></label>';
-    body += '<label class="field" style="margin-bottom:2px"><span class="label">비고</span>' +
-            '<textarea id="f_memo" rows="2" placeholder="상담 메모, 특이사항">' + esc(draft.memo) + '</textarea></label>';
     body += '</div>';
 
     body += '<div class="section-head"><h3>가입보험현황</h3>' +
             '<button type="button" class="btn small outline" id="btnAddIns">＋ 보험 추가</button></div>';
     body += '<div id="insWrap">' + draft.insurances.map(function(i, k){ return insBlockHTML(i, k + 1); }).join('') + '</div>';
     body += '<div class="ins-total"><span>이 고객 월 보험료 합계</span><b id="insTotal">0원</b></div>';
-    body += '<p class="form-note">원수사명 · 상품명 · 증권번호 · 계약일자 · 만기일자 · 계약자 · 피보험자 · 보험료 · 유지상태 · 고객센터 · 비고를 보험 건마다 적을 수 있습니다. 모두 입력하지 않아도 저장되고, 보험을 2건 이상이면 ‘＋ 보험 추가’를 누르세요. 유지상태가 ‘해지’인 보험은 월 합계에서 빼고 계산합니다.</p>';
+    body += '<p class="form-note">원수사명 · 상품명 · 증권번호 · 계약일자 · 만기일자 · 계약자 · 피보험자 · 보험료 · 유지상태 · 고객센터 · 비고를 보험 건마다 적을 수 있습니다. 보험마다 ‘＋ 보험 항목 추가’로 특약·담보·인수 조건 같은 항목을 원하는 만큼 더할 수 있습니다. 모두 입력하지 않아도 저장되고, 보험을 2건 이상이면 ‘＋ 보험 추가’를 누르세요. 유지상태가 ‘해지’인 보험은 월 합계에서 빼고 계산합니다.</p>';
+
+    // 차량번호 · 고객 비고는 가입보험현황 아래(맨 아래쪽)에 둡니다.
+    body += '<div class="section-head"><h3>차량번호 · 비고</h3></div>';
+    body += '<div class="card-block">';
+    body += '<label class="field"><span class="label">차량번호</span>' +
+            '<input id="f_car" value="' + esc(draft.carNumber) + '" placeholder="예) 12가 3456"></label>';
+    body += '<label class="field" style="margin-bottom:2px"><span class="label">비고</span>' +
+            '<textarea id="f_memo" rows="2" placeholder="상담 메모, 특이사항">' + esc(draft.memo) + '</textarea></label>';
+    body += '</div>';
 
     body += '<div class="section-head"><h3>첨부 파일 <span style="font-weight:700;color:var(--muted);font-size:14px">청약서 · 신분증 · 영수증 · 증권</span></h3></div>';
     body += '<div class="card-block" style="padding:12px">';
@@ -2285,6 +2362,31 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
             openCalc(fee);
             return;
           }
+          var acf = e.target.closest('[data-act="addCf"]');
+          if(acf){
+            var ab = acf.closest('.ins-block');
+            var list = ab ? ab.querySelector('[data-cf-list]') : null;
+            if(!list) return;
+            var empty = list.querySelector('.cf-empty');
+            if(empty) empty.remove();
+            var tmp = document.createElement('div');
+            tmp.innerHTML = cfRowHTML({});
+            var row = tmp.firstChild;
+            list.appendChild(row);
+            var lb = row.querySelector('[data-cf="label"]');
+            if(lb) lb.focus();
+            return;
+          }
+          var dcf = e.target.closest('[data-act="delCf"]');
+          if(dcf){
+            var crow = dcf.closest('.cf-row');
+            var clist = crow ? crow.parentNode : null;
+            if(crow) crow.remove();
+            if(clist && !clist.querySelector('.cf-row')){
+              clist.innerHTML = '<p class="cf-empty">이 보험에만 필요한 항목을 자유롭게 붙일 수 있습니다.</p>';
+            }
+            return;
+          }
           var del = e.target.closest('[data-act="delIns"]');
           if(!del) return;
           var blocks = $$('.ins-block', wrap);
@@ -2294,6 +2396,8 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
             $$('input', b).forEach(function(inp){ inp.value = ''; });
             var stSel = b.querySelector('[data-f="status"]');
             if(stSel) stSel.value = '정상';
+            var cfBox = b.querySelector('[data-cf-list]');
+            if(cfBox) cfBox.innerHTML = '<p class="cf-empty">이 보험에만 필요한 항목을 자유롭게 붙일 수 있습니다.</p>';
             syncChip(b);
             updateTotal();
             toast('보험 칸을 비웠습니다. 보험이 없으면 그대로 저장하셔도 됩니다.');
@@ -2357,6 +2461,15 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
           var ins = $$('.ins-block', wrap).map(function(b){
             function val(f){ var el = b.querySelector('[data-f="' + f + '"]'); return el ? String(el.value || '').trim() : ''; }
             var st = val('status');
+            var cfs = $$('.cf-row', b).map(function(r){
+              var lb = r.querySelector('[data-cf="label"]');
+              var vl = r.querySelector('[data-cf="value"]');
+              return {
+                id: r.getAttribute('data-cf-id') || uid(),
+                label: lb ? String(lb.value || '').trim() : '',
+                value: vl ? String(vl.value || '').trim() : ''
+              };
+            }).filter(function(f){ return f.label || f.value; });
             return {
               id: b.getAttribute('data-ins-id') || uid(),
               company: val('company'),
@@ -2370,11 +2483,13 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
               payDay: val('payDay').replace(/[^0-9]/g, ''),
               status: INS_STATUS.indexOf(st) >= 0 ? st : '정상',
               callCenter: val('callCenter'),
-              memo: val('memo')
+              memo: val('memo'),
+              customFields: cfs
             };
           }).filter(function(i){
             return i.company || i.product || i.policyNo || i.startDate || i.endDate || i.contractor ||
-                   i.insured || i.monthlyFee || i.payDay || i.callCenter || i.memo || i.status !== '정상';
+                   i.insured || i.monthlyFee || i.payDay || i.callCenter || i.memo || i.status !== '정상' ||
+                   (i.customFields && i.customFields.length);
           });
 
           var keep = keepFiles.filter(function(f){ return removedFiles.indexOf(f.id) === -1; });
@@ -2540,6 +2655,10 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
           if(i.callCenter) line3.push('<b>고객센터</b>' + esc(i.callCenter));
           if(i.memo) line3.push('<b>비고</b>' + esc(i.memo));
           if(line3.length) h += '  <div class="p-ins-l3">' + line3.join(' · ') + '</div>';
+          var extra = (i.customFields || []).filter(function(f){ return f && (f.label || f.value); });
+          if(extra.length) h += '  <div class="p-ins-l3">' + extra.map(function(f){
+            return '<b>' + esc(f.label || '추가 항목') + '</b>' + esc(f.value);
+          }).join(' · ') + '</div>';
           h += '</div>';
         });
         h += '</div>';
@@ -3162,20 +3281,29 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
     toast(db.customers.length + '명을 JSON 파일로 저장했습니다.');
   }
 
+  // 보험 건마다 붙인 추가 항목을 한 칸짜리 글로 (CSV·XLSX용)
+  function insExtraText(i){
+    return ((i && i.customFields) || []).map(function(f){
+      if(!f || (!f.label && !f.value)) return '';
+      var lb = f.label || '추가 항목';
+      return f.value ? (lb + ': ' + f.value) : lb;
+    }).filter(function(s){ return !!s; }).join(' · ');
+  }
+
   // CSV 한 줄 = 보험 한 건 (보험 없는 고객은 빈 칸으로 한 줄)
   function csvRows(){
-    var cols = ['고객이름','생년월일','휴대전화','주소','차량번호','고객비고','원수사명','상품명','증권번호','계약일자','만기일자','계약자','피보험자','보험료','납입일','유지상태','고객센터','보험비고'];
+    var cols = ['고객이름','생년월일','휴대전화','주소','차량번호','고객비고','원수사명','상품명','증권번호','계약일자','만기일자','계약자','피보험자','보험료','납입일','유지상태','고객센터','보험비고','추가항목'];
     var rows = [cols];
     db.customers.forEach(function(c){
       var base = [c.name, c.birth, formatPhone(c.phone), c.address, c.carNumber, c.memo];
       var ins = (c.insurances || []);
       if(!ins.length){
-        rows.push(base.concat(['','','','','','','','','','','','']));
+        rows.push(base.concat(['','','','','','','','','','','','','']));
       }else{
         ins.forEach(function(i){
           rows.push(base.concat([
             i.company, i.product, i.policyNo, i.startDate, i.endDate, i.contractor, i.insured,
-            num(i.monthlyFee), i.payDay, insStatus(i), i.callCenter, i.memo
+            num(i.monthlyFee), i.payDay, insStatus(i), i.callCenter, i.memo, insExtraText(i)
           ]));
         });
       }
@@ -3321,7 +3449,7 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
   function xlsxSheets(){
     var sorted = db.customers.slice().sort(function(a, b){ return String(a.name).localeCompare(String(b.name), 'ko'); });
     var cust = [['번호','고객이름','생년월일','나이','휴대전화','주소','차량번호','비고','가입보험(건)','월보험료 합계(원)','첨부파일(개)']];
-    var insr = [['번호','고객이름','휴대전화','원수사명','상품명','증권번호','계약일자','만기일자','계약자','피보험자','보험료(원)','납입일','유지상태','고객센터','비고']];
+    var insr = [['번호','고객이름','휴대전화','원수사명','상품명','증권번호','계약일자','만기일자','계약자','피보험자','보험료(원)','납입일','유지상태','고객센터','비고','추가항목']];
     var n = 0;
     sorted.forEach(function(c, k){
       var age = ageOf(c.birth);
@@ -3335,7 +3463,7 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
         insr.push([
           n, c.name, formatPhone(c.phone), i.company, i.product, i.policyNo || '', i.startDate || '', i.endDate || '',
           i.contractor || '', i.insured || '', { v: num(i.monthlyFee), m: 1 },
-          i.payDay ? '매월 ' + parseInt(i.payDay, 10) + '일' : '', insStatus(i), i.callCenter || '', i.memo || ''
+          i.payDay ? '매월 ' + parseInt(i.payDay, 10) + '일' : '', insStatus(i), i.callCenter || '', i.memo || '', insExtraText(i)
         ]);
       });
     });
@@ -3409,7 +3537,7 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
       { name: 'xl/_rels/workbook.xml.rels', data: WBRELS },
       { name: 'xl/styles.xml', data: STYLES },
       { name: 'xl/worksheets/sheet1.xml', data: worksheetXML(s.customers, [5, 12, 12, 6, 15, 26, 12, 24, 10, 15, 10]) },
-      { name: 'xl/worksheets/sheet2.xml', data: worksheetXML(s.insurances, [5, 12, 15, 14, 26, 16, 12, 12, 12, 12, 12, 12, 9, 14, 22]) }
+      { name: 'xl/worksheets/sheet2.xml', data: worksheetXML(s.insurances, [5, 12, 15, 14, 26, 16, 12, 12, 12, 12, 12, 12, 9, 14, 22, 24]) }
     ];
     return new Blob(zipStore(entries), { type: XLSX_MIME });
   }
