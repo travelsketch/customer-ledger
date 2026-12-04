@@ -4517,12 +4517,24 @@ function init() {
   } catch (e) {}
   loadEvents();
   /* 예전 YW매일일정표에만 있던 날짜별 일정을 통합 일정으로 한 번 옮깁니다(자료는 지우지 않음) */
+  var movedFromDaily = 0;
   if (window.DlyView) {
     try {
-      var moved = DlyView.migrateLegacy();
-      if (moved) { saveEvents(); bumpRev(); console.log('예전 매일일정표 일정 ' + moved + '건을 통합했습니다'); }
+      movedFromDaily = DlyView.migrateLegacy();
+      if (movedFromDaily) { saveEvents(); bumpRev(); console.log('예전 매일일정표 일정 ' + movedFromDaily + '건을 통합했습니다'); }
     } catch (e) { console.warn('매일일정표 자료 이전 실패', e); }
   }
+  setTimeout(function () {
+    if (movedFromDaily > 0) {
+      toast('예전 YW매일일정표의 일정 ' + movedFromDaily + '건을 그대로 이어받았습니다');
+      return;
+    }
+    try {
+      if (new URLSearchParams(location.search).get('from') === 'daily') {
+        toast('YW매일일정표는 YW일정표2.0으로 통합되었습니다 · 자료는 그대로입니다');
+      }
+    } catch (e) {}
+  }, 900);
   buildColorRow();
   bindEvents();
   /* 첫 화면을 그리기 전에 이미 들어 있는 중복 일정을 한 번 정리합니다 */
