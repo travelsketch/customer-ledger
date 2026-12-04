@@ -416,20 +416,29 @@ def mobile(browser):
     page.wait_for_timeout(200)
     page.screenshot(path=str(ART / "mobile-live.png"))
 
-    # ── 기록 완료 ───────────────────────────────────────────
+    # ── 기록 완료 (전체 화면 상태에서도) ──────────────────────
     live = yw(page)
     total_dist = live["distance"]
     total_move = live["movingMs"]
     total_rest = live["restMs"]
     total_steps = live["steps"]
+    page.click("#btnFull")
+    page.wait_for_timeout(500)
     page.click("#btnFinish")
     page.wait_for_selector("#modal:not([hidden])")
+    check("전체 화면에서도 완료 모달이 위에 뜸", page.evaluate(
+        """() => { const m = document.getElementById('modal');
+                   const el = document.elementFromPoint(window.innerWidth / 2, 300);
+                   return !!(el && m.contains(el)); }"""))
     check("완료 확인 모달", "기록을 마칠까요" in page.inner_text("#modalTitle"), page.inner_text("#modalTitle"))
     page.fill("#finTitle", "12월 2일 저녁 산책 — 부전동")
     page.fill("#finNote", "단감 가게 발견. 다음엔 지갑 챙기기.")
     page.click("#btnSave")
     page.wait_for_function("window.YW.records().length === 1", timeout=8000)
     page.wait_for_timeout(400)
+    page.click("#btnFull")
+    page.wait_for_timeout(500)
+    check("기록 마친 뒤 전체 화면 닫힘", yw(page, "fullScreen()") is False)
     check("보관함 1건 저장", len(yw(page, "records()")) == 1, yw(page, "records()"))
     check("완료 후 상태 idle·저장됨", yw(page)["state"] == "idle" and yw(page)["saved"] is True)
     check("보관함 카드 표시", "12월 2일 저녁 산책" in page.inner_text("#arcList"))
