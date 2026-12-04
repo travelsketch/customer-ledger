@@ -388,6 +388,8 @@ main.layout{max-width:1240px;padding:8px 10px 6px;gap:10px}
 .map-north.north-up{background:#F4ECFF;border-color:#E3D3FA}
 .map-north.north-up .mn-needle{color:#6D28D9}
 .map-north:active{transform:scale(.96)}
+/* ‘인터넷 없음 · 간단 지도’ 배지는 나침반 아래로 (축척 막대와 겹치지 않게) */
+.map-mode{left:6px;top:62px;bottom:auto}
 
 /* 지도 전체 화면 (⛶) */
 body.map-full{overflow:hidden}
@@ -438,7 +440,7 @@ body.map-full .toasts{z-index:96}
 
 <header class="appbar">
   <div class="bar-in">
-    <div class="logo" aria-hidden="true">🧭</div>
+    <div class="logo" aria-hidden="true">🗺️</div>
     <div class="brand-tx">
       <h1>용우트랭글</h1>
       <div class="sub">걸은 길 · 거리 · 걸음수 · 시간</div>
