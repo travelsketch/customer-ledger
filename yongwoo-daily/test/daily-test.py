@@ -896,6 +896,18 @@ def run_calendar(p):
           posted.get("start", {}).get("dateTime") == "2026-12-16T15:30:00+09:00"
           and posted.get("end", {}).get("dateTime") == "2026-12-16T16:30:00+09:00", posted)
 
+    # 고정 일정(요일 반복)은 구글 캘린더·일정표를 어지럽히지 않도록 올리지 않는다
+    page.click("#fixedManageBtn")
+    page.wait_for_timeout(150)
+    page.fill("#fxTime", "07:30")
+    page.fill("#fxText", "고정 루틴")
+    page.click('#fxForm button[type="submit"]')
+    page.wait_for_timeout(1800)
+    check("[연동] 고정 일정은 구글에 올리지 않음",
+          not any(x["summary"] == "고정 루틴" for x in store.cal_posts), [x["summary"] for x in store.cal_posts])
+    page.click("#fixedManageBtn")
+    page.wait_for_timeout(150)
+
     ok = wait_until(page, lambda: store.sched() is not None
                     and any(str(i.get("id", "")).startswith("dly-") for i in store.sched()["items"]), 12)
     sch = store.sched() or {}
@@ -909,6 +921,8 @@ def run_calendar(p):
     check("[연동] 일정표 기존 일정·첨부 보존",
           any(i.get("id") == "s1" for i in sch.get("items", []))
           and bool(sch.get("files")) and sch["files"][0].get("data") == "QUJD", sch.get("files"))
+    check("[연동] 고정 일정은 일정표에도 넣지 않음",
+          not any(i.get("title") == "고정 루틴" for i in sch.get("items", [])), [i.get("title") for i in sch.get("items", [])])
     check("[연동] 구글에서 받은 일정은 일정표로 보내지 않음",
           not any(i.get("title") in ("종일 행사", "이틀 출장") for i in dly), [i.get("title") for i in dly])
     check("[연동] 같은 날·제목 일정표 항목은 중복 생성 안 함",

@@ -73,7 +73,7 @@ index.html            앱 본체(단일 파일, 외부 CDN 없음)
 manifest.json         PWA 매니페스트 (이름: 용우매일일정표)
 sw.js                 서비스 워커(오프라인 보관, 구글 API는 캐시하지 않음)
 icon.svg, icon-*.png  아이콘
-test/daily-test.py    Playwright 점검(모바일 390x844 / PC 1280x800 / 두 기기 병합 / 구글 캘린더·용우일정표 연동, 234항목)
+test/daily-test.py    Playwright 점검(모바일 390x844 / PC 1280x800 / 두 기기 병합 / 구글 캘린더·용우일정표 연동, 236항목)
 test/live-test.py     실서버 점검
 test/make-icons.py    아이콘 생성
 test/make_preview.py  미리보기 그림 생성
