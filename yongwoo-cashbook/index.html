@@ -172,6 +172,17 @@ main{max-width:760px;margin:0 auto;padding:12px 12px 0}
 body.selecting .entry-check{display:block}
 body.selecting .entry{padding-left:10px}
 .entry.selected{box-shadow:0 0 0 2.5px var(--brand), var(--shadow)}
+/* ── 목록에서 바로 수정·삭제 (v1.4.0) ─────────────── */
+.entry{flex-wrap:wrap}
+.entry-acts{flex:1 1 100%;display:flex;justify-content:flex-end;gap:8px;margin-top:4px;padding-top:8px;border-top:1px dashed #e6ecf3}
+.entry-act{min-height:44px;min-width:92px;padding:0 14px;border-radius:10px;border:1.5px solid #E3D3FA;background:#F7F1FE;color:#6D28D9;font-size:16px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:5px}
+.entry-act.del{border-color:#e7b1ac;background:#FFF4F2;color:var(--out-strong)}
+.entry-act:active{transform:translateY(1px)}
+body.selecting .entry-acts{display:none}
+@media (max-width:420px){
+  .entry-act{flex:1 1 0;min-width:0;padding:0 8px;font-size:15.5px}
+}
+
 .empty{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:30px 18px;text-align:center;color:var(--muted)}
 .empty .big{font-size:42px;line-height:1.2;margin-bottom:6px}
 .empty p{font-size:17px;margin-bottom:14px}
@@ -197,6 +208,10 @@ body.selecting .entry{padding-left:10px}
 .modal.full{align-items:stretch;padding:0}
 .modal.full .sheet{max-width:none;max-height:100vh;height:100vh;border-radius:0}
 .modal.full .sheet-head{border-radius:0}
+/* 열려 있는 장부 미리보기 위로 입력·수정 창과 확인 창이 오도록 (v1.4.0) */
+#formModal{z-index:70}
+#confirmModal{z-index:80}
+
 
 /* ── 입력 폼 ──────────────────────────── */
 .field{margin-bottom:14px}
@@ -380,6 +395,14 @@ textarea{min-height:76px;resize:vertical;line-height:1.45}
 .rep-row .ra{flex:none;font-size:15.5px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
 .rep-row.in .ra{color:var(--in-strong)}
 .rep-row.out .ra{color:var(--out-strong)}
+/* ── 장부 미리보기 안에서 바로 수정·삭제 (v1.4.0 · 화면에서만) ── */
+.rep-row{flex-wrap:wrap}
+.rep-acts{flex:1 1 100%;display:flex;justify-content:flex-end;gap:6px;margin-top:3px}
+.rep-act{min-height:44px;min-width:78px;padding:0 12px;border-radius:9px;border:1.5px solid #d8e2ec;background:#f7fafd;color:#3b5064;font-size:14.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:4px}
+.rep-act.del{border-color:#e7b1ac;background:#fff6f5;color:var(--out-strong)}
+.rep-act:active{transform:translateY(1px)}
+.preview-toolbar .prev-hint{flex:1 1 100%;font-size:13px;line-height:1.4;color:#6b7c8c;font-weight:600}
+
 .rep-foot{margin-top:16px;padding-top:10px;border-top:1px dashed #dbe3ec;text-align:center;font-size:13px;color:#8a99a8}
 
 
@@ -899,7 +922,7 @@ textarea{min-height:76px;resize:vertical;line-height:1.45}
 
       <p class="section-title">이렇게 쓰세요</p>
       <div class="help">
-        <b>기록</b> — 아래 <b>＋ 입출금 입력</b>을 누르고 구분·날짜·금액·분류를 고릅니다. 목록에서 한 건을 누르면 자세히 보기·수정·삭제·인쇄를 할 수 있습니다.<br><br>
+        <b>기록</b> — 아래 <b>＋ 입출금 입력</b>을 누르고 구분·날짜·금액·분류를 고릅니다. 목록에서 한 건을 누르면 자세히 보기·수정·삭제·인쇄를 할 수 있습니다. 내역마다 붙은 <b>✏️ 수정</b>·<b>🗑️ 삭제</b> 단추로 상세를 열지 않고 바로 고치거나 지울 수도 있고, 수입 장부·지출 장부·전체 장부 미리보기의 내역 줄에서도 같은 단추로 바로 고치고 지울 수 있습니다.<br><br>
         <b>계산기</b> — 🧮 버튼으로 열고 계산한 뒤 <b>금액에 바로 넣기</b>를 누르면 금액 칸에 들어갑니다.<br><br>
         <b>사진·PDF</b> — 입력 화면에서 영수증 사진이나 계약서 PDF를 여러 개 붙일 수 있습니다. 목록·상세에서 눌러 크게 보거나 열 수 있습니다.<br><br>
         <b>전체 미리보기</b> — 👁️ 버튼을 누르면 지금 화면(기간·검색·구분·분류)의 내역과 수입·지출·잔액, 분류별 집계(분류·내용·금액·비고)를 보고서 양식으로 먼저 확인합니다. 그 화면에서 바로 <b>🖨️ 인쇄/PDF 저장</b>을 누를 수 있습니다.<br><br>
@@ -912,7 +935,7 @@ textarea{min-height:76px;resize:vertical;line-height:1.45}
 
       <p class="section-title">위험한 작업</p>
       <button type="button" class="btn danger" id="btnClearAll" style="width:100%;min-height:50px">모든 기록 지우기 (백업 먼저!)</button>
-      <p class="file-note" style="margin-top:10px" id="appVersion">YW입출금관리대장 v1.3.0</p>
+      <p class="file-note" style="margin-top:10px" id="appVersion">YW입출금관리대장 v1.4.0</p>
     </div>
   </div>
 </div>
@@ -945,7 +968,7 @@ textarea{min-height:76px;resize:vertical;line-height:1.45}
       <button type="button" class="close" id="btnViewClose" aria-label="닫기">✕</button>
     </div>
     <div class="preview-toolbar">
-      <div class="toggles"><span class="view-scope" id="viewScope">지금 화면</span></div>
+      <div class="toggles"><span class="view-scope" id="viewScope">지금 화면</span><span class="prev-hint">✏️ 수정 · 🗑️ 삭제 단추는 화면에서만 보이고, 인쇄·PDF·엑셀에는 나오지 않습니다.</span></div>
       <button type="button" class="btn ghost" id="btnViewXlsx">📊 엑셀 저장</button>
       <button type="button" class="btn primary" id="btnViewPrint">🖨️ 인쇄/PDF 저장</button>
     </div>
@@ -1025,7 +1048,7 @@ textarea{min-height:76px;resize:vertical;line-height:1.45}
 var $ = function (sel, root) { return (root || document).querySelector(sel); };
 var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
 var APP_NAME = 'YW입출금관리대장';
-var APP_VERSION = '1.3.0';
+var APP_VERSION = '1.4.0';
 var DB_NAME = 'yongwoo-cashbook';
 var DB_VER = 1;
 /* 분류 항목 — 입금·출금별로 나뉩니다 (2026-12-04 요청: 수입 4개 · 지출 7개) */
@@ -1414,6 +1437,10 @@ function entryCardHTML(e) {
         '<span class="amount ' + e.type + '">' + (e.type === 'in' ? '+' : '−') + fmtNum(e.amount) + '원</span>' +
         thumb +
       '</div>' +
+      '<div class="entry-acts">' +
+        '<button type="button" class="entry-act edit" data-act="edit" data-id="' + esc(e.id) + '" aria-label="' + esc(title + ' 내역 수정') + '">✏️ 수정</button>' +
+        '<button type="button" class="entry-act del" data-act="del" data-id="' + esc(e.id) + '" aria-label="' + esc(title + ' 내역 삭제') + '">🗑️ 삭제</button>' +
+      '</div>' +
     '</div>';
 }
 function renderList() {
@@ -1462,6 +1489,7 @@ function renderAll() {
   updateSelectBar();
   if (!$('#settingsModal').hidden) renderSettings();
   if (typeof cbTouchIfChanged === 'function') cbTouchIfChanged();
+  refreshPreviewIfOpen();
 }
 
 /* ── 선택 모드 ────────────────────────────────────────── */
@@ -2187,6 +2215,10 @@ function repRowsHTML(list) {
         (sub ? '<div class="s">' + esc(sub) + '</div>' : '') +
       '</div>' +
       '<div class="ra">' + (e.type === 'in' ? '' : '−') + fmtNum(e.amount) + '</div>' +
+      '<div class="rep-acts">' +
+        '<button type="button" class="rep-act" data-prev-act="edit" data-id="' + esc(e.id) + '" aria-label="' + esc((e.desc || e.category || '내역') + ' 수정') + '">✏️ 수정</button>' +
+        '<button type="button" class="rep-act del" data-prev-act="del" data-id="' + esc(e.id) + '" aria-label="' + esc((e.desc || e.category || '내역') + ' 삭제') + '">🗑️ 삭제</button>' +
+      '</div>' +
       '</div>';
   }).join('');
 }
@@ -2259,6 +2291,25 @@ function openPreview(scope) {
   $('#previewModal').hidden = false;
   var wrap = $('.rep-wrap');
   if (wrap) wrap.scrollTop = 0;
+}
+
+/* 장부 미리보기(수입·지출·전체)가 열려 있으면 지금 조건 그대로 다시 그립니다.
+   목록에서 고치거나 지운 내용이 미리보기의 합계·분류별 집계·내역에 바로 반영됩니다. */
+function refreshPreviewIfOpen() {
+  if (!$('#previewModal') || $('#previewModal').hidden) return;
+  var scope = S.viewScope || 'all';
+  var list = previewScope(scope);
+  if (!list.length) {
+    $('#previewModal').hidden = true;
+    toast(scope === 'in' ? '수입 내역이 모두 지워졌습니다.' : scope === 'out' ? '지출 내역이 모두 지워졌습니다.' : '보여 줄 내역이 없습니다.');
+    return;
+  }
+  S.viewList = list;
+  $('#viewScope').textContent = filterLabelText(scope) + ' · ' + list.length + '건';
+  var wrap = $('#previewModal .rep-wrap');
+  var y = wrap ? wrap.scrollTop : 0;
+  $('#repBody').innerHTML = buildPreviewHTML(list, scope);
+  if (wrap) wrap.scrollTop = y;
 }
 
 function printFromPreview() {
@@ -3183,6 +3234,16 @@ function bindEvents() {
   $('#btnPrint').onclick = function () { openPrintPreview(visibleEntries()); };
   $('#btnPreview').onclick = openPreview;
   $('#btnViewClose').onclick = function () { $('#previewModal').hidden = true; };
+  /* 장부 미리보기 안의 ✏️ 수정 / 🗑️ 삭제 */
+  $('#repBody').addEventListener('click', function (ev) {
+    var act = ev.target.closest('[data-prev-act]');
+    if (!act) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    var pid = act.getAttribute('data-id');
+    if (act.getAttribute('data-prev-act') === 'edit') openForm(pid);
+    else deleteEntry(pid);
+  });
   $('#btnViewPrint').onclick = printFromPreview;
   $('#btnPreview2').onclick = function () { openPreview('all'); };
   $('#btnPreviewIn').onclick = function () { openPreview('in'); };
@@ -3264,6 +3325,15 @@ function bindEvents() {
   });
 
   $('#entryList').addEventListener('click', function (ev) {
+    var act = ev.target.closest('.entry-act');
+    if (act) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      var actId = act.getAttribute('data-id');
+      if (act.getAttribute('data-act') === 'edit') openForm(actId);
+      else deleteEntry(actId);
+      return;
+    }
     var card = ev.target.closest('.entry');
     if (!card) return;
     var id = card.getAttribute('data-id');
@@ -3272,6 +3342,7 @@ function bindEvents() {
   });
   $('#entryList').addEventListener('keydown', function (ev) {
     if (ev.key !== 'Enter' && ev.key !== ' ') return;
+    if (ev.target.closest('.entry-act')) return;
     var card = ev.target.closest('.entry');
     if (!card) return;
     ev.preventDefault();
