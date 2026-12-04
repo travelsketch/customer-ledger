@@ -47,7 +47,8 @@
 
 - 로컬 서버 Playwright: 모바일·PC 각 32항목 **64/64 통과**
   — 탭·기능, 클립보드 복사, 새로고침 후 localStorage 유지, 오프라인 재접속, manifest·아이콘 200, console 오류 0.
-- 실서버(배포 후): `test/live-test.py` 결과는 배포 시 함께 기록합니다.
+- 실서버(배포 후, 2026-12-04): `test/live-test.py` 모바일·PC **38/38 통과** — 두 파일 모두 HTTP 200,
+  배포본 `index.html` 이 로컬과 바이트 동일, console 오류 0, service worker 활성, `prompt:` 링크 없음.
 
 ## 배포
 

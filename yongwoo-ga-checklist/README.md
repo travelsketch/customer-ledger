@@ -46,7 +46,8 @@ GitHub·서버로 올라가지 않습니다. `test/checklist-test.py` · `test/l
 - 로컬 서버 Playwright: 모바일·PC 각 33항목 **66/66 통과**
   — 루틴·할 일·월간·고객 탭, 실명 3건 미포함, 클립보드 복사, 새로고침 후 localStorage 유지,
   오프라인 재접속, manifest·아이콘 200, console 오류 0.
-- 실서버(배포 후): `test/live-test.py` 결과는 배포 시 함께 기록합니다.
+- 실서버(배포 후, 2026-12-04): `test/live-test.py` 모바일·PC **52/52 통과** — 파일 모두 HTTP 200,
+  배포본 HTML 원문·화면·localStorage 에 실명 3건 없음, console 오류 0, service worker 활성.
 
 ## 배포
 
