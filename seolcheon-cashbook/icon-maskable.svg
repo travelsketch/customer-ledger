@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="재부설천면향우회 입출금관리">
+  <defs>
+    <linearGradient id="bgm" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6D28D9"/>
+      <stop offset="0.55" stop-color="#9333EA"/>
+      <stop offset="1" stop-color="#EC4899"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#bgm)"/>
+  <g transform="translate(256 256) scale(0.72) translate(-256 -256)">
+    <path d="M256 88 L412 206 H100 Z" fill="#ffffff"/>
+    <rect x="84" y="198" width="344" height="32" rx="16" fill="#ffffff"/>
+    <rect x="136" y="230" width="240" height="178" rx="14" fill="#ffffff"/>
+    <rect x="168" y="262" width="28" height="118" rx="9" fill="#DB2777"/>
+    <rect x="242" y="262" width="28" height="118" rx="9" fill="#DB2777"/>
+    <rect x="316" y="262" width="28" height="118" rx="9" fill="#DB2777"/>
+    <circle cx="256" cy="160" r="22" fill="#DB2777"/>
+    <circle cx="256" cy="160" r="8" fill="#ffffff"/>
+    <rect x="118" y="394" width="276" height="30" rx="15" fill="#ffffff"/>
+  </g>
+</svg>
