@@ -85,6 +85,14 @@ main{max-width:760px;margin:0 auto;padding:12px 12px 0}
 .sum.bal{grid-column:1 / -1;background:#F6F2FE;border-color:#E3D3FA;color:#2A1B45;display:flex;align-items:center;justify-content:space-between;gap:10px}
 .sum.bal strong{font-size:29px}
 .sum.bal.neg{background:#fff1ef;border-color:#eab6af;color:#8f1a13}
+.cat-sum-lite{display:flex;flex-direction:column;gap:5px;margin-top:10px;padding-top:9px;border-top:1px dashed var(--line)}
+.cat-sum-lite .row{display:flex;gap:7px;align-items:baseline;font-size:15px;color:#31536f;line-height:1.5}
+.cat-sum-lite .row .t{flex:none;font-weight:800;font-size:14.5px;padding:1px 7px;border-radius:6px}
+.cat-sum-lite .row.in .t{background:var(--in-bg);color:var(--in-strong)}
+.cat-sum-lite .row.out .t{background:var(--out-bg);color:var(--out-strong)}
+.cat-sum-lite .row span{flex:1;min-width:0;word-break:keep-all}
+.cat-sum-lite .row .n{font-weight:800;color:#16283a;font-variant-numeric:tabular-nums}
+.cat-sum-lite button{align-self:flex-end;margin-top:1px;font-size:15px;font-weight:800;color:var(--brand);background:none;border:0;padding:2px 0}
 
 /* ── 도구 ─────────────────────────────── */
 .tools{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:12px;margin-bottom:12px}
@@ -108,7 +116,10 @@ main{max-width:760px;margin:0 auto;padding:12px 12px 0}
 .type-tabs button.on{background:#fff;color:var(--brand);box-shadow:0 1px 3px rgba(109,40,217,.2)}
 .type-tabs button[data-type=in].on{color:var(--in-strong)}
 .type-tabs button[data-type=out].on{color:var(--out-strong)}
-.filter-row .btn{flex:none;padding:0 10px;font-size:16px}
+.filter-row .btn{flex:none;padding:0 10px;font-size:16px;white-space:nowrap}
+.filter-cat{display:flex;align-items:center;gap:8px;margin-top:10px}
+.filter-cat label{flex:none;font-size:16px;font-weight:800;color:#3b5064}
+.filter-cat select{flex:1;min-height:46px;font-size:16px;font-weight:700;background:#FBF9FE}
 .select-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;padding:10px;background:#F7F0FF;border:1.5px solid #E3D3FA;border-radius:12px}
 .select-bar .count{font-weight:800;color:var(--brand);margin-right:auto;font-size:17px}
 .select-bar .btn{min-height:44px;padding:0 12px;font-size:16px}
@@ -274,6 +285,55 @@ textarea{min-height:76px;resize:vertical;line-height:1.45}
 .preview-toolbar .toggles{display:flex;gap:12px;flex-wrap:wrap;flex:1}
 .preview-toolbar label{display:flex;align-items:center;gap:7px;font-size:16px;font-weight:700;color:#3b5064;min-height:44px}
 .preview-toolbar input[type=checkbox]{width:22px;height:22px;accent-color:var(--brand)}
+.preview-toolbar .view-scope{font-size:15px;font-weight:700;color:#5b6b7b}
+
+/* ── 장부 미리보기 (화면 보고서) ─────── */
+.rep-wrap{flex:1;overflow-y:auto;background:#e8edf4;padding:12px;-webkit-overflow-scrolling:touch}
+.rep{max-width:720px;margin:0 auto;background:#fff;border-radius:16px;box-shadow:0 8px 24px rgba(16,42,67,.16);padding:18px 16px 20px}
+.rep-top{text-align:center;border-bottom:2px solid #2b3f52;padding-bottom:12px;margin-bottom:14px}
+.rep-kicker{font-size:15px;font-weight:800;letter-spacing:2px;color:#6D28D9}
+.rep-title{font-size:24px;font-weight:900;letter-spacing:-.5px;margin-top:2px;color:#16283a}
+.rep-when{font-size:16px;font-weight:700;color:#3d5163;margin-top:6px}
+.rep-cond{font-size:14.5px;color:#6b7d8f;margin-top:2px;word-break:keep-all}
+.rep-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rep-stats .st{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:#f8fafc}
+.rep-stats .st span{display:block;font-size:14.5px;font-weight:800;color:#5b6b7b}
+.rep-stats .st strong{display:block;font-size:22px;font-weight:900;letter-spacing:-.6px;font-variant-numeric:tabular-nums;line-height:1.3;word-break:break-all}
+.rep-stats .st em{display:block;font-style:normal;font-size:14px;color:#6b7d8f;margin-top:2px}
+.rep-stats .st.in{background:var(--in-bg);border-color:var(--in-line)}
+.rep-stats .st.in strong{color:var(--in-strong)}
+.rep-stats .st.out{background:var(--out-bg);border-color:var(--out-line)}
+.rep-stats .st.out strong{color:var(--out-strong)}
+.rep-stats .st.bal{grid-column:1 / -1;background:#F6F2FE;border-color:#E3D3FA}
+.rep-stats .st.bal strong{color:#4C1D95}
+.rep-stats .st.bal.neg{background:#fff1ef;border-color:#eab6af}
+.rep-stats .st.bal.neg strong{color:#8f1a13}
+.rep-sec{margin-top:18px}
+.rep-sec h4{font-size:17px;font-weight:900;color:#16283a;margin-bottom:8px;padding-left:8px;border-left:4px solid var(--brand);line-height:1.3}
+.rep-cats{display:grid;grid-template-columns:1fr;gap:10px}
+.rep-cats .ct-h{font-size:15px;font-weight:900;padding:5px 9px;border-radius:8px 8px 0 0}
+.rep-cats .ct-h.in{background:var(--in-bg);color:var(--in-strong);border:1px solid var(--in-line)}
+.rep-cats .ct-h.out{background:var(--out-bg);color:var(--out-strong);border:1px solid var(--out-line)}
+.rep-cats table{width:100%;border-collapse:collapse;font-size:15px;table-layout:fixed}
+.rep-cats th,.rep-cats td{border:1px solid #dbe3ec;padding:6px 8px}
+.rep-cats th{background:#f4f7fb;font-size:14px;color:#5b6b7b;font-weight:800;text-align:center}
+.rep-cats td.c{font-weight:800;color:#2b3f52;padding-left:10px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:46%}
+.rep-cats td.n{text-align:center;color:#6b7d8f;width:20%}
+.rep-cats td.a{text-align:right;font-weight:800;font-variant-numeric:tabular-nums;width:34%}
+.rep-cats td.none{text-align:center;color:#8a99a8}
+.rep-rows{border-top:1px solid #dbe3ec}
+.rep-row{display:flex;gap:8px;align-items:flex-start;padding:9px 2px;border-bottom:1px solid #eef2f7}
+.rep-row .rl{flex:none;width:62px}
+.rep-row .rl b{display:block;font-size:14px;color:#5b6b7b;font-variant-numeric:tabular-nums}
+.rep-row .rl .chip{display:inline-block;margin-top:3px;max-width:62px;font-size:12.5px;font-weight:800;color:#31536f;background:#edf3f9;border-radius:5px;padding:1px 5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rep-row .rm{flex:1;min-width:0}
+.rep-row .rm .t{font-size:15.5px;font-weight:700;color:#16283a;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:keep-all;overflow-wrap:anywhere}
+.rep-row .rm .s{font-size:13.5px;color:#71828f;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rep-row .ra{flex:none;font-size:15.5px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rep-row.in .ra{color:var(--in-strong)}
+.rep-row.out .ra{color:var(--out-strong)}
+.rep-foot{margin-top:16px;padding-top:10px;border-top:1px dashed #dbe3ec;text-align:center;font-size:13px;color:#8a99a8}
+@media (min-width:560px){ .rep-cats{grid-template-columns:1fr 1fr} }
 
 /* ── 인쇄 문서 (화면 미리보기 + 실제 인쇄 공용) ── */
 .print-doc{width:210mm;min-height:297mm;background:#fff;color:#000;padding:13mm 12mm 14mm;font-family:"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR",sans-serif;font-size:10pt;line-height:1.42}
@@ -291,6 +351,10 @@ textarea{min-height:76px;resize:vertical;line-height:1.45}
 .print-doc tr.total td{background:#f2f5f9;font-weight:800;border-top:1.2pt solid #000}
 .print-doc .doc-sum{display:flex;justify-content:flex-end;gap:6mm;margin-top:3mm;font-size:10.5pt;font-weight:800}
 .print-doc .doc-sum .s{display:flex;gap:2mm;align-items:baseline;padding:1.5mm 3mm;border:0.8pt solid #333;border-radius:1.5mm}
+.print-doc .doc-cats{display:flex;gap:4mm;margin-top:3mm}
+.print-doc .doc-cats table{width:calc(50% - 2mm);font-size:8.2pt}
+.print-doc .doc-cats th{background:#f2f5f9}
+.print-doc .doc-cats td.r{font-variant-numeric:tabular-nums}
 .print-doc .doc-note{margin-top:6mm;font-size:8pt;color:#555;line-height:1.5}
 .print-doc .photos{margin-top:6mm;page-break-before:always}
 .print-doc .photos h3{font-size:12pt;text-align:center;margin:0 0 3mm;letter-spacing:2px}
@@ -323,7 +387,7 @@ textarea{min-height:76px;resize:vertical;line-height:1.45}
   .filter-row .btn{padding:0 8px}
   .filter-row{flex-wrap:wrap}
   .type-tabs{flex:1 1 100%}
-  .filter-row .btn{flex:1}
+  .filter-row .btn{flex:1 1 calc(50% - 4px)}
 }
 @media (min-width:700px){
   .appbar-in{padding-left:20px;padding-right:20px}
@@ -480,6 +544,7 @@ textarea{min-height:76px;resize:vertical;line-height:1.45}
         <strong id="sumBal">0원</strong>
       </div>
     </div>
+    <div class="cat-sum-lite" id="catSumLite"></div>
   </section>
 
   <section class="tools" aria-label="검색과 도구">
@@ -497,8 +562,13 @@ textarea{min-height:76px;resize:vertical;line-height:1.45}
         <button type="button" data-type="out">출금</button>
       </div>
       <button type="button" class="btn ghost" id="btnSelect">☑ 선택</button>
+      <button type="button" class="btn ghost" id="btnPreview">👁️ 미리보기</button>
       <button type="button" class="btn ghost" id="btnPrint">🖨 인쇄</button>
       <button type="button" class="btn ghost" id="btnExport">⬇ 내보내기</button>
+    </div>
+    <div class="filter-cat">
+      <label for="catFilter">분류</label>
+      <select id="catFilter" aria-label="분류로 거르기"><option value="">분류 전체</option></select>
     </div>
     <div class="select-bar" id="selectBar" hidden>
       <span class="count" id="selCount">0건 선택</span>
@@ -562,6 +632,7 @@ textarea{min-height:76px;resize:vertical;line-height:1.45}
           <span class="label">분류</span>
           <div class="cat-chips" id="fCats"></div>
           <input type="text" class="cat-custom" id="f_categoryCustom" placeholder="분류 직접 입력 (예: 접대비)" autocomplete="off">
+          <p class="file-note" id="catLegacyNote" hidden></p>
         </div>
         <div class="field">
           <label for="f_party">거래처 <span class="hint">(선택)</span></label>
@@ -758,14 +829,15 @@ textarea{min-height:76px;resize:vertical;line-height:1.45}
         <b>기록</b> — 아래 <b>＋ 입출금 입력</b>을 누르고 구분·날짜·금액·분류를 고릅니다. 목록에서 한 건을 누르면 자세히 보기·수정·삭제·인쇄를 할 수 있습니다.<br><br>
         <b>계산기</b> — 🧮 버튼으로 열고 계산한 뒤 <b>금액에 바로 넣기</b>를 누르면 금액 칸에 들어갑니다.<br><br>
         <b>사진·PDF</b> — 입력 화면에서 영수증 사진이나 계약서 PDF를 여러 개 붙일 수 있습니다. 목록·상세에서 눌러 크게 보거나 열 수 있습니다.<br><br>
-        <b>인쇄</b> — 🖨 버튼은 지금 화면(검색·기간·구분) 그대로 A4로 인쇄합니다. <b>선택</b>을 눌러 원하는 것만 골라 인쇄할 수도 있습니다.<br><br>
+        <b>미리보기</b> — 👁️ 버튼을 누르면 지금 화면(기간·검색·구분·분류)의 내역과 수입·지출·잔액, 분류별 집계를 보고서 양식으로 먼저 확인합니다. 그 화면에서 바로 <b>🖨️ 인쇄/PDF 저장</b>을 누를 수 있습니다.<br><br>
+        <b>인쇄</b> — 🖨 버튼은 지금 화면(검색·기간·구분·분류) 그대로 A4로 인쇄합니다. <b>선택</b>을 눌러 원하는 것만 골라 인쇄할 수도 있습니다.<br><br>
         <b>백업</b> — ⬇ 내보내기에서 엑셀(.xlsx)·구글시트용 CSV·JSON 백업을 받습니다. 폰을 바꾸기 전에는 <b>전체 백업 파일</b>을 꼭 받아 두세요.<br><br>
         <b>안심</b> — 기록과 사진은 이 기기의 브라우저 안에만 저장되고 어디로도 보내지 않습니다. 다만 브라우저 기록을 지우면 함께 지워지니 백업을 받아 두세요.
       </div>
 
       <p class="section-title">위험한 작업</p>
       <button type="button" class="btn danger" id="btnClearAll" style="width:100%;min-height:50px">모든 기록 지우기 (백업 먼저!)</button>
-      <p class="file-note" style="margin-top:10px" id="appVersion">YW입출금관리대장 v1.0.0</p>
+      <p class="file-note" style="margin-top:10px" id="appVersion">YW입출금관리대장 v1.2.0</p>
     </div>
   </div>
 </div>
@@ -786,6 +858,23 @@ textarea{min-height:76px;resize:vertical;line-height:1.45}
     </div>
     <div class="preview-wrap" id="previewWrap">
       <div class="preview-paper" id="previewPaper"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ 장부 미리보기 (화면 보고서) ══ -->
+<div class="modal full" id="previewModal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="previewTitle">
+    <div class="sheet-head">
+      <h2 id="previewTitle">👁️ 장부 미리보기</h2>
+      <button type="button" class="close" id="btnViewClose" aria-label="닫기">✕</button>
+    </div>
+    <div class="preview-toolbar">
+      <div class="toggles"><span class="view-scope" id="viewScope">지금 화면</span></div>
+      <button type="button" class="btn primary" id="btnViewPrint">🖨️ 인쇄/PDF 저장</button>
+    </div>
+    <div class="rep-wrap">
+      <div class="rep" id="repBody"></div>
     </div>
   </div>
 </div>
@@ -832,10 +921,15 @@ textarea{min-height:76px;resize:vertical;line-height:1.45}
 var $ = function (sel, root) { return (root || document).querySelector(sel); };
 var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
 var APP_NAME = 'YW입출금관리대장';
-var APP_VERSION = '1.1.0';
+var APP_VERSION = '1.2.0';
 var DB_NAME = 'yongwoo-cashbook';
 var DB_VER = 1;
-var ALL_CATS = ['보험수수료', '고객지원', '식비', '교통·주유', '사무·통신', '농장자재', '기타'];
+/* 분류 항목 — 입금·출금별로 나뉩니다 (2026-12-04 요청: 수입 4개 · 지출 7개) */
+var CATS_IN = ['연회비', '협찬금', '이자', '기타수입'];
+var CATS_OUT = ['경조사', '행사식대', '행사준비', '여비교통비', '사무통신비', '주유비', '기타지출'];
+var ALL_CATS = CATS_IN.concat(CATS_OUT);
+function catsFor(type) { return type === 'out' ? CATS_OUT : CATS_IN; }
+function defaultCat(type) { var a = catsFor(type); return a[a.length - 1]; }
 var ALL_METHODS = ['계좌이체', '카드', '현금', '기타'];
 var WEEKDAY = ['일', '월', '화', '수', '목', '금', '토'];
 
@@ -963,6 +1057,7 @@ var S = {
   from: '',
   to: '',
   type: 'all',
+  cat: '',
   q: '',
   selecting: false,
   selected: new Set(),
@@ -971,7 +1066,8 @@ var S = {
   detailId: null,
   printList: null,
   formType: 'in',
-  formCat: ALL_CATS[0],
+  formCat: defaultCat('in'),
+  viewList: null,
   formMethod: '계좌이체',
   lastDeleted: null,
   undoUsed: false
@@ -1049,6 +1145,7 @@ function visibleEntries() {
   return S.entries.filter(function (e) {
     if (!inPeriod(e)) return false;
     if (S.type !== 'all' && e.type !== S.type) return false;
+    if (S.cat && e.category !== S.cat) return false;
     if (words.length) {
       var hay = entryHay(e);
       for (var i = 0; i < words.length; i++) if (hay.indexOf(words[i]) < 0) return false;
@@ -1057,6 +1154,31 @@ function visibleEntries() {
   });
 }
 function periodEntries() { return S.entries.filter(inPeriod); }
+
+/* 분류 필터 — 정해진 11개 + 기록에 남아 있는 옛 분류(호환) */
+var __catFilterSig = '';
+function renderCatFilter() {
+  var sel = $('#catFilter');
+  if (!sel) return;
+  var legacy = [], seen = {};
+  S.entries.forEach(function (e) {
+    var c = e.category || '기타';
+    if (ALL_CATS.indexOf(c) < 0 && !seen[c]) { seen[c] = 1; legacy.push(c); }
+  });
+  legacy.sort();
+  var sig = ALL_CATS.join('|') + '#' + legacy.join('|');
+  if (sig !== __catFilterSig) {
+    function opt(c) { return '<option value="' + esc(c) + '">' + esc(c) + '</option>'; }
+    var h = '<option value="">분류 전체</option>' +
+      '<optgroup label="수입">' + CATS_IN.map(opt).join('') + '</optgroup>' +
+      '<optgroup label="지출">' + CATS_OUT.map(opt).join('') + '</optgroup>';
+    if (legacy.length) h += '<optgroup label="이전 분류">' + legacy.map(opt).join('') + '</optgroup>';
+    sel.innerHTML = h;
+    __catFilterSig = sig;
+  }
+  if (S.cat && ALL_CATS.concat(legacy).indexOf(S.cat) < 0) S.cat = '';
+  sel.value = S.cat || '';
+}
 
 /* ── 요약 ─────────────────────────────────────────────── */
 function renderSummary() {
@@ -1081,6 +1203,51 @@ function renderSummary() {
   var r = currentRange();
   if (r && S.period !== 'custom') label += ' · ' + fmtDateDot(r[0]).slice(5) + '~' + fmtDateDot(r[1]).slice(5);
   $('#periodLabel').textContent = label;
+
+  renderCatLite(list);
+}
+
+/* ── 분류별 합계 ──────────────────────────────────────── */
+function catTotals(list) {
+  var map = {};
+  list.forEach(function (e) {
+    var cat = e.category || '기타';
+    var k = (e.type === 'in' ? 'in' : 'out') + '\u0000' + cat;
+    if (!map[k]) map[k] = { type: e.type === 'in' ? 'in' : 'out', cat: cat, sum: 0, cnt: 0 };
+    map[k].sum += Number(e.amount) || 0;
+    map[k].cnt++;
+  });
+  return Object.keys(map).map(function (k) { return map[k]; });
+}
+/* 정해진 분류 순서대로, 목록에 없는 옛 분류는 뒤에 금액 큰 순서로 */
+function sortCatTotals(totals, type) {
+  var order = catsFor(type);
+  return totals.filter(function (t) { return t.type === type; }).sort(function (a, b) {
+    var ia = order.indexOf(a.cat), ib = order.indexOf(b.cat);
+    if (ia < 0) ia = 900; if (ib < 0) ib = 900;
+    if (ia !== ib) return ia - ib;
+    return b.sum - a.sum;
+  });
+}
+function renderCatLite(list) {
+  var box = $('#catSumLite');
+  if (!box) return;
+  if (!list.length) { box.innerHTML = ''; return; }
+  var totals = catTotals(list);
+  var html = '';
+  ['in', 'out'].forEach(function (type) {
+    var items = sortCatTotals(totals, type);
+    if (!items.length) return;
+    var shown = items.slice(0, 3).map(function (t) {
+      return esc(t.cat) + ' <b class="n">' + fmtNum(t.sum) + '</b>';
+    }).join(' · ');
+    if (items.length > 3) shown += ' <b class="n">외 ' + (items.length - 3) + '</b>';
+    html += '<div class="row ' + type + '"><b class="t">' + (type === 'in' ? '수입' : '지출') + ' 분류</b><span>' + shown + '</span></div>';
+  });
+  html += '<button type="button" id="btnCatSumMore">분류별 합계 · 장부 미리보기 ›</button>';
+  box.innerHTML = html;
+  var more = $('#btnCatSumMore');
+  if (more) more.onclick = openPreview;
 }
 
 /* ── 목록 ─────────────────────────────────────────────── */
@@ -1157,6 +1324,7 @@ function renderList() {
 
 function renderAll() {
   renderSummary();
+  renderCatFilter();
   renderList();
   updateSelectBar();
   if (!$('#settingsModal').hidden) renderSettings();
@@ -1251,10 +1419,17 @@ function askConfirm(text, yesLabel, danger) {
    입력 폼 · 상세 · 첨부 · 계산기
    ═══════════════════════════════════════════════════════ */
 
-function buildPickers() {
-  $('#fCats').innerHTML = ALL_CATS.map(function (c) {
+function renderCatChips() {
+  var list = catsFor(S.formType);
+  $('#fCats').innerHTML = list.map(function (c) {
     return '<button type="button" class="cat-chip" data-cat="' + esc(c) + '">' + esc(c) + '</button>';
   }).join('');
+  $$('#fCats .cat-chip').forEach(function (b) {
+    b.classList.toggle('on', b.getAttribute('data-cat') === S.formCat);
+  });
+}
+function buildPickers() {
+  renderCatChips();
   $('#fMethods').innerHTML = ALL_METHODS.map(function (m) {
     return '<button type="button" data-method="' + esc(m) + '">' + esc(m) + '</button>';
   }).join('');
@@ -1264,14 +1439,26 @@ function setFormType(t) {
   $$('#fTypePick button').forEach(function (b) {
     b.classList.toggle('on', b.getAttribute('data-type') === S.formType);
   });
+  if (catsFor(S.formType).indexOf(S.formCat) < 0) S.formCat = defaultCat(S.formType);
+  renderCatChips();
 }
 function setFormCat(cat) {
-  cat = cat || '기타';
+  var list = catsFor(S.formType);
   var custom = $('#f_categoryCustom');
-  if (ALL_CATS.indexOf(cat) >= 0) {
-    S.formCat = cat; custom.value = '';
+  var note = $('#catLegacyNote');
+  cat = cat || defaultCat(S.formType);
+  if (list.indexOf(cat) >= 0) {
+    S.formCat = cat;
+    custom.value = '';
+    if (note) { note.hidden = true; note.innerHTML = ''; }
   } else {
-    S.formCat = '기타'; custom.value = cat;
+    /* 지난 기록의 옛 분류·직접 입력한 분류는 그대로 살립니다(호환) */
+    S.formCat = defaultCat(S.formType);
+    custom.value = cat;
+    if (note) {
+      note.hidden = false;
+      note.innerHTML = '이전 분류 <b>' + esc(cat) + '</b>를 그대로 두었습니다. 위 단추에서 새 분류를 고르면 바뀝니다.';
+    }
   }
   $$('#fCats .cat-chip').forEach(function (b) {
     b.classList.toggle('on', b.getAttribute('data-cat') === S.formCat);
@@ -1307,7 +1494,7 @@ function openForm(id) {
   setFormType(e ? e.type : 'in');
   $('#f_date').value = e ? e.date : todayISO();
   setAmount(e ? e.amount : '');
-  setFormCat(e ? e.category : '기타');
+  setFormCat(e ? e.category : '');
   $('#f_party').value = e ? e.party : '';
   $('#f_desc').value = e ? e.desc : '';
   setFormMethod(e ? e.method : '계좌이체');
@@ -1324,6 +1511,8 @@ function openForm(id) {
 }
 function closeForm() {
   $('#formModal').hidden = true;
+  var note = $('#catLegacyNote');
+  if (note) { note.hidden = true; note.innerHTML = ''; }
   S.pending.forEach(function (p) {
     if (!p.existing) forgetURL(p.id);
   });
@@ -1428,7 +1617,7 @@ function saveEntry() {
   if (!isISODate(date)) { showFormError('날짜를 골라 주세요.'); return; }
   if (!amount) { showFormError('금액을 넣어 주세요. 계산이 필요하면 🧮 버튼을 누르세요.'); return; }
   showFormError('');
-  var cat = ($('#f_categoryCustom').value || '').trim() || S.formCat || '기타';
+  var cat = ($('#f_categoryCustom').value || '').trim() || S.formCat || defaultCat(S.formType);
   var base = S.editing ? findEntry(S.editing) : null;
   var entry = {
     id: base ? base.id : uid(),
@@ -1677,6 +1866,13 @@ function printRangeText(list) {
   if (a === b) return fmtDateDot(a);
   return fmtDateDot(a) + ' ~ ' + fmtDateDot(b);
 }
+function printCatRows(totals, type) {
+  var items = sortCatTotals(totals, type);
+  if (!items.length) return '<tr><td class="c" colspan="3">내역 없음</td></tr>';
+  return items.map(function (t) {
+    return '<tr><td>' + esc(t.cat) + '</td><td class="c">' + t.cnt + '</td><td class="r">' + fmtNum(t.sum) + '</td></tr>';
+  }).join('');
+}
 function printRows(list, withMemo) {
   return list.map(function (e, i) {
     var atts = attsOf(e.id);
@@ -1727,6 +1923,17 @@ function buildPrintHTML(list, opts) {
   h += printRows(sorted, withMemo);
   h += '</tbody><tfoot><tr class="total"><td colspan="6">합 계 (' + sorted.length + '건)</td>' +
     '<td class="r">' + fmtNum(sumIn) + '</td><td class="r">' + fmtNum(sumOut) + '</td><td>-</td></tr></tfoot></table>';
+
+  var totals = catTotals(sorted);
+  var hasCats = totals.length > 0;
+  if (hasCats) {
+    h += '<div class="doc-cats">' +
+      '<table><thead><tr><th colspan="3">수입 분류별</th></tr>' +
+      '<tr><th>분류</th><th>건수</th><th>금액(원)</th></tr></thead><tbody>' + printCatRows(totals, 'in') + '</tbody></table>' +
+      '<table><thead><tr><th colspan="3">지출 분류별</th></tr>' +
+      '<tr><th>분류</th><th>건수</th><th>금액(원)</th></tr></thead><tbody>' + printCatRows(totals, 'out') + '</tbody></table>' +
+      '</div>';
+  }
 
   h += '<div class="doc-sum">' +
     '<span class="s">총 입금 <b>' + fmtWon(sumIn) + '</b></span>' +
@@ -1785,6 +1992,90 @@ function openPrintPreview(list) {
 }
 function doPrint() {
   if (!S.printList || !S.printList.length) { toast('인쇄할 내역이 없습니다'); return; }
+  window.print();
+}
+
+/* ═══════════════════════════════════════════════════════
+   장부 미리보기 — 지금 조회/필터된 내역과 집계를 보고서 양식으로
+   화면에서 먼저 확인하고, 그 자리에서 인쇄/PDF 로 저장합니다.
+   ═══════════════════════════════════════════════════════ */
+function filterLabelText() {
+  var bits = [];
+  bits.push(S.type === 'all' ? '구분 전체' : (S.type === 'in' ? '입금만' : '출금만'));
+  if (S.cat) bits.push('분류 ' + S.cat);
+  if (S.q.trim()) bits.push('검색 “' + S.q.trim() + '”');
+  var r = currentRange();
+  bits.push(r ? fmtDateDot(r[0]) + ' ~ ' + fmtDateDot(r[1]) : '전체 기간');
+  return bits.join(' · ');
+}
+function repRowsHTML(list) {
+  return sortAsc(list).map(function (e) {
+    var sub = [e.party, e.method].filter(Boolean).join(' · ');
+    return '<div class="rep-row ' + (e.type === 'in' ? 'in' : 'out') + '">' +
+      '<div class="rl"><b>' + fmtDateDot(e.date).slice(5) + '</b>' +
+        '<span class="chip">' + esc(e.category) + '</span></div>' +
+      '<div class="rm">' +
+        '<div class="t">' + esc(e.desc || e.category || '(내용 없음)') + '</div>' +
+        (sub ? '<div class="s">' + esc(sub) + '</div>' : '') +
+      '</div>' +
+      '<div class="ra">' + (e.type === 'in' ? '' : '−') + fmtNum(e.amount) + '</div>' +
+      '</div>';
+  }).join('');
+}
+function repCatTableHTML(totals, type) {
+  var items = sortCatTotals(totals, type);
+  if (!items.length) return '<tr><td class="none" colspan="3">내역 없음</td></tr>';
+  return items.map(function (t) {
+    return '<tr><td class="c">' + esc(t.cat) + '</td><td class="n">' + t.cnt + '건</td>' +
+      '<td class="a">' + fmtNum(t.sum) + '</td></tr>';
+  }).join('');
+}
+function buildPreviewHTML(list) {
+  var sumIn = 0, sumOut = 0, cntIn = 0, cntOut = 0;
+  list.forEach(function (e) {
+    if (e.type === 'in') { sumIn += Number(e.amount) || 0; cntIn++; }
+    else { sumOut += Number(e.amount) || 0; cntOut++; }
+  });
+  var bal = sumIn - sumOut;
+  var totals = catTotals(list);
+  var h = '';
+  h += '<div class="rep-top">' +
+    '<div class="rep-kicker">YW입출금관리대장</div>' +
+    '<div class="rep-title">입출금 장부 보고서</div>' +
+    '<div class="rep-when">' + esc(printRangeText(list)) + ' · ' + list.length + '건</div>' +
+    '<div class="rep-cond">' + esc(filterLabelText()) + '</div>' +
+    '</div>';
+  h += '<div class="rep-stats">' +
+    '<div class="st in"><span>수입</span><strong>' + fmtNum(sumIn) + '원</strong><em>' + cntIn + '건</em></div>' +
+    '<div class="st out"><span>지출</span><strong>' + fmtNum(sumOut) + '원</strong><em>' + cntOut + '건</em></div>' +
+    '<div class="st bal' + (bal < 0 ? ' neg' : '') + '"><span>잔액</span><strong>' + fmtNum(bal) + '원</strong><em>수입 − 지출</em></div>' +
+    '</div>';
+  h += '<div class="rep-sec"><h4>분류별 집계</h4><div class="rep-cats">' +
+    '<div class="ct"><div class="ct-h in">수입 분류</div>' +
+    '<table><thead><tr><th>분류</th><th>건수</th><th>금액</th></tr></thead><tbody>' + repCatTableHTML(totals, 'in') + '</tbody></table></div>' +
+    '<div class="ct"><div class="ct-h out">지출 분류</div>' +
+    '<table><thead><tr><th>분류</th><th>건수</th><th>금액</th></tr></thead><tbody>' + repCatTableHTML(totals, 'out') + '</tbody></table></div>' +
+    '</div></div>';
+  h += '<div class="rep-sec"><h4>내역 (' + list.length + '건)</h4><div class="rep-rows">' + repRowsHTML(list) + '</div></div>';
+  h += '<div class="rep-foot">이 기기에 저장된 기록 · ' + fmtDateTime(new Date()) + '</div>';
+  return h;
+}
+function openPreview() {
+  var list = visibleEntries();
+  if (!list.length) { toast('미리 볼 내역이 없습니다. 기간이나 분류를 바꿔 보세요.'); return; }
+  S.viewList = list;
+  $('#viewScope').textContent = filterLabelText() + ' · ' + list.length + '건';
+  $('#repBody').innerHTML = buildPreviewHTML(list);
+  $('#previewModal').hidden = false;
+  var wrap = $('.rep-wrap');
+  if (wrap) wrap.scrollTop = 0;
+}
+function printFromPreview() {
+  var list = (S.viewList && S.viewList.length) ? S.viewList : visibleEntries();
+  if (!list.length) { toast('인쇄할 내역이 없습니다'); return; }
+  S.printList = list;
+  var html = buildPrintHTML(list, { memo: true, photos: false });
+  $('#printRoot').innerHTML = html;
   window.print();
 }
 
@@ -2280,20 +2571,20 @@ function sampleRows() {
   function D(off, day) { return isoOf(new Date(y, m + off, day)); }
   var t = Date.now();
   var rows = [
-    { date: D(0, 2), type: 'in', category: '보험수수료', party: '홍길동 고객', desc: '11월 암보험 수수료', amount: 820000, method: '계좌이체', memo: '연습용 메모 · 카드 결재 확인' },
-    { date: D(0, 4), type: 'out', category: '식비', party: '부전동 식당', desc: '고객 접대 점심', amount: 46000, method: '카드', memo: '' },
-    { date: D(0, 6), type: 'in', category: '보험수수료', party: '김철수 고객', desc: '암보험 청약 수수료', amount: 1250000, method: '계좌이체', memo: '10:30 청약' },
-    { date: D(0, 7), type: 'out', category: '교통·주유', party: 'SK주유소', desc: '차량 주유', amount: 78000, method: '카드', memo: '' },
-    { date: D(0, 9), type: 'out', category: '사무·통신', party: '통신사', desc: '사무실 인터넷·전화', amount: 55000, method: '계좌이체', memo: '자동이체' },
-    { date: D(0, 12), type: 'out', category: '농장자재', party: '철마농장', desc: '비료 2포', amount: 120000, method: '현금', memo: '' },
-    { date: D(0, 15), type: 'in', category: '고객지원', party: '본사', desc: '11월 고객지원비', amount: 150000, method: '계좌이체', memo: '' },
-    { date: D(0, 18), type: 'out', category: '기타', party: '문구마트', desc: '사무용품', amount: 24500, method: '카드', memo: '볼펜·서류봉투' },
-    { date: D(0, 21), type: 'in', category: '보험수수료', party: '이영희 고객', desc: '건강보험 리모델링 수수료', amount: 640000, method: '계좌이체', memo: '' },
-    { date: D(-1, 8), type: 'in', category: '보험수수료', party: '박민수 고객', desc: '10월 자동차보험 수수료', amount: 310000, method: '계좌이체', memo: '' },
-    { date: D(-1, 11), type: 'out', category: '교통·주유', party: 'SK주유소', desc: '차량 주유', amount: 92000, method: '카드', memo: '' },
-    { date: D(-1, 16), type: 'out', category: '사무·통신', party: '통신사', desc: '휴대폰 요금', amount: 48000, method: '계좌이체', memo: '' },
-    { date: D(-1, 22), type: 'in', category: '고객지원', party: '본사', desc: '10월 고객지원비', amount: 120000, method: '계좌이체', memo: '' },
-    { date: D(-2, 14), type: 'in', category: '보험수수료', party: '정수진 고객', desc: '9월 보험 수수료', amount: 500000, method: '계좌이체', memo: '' }
+    { date: D(0, 2), type: 'in', category: '연회비', party: '지역 회원', desc: '12월 연회비 입금', amount: 820000, method: '계좌이체', memo: '연습용 메모 · 카드 결재 확인' },
+    { date: D(0, 4), type: 'out', category: '행사식대', party: '부전동 식당', desc: '행사 점심 식대', amount: 46000, method: '카드', memo: '' },
+    { date: D(0, 6), type: 'in', category: '협찬금', party: '김철수 고객', desc: '행사 협찬금 입금', amount: 1250000, method: '계좌이체', memo: '10:30 입금' },
+    { date: D(0, 7), type: 'out', category: '주유비', party: 'SK주유소', desc: '차량 주유', amount: 78000, method: '카드', memo: '' },
+    { date: D(0, 9), type: 'out', category: '사무통신비', party: '통신사', desc: '사무실 인터넷·전화', amount: 55000, method: '계좌이체', memo: '자동이체' },
+    { date: D(0, 12), type: 'out', category: '행사준비', party: '문구마트', desc: '행사 준비물 구입', amount: 120000, method: '현금', memo: '' },
+    { date: D(0, 15), type: 'in', category: '이자', party: '은행', desc: '예금 이자 입금', amount: 150000, method: '계좌이체', memo: '' },
+    { date: D(0, 18), type: 'out', category: '기타지출', party: '문구마트', desc: '사무용품', amount: 24500, method: '카드', memo: '볼펜·서류봉투' },
+    { date: D(0, 21), type: 'in', category: '기타수입', party: '이영희 고객', desc: '기타 수입', amount: 640000, method: '계좌이체', memo: '' },
+    { date: D(-1, 8), type: 'in', category: '연회비', party: '지역 회원', desc: '11월 연회비 입금', amount: 310000, method: '계좌이체', memo: '' },
+    { date: D(-1, 11), type: 'out', category: '주유비', party: 'SK주유소', desc: '차량 주유', amount: 92000, method: '카드', memo: '' },
+    { date: D(-1, 16), type: 'out', category: '사무통신비', party: '통신사', desc: '휴대폰 요금', amount: 48000, method: '계좌이체', memo: '' },
+    { date: D(-1, 22), type: 'out', category: '경조사', party: '동호회', desc: '경조사비', amount: 120000, method: '계좌이체', memo: '' },
+    { date: D(-2, 14), type: 'in', category: '협찬금', party: '박민수 고객', desc: '협찬금 입금', amount: 500000, method: '계좌이체', memo: '' }
   ];
   return rows.map(function (r, i) {
     r.id = uid(); r.sample = true;
@@ -2308,13 +2599,13 @@ function addSampleData() {
   }
   var rows = sampleRows();
   toast('연습 데이터를 넣는 중입니다…');
-  Promise.all([makeReceiptImage(['날짜 : ' + rows[0].date, '내용 : 보험수수료 입금', '금액 : 820,000원', '결제 : 계좌이체']), makeSamplePdf()]).then(function (made) {
+  Promise.all([makeReceiptImage(['날짜 : ' + rows[0].date, '내용 : 연회비 입금', '금액 : 820,000원', '결제 : 계좌이체']), makeSamplePdf()]).then(function (made) {
     var jobs = [dbPutMany('entries', rows)];
     jobs.push(dbPut('attachments', {
       id: uid(), entryId: rows[0].id, name: '입금확인_연습.png', type: 'image/png',
       size: made[0].size, blob: made[0], createdAt: Date.now()
     }));
-    var pdfEntry = rows.filter(function (r) { return r.category === '사무·통신' && r.date === rows[4].date; })[0] || rows[4];
+    var pdfEntry = rows.filter(function (r) { return r.category === '사무통신비' && r.date === rows[4].date; })[0] || rows[4];
     jobs.push(dbPut('attachments', {
       id: uid(), entryId: pdfEntry.id, name: '거래명세서_연습.pdf', type: 'application/pdf',
       size: made[1].size, blob: made[1], createdAt: Date.now()
@@ -2396,11 +2687,11 @@ function bindEvents() {
 
   $('#fTypePick').addEventListener('click', function (ev) {
     var b = ev.target.closest('button[data-type]');
-    if (b) setFormType(b.getAttribute('data-type'));
+    if (b) { setFormType(b.getAttribute('data-type')); setFormCat(''); }
   });
   $('#fCats').addEventListener('click', function (ev) {
     var b = ev.target.closest('.cat-chip');
-    if (b) { setFormCat(b.getAttribute('data-cat')); $('#f_categoryCustom').value = ''; }
+    if (b) { setFormCat(b.getAttribute('data-cat')); $('#f_categoryCustom').value = ''; if ($('#catLegacyNote')) $('#catLegacyNote').hidden = true; }
   });
   $('#f_categoryCustom').addEventListener('input', function () {
     if (this.value.trim()) $$('#fCats .cat-chip').forEach(function (b) { b.classList.remove('on'); });
@@ -2461,6 +2752,16 @@ function bindEvents() {
   });
 
   $('#btnPrint').onclick = function () { openPrintPreview(visibleEntries()); };
+  $('#btnPreview').onclick = openPreview;
+  $('#btnViewClose').onclick = function () { $('#previewModal').hidden = true; };
+  $('#btnViewPrint').onclick = printFromPreview;
+  $('#catFilter').addEventListener('change', function () {
+    S.cat = this.value || '';
+    renderList();
+    updateSelectBar();
+    updateScopeNoteIfOpen();
+    if (!$('#previewModal').hidden) openPreview();
+  });
   $('#btnSelect').onclick = function () { setSelecting(!S.selecting); };
   $('#btnSelectCancel').onclick = function () { setSelecting(false); };
   $('#btnSelectAll').onclick = function () {
@@ -2565,7 +2866,7 @@ function bindEvents() {
 }
 function updateScopeNoteIfOpen() { if (!$('#exportModal').hidden) updateScopeNote(); }
 function closeTop() {
-  var order = ['photoModal', 'calcModal', 'printPreviewModal', 'exportModal', 'settingsModal', 'detailModal', 'formModal'];
+  var order = ['photoModal', 'calcModal', 'previewModal', 'printPreviewModal', 'exportModal', 'settingsModal', 'detailModal', 'formModal'];
   for (var i = 0; i < order.length; i++) {
     var m = document.getElementById(order[i]);
     if (m && !m.hidden) {
@@ -3220,6 +3521,8 @@ function registerSW() {
 function init() {
   buildPickers();
   bindEvents();
+  var ver = $('#appVersion');
+  if (ver) ver.textContent = APP_NAME + ' v' + APP_VERSION;
   $('#f_date').value = todayISO();
   loadData().then(function () {
     renderAll();
