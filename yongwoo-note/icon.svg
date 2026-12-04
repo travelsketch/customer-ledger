@@ -1,26 +1,23 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="용우노트">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#2b6bff"/>
-      <stop offset="1" stop-color="#12309b"/>
+      <stop offset="0" stop-color="#7C3AED"/>
+      <stop offset="1" stop-color="#EC4899"/>
     </linearGradient>
-    <filter id="sh" x="-20%" y="-20%" width="150%" height="150%">
-      <feDropShadow dx="0" dy="8" stdDeviation="9" flood-color="#081230" flood-opacity="0.35"/>
-    </filter>
   </defs>
-  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
-  <rect x="96" y="80" width="248" height="352" rx="28" fill="#ffffff" filter="url(#sh)"/>
-  <rect x="126" y="116" width="166" height="34" rx="17" fill="#ffd21f"/>
-  <rect x="126" y="184" width="188" height="18" rx="9" fill="#c3d3f2"/>
-  <rect x="126" y="222" width="188" height="18" rx="9" fill="#c3d3f2"/>
-  <rect x="126" y="260" width="132" height="18" rx="9" fill="#c3d3f2"/>
-  <rect x="124" y="306" width="38" height="38" rx="10" fill="#1d4ed8"/>
-  <path d="M133 325l8 9 12-19" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-  <rect x="174" y="316" width="118" height="18" rx="9" fill="#c3d3f2"/>
-  <g transform="rotate(-38 356 300)">
-    <rect x="330" y="150" width="52" height="242" rx="15" fill="#ffd21f"/>
-    <rect x="330" y="150" width="52" height="48" rx="15" fill="#f2a900"/>
-    <polygon points="330,392 382,392 356,454" fill="#ffec96"/>
-    <polygon points="346,428 366,428 356,456" fill="#1a1f2b"/>
+  <rect width="512" height="512" rx="105" fill="url(#bg)"/>
+
+  <rect x="104" y="86" width="252" height="348" rx="38" fill="#fff"/>
+  <rect x="140" y="132" width="118" height="26" rx="13" fill="#6D28D9"/>
+  <rect x="140" y="188" width="180" height="20" rx="10" fill="#DDD6FE"/>
+  <rect x="140" y="230" width="180" height="20" rx="10" fill="#DDD6FE"/>
+  <rect x="140" y="272" width="128" height="20" rx="10" fill="#DDD6FE"/>
+  <rect x="140" y="316" width="42" height="42" rx="12" fill="#DB2777"/>
+  <path d="M151 337l9 10 13-20" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <g transform="rotate(-40 352 300)" stroke="#fff" stroke-width="12" stroke-linejoin="round">
+    <rect x="326" y="120" width="56" height="240" rx="18" fill="#DB2777"/>
+    <rect x="326" y="120" width="56" height="58" rx="18" fill="#F0ABFC"/>
+    <path d="M326 360h56l-28 62z" fill="#FDF4FF"/>
+    <path d="M342 396h24l-12 28z" fill="#4C1D95"/>
   </g>
 </svg>

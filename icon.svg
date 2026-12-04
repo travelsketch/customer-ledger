@@ -1,8 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="용우고객관리대장">
-  <rect id="bg" width="512" height="512" rx="112" fill="#1b5cff"/>
-  <g id="mark" fill="#ffffff">
-    <circle cx="256" cy="150" r="76"/>
-    <path d="M256 242C172 242 106 300 106 374c0 18 14 30 32 30h236c18 0 32-12 32-30 0-74-66-132-150-132z"/>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7C3AED"/>
+      <stop offset="1" stop-color="#EC4899"/>
+    </linearGradient>
+  </defs>
+  <clipPath id="card"><rect x="110" y="98" width="292" height="326" rx="46"/></clipPath>
+  <rect width="512" height="512" rx="105" fill="url(#bg)"/>
+
+  <rect x="110" y="98" width="292" height="326" rx="46" fill="#fff"/>
+  <g clip-path="url(#card)">
+    <circle cx="256" cy="186" r="58" fill="#6D28D9"/>
+    <path d="M256 258c-64 0-116 44-116 96v70h232v-70c0-52-52-96-116-96z" fill="#6D28D9"/>
   </g>
-  <rect id="accent" x="112" y="436" width="288" height="48" rx="24" fill="#ffc42e"/>
 </svg>
