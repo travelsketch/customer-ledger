@@ -1,5 +1,5 @@
 """
-용우 이동경로 — 자동 검증 (Playwright headless Chromium)
+용우트랭글 — 자동 검증 (Playwright headless Chromium)
 
 검증 항목
   1) GPS 모의 이동: 기록 시작 → 거리·걸음수·실제 이동시간 증가
@@ -11,8 +11,11 @@
   7) GPX 내보내기: trkpt·wpt 개수와 좌표 일치
   8) 지도 타일 실패 시 그리드 폴백(스케일 바), 오프라인에서도 기록 동작
   9) 마이크 권한 거부 시 친절한 안내(크래시 없음)
- 10) 모바일 390x844 · PC 1024x768 레이아웃, 가로 넘침 없음, 콘솔 오류 0건
+ 10) 모바일 390x844 · PC 1280x800 레이아웃, 가로 넘침 없음, 콘솔 오류 0건
  11) alert/confirm/prompt 등 브라우저 기본 대화상자 미사용
+ 12) 이름 ‘용우트랭글’, 지도 화면 확대(높이 500px 이상), 전체 화면 토글
+ 13) 회전형 지도: 걷는 방향으로 회전 · 나침반 · 북쪽 고정 전환 · 두 손가락 회전
+     · 회전 후에도 타일/경로/핀 좌표가 정확히 일치(탭 판정 포함)
 
 실행: python3 apps/yongwoo-route/test/route-test.py
 """
@@ -145,6 +148,8 @@ WALK1 = [(START[0] + 0.00004 * i, START[1] + 0.00025 * i) for i in range(1, 7)]
 PAUSE_AT = WALK1[-1]
 JUMP = (PAUSE_AT[0], PAUSE_AT[1] + 0.00160)          # 멈춘 동안 약 145m 이동
 WALK2 = [(JUMP[0], JUMP[1] + 0.00025 * i) for i in range(1, 4)]
+WALK3 = [(JUMP[0] + 0.00003 * i, JUMP[1] + 0.00075 + 0.00025 * i) for i in range(1, 5)]
+ROT_PROBE = (START[0] + 0.00030, START[1] + 0.00030)   # 회전 좌표 확인용 지점
 
 
 def walk(ctx, page, pts, delay=0.7):
@@ -168,7 +173,11 @@ def mobile(browser):
     page.goto(BASE + "/index.html", wait_until="load")
     page.wait_for_function("window.YW && window.YW.stats().points >= 0", timeout=8000)
 
-    check("앱 제목", "용우 이동경로" in page.title(), page.title())
+    check("앱 제목", "용우트랭글" in page.title(), page.title())
+    check("상단 이름 용우트랭글", page.inner_text(".brand-tx h1").strip() == "용우트랭글",
+          page.inner_text(".brand-tx h1"))
+    man = page.evaluate("fetch('./manifest.webmanifest').then(r => r.json())")
+    check("manifest 이름 용우트랭글", man["name"] == "용우트랭글" and man["short_name"] == "트랭글", man)
     check("본문 글자 17.5px", page.evaluate("getComputedStyle(document.body).fontSize") == "17.5px")
     page.wait_for_function("document.getElementById('gpsText').textContent.indexOf('좋음') >= 0", timeout=8000)
     check("GPS 수신 표시", "±8m" in page.inner_text("#gpsText"), page.inner_text("#gpsText"))
@@ -181,6 +190,26 @@ def mobile(browser):
     page.wait_for_function("document.getElementById('mapWrap').dataset.mode === 'tiles'", timeout=8000)
     check("OSM 타일 지도 표시", yw(page, "mapMode()") == "tiles", yw(page, "mapMode()"))
     check("지도에 출처 표시", "OpenStreetMap" in page.inner_text(".map-attr"), page.inner_text(".map-attr"))
+
+    # ── 지도 화면 확대 · 회전형 기본값 ───────────────────────────
+    mbox = page.locator("#mapCanvas").bounding_box()
+    check("모바일 지도 높이 500px 이상(이전 315px)", mbox["height"] >= 500, f"{mbox['width']:.0f}x{mbox['height']:.0f}")
+    check("모바일 지도 폭이 화면의 85% 이상", mbox["width"] >= 390 * 0.85, f"{mbox['width']:.0f}px")
+    check("회전형이 기본(북쪽 고정 아님)", yw(page, "mapView()")["northUp"] is False)
+    check("나침반 배지 표시", page.locator("#btnNorth").is_visible() and page.inner_text("#northLab") == "회전")
+    check("전체 화면 버튼 있음", page.locator("#btnFull").is_visible())
+
+    # 전체 화면 토글
+    page.click("#btnFull")
+    page.wait_for_timeout(500)
+    fbox = page.locator("#mapCanvas").bounding_box()
+    check("지도 전체 화면으로 커짐", fbox["height"] >= 800 and fbox["width"] >= 380, fbox)
+    check("전체 화면 상태 표시", yw(page, "fullScreen()") is True)
+    page.click("#btnFull")
+    page.wait_for_timeout(600)
+    rbox = page.locator("#mapCanvas").bounding_box()
+    check("전체 화면 닫으면 원래 크기", abs(rbox["height"] - mbox["height"]) < 3,
+          f"{mbox['height']:.0f} → {rbox['height']:.0f}")
 
     # ── 기록 시작 ────────────────────────────────────────────
     page.click("#btnStart")
@@ -262,6 +291,75 @@ def mobile(browser):
           f"{s3['movingMs']} → {s4['movingMs']}")
     check("다시 걷기 → 휴식시간 정지", abs(s4["restMs"] - rest_at_resume) < 1200,
           f"{rest_at_resume} → {s4['restMs']}")
+
+    # ── 회전형 지도: 걷는 방향으로 회전 ──────────────────────────
+    mv = yw(page, "mapView()")
+    check("걷는 방향으로 지도가 회전(5~90도)", 5 <= mv["bearing"] <= 90, f"bearing={mv['bearing']:.1f}°")
+    check("회전에 GPS 진행 방향 사용", mv["course"] is not None or mv["gps"] is not None,
+          f"course={mv['course']} gps={mv['gps']}")
+
+    def rotation_consistency():
+        return page.evaluate("""([lat, lon]) => {
+          const v = window.YW.mapView();
+          const a = window.YW.project(lat, lon), s = window.YW.screenOf(lat, lon);
+          const th = -v.bearing * Math.PI / 180;
+          const cx = v.w / 2, cy = v.h / 2, dx = a.x - cx, dy = a.y - cy;
+          return { s: s, ex: { x: cx + dx * Math.cos(th) - dy * Math.sin(th),
+                               y: cy + dx * Math.sin(th) + dy * Math.cos(th) } };
+        }""", list(ROT_PROBE))
+
+    cons = rotation_consistency()
+    check("회전해도 타일·경로·핀 좌표가 정확히 일치",
+          abs(cons["s"]["x"] - cons["ex"]["x"]) < 0.01 and abs(cons["s"]["y"] - cons["ex"]["y"]) < 0.01,
+          cons)
+
+    # 두 손가락으로 비틀어 손수 돌리기
+    b0 = yw(page, "mapView()")["bearing"]
+    page.evaluate("""() => {
+      const cv = document.getElementById('mapCanvas');
+      const r = cv.getBoundingClientRect();
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2, R = 60;
+      const ev = (t, id, x, y) => cv.dispatchEvent(new PointerEvent(t, {
+        pointerId: id, clientX: x, clientY: y, bubbles: true, pointerType: 'touch', isPrimary: id === 1 }));
+      ev('pointerdown', 1, cx - R, cy); ev('pointerdown', 2, cx + R, cy);
+      for (let a = 5; a <= 35; a += 5) {
+        const rad = a * Math.PI / 180;
+        ev('pointermove', 1, cx - R * Math.cos(rad), cy - R * Math.sin(rad));
+        ev('pointermove', 2, cx + R * Math.cos(rad), cy + R * Math.sin(rad));
+      }
+      ev('pointerup', 1, cx, cy); ev('pointerup', 2, cx, cy);
+    }""")
+    page.wait_for_timeout(400)
+    b1 = yw(page, "mapView()")["bearing"]
+    dd = abs((b0 - b1) % 360)
+    check("두 손가락으로 비틀면 지도가 돌아감", min(dd, 360 - dd) >= 15, f"{b0:.1f}° → {b1:.1f}°")
+
+    # 북쪽 고정으로 전환
+    page.click("#btnNorth")
+    page.wait_for_timeout(1600)
+    mv = yw(page, "mapView()")
+    check("북쪽 고정 버튼 → 지도가 북쪽 위로", mv["northUp"] is True and abs(mv["bearing"]) < 1.5,
+          f"northUp={mv['northUp']} bearing={mv['bearing']:.2f}")
+    check("나침반 배지 ‘북쪽’ 표시", page.inner_text("#northLab") == "북쪽")
+    walk(ctx, page, WALK3, 0.5)
+    page.wait_for_timeout(700)
+    mv2 = yw(page, "mapView()")
+    check("북쪽 고정 중에는 더 걸어도 안 돌아감", abs(mv2["bearing"]) < 1.5, f"{mv2['bearing']:.2f}°")
+    check("북쪽 고정 중에도 진행 방향은 계속 갱신", mv2["course"] is not None, mv2["course"])
+    page.click("#btnNorth")
+    page.wait_for_timeout(1400)
+    check("한 번 더 누르면 다시 회전형", yw(page, "mapView()")["northUp"] is False
+          and page.inner_text("#northLab") == "회전")
+
+    # 수동 각도(시뮬레이션)
+    page.evaluate("window.YW.setBearing(135)")
+    page.wait_for_timeout(1500)
+    check("수동 회전 각도 반영(135도)", abs(yw(page, "mapView()")["bearing"] - 135) < 2,
+          yw(page, "mapView()")["bearing"])
+    cons2 = rotation_consistency()
+    check("수동 회전 뒤에도 좌표 일치",
+          abs(cons2["s"]["x"] - cons2["ex"]["x"]) < 0.01 and abs(cons2["s"]["y"] - cons2["ex"]["y"]) < 0.01,
+          cons2)
 
     # ── 이동 중 기록: 메모 ──────────────────────────────────
     page.click("#btnMemo")
@@ -400,7 +498,7 @@ def mobile(browser):
     dl = di.value
     gpx_path = Path(dl.path())
     text = gpx_path.read_text("utf-8")
-    check("GPX 파일명", dl.suggested_filename.endswith(".gpx") and "용우이동경로" in dl.suggested_filename,
+    check("GPX 파일명", dl.suggested_filename.endswith(".gpx") and "용우트랭글" in dl.suggested_filename,
           dl.suggested_filename)
     root = ET.fromstring(text)
     ns = {"g": "http://www.topografix.com/GPX/1/1"}
@@ -492,6 +590,17 @@ def fallback(browser):
     check("폴백 안내 배지", page.locator("#mapMode").is_visible() and "간단 지도" in page.inner_text("#mapMode"))
     check("축척·출처 유지", "OpenStreetMap" in page.inner_text(".map-attr"))
 
+    # 센서(나침반)로도 회전 — 기기가 방향을 알려 줄 때
+    page.evaluate("window.YW.setCompass(300)")
+    page.wait_for_timeout(1300)
+    cb = yw(page, "mapView()")["bearing"]
+    check("나침반(기기 방향)으로도 지도가 회전", abs(cb - 300) < 6, f"{cb:.1f}°")
+    check("회전형이 그리드 폴백에서도 동작", yw(page, "mapMode()") == "grid")
+    page.evaluate("window.YW.setNorthUp(true)")
+    page.wait_for_timeout(1200)
+    check("북쪽 고정으로 되돌리기", abs(yw(page, "mapView()")["bearing"]) < 1.5,
+          f"{yw(page, 'mapView()')['bearing']:.2f}°")
+
     page.click("#btnStart")
     walk(ctx, page, WALK1[:3], 0.5)
     page.wait_for_timeout(300)
@@ -541,10 +650,10 @@ def mic_denied(browser):
 
 
 def pc(browser):
-    print("\n[PC 1024x768]")
+    print("\n[PC 1280x800]")
     ctx, page, errors, dialogs = setup_context(
         browser,
-        {"width": 1024, "height": 768},
+        {"width": 1280, "height": 800},
         {"latitude": START[0], "longitude": START[1], "accuracy": 6},
         ["geolocation"],
     )
@@ -556,6 +665,15 @@ def pc(browser):
     b = page.locator(".col-b").bounding_box()
     check("PC 2단 배치(지도 왼쪽 · 계기판/보관함 오른쪽)", a["x"] < b["x"] and abs(a["y"] - b["y"]) < 4,
           f"a={a} b={b}")
+    pbox = page.locator("#mapCanvas").bounding_box()
+    check("PC 지도 확대(가로 700 · 세로 500 이상)", pbox["width"] >= 700 and pbox["height"] >= 500,
+          f"{pbox['width']:.0f}x{pbox['height']:.0f}")
+    check("PC 지도 아래·오른쪽까지 화면 안에 들어옴",
+          pbox["y"] + pbox["height"] <= 800 and pbox["x"] + pbox["width"] <= 1280,
+          f"bottom={pbox['y'] + pbox['height']:.0f}")
+    act = page.locator("#actbar").bounding_box()
+    check("PC 기록 버튼이 지도를 가리지 않음", act["x"] >= pbox["x"] + pbox["width"],
+          f"act.x={act['x']:.0f} map.right={pbox['x'] + pbox['width']:.0f}")
     check("PC 가로 넘침 없음", page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"),
           page.evaluate("[document.documentElement.scrollWidth, window.innerWidth]"))
     check("PC 기록 시작 버튼 보임", page.locator("#btnStart").is_visible())
@@ -570,6 +688,8 @@ def pc(browser):
     page.click("#btnFollow")
     check("따라가기 다시 켜기", yw(page)["follow"] is True)
     page.wait_for_timeout(200)
+    mv = yw(page, "mapView()")
+    check("PC에서도 걷는 방향으로 회전", 5 <= mv["bearing"] <= 90, f"{mv['bearing']:.1f}°")
     page.screenshot(path=str(ART / "pc-live.png"))
     check("PC 콘솔 오류 0건", len(errors) == 0, errors[:3])
     check("PC 기본 대화상자 미사용", len(dialogs) == 0)
@@ -639,7 +759,7 @@ def previews(browser):
         "distance": round(dist, 1), "points": pts, "markers": markers, "links": links, "moments": moments,
     }
 
-    for name, vp in (("mobile", {"width": 390, "height": 844}), ("pc", {"width": 1024, "height": 768})):
+    for name, vp in (("mobile", {"width": 390, "height": 844}), ("pc", {"width": 1280, "height": 800})):
         ctx, page, errors, dialogs = setup_context(
             browser, vp, {"latitude": pts[-1][0], "longitude": pts[-1][1], "accuracy": 7}, ["geolocation"],
             tiles="real")

@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>용우 이동경로 — 걷는 길과 시간 기록</title>
-<meta name="description" content="걸은 길을 지도에 그리고, 거리·걸음수·실제 이동시간·휴식시간을 재어 주는 앱입니다. 잠깐 멈춤과 다시 시작, 사진·음성·메모 기록, 보관함과 GPX 내보내기를 지원합니다.">
+<title>용우트랭글 — 걷는 길과 시간 기록</title>
+<meta name="description" content="걸은 길을 지도에 그리고, 거리·걸음수·실제 이동시간·휴식시간을 재어 주는 앱입니다. 지도는 진행 방향으로 돌아가고, 잠깐 멈춤과 다시 시작, 사진·음성·메모 기록, 보관함과 GPX 내보내기를 지원합니다.">
 <meta name="theme-color" content="#7C3AED">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="이동경로">
+<meta name="apple-mobile-web-app-title" content="용우트랭글">
 <meta name="color-scheme" content="light">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
@@ -351,15 +351,96 @@ body.has-tools .toasts{bottom:calc(212px + env(safe-area-inset-bottom))}
   .menu-tools{flex:none;margin-top:0;display:flex}
   .menu-tools > button,.menu-tools > .gpschip,.menu-tools > .wakechip{padding:0 16px;min-height:44px}
 }
+
+/* ══════════════════════════════════════════════════════════════
+   용우트랭글 (2026-12-04): 지도 화면 확대 · 회전형 지도
+   ─ 상단 바·상태 줄을 납작하게 줄여 그만큼 지도를 키웠습니다.
+   ══════════════════════════════════════════════════════════════ */
+.appbar{padding:calc(8px + env(safe-area-inset-top)) 12px 9px}
+.appbar .logo{width:40px;height:40px;min-width:40px;font-size:20px;border-radius:12px}
+.appbar .brand-tx h1{font-size:19px}
+.appbar .brand-tx .sub{font-size:11.5px;margin-top:1px}
+.statusbar{max-width:1240px;padding:7px 10px 0}
+.menu-card{display:flex;align-items:center;gap:7px;padding:6px;border-radius:15px}
+.menu-card .gpschip{flex:1 1 auto;min-width:0;min-height:40px;padding:0 11px;font-size:13px;line-height:1.15;white-space:nowrap;overflow:hidden}
+.menu-card .gpschip #gpsText{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.menu-tools{display:flex;gap:6px;margin:0;flex:0 0 auto}
+.menu-tools > button{min-height:40px;padding:0 11px;font-size:13px}
+main.layout{max-width:1240px;padding:8px 10px 6px;gap:10px}
+
+/* 지도 — 화면 높이에 맞춰 크게 */
+.mapcard{padding:6px 6px 0;border-radius:18px}
+.mapwrap{height:calc(100vh - 312px);height:calc(100svh - 312px);min-height:340px;max-height:760px;border-radius:13px}
+.legend{padding:6px 6px 7px;gap:6px 9px;font-size:11.5px}
+.legend .lg-line,.legend .lg-dash{width:18px}
+.legend .lg-dot{width:10px;height:10px;border-width:2px}
+.statebar{min-height:46px;padding:7px 12px;border-radius:14px}
+#stateTitle{font-size:16px}
+#stateSub{font-size:12.5px}
+.cur-speed{font-size:13.5px}
+.map-tools{right:6px;top:6px;gap:5px}
+.map-tools button{width:44px;height:44px;border-radius:12px;font-size:20px}
+
+/* 나침반 배지 — 누르면 회전형 ↔ 북쪽 고정 */
+.map-north{left:6px;top:6px;width:52px;height:52px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;background:rgba(255,255,255,.97);border:1.5px solid var(--line);box-shadow:0 2px 8px rgba(0,0,0,.14);color:#33474f}
+.map-north .mn-needle{display:block;font-size:17px;font-weight:900;line-height:1;color:#b3261e;transform-origin:50% 55%;transition:transform .1s linear}
+.map-north .mn-lab{display:block;font-size:10px;font-weight:900;letter-spacing:-.3px;color:#6D28D9;margin-top:3px}
+.map-north.north-up{background:#F4ECFF;border-color:#E3D3FA}
+.map-north.north-up .mn-needle{color:#6D28D9}
+.map-north:active{transform:scale(.96)}
+
+/* 지도 전체 화면 (⛶) */
+body.map-full{overflow:hidden}
+body.map-full .appbar,body.map-full .statusbar{display:none}
+body.map-full .actbar{z-index:95}
+body.map-full .toasts{z-index:96}
+.mapcard.full{position:fixed;inset:0;z-index:85;padding:0;border:0;border-radius:0;background:#0b1418;box-shadow:none}
+.mapcard.full .mapwrap{height:100vh;height:100svh;max-height:none;min-height:0;border-radius:0}
+.mapcard.full .legend{display:none}
+.mapcard.full .map-tools{top:calc(8px + env(safe-area-inset-top));right:10px}
+.mapcard.full .map-north{top:calc(8px + env(safe-area-inset-top));left:10px}
+
+/* 계기판·목록을 조금 납작하게 (지도가 먼저 보이도록) */
+.card{padding:13px 13px 12px}
+.hero{padding:0 0 9px;margin-bottom:9px}
+.hero .num #distNum{font-size:50px;letter-spacing:-2.2px}
+.hero .unit{font-size:22px}
+.tile b{font-size:23px}
+.tiles2 .tile b{font-size:20px}
+
+@media (min-width:940px){
+  main.layout{grid-template-columns:minmax(0,1.42fr) minmax(0,.80fr);gap:14px;align-items:start;padding-bottom:150px}
+  .mapwrap{height:calc(100vh - 271px);height:calc(100svh - 271px);min-height:440px;max-height:900px}
+  .appbar{padding:calc(10px + env(safe-area-inset-top)) 18px 11px}
+  .appbar .logo{width:44px;height:44px;min-width:44px;font-size:21px}
+  .appbar .brand-tx h1{font-size:22px}
+  .appbar .brand-tx .sub{font-size:12px}
+  .statusbar{padding:9px 14px 0}
+  .menu-card{padding:8px}
+  .menu-card .gpschip{min-height:44px;font-size:13.5px}
+  .legend{font-size:12px;padding:7px 8px 8px}
+  .map-tools button{width:46px;height:46px}
+  .map-north{width:54px;height:54px}
+  /* PC에서는 지도가 바닥까지 보이도록 ‘기록 시작’ 버튼을 떠 있는 판으로 */
+  body{padding-bottom:24px}
+  body.has-tools{padding-bottom:24px}
+  .actbar{left:auto;right:20px;bottom:20px;width:392px;border:1.5px solid var(--line);border-radius:20px;box-shadow:0 10px 30px rgba(76,29,149,.2);padding:10px 10px calc(10px + env(safe-area-inset-bottom))}
+  .act-in{max-width:none}
+  .toasts{left:24px;right:auto;transform:none;bottom:24px}
+  body.has-tools .toasts{left:24px;right:auto;bottom:24px}
+}
+@media (max-height:700px) and (max-width:939px){
+  .mapwrap{min-height:300px;height:calc(100svh - 268px)}
+}
 </style>
 </head>
 <body>
 
 <header class="appbar">
   <div class="bar-in">
-    <div class="logo" aria-hidden="true">🗺️</div>
+    <div class="logo" aria-hidden="true">🧭</div>
     <div class="brand-tx">
-      <h1>용우 이동경로</h1>
+      <h1>용우트랭글</h1>
       <div class="sub">걸은 길 · 거리 · 걸음수 · 시간</div>
     </div>
     <div class="date-chip" aria-label="오늘 날짜"><b id="dateChipBig">12월 4일</b><span id="dateChipSub">금요일</span></div>
@@ -381,12 +462,16 @@ body.has-tools .toasts{bottom:calc(212px + env(safe-area-inset-bottom))}
     <section class="mapcard" aria-label="이동 경로 지도">
       <div class="mapwrap" id="mapWrap" data-mode="grid">
         <canvas id="mapCanvas" aria-label="이동 경로 지도"></canvas>
-        <div class="map-north" aria-hidden="true">N</div>
+        <button class="map-north" id="btnNorth" type="button" aria-label="지도 회전 방식 바꾸기" aria-pressed="true" title="회전형 — 누르면 북쪽 고정">
+          <span class="mn-needle" id="northNeedle" aria-hidden="true">▲</span>
+          <span class="mn-lab" id="northLab">회전</span>
+        </button>
         <div class="map-tools">
           <button id="btnZoomIn" aria-label="확대">＋</button>
           <button id="btnZoomOut" aria-label="축소">－</button>
           <button id="btnFit" aria-label="전체 경로 한눈에 보기">⤢</button>
           <button id="btnFollow" class="on" aria-label="내 위치 따라가기" aria-pressed="true">🎯</button>
+          <button id="btnFull" aria-label="지도 전체 화면" aria-pressed="false" title="지도 전체 화면">⛶</button>
         </div>
         <div class="map-follow-hint" id="followHint" hidden>따라가기 꺼짐 · 🎯를 누르면 다시 따라갑니다</div>
         <div class="map-mode" id="mapMode" hidden>인터넷 없음 · 간단 지도</div>
@@ -659,7 +744,11 @@ function mediaCount() {
 }
 
 /* ═══════════════════════════════════════════════════════════
-   2. 지도 (Canvas + OpenStreetMap 타일 + 그리드 폴백)
+   2. 지도 (Canvas + OpenStreetMap 타일 + 회전형 · 그리드 폴백)
+      · 타일과 이동 경로는 캔버스를 돌려서(회전) 그리고,
+        출발·도착·핀·현재 위치 표식은 화면 좌표에서 그려
+        글자가 함께 기울지 않게 합니다.
+      · bearing(도) = 지도 위쪽이 가리키는 방향. 0이면 북쪽이 위.
    ═══════════════════════════════════════════════════════════ */
 var TILE = 256;
 var MAXZ = 19, MINZ = 13;
@@ -667,6 +756,16 @@ var MAXZ = 19, MINZ = 13;
    자동 검증에서는 시간을 압축해 이동시키므로 window.__YW_MAX_SPEED__ 로 늘립니다. */
 var MAX_SPEED = Number(window.__YW_MAX_SPEED__) || 6;
 var MAP_DEFAULT = { lat: 35.1796, lon: 129.0756 }; // 부산시청
+
+function normDeg(d) { d = Number(d) % 360; return d < 0 ? d + 360 : d; }
+function angleDiff(to, from) { var d = normDeg(to - from); return d > 180 ? d - 360 : d; }
+function bearingBetween(a, b) {
+  var rad = Math.PI / 180;
+  var la1 = a.lat * rad, la2 = b.lat * rad, dLon = (b.lon - a.lon) * rad;
+  var y = Math.sin(dLon) * Math.cos(la2);
+  var x = Math.cos(la1) * Math.sin(la2) - Math.sin(la1) * Math.cos(la2) * Math.cos(dLon);
+  return normDeg(Math.atan2(y, x) / rad);
+}
 
 function MapView(cv, opts) {
   this.cv = cv;
@@ -692,7 +791,19 @@ function MapView(cv, opts) {
   this.dirty = true;
   this._fitPending = false;
   this._last = 0;
+  this._spin = false;
   this.centered = false;
+  /* 회전형 지도 상태 */
+  this.bearing = 0;         // 지도 위쪽이 가리키는 방향(도)
+  this.bearingTarget = 0;
+  this.theta = 0;           // 캔버스 회전각(라디안) = -bearing
+  this.northUp = this.opts.northUp === true;
+  this.manualUntil = 0;     // 손으로 돌린 뒤 잠시 자동 회전을 멈춤
+  this.headingGps = null; this.headingGpsAt = 0;
+  this.headingCompass = null; this.headingCompassAt = 0;
+  this.headingCourse = null; this.headingCourseAt = 0;
+  this._z = this.zoom; this._ox = 0; this._oy = 0;
+  this._ndLast = null;
   var ro = this;
   this.ro = new ResizeObserver(function () { ro.resize(); });
   this.ro.observe(cv.parentElement || cv);
@@ -700,10 +811,10 @@ function MapView(cv, opts) {
   this.bind();
   this.loop = this.loop.bind(this);
   this.raf = requestAnimationFrame(this.loop);
-  var self = this;
-  self._wrap = cv.closest('.mapwrap');
+  this._wrap = cv.closest('.mapwrap');
 }
 
+/* ── 좌표 → 픽셀 ───────────────────────────────────────── */
 MapView.prototype.wpx = function (lat, lon, z) {
   var n = Math.pow(2, z);
   var x = (lon + 180) / 360 * n * TILE;
@@ -720,12 +831,28 @@ MapView.prototype.unwpx = function (x, y, z) {
 MapView.prototype.mpp = function (z) {
   return 156543.03392 * Math.cos(this.center.lat * Math.PI / 180) / Math.pow(2, z);
 };
+/* 회전 전(캔버스 변환 안쪽) 좌표 */
+MapView.prototype.proj = function (lat, lon) {
+  var p = this.wpx(lat, lon, this._z);
+  return { x: p.x + this._ox, y: p.y + this._oy };
+};
+/* 회전 뒤 화면 좌표 — 손가락 탭 판정과 표식 그리기에 씁니다. */
+MapView.prototype.screen = function (lat, lon) {
+  var q = this.proj(lat, lon);
+  if (!this.theta) return q;
+  var cx = this.w / 2, cy = this.h / 2;
+  var c = Math.cos(this.theta), s = Math.sin(this.theta);
+  var dx = q.x - cx, dy = q.y - cy;
+  return { x: cx + dx * c - dy * s, y: cy + dx * s + dy * c };
+};
+
 MapView.prototype.resize = function () {
   var el = this.cv.parentElement || this.cv;
   var r = el.getBoundingClientRect();
   var w = Math.round(r.width), h = Math.round(r.height);
   if (!w || !h) return;
   this.dpr = Math.min(2, window.devicePixelRatio || 1);
+  if (this.w === w && this.h === h && this.cv.width === Math.round(w * this.dpr)) { this.dirty = true; return; }
   this.w = w; this.h = h;
   this.cv.width = Math.round(w * this.dpr);
   this.cv.height = Math.round(h * this.dpr);
@@ -736,10 +863,10 @@ MapView.prototype.resize = function () {
 MapView.prototype.loop = function () {
   if (!this.cv.isConnected) return;
   var t = performance.now();
-  if (this.dirty || t - this._last > 260) {
+  if (this.dirty || this._spin || t - this._last > 300) {
     this._last = t;
-    this.draw();
     this.dirty = false;
+    this.draw();
   }
   this.raf = requestAnimationFrame(this.loop);
 };
@@ -769,13 +896,67 @@ MapView.prototype.setGrid = function (on, force) {
   if (badge) badge.hidden = !on;
   this.dirty = true;
 };
+
+/* ── 회전형: 방향 받기 ─────────────────────────────────── */
+MapView.prototype.setGpsHeading = function (deg) {
+  if (deg == null || isNaN(deg)) return;
+  this.headingGps = normDeg(deg);
+  this.headingGpsAt = Date.now();
+  this.dirty = true;
+};
+MapView.prototype.setCompassHeading = function (deg) {
+  if (deg == null || isNaN(deg)) return;
+  this.headingCompass = normDeg(deg);
+  this.headingCompassAt = Date.now();
+  this.dirty = true;
+};
+MapView.prototype.setCourseHeading = function (deg) {
+  if (deg == null || isNaN(deg)) return;
+  this.headingCourse = normDeg(deg);
+  this.headingCourseAt = Date.now();
+  this.dirty = true;
+};
+MapView.prototype.setNorthUp = function (on) {
+  this.northUp = !!on;
+  if (this.northUp) this.bearingTarget = 0;
+  else this.manualUntil = 0;
+  this.dirty = true;
+};
+MapView.prototype.rotateBy = function (deg) {
+  if (!deg || isNaN(deg)) return;
+  this.northUp = false;
+  this.manualUntil = Date.now() + 10000;   // 손으로 돌린 각도를 잠시 유지
+  this.bearingTarget = normDeg(this.bearingTarget + deg);
+  this.dirty = true;
+};
+MapView.prototype.updateBearing = function () {
+  var now = Date.now();
+  if (this.northUp) {
+    this.bearingTarget = 0;
+  } else if (now >= this.manualUntil) {
+    var want = null;
+    if (this.headingGps != null && now - this.headingGpsAt < 6000) want = this.headingGps;
+    else if (this.headingCourse != null && now - this.headingCourseAt < 12000) want = this.headingCourse;
+    if (want == null && this.headingCompass != null && now - this.headingCompassAt < 2500) want = this.headingCompass;
+    if (want != null) this.bearingTarget = normDeg(want);
+  }
+  var d = angleDiff(this.bearingTarget, this.bearing);
+  if (Math.abs(d) <= 0.05) this.bearing = this.bearingTarget;
+  else this.bearing = normDeg(this.bearing + d * 0.20);
+  this.theta = -this.bearing * Math.PI / 180;
+  return Math.abs(angleDiff(this.bearingTarget, this.bearing)) > 0.05;
+};
 MapView.prototype.zoomBy = function (d) {
   this.zoom = Math.max(MINZ, Math.min(MAXZ, this.zoom + d));
   this.dirty = true;
 };
 MapView.prototype.panBy = function (dx, dy) {
-  var c = this.wpx(this.center.lat, this.center.lon, this.zoom);
-  this.center = this.unwpx(c.x - dx, c.y - dy, this.zoom);
+  /* 화면에서 끈 만큼을 회전을 풀어 지도 좌표로 옮깁니다. */
+  var th = this.theta || 0, c = Math.cos(th), s = Math.sin(th);
+  var wx = dx * c + dy * s;
+  var wy = -dx * s + dy * c;
+  var p = this.wpx(this.center.lat, this.center.lon, this.zoom);
+  this.center = this.unwpx(p.x - wx, p.y - wy, this.zoom);
   if (this.follow) {
     this.follow = false;
     if (this.onFollowChange) this.onFollowChange(false);
@@ -786,9 +967,14 @@ MapView.prototype.fit = function () {
   var pts = (this.route.points || []).slice();
   if (this.current) pts.push(this.current);
   (this.route.markers || []).forEach(function (m) { if (m.lat != null) pts.push(m); });
+  (this.moments || []).forEach(function (m) { if (m.lat != null) pts.push(m); });
   if (!pts.length) { this._fitPending = true; return; }
   if (!this.w || !this.h) { this._fitPending = true; return; }
-  var pad = 40;
+  /* 회전해 있어도 화면 안에 다 들어오도록, 돌아간 화면을 감싸는 상자의 크기를 씁니다. */
+  var pad = Math.max(24, Math.min(52, Math.min(this.w, this.h) * 0.09));
+  var cc = Math.abs(Math.cos(this.theta || 0)), ss = Math.abs(Math.sin(this.theta || 0));
+  var boxW = Math.max(90, this.w * cc + this.h * ss - 2 * pad);
+  var boxH = Math.max(90, this.w * ss + this.h * cc - 2 * pad);
   var chosen = MINZ, minLat = 90, maxLat = -90, minLon = 180, maxLon = -180;
   pts.forEach(function (p) {
     if (p.lat < minLat) minLat = p.lat;
@@ -798,9 +984,7 @@ MapView.prototype.fit = function () {
   });
   for (var z = MAXZ; z >= MINZ; z--) {
     var a = this.wpx(maxLat, minLon, z), b = this.wpx(minLat, maxLon, z);
-    if (Math.abs(b.x - a.x) <= this.w - 2 * pad && Math.abs(b.y - a.y) <= this.h - 2 * pad) {
-      chosen = z; break;
-    }
+    if (Math.abs(b.x - a.x) <= boxW && Math.abs(b.y - a.y) <= boxH) { chosen = z; break; }
   }
   var a2 = this.wpx(maxLat, minLon, chosen), b2 = this.wpx(minLat, maxLon, chosen);
   this.center = this.unwpx((a2.x + b2.x) / 2, (a2.y + b2.y) / 2, chosen);
@@ -809,31 +993,76 @@ MapView.prototype.fit = function () {
   this.dirty = true;
 };
 
+/* ── 손가락: 한 손가락 이동 · 두 손가락 비틀어 회전 · 휠 확대 ── */
 MapView.prototype.bind = function () {
   var cv = this.cv, self = this;
-  var dragging = false, sx = 0, sy = 0, lx = 0, ly = 0, moved = false;
+  var ptrs = {}, ids = [];
+  var dragging = false, moved = false, sx = 0, sy = 0, lx = 0, ly = 0;
+  var twist = null;
+
+  function twoFinger() {
+    if (ids.length < 2) return null;
+    var a = ptrs[ids[0]], b = ptrs[ids[1]];
+    if (!a || !b) return null;
+    return {
+      x: (a.x + b.x) / 2, y: (a.y + b.y) / 2,
+      ang: Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI
+    };
+  }
+
   cv.addEventListener('pointerdown', function (e) {
     if (self.opts.interactive === false) return;
-    dragging = true; moved = false; sx = lx = e.clientX; sy = ly = e.clientY;
+    if (!ptrs[e.pointerId]) ids.push(e.pointerId);
+    ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
     try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+    var t = twoFinger();
+    if (t) { twist = t; dragging = false; moved = true; return; }
+    dragging = true; moved = false;
+    sx = lx = e.clientX; sy = ly = e.clientY;
   });
+
   cv.addEventListener('pointermove', function (e) {
+    if (!ptrs[e.pointerId]) return;
+    ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
+    var t = twoFinger();
+    if (t && twist) {
+      var d = t.ang - twist.ang;
+      while (d > 180) d -= 360;
+      while (d < -180) d += 360;
+      if (Math.abs(d) > 0.4) {
+        self.rotateBy(-d);        // 손가락을 시계 방향으로 돌리면 지도도 시계 방향
+        twist.ang = t.ang;
+      }
+      return;
+    }
     if (!dragging) return;
     var dx = e.clientX - lx, dy = e.clientY - ly;
     lx = e.clientX; ly = e.clientY;
     if (Math.abs(e.clientX - sx) + Math.abs(e.clientY - sy) > 7) {
-      moved = true; self.panBy(dx, dy);
+      moved = true;
+      self.panBy(dx, dy);
     }
   });
-  cv.addEventListener('pointerup', function (e) {
-    if (!dragging) return;
+
+  function finish(e) {
+    var wasDragging = dragging;
+    ptrs[e.pointerId] = null;
+    ids = ids.filter(function (id) { return id !== e.pointerId; });
+    if (ids.length < 2) twist = null;
+    if (!wasDragging) return;
     dragging = false;
     if (!moved) {
       var r = cv.getBoundingClientRect();
       self.tap(e.clientX - r.left, e.clientY - r.top);
     }
+  }
+  cv.addEventListener('pointerup', finish);
+  cv.addEventListener('pointercancel', function (e) {
+    ptrs[e.pointerId] = null;
+    ids = ids.filter(function (id) { return id !== e.pointerId; });
+    twist = null;
+    dragging = false;
   });
-  cv.addEventListener('pointercancel', function () { dragging = false; });
   cv.addEventListener('wheel', function (e) {
     if (self.opts.interactive === false) return;
     e.preventDefault();
@@ -842,7 +1071,7 @@ MapView.prototype.bind = function () {
 };
 
 MapView.prototype.tap = function (x, y) {
-  var hit = null, best = 24;
+  var hit = null, best = 26;
   this.pins.forEach(function (p) {
     var d = Math.hypot(p.x - x, p.y - y);
     if (d < best) { best = d; hit = p.m; }
@@ -850,72 +1079,67 @@ MapView.prototype.tap = function (x, y) {
   if (hit && this.onMoment) this.onMoment(hit);
 };
 
+/* ── 그리기 ─────────────────────────────────────────────── */
 MapView.prototype.draw = function () {
   var ctx = this.ctx, w = this.w, h = this.h;
   if (!w || !h) return;
+  this._spin = this.updateBearing();
   ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-  ctx.clearRect(0, 0, w, h);
-  var z = this.zoom;
-  var c = this.wpx(this.center.lat, this.center.lon, z);
-  var ox = w / 2 - c.x, oy = h / 2 - c.y;
-  var self = this;
-  this.screen = function (lat, lon) {
-    var p = self.wpx(lat, lon, z);
-    return { x: p.x + ox, y: p.y + oy };
-  };
-  this.drawBase(ox, oy, z);
-  if (!this.tilesOff || Date.now() > this.retryAt) this.drawTiles(ox, oy, z);
-  this.drawRoute(z);
-  this.drawCurrent(z);
-};
-
-MapView.prototype.drawBase = function (ox, oy, z) {
-  var ctx = this.ctx, w = this.w, h = this.h;
   var g = ctx.createLinearGradient(0, 0, 0, h);
   g.addColorStop(0, '#eef5f2'); g.addColorStop(1, '#e6efec');
   ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
 
-  var mpp = this.mpp(z);
+  var z = this.zoom;
+  var c = this.wpx(this.center.lat, this.center.lon, z);
+  this._z = z;
+  this._ox = w / 2 - c.x;
+  this._oy = h / 2 - c.y;
+
+  ctx.save();
+  if (this.theta) {
+    ctx.translate(w / 2, h / 2);
+    ctx.rotate(this.theta);
+    ctx.translate(-w / 2, -h / 2);
+  }
+  this.drawGrid();
+  if (!this.tilesOff || Date.now() > this.retryAt) this.drawTiles();
+  this.drawRoute();
+  ctx.restore();
+
+  this.drawMarks();
+  this.drawScaleBar();
+  this.syncNorthUI();
+};
+
+MapView.prototype.drawGrid = function () {
+  var ctx = this.ctx, w = this.w, h = this.h;
+  var mpp = this.mpp(this._z);
   var nice = [5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 5000];
   var stepM = nice[nice.length - 1];
   for (var i = 0; i < nice.length; i++) { if (nice[i] / mpp >= 46) { stepM = nice[i]; break; } }
   var step = stepM / mpp;
+  var D = Math.hypot(w, h) + step;
   ctx.strokeStyle = 'rgba(124,58,237,.11)';
   ctx.lineWidth = 1;
-  var x0 = ((ox % step) + step) % step;
-  for (var x = x0; x < w; x += step) {
-    ctx.beginPath(); ctx.moveTo(Math.round(x) + .5, 0); ctx.lineTo(Math.round(x) + .5, h); ctx.stroke();
+  var x0 = ((this._ox % step) + step) % step - D;
+  var y0 = ((this._oy % step) + step) % step - D;
+  for (var x = x0; x < w + D; x += step) {
+    ctx.beginPath(); ctx.moveTo(x, -D); ctx.lineTo(x, h + D); ctx.stroke();
   }
-  var y0 = ((oy % step) + step) % step;
-  for (var y = y0; y < h; y += step) {
-    ctx.beginPath(); ctx.moveTo(0, Math.round(y) + .5); ctx.lineTo(w, Math.round(y) + .5); ctx.stroke();
+  for (var y = y0; y < h + D; y += step) {
+    ctx.beginPath(); ctx.moveTo(-D, y); ctx.lineTo(w + D, y); ctx.stroke();
   }
-
-  // 축척 막대
-  var pick = 50;
-  var bars = [10, 20, 50, 100, 200, 500, 1000, 2000];
-  for (var k = 0; k < bars.length; k++) { if (bars[k] / mpp <= 130) pick = bars[k]; }
-  var bw = pick / mpp;
-  var bx = 12, by = h - 16;
-  ctx.fillStyle = 'rgba(255,255,255,.86)';
-  ctx.fillRect(bx - 5, by - 16, bw + 58, 24);
-  ctx.fillStyle = '#33474f';
-  ctx.fillRect(bx, by - 5, bw, 4);
-  ctx.fillStyle = '#fff';
-  ctx.fillRect(bx, by - 5, bw / 2, 4);
-  ctx.strokeStyle = '#33474f'; ctx.lineWidth = 1;
-  ctx.strokeRect(bx + .5, by - 5.5, bw - 1, 3);
-  ctx.fillStyle = '#33474f';
-  ctx.font = '700 11px "Malgun Gothic","Noto Sans KR",sans-serif';
-  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-  ctx.fillText(pick >= 1000 ? (pick / 1000) + ' km' : pick + ' m', bx + bw + 7, by + 1);
 };
 
-MapView.prototype.drawTiles = function (ox, oy, z) {
+MapView.prototype.drawTiles = function () {
   var ctx = this.ctx, w = this.w, h = this.h, self = this;
-  var n = Math.pow(2, z);
-  var x0 = Math.floor((-ox) / TILE), x1 = Math.floor((w - ox) / TILE);
-  var y0 = Math.floor((-oy) / TILE), y1 = Math.floor((h - oy) / TILE);
+  var z = this._z, n = Math.pow(2, z);
+  var cc = Math.abs(Math.cos(this.theta || 0)), ss = Math.abs(Math.sin(this.theta || 0));
+  var ex = (w * cc + h * ss) / 2 + TILE * 0.5;
+  var ey = (w * ss + h * cc) / 2 + TILE * 0.5;
+  var cxw = w / 2 - this._ox, cyw = h / 2 - this._oy;
+  var x0 = Math.floor((cxw - ex) / TILE), x1 = Math.floor((cxw + ex) / TILE);
+  var y0 = Math.floor((cyw - ey) / TILE), y1 = Math.floor((cyw + ey) / TILE);
   for (var y = y0; y <= y1; y++) {
     if (y < 0 || y >= n) continue;
     for (var x = x0; x <= x1; x++) {
@@ -945,21 +1169,20 @@ MapView.prototype.drawTiles = function (ox, oy, z) {
         this.tiles.set(key, t);
       }
       if (t.state === 'ok') {
-        ctx.drawImage(t.img, Math.round(x * TILE + ox), Math.round(y * TILE + oy), TILE, TILE);
+        ctx.drawImage(t.img, x * TILE + this._ox, y * TILE + this._oy, TILE + 1, TILE + 1);
       }
     }
   }
 };
 
-MapView.prototype.drawRoute = function (z) {
+MapView.prototype.drawRoute = function () {
   var ctx = this.ctx, self = this;
   var pts = this.route.points || [];
   var links = this.route.links || [];
-  var markers = this.route.markers || [];
 
   links.forEach(function (l) {
     if (!l || !l.from || !l.to) return;
-    var a = self.screen(l.from.lat, l.from.lon), b = self.screen(l.to.lat, l.to.lon);
+    var a = self.proj(l.from.lat, l.from.lon), b = self.proj(l.to.lat, l.to.lon);
     ctx.save();
     ctx.setLineDash([8, 8]);
     ctx.strokeStyle = 'rgba(194,104,10,.85)';
@@ -973,7 +1196,7 @@ MapView.prototype.drawRoute = function (z) {
     var segs = [], cur = [];
     pts.forEach(function (pt, i) {
       if (i === 0 || pt.br) { if (cur.length > 1) segs.push(cur); cur = []; }
-      cur.push(self.screen(pt.lat, pt.lon));
+      cur.push(self.proj(pt.lat, pt.lon));
     });
     if (cur.length > 1) segs.push(cur);
     ctx.lineJoin = 'round'; ctx.lineCap = 'round';
@@ -988,8 +1211,11 @@ MapView.prototype.drawRoute = function (z) {
       ctx.stroke();
     });
   }
+};
 
-  markers.forEach(function (m) {
+MapView.prototype.drawMarks = function () {
+  var self = this;
+  (this.route.markers || []).forEach(function (m) {
     if (m.lat == null || m.lon == null) return;
     var p = self.screen(m.lat, m.lon);
     if (m.type === 'start') self.marker(p.x, p.y, '#0b7a4b', '출', 11);
@@ -1005,6 +1231,8 @@ MapView.prototype.drawRoute = function (z) {
     self.momentPin(p.x, p.y, m);
     self.pins.push({ x: p.x, y: p.y, m: m });
   });
+
+  this.drawCurrent();
 };
 
 MapView.prototype.marker = function (x, y, color, text, r) {
@@ -1052,11 +1280,11 @@ MapView.prototype.momentPin = function (x, y, m) {
   ctx.restore();
 };
 
-MapView.prototype.drawCurrent = function (z) {
+MapView.prototype.drawCurrent = function () {
   if (!this.current) return;
   var ctx = this.ctx;
   var p = this.screen(this.current.lat, this.current.lon);
-  var mpp = this.mpp(z);
+  var mpp = this.mpp(this._z);
   if (this.acc && this.acc < 200) {
     var r = this.acc / mpp;
     if (r > 8) {
@@ -1069,10 +1297,55 @@ MapView.prototype.drawCurrent = function (z) {
   ctx.beginPath(); ctx.arc(p.x, p.y, 13 + t * 9, 0, Math.PI * 2);
   ctx.strokeStyle = 'rgba(124,58,237,' + (0.45 * (1 - t)).toFixed(3) + ')';
   ctx.lineWidth = 2.5; ctx.stroke();
+  /* 진행 방향을 가리키는 작은 화살 */
+  if (this.bearing) {
+    var rad = this.bearing * Math.PI / 180;
+    var ux = -Math.sin(rad), uy = Math.cos(rad);   // 화면에서 ‘위’가 가리키는 방향
+    ctx.beginPath();
+    ctx.moveTo(p.x + ux * 20, p.y + uy * 20);
+    ctx.lineTo(p.x + ux * 12 - uy * 6, p.y + uy * 12 + ux * 6);
+    ctx.lineTo(p.x + ux * 12 + uy * 6, p.y + uy * 12 - ux * 6);
+    ctx.closePath();
+    ctx.fillStyle = '#7C3AED'; ctx.fill();
+  }
   ctx.beginPath(); ctx.arc(p.x, p.y, 9.5, 0, Math.PI * 2);
   ctx.fillStyle = '#fff'; ctx.fill();
   ctx.beginPath(); ctx.arc(p.x, p.y, 7, 0, Math.PI * 2);
   ctx.fillStyle = '#7C3AED'; ctx.fill();
+};
+
+MapView.prototype.drawScaleBar = function () {
+  var ctx = this.ctx, w = this.w, h = this.h;
+  var mpp = this.mpp(this._z);
+  var pick = 50;
+  var bars = [10, 20, 50, 100, 200, 500, 1000, 2000];
+  for (var k = 0; k < bars.length; k++) { if (bars[k] / mpp <= 130) pick = bars[k]; }
+  var bw = pick / mpp;
+  var bx = 12, by = h - 16;
+  ctx.fillStyle = 'rgba(255,255,255,.86)';
+  ctx.fillRect(bx - 5, by - 16, bw + 58, 24);
+  ctx.fillStyle = '#33474f';
+  ctx.fillRect(bx, by - 5, bw, 4);
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(bx, by - 5, bw / 2, 4);
+  ctx.strokeStyle = '#33474f'; ctx.lineWidth = 1;
+  ctx.strokeRect(bx + .5, by - 5.5, bw - 1, 3);
+  ctx.fillStyle = '#33474f';
+  ctx.font = '700 11px "Malgun Gothic","Noto Sans KR",sans-serif';
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  ctx.fillText(pick >= 1000 ? (pick / 1000) + ' km' : pick + ' m', bx + bw + 7, by + 1);
+};
+
+/* 나침반 배지: 지도가 돌아간 만큼 바늘이 북쪽을 가리킵니다. */
+MapView.prototype.syncNorthUI = function () {
+  if (typeof map !== 'undefined' && map && map !== this) return;   // 보관함 상세 지도는 건드리지 않음
+  var nd = document.getElementById('northNeedle');
+  if (!nd) return;
+  var deg = Math.round(-this.bearing);
+  if (deg !== this._ndLast) {
+    this._ndLast = deg;
+    nd.style.transform = 'rotate(' + deg + 'deg)';
+  }
 };
 
 /* ═══════════════════════════════════════════════════════════
@@ -1195,6 +1468,34 @@ function setFollowUI(on) {
   b.setAttribute('aria-pressed', on ? 'true' : 'false');
   $('#followHint').hidden = !!on;
 }
+/* 회전형 ↔ 북쪽 고정 버튼 모양 */
+function paintNorthUI() {
+  var b = $('#btnNorth'), lab = $('#northLab');
+  if (!b) return;
+  var up = !!(map && map.northUp);
+  b.classList.toggle('north-up', up);
+  b.setAttribute('aria-pressed', up ? 'true' : 'false');
+  b.title = up ? '북쪽 고정 — 누르면 회전형' : '회전형 — 누르면 북쪽 고정';
+  if (lab) lab.textContent = up ? '북쪽' : '회전';
+}
+/* 지도 전체 화면 */
+function setFullScreen(on) {
+  on = !!on;
+  document.body.classList.toggle('map-full', on);
+  var card = document.querySelector('.mapcard');
+  if (card) card.classList.toggle('full', on);
+  var b = $('#btnFull');
+  if (b) {
+    b.textContent = on ? '⤡' : '⛶';
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.setAttribute('aria-label', on ? '전체 화면 닫기' : '지도 전체 화면');
+    b.title = on ? '전체 화면 닫기' : '지도 전체 화면';
+  }
+  if (map) {
+    map.dirty = true;
+    setTimeout(function () { map.resize(); map.dirty = true; }, 60);
+  }
+}
 
 /* ═══════════════════════════════════════════════════════════
    5. 위치 추적
@@ -1219,6 +1520,35 @@ function onGeoErr(err) {
   else if (err && err.code === 3) setGps('GPS 신호를 기다리는 중…', 'warn');
   else setGps('GPS 위치를 찾지 못했습니다', 'warn');
 }
+
+/* 나침반(기기 방향 센서) — 있으면 서서 멈춰 있을 때도 지도가 돌아갑니다.
+   센서가 없는 PC·브라우저에서는 아무 일도 하지 않고 오류도 내지 않습니다. */
+function startCompass() {
+  var handler = function (e) {
+    if (!map) return;
+    var h = null;
+    if (typeof e.webkitCompassHeading === 'number' && isFinite(e.webkitCompassHeading)) h = e.webkitCompassHeading;
+    else if (e.absolute === true && e.alpha != null) h = 360 - e.alpha;
+    if (h == null) return;
+    var so = 0;
+    try { so = (screen.orientation && screen.orientation.angle) || window.orientation || 0; } catch (err) { so = 0; }
+    h = normDeg(h + so);
+    /* 너무 잦은 작은 떨림은 거릅니다(배터리·화면 떨림 방지) */
+    if (map.headingCompass != null && Date.now() - map.headingCompassAt < 70 &&
+        Math.abs(angleDiff(h, map.headingCompass)) < 0.8) return;
+    map.setCompassHeading(h);
+  };
+  try {
+    window.addEventListener('deviceorientationabsolute', handler, true);
+    window.addEventListener('deviceorientation', handler, true);
+  } catch (e) {}
+}
+function askCompassPermission() {
+  try {
+    var D = window.DeviceOrientationEvent;
+    if (D && typeof D.requestPermission === 'function') D.requestPermission().catch(function () {});
+  } catch (e) {}
+}
 function onPos(pos) {
   var lat = pos.coords.latitude, lon = pos.coords.longitude;
   var acc = pos.coords.accuracy == null ? 0 : pos.coords.accuracy;
@@ -1239,6 +1569,9 @@ function onPos(pos) {
     }
   }
   map.setCurrent(lat, lon, acc);
+  /* GPS가 알려 주는 진행 방향 (걷는 중일 때만 믿습니다) */
+  var hd = pos.coords.heading, sp = pos.coords.speed;
+  if (hd != null && isFinite(hd) && hd >= 0 && (sp == null || sp > 0.6)) map.setGpsHeading(hd);
   if (S.state === 'moving') addPathPoint(lat, lon, t);
   else if (S.state === 'paused') S.pausePos = { lat: lat, lon: lon };
 }
@@ -1263,6 +1596,7 @@ function addPathPoint(lat, lon, t) {
   S.distance += d;
   if (dt > 0) S.maxSpeed = Math.max(S.maxSpeed, d / dt * 3.6);
   S.points.push({ lat: lat, lon: lon, t: t });
+  map.setCourseHeading(bearingBetween(last, { lat: lat, lon: lon }));
   S.lastMoveAt = t;
   if (S.autoRest) {
     S.autoRest = false;
@@ -1952,7 +2286,7 @@ function buildGPX(r) {
       '</time><name>' + xmlEsc(nm) + '</name><desc>' + xmlEsc(label) + '</desc></wpt>';
   }).join('\n');
   return '<?xml version="1.0" encoding="UTF-8"?>\n' +
-    '<gpx version="1.1" creator="용우 이동경로" xmlns="http://www.topografix.com/GPX/1/1">\n' +
+    '<gpx version="1.1" creator="용우트랭글" xmlns="http://www.topografix.com/GPX/1/1">\n' +
     ' <metadata><name>' + xmlEsc(r.title) + '</name><time>' + iso(r.startedAt) + '</time></metadata>\n' +
     (wpts ? wpts + '\n' : '') +
     ' <trk><name>' + xmlEsc(r.title) + '</name><type>walking</type>\n' + trk + '\n </trk>\n</gpx>\n';
@@ -1960,7 +2294,7 @@ function buildGPX(r) {
 function exportGPX(r) {
   if (!r.points || !r.points.length) { toast('내보낼 경로가 없습니다.'); return; }
   var d = new Date(r.startedAt);
-  var fname = '용우이동경로_' + d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) +
+  var fname = '용우트랭글_' + d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) +
     '_' + pad2(d.getHours()) + pad2(d.getMinutes()) + '.gpx';
   var blob = new Blob([buildGPX(r)], { type: 'application/gpx+xml;charset=utf-8' });
   var a = document.createElement('a');
@@ -2156,10 +2490,27 @@ function init() {
     setFollowUI(map.follow);
     map.dirty = true;
   });
+  $('#btnNorth').addEventListener('click', function () {
+    var up = !map.northUp;
+    map.setNorthUp(up);
+    paintNorthUI();
+    toast(up ? '북쪽 고정 — 지도가 항상 북쪽을 위로 보여 줍니다.'
+             : '회전형 지도 — 걷는 방향이 화면 위로 옵니다.', { ms: 2600 });
+  });
+  $('#btnFull').addEventListener('click', function () {
+    setFullScreen(!document.body.classList.contains('map-full'));
+  });
+  paintNorthUI();
+  document.addEventListener('pointerdown', function () { askCompassPermission(); }, { once: true });
+  startCompass();
 
   $('#modalClose').addEventListener('click', closeModal);
   $('#modalBg').addEventListener('click', closeModal);
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('#modal').hidden) closeModal(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if (document.body.classList.contains('map-full')) { setFullScreen(false); return; }
+    if (!$('#modal').hidden) closeModal();
+  });
 
   $('#btnPhoto').addEventListener('click', function () { $('#fileInput').click(); });
   $('#btnAudio').addEventListener('click', startAudio);
@@ -2215,6 +2566,22 @@ function init() {
       };
     },
     mapMode: function () { return $('#mapWrap').dataset.mode; },
+    mapView: function () {
+      return {
+        bearing: map.bearing, target: map.bearingTarget, northUp: map.northUp,
+        follow: map.follow, zoom: map.zoom, w: map.w, h: map.h,
+        gps: map.headingGps, compass: map.headingCompass, course: map.headingCourse
+      };
+    },
+    project: function (lat, lon) { return map.proj(lat, lon); },
+    screenOf: function (lat, lon) { return map.screen(lat, lon); },
+    setBearing: function (deg) {
+      map.northUp = false; map.manualUntil = Date.now() + 120000;
+      map.bearingTarget = normDeg(deg); map.dirty = true; paintNorthUI();
+    },
+    setCompass: function (deg) { map.setCompassHeading(deg); map.dirty = true; },
+    setNorthUp: function (on) { map.setNorthUp(on); paintNorthUI(); map.dirty = true; },
+    fullScreen: function () { return document.body.classList.contains('map-full'); },
     pins: function () { return (map.pins || []).map(function (p) { return { x: p.x, y: p.y, type: p.m.type, note: p.m.note || '' }; }); },
     records: function () {
       return RECORDS.map(function (r) { return { id: r.id, title: r.title, distance: r.distance, moments: (r.moments || []).length, points: (r.points || []).length }; });
