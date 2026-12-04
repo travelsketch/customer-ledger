@@ -1,71 +1,27 @@
-/* 매일 일정 & 업로드 캘린더 서비스 워커 — 인터넷이 없어도 앱이 열리도록 파일을 기기에 보관합니다.
-   구글 로그인(GIS)·드라이브 API 요청은 캐시하지 않고 그대로 네트워크로 보냅니다. */
-var CACHE = 'yongwoo-daily-v1.3.0-cal2';   // 앱 이름 변경(YW) — 캐시 갱신용
-var ASSETS = [
-  './',
-  './index.html',
-  './manifest.json',
-  './icon.svg',
-  './icon-192.png',
-  './icon-512.png',
-  './icon-512-maskable.png'
-];
+/* 예전 YW매일일정표 서비스 워커 — YW일정표2.0 으로 통합되어 이 주소의 보관본을 지우고 새 앱으로 보냅니다. */
+var CACHE_PREFIX = 'yongwoo-daily';
 
 self.addEventListener('install', function (event) {
-  event.waitUntil(
-    caches.open(CACHE).then(function (cache) {
-      return cache.addAll(ASSETS);
-    }).then(function () {
-      return self.skipWaiting();
-    })
-  );
+  self.skipWaiting();
 });
 
 self.addEventListener('activate', function (event) {
   event.waitUntil(
     caches.keys().then(function (keys) {
       return Promise.all(keys.map(function (k) {
-        return k === CACHE ? null : caches.delete(k);
+        return k.indexOf(CACHE_PREFIX) === 0 ? caches.delete(k) : null;
       }));
+    }).then(function () {
+      return self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    }).then(function (list) {
+      list.forEach(function (c) {
+        try { c.navigate('../yongwoo-schedule/?from=daily'); } catch (e) {}
+      });
+      return self.registration.unregister().catch(function () {});
     }).then(function () {
       return self.clients.claim();
     })
   );
 });
 
-/* 화면(index.html)은 항상 새 버전을 먼저 확인하고, 없으면 보관본을 씁니다. */
-self.addEventListener('fetch', function (event) {
-  var req = event.request;
-  if (req.method !== 'GET') return;
-  var url = new URL(req.url);
-  if (/(^|\.)(google\.com|googleapis\.com|gstatic\.com)$/.test(url.hostname)) return;
-  if (url.origin !== self.location.origin) return;
-
-  if (req.mode === 'navigate' || url.pathname.endsWith('/index.html')) {
-    event.respondWith(
-      fetch(req).then(function (res) {
-        var copy = res.clone();
-        caches.open(CACHE).then(function (c) { c.put('./index.html', copy); });
-        return res;
-      }).catch(function () {
-        return caches.match('./index.html').then(function (hit) {
-          return hit || caches.match('./');
-        });
-      })
-    );
-    return;
-  }
-
-  event.respondWith(
-    caches.match(req).then(function (hit) {
-      if (hit) return hit;
-      return fetch(req).then(function (res) {
-        if (res && res.status === 200 && res.type === 'basic') {
-          var copy = res.clone();
-          caches.open(CACHE).then(function (c) { c.put(req, copy); });
-        }
-        return res;
-      });
-    })
-  );
-});
+/* 새 앱은 자기 주소(yongwoo-schedule)의 서비스 워커가 맡습니다. 여기서는 가로채지 않습니다. */

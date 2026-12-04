@@ -1,25 +1,61 @@
 {
   "id": "./",
-  "name": "YW일정표",
-  "short_name": "YW일정표",
-  "description": "일간·주간·월간·연간이 한 번에 연동되는 연간일정표 — 음력과 공휴일, 메모·사진·파일 첨부, A4 인쇄, 구글 캘린더 양방향·드라이브 동기화.",
+  "name": "YW일정표2.0",
+  "short_name": "YW일정표2.0",
+  "description": "YW일정표2.0 — 매일 일정·업로드 루틴·상시 체크리스트와 일간·주간·월간·연간 일정표를 한 앱에. 음력·공휴일, 메모·사진·파일, A4 인쇄·PDF, 구글 캘린더 양방향·드라이브 동기화.",
   "lang": "ko",
   "dir": "ltr",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "display_override": ["standalone", "minimal-ui"],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "orientation": "any",
   "background_color": "#FAF8FF",
   "theme_color": "#7C3AED",
-  "categories": ["productivity", "business", "utilities"],
+  "categories": [
+    "productivity",
+    "business",
+    "utilities"
+  ],
   "icons": [
-    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "./icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
-    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
   ],
   "shortcuts": [
-    { "name": "오늘 일정", "short_name": "오늘", "url": "./index.html?view=day" }
+    {
+      "name": "오늘 (매일 일정·체크)",
+      "short_name": "오늘",
+      "url": "./index.html?view=daily"
+    },
+    {
+      "name": "월간 일정표",
+      "short_name": "월간",
+      "url": "./index.html?view=month"
+    }
   ]
 }
