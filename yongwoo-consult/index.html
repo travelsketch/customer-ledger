@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>보험 상담 도우미</title>
+<meta name="description" content="보험 설계사가 고객과 마주 앉아 함께 보는 보장 점검 도구 — 고지사항 체크, 보장 공백 점검, 연령별 주요 질환, 상담 요약.">
+<meta name="theme-color" content="#7C3AED">
+<meta name="color-scheme" content="light">
+<link rel="manifest" href="./manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="보험 상담 도우미">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<style>
+:root{
+  --brand:#7C3AED; --brand-d:#6D28D9; --brand-soft:#F3ECFF; --brand-line:#DFCFFB;
+  --accent:#EC4899; --accent-d:#DB2777; --accent-soft:#FDECF4; --accent-line:#F9A8D4;
+  --ink:#211A33; --muted:#5D5376; --faint:#807799;
+  --line:#EBE3F8; --bg:#ffffff; --card:#ffffff; --tint:#FBF8FF;
+  --ok:#0F7A4A; --ok-bg:#ECFDF3; --ok-line:#86EFAC;
+  --warn:#9A4E05; --warn-bg:#FFF7ED; --warn-line:#FDBA74;
+  --bad:#A3123A; --bad-bg:#FFF1F2; --bad-line:#FDA4AF;
+  --r:20px; --shadow:0 1px 2px rgba(90,45,150,.04), 0 10px 24px rgba(90,45,150,.07);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","맑은 고딕","Noto Sans KR",system-ui,-apple-system,sans-serif;
+  font-size:18px; line-height:1.5; -webkit-font-smoothing:antialiased;
+  padding-bottom:calc(30px + env(safe-area-inset-bottom));
+  font-variant-numeric:tabular-nums;
+  word-break:keep-all;
+}
+button,input,textarea,select{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p,ul,li{margin:0}
+[hidden]{display:none !important}
+
+/* ── 상단 고정 영역 ───────────────────────── */
+.top{position:sticky;top:0;z-index:40;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 2px 10px rgba(90,45,150,.05)}
+.bar-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:11px 14px 9px}
+.logo{width:50px;height:50px;border-radius:16px;background:linear-gradient(135deg,var(--brand),var(--accent));display:flex;align-items:center;justify-content:center;font-size:27px;flex:none;box-shadow:0 6px 16px rgba(124,58,237,.28)}
+.brand{flex:1;min-width:0;display:flex;flex-direction:column}
+.brand h1{font-size:22px;font-weight:900;letter-spacing:-.7px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand .sub{font-size:13.5px;font-weight:800;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reset{flex:none;min-height:44px;padding:0 13px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-size:14.5px;font-weight:900;color:var(--muted)}
+.reset:active{background:#F6F2FE}
+
+.tabs{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding:0 12px 11px}
+@media (min-width:620px){.tabs{grid-template-columns:repeat(4,1fr)}}
+.tab{display:flex;align-items:center;justify-content:center;gap:6px;min-height:56px;border-radius:15px;border:2px solid var(--line);background:#fff;font-size:16.5px;font-weight:900;color:#4C3F68;letter-spacing:-.5px;transition:background .12s,border-color .12s}
+.tab .tn{font-size:15px;font-weight:900;color:var(--brand);opacity:.85}
+.tab[aria-selected="true"]{background:linear-gradient(135deg,var(--brand),var(--accent));color:#fff;border-color:transparent;box-shadow:0 6px 16px rgba(124,58,237,.25)}
+.tab[aria-selected="true"] .tn{color:#fff;opacity:1}
+
+/* ── 레이아웃 ─────────────────────────────── */
+main{max-width:1180px;margin:0 auto;padding:14px 12px 6px}
+.panel{display:none}
+.panel.on{display:block}
+.col{min-width:0}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);padding:15px;margin-bottom:13px;box-shadow:var(--shadow)}
+@media (min-width:900px){
+  .cols{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
+  .cols .col:last-child{position:sticky;top:calc(112px + 8px)}
+}
+.sec-h{display:flex;align-items:center;gap:9px;font-size:19px;font-weight:900;letter-spacing:-.5px;margin-bottom:11px}
+.sec-h::before{content:"";width:5px;height:20px;border-radius:3px;background:linear-gradient(180deg,var(--brand),var(--accent));flex:none}
+.sec-h .count{margin-left:auto;font-size:13.5px;font-weight:900;color:var(--brand-d);background:var(--brand-soft);border-radius:10px;padding:4px 9px}
+.lead{font-size:15.5px;font-weight:700;color:var(--muted);line-height:1.6;margin:-4px 0 12px}
+
+/* ── 고지사항 ─────────────────────────────── */
+.group-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-bottom:9px;border-bottom:2px solid var(--line);margin-bottom:3px}
+.gtag{font-size:14.5px;font-weight:900;color:#fff;background:linear-gradient(135deg,var(--brand),var(--brand-d));border-radius:10px;padding:5px 10px;letter-spacing:-.3px}
+.gnote{font-size:14px;font-weight:800;color:var(--faint)}
+.item{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 0;border-bottom:1px dashed var(--line)}
+.item:last-child{border-bottom:0;padding-bottom:2px}
+.item-head{flex:1 1 132px;min-width:0}
+.item-t{display:block;font-size:17.5px;font-weight:900;letter-spacing:-.5px;line-height:1.3}
+.item-s{display:block;font-size:13.5px;font-weight:700;color:var(--muted);margin-top:3px;line-height:1.42}
+.item.is-yes .item-t{color:var(--bad)}
+.yn{display:grid;grid-template-columns:1fr 1fr;gap:7px;flex:none;width:166px}
+.yn-b{min-height:52px;border-radius:13px;border:2px solid var(--line);background:#fff;font-size:16.5px;font-weight:900;color:#4C3F68}
+.yn-b[data-v="n"][aria-pressed="true"]{background:#F1ECFE;border-color:var(--brand);color:var(--brand-d);box-shadow:0 2px 8px rgba(124,58,237,.16)}
+.yn-b[data-v="y"][aria-pressed="true"]{background:#FDECF4;border-color:var(--accent);color:var(--bad);box-shadow:0 2px 8px rgba(236,72,153,.18)}
+
+/* ── 심사 방향 ────────────────────────────── */
+.verdict{border-radius:var(--r);padding:16px;border:2px solid var(--line);margin-bottom:13px;box-shadow:var(--shadow)}
+.v-lab{display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:900;letter-spacing:.2px;opacity:.92}
+.v-lab::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.v-t{font-size:23px;font-weight:900;line-height:1.28;letter-spacing:-.8px;margin:7px 0 8px}
+.v-d{font-size:16px;font-weight:700;line-height:1.62;color:#3B3054}
+.verdict ul{margin:12px 0 0;padding:0;list-style:none}
+.verdict li{position:relative;padding-left:20px;font-size:15.5px;font-weight:800;line-height:1.55;margin-top:7px}
+.verdict li::before{content:"·";position:absolute;left:7px;top:-1px;font-size:22px;line-height:1.2}
+.v-red{background:var(--bad-bg);border-color:var(--bad-line);color:var(--bad)}
+.v-amber{background:var(--warn-bg);border-color:var(--warn-line);color:var(--warn)}
+.v-green{background:var(--ok-bg);border-color:var(--ok-line);color:var(--ok)}
+.v-neutral{background:var(--brand-soft);border-color:var(--brand-line);color:var(--brand-d)}
+
+/* ── 유의사항 ─────────────────────────────── */
+.warn-list{list-style:none;padding:0;margin:0}
+.warn-list li{display:flex;gap:9px;font-size:15.5px;font-weight:700;line-height:1.55;color:#3B3054;padding:9px 0;border-bottom:1px dashed var(--line)}
+.warn-list li:last-child{border-bottom:0;padding-bottom:0}
+.warn-list b{flex:none;color:var(--accent-d);font-weight:900}
+
+/* ── 칩 ───────────────────────────────────── */
+.fld-lab{display:block;font-size:14.5px;font-weight:900;color:var(--muted);margin:0 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips.scroll{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chips.scroll::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:50px;padding:0 15px;border-radius:14px;border:2px solid var(--line);background:#fff;font-size:16.5px;font-weight:900;color:#4C3F68;letter-spacing:-.4px}
+.chip[aria-pressed="true"]{background:var(--brand-soft);border-color:var(--brand);color:var(--brand-d);box-shadow:0 2px 8px rgba(124,58,237,.14)}
+@media (max-width:560px){
+  .chips:not(.scroll){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .chips:not(.scroll) .chip{width:100%;padding:0 4px;font-size:16px}
+}
+
+/* ── 담보 ─────────────────────────────────── */
+.cov{padding:12px 0;border-bottom:1px dashed var(--line)}
+.cov:last-child{border-bottom:0;padding-bottom:0}
+.cov-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:9px}
+.cov-t{font-size:17.5px;font-weight:900;letter-spacing:-.5px;line-height:1.3}
+.cov-s{font-size:13.5px;font-weight:700;color:var(--faint)}
+.man{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.mb{min-height:48px;border-radius:12px;border:2px solid var(--line);background:#fff;font-size:15.5px;font-weight:900;color:#4C3F68;letter-spacing:-.4px;padding:0 2px}
+.mb[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-d);box-shadow:0 2px 8px rgba(236,72,153,.16)}
+.mb[aria-pressed="true"][data-v="none"]{background:#F3F1F7;border-color:#A9A1BC;color:#4B4460;box-shadow:none}
+
+/* ── 점검 포인트 ──────────────────────────── */
+.pt{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:15px;border:1.5px solid var(--line);background:#fff;margin-bottom:9px}
+.pt:last-child{margin-bottom:0}
+.pt-tag{flex:none;font-size:12.5px;font-weight:900;border-radius:9px;padding:4px 8px;letter-spacing:-.2px;margin-top:2px}
+.pt-body{min-width:0}
+.pt-t{font-size:16.5px;font-weight:900;line-height:1.35;letter-spacing:-.4px}
+.pt-b{font-size:14px;font-weight:700;color:var(--muted);line-height:1.5;margin-top:4px}
+.pt-bad{border-color:var(--bad-line);background:var(--bad-bg)}
+.pt-bad .pt-tag{background:var(--bad);color:#fff}
+.pt-bad .pt-t{color:var(--bad)}
+.pt-warn{border-color:var(--warn-line);background:var(--warn-bg)}
+.pt-warn .pt-tag{background:#C2620B;color:#fff}
+.pt-warn .pt-t{color:var(--warn)}
+.pt-good{border-color:var(--ok-line);background:var(--ok-bg)}
+.pt-good .pt-tag{background:var(--ok);color:#fff}
+.pt-good .pt-t{color:var(--ok)}
+.pt-info{border-color:var(--brand-line);background:var(--tint)}
+.pt-info .pt-tag{background:var(--brand);color:#fff}
+.pt-info .pt-t{color:var(--brand-d)}
+.empty{text-align:center;padding:22px 8px}
+.empty-ico{font-size:38px;line-height:1;margin-bottom:10px}
+.empty-t{font-size:18.5px;font-weight:900;letter-spacing:-.5px}
+.empty-b{font-size:14.5px;font-weight:700;color:var(--muted);line-height:1.55;margin-top:6px;max-width:330px;margin-left:auto;margin-right:auto}
+
+/* ── 연령별 질환 ──────────────────────────── */
+.rank-grid{display:grid;grid-template-columns:1fr;gap:8px}
+@media (min-width:820px){
+  .rank-grid{grid-auto-flow:column;grid-template-columns:1fr 1fr;grid-template-rows:repeat(5,auto);column-gap:12px}
+}
+.rank{display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:16px;border:1.5px solid var(--line);background:#fff}
+.rk{flex:none;width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;background:#F2EDFC;color:#5B21B6}
+.rmain{flex:1;min-width:0}
+.rn{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:18px;font-weight:900;letter-spacing:-.5px;line-height:1.25}
+.rs{font-size:13px;font-weight:800;color:var(--faint);margin-top:2px}
+.rv{flex:none;text-align:right}
+.rv b{display:block;font-size:18.5px;font-weight:900;letter-spacing:-.4px;line-height:1.15}
+.rv span{display:block;font-size:11.5px;font-weight:800;color:var(--faint);margin-top:2px}
+.tag{font-style:normal;font-size:12px;font-weight:900;border-radius:8px;padding:3px 7px;letter-spacing:-.2px}
+.tag-cancer{background:#FEE2E2;color:#B91C1C}
+.tag-heart{background:#FFEDD5;color:#B45309}
+.tag-brain{background:#DBEAFE;color:#1D4ED8}
+.r-cancer{background:#FFF1F2;border-color:#F5A3A3}
+.r-cancer .rk{background:#DC2626;color:#fff}
+.r-cancer .rn{color:#9F1239}
+.r-cancer .rv b{color:#9F1239}
+.r-heart{background:#FFF7ED;border-color:#F7C08A}
+.r-heart .rk{background:#EA580C;color:#fff}
+.r-heart .rn{color:#9A3412}
+.r-heart .rv b{color:#9A3412}
+.r-brain{background:#EFF6FF;border-color:#A7C4F5}
+.r-brain .rk{background:#2563EB;color:#fff}
+.r-brain .rn{color:#1E40AF}
+.r-brain .rv b{color:#1E40AF}
+.legend{display:flex;flex-wrap:wrap;gap:7px;margin-top:4px}
+.lg{font-size:13px;font-weight:900;border-radius:9px;padding:5px 9px}
+.lg-cancer{background:#FEE2E2;color:#B91C1C}
+.lg-heart{background:#FFEDD5;color:#B45309}
+.lg-brain{background:#DBEAFE;color:#1D4ED8}
+.note-p{font-size:15.5px;font-weight:700;line-height:1.62;color:#3B3054}
+.note-p b{color:var(--brand-d)}
+.src{font-size:12.5px;font-weight:700;color:var(--faint);line-height:1.65;padding:2px 2px 10px;text-align:left}
+
+/* ── 상담 요약 ────────────────────────────── */
+.fld{display:block;margin-bottom:14px}
+.fld > span{display:block;font-size:14.5px;font-weight:900;color:var(--muted);margin-bottom:7px}
+.dt{width:100%;min-height:54px;border-radius:14px;border:2px solid var(--line);background:#fff;padding:0 12px;font-size:17px;font-weight:800;outline:none}
+.dt:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(124,58,237,.14)}
+.ro{min-height:54px;display:flex;align-items:center;gap:8px;border-radius:14px;border:2px solid var(--line);background:var(--tint);padding:10px 13px;font-size:17.5px;font-weight:900;letter-spacing:-.4px}
+.ro .hint{font-size:13px;font-weight:800;color:var(--faint);margin-left:auto;text-align:right}
+.needs{display:flex;flex-wrap:wrap;gap:7px}
+.need{font-size:14.5px;font-weight:900;border-radius:11px;padding:8px 11px;border:1.5px solid var(--line);background:#fff;color:#4C3F68;letter-spacing:-.3px}
+.need.b{background:var(--bad-bg);border-color:var(--bad-line);color:var(--bad)}
+.need.a{background:var(--warn-bg);border-color:var(--warn-line);color:var(--warn)}
+.need.g{background:var(--ok-bg);border-color:var(--ok-line);color:var(--ok)}
+.need.n{background:var(--brand-soft);border-color:var(--brand-line);color:var(--brand-d)}
+.need.empty{background:#F6F3FB;border-color:var(--line);color:var(--faint)}
+textarea.memo{width:100%;min-height:132px;border-radius:14px;border:2px solid var(--line);background:#fff;padding:12px;font-size:16.5px;font-weight:600;line-height:1.55;resize:vertical;outline:none}
+textarea.memo:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(236,72,153,.13)}
+#sumPreview{white-space:pre-wrap;font-size:15px;font-weight:600;line-height:1.65;color:#312A46;background:var(--tint);border:1.5px solid var(--line);border-radius:14px;padding:13px;max-height:44vh;overflow:auto;margin:0;-webkit-user-select:text;user-select:text}
+@media (min-width:900px){#sumPreview{max-height:none;font-size:15.5px}}
+.btns{display:grid;grid-template-columns:1fr;gap:10px;margin-top:4px}
+@media (min-width:560px){.btns{grid-template-columns:1fr 1fr}}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:58px;border-radius:16px;font-size:18px;font-weight:900;letter-spacing:-.4px;text-decoration:none}
+.btn-primary{background:linear-gradient(135deg,var(--brand),var(--accent));color:#fff;box-shadow:0 8px 20px rgba(124,58,237,.24)}
+.btn-primary:active{filter:brightness(.96)}
+.btn-ghost{background:#fff;border:2px solid var(--brand-line);color:var(--brand-d)}
+.btn-ghost:active{background:var(--brand-soft)}
+.btn-prompt{grid-column:1/-1;background:var(--accent-soft);border:2px solid var(--accent-line);color:var(--accent-d)}
+.btn-prompt:active{background:#FBD6E7}
+.tiny{font-size:13px;font-weight:700;color:var(--faint);line-height:1.6;margin-top:9px;text-align:center}
+
+/* ── 심사 유형 ────────────────────────────── */
+.type-row{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px dashed var(--line)}
+.type-row:last-child{border-bottom:0;padding-bottom:0}
+.type-k{flex:none;min-width:82px;text-align:center;font-size:13.5px;font-weight:900;border-radius:10px;padding:5px 8px;background:#EFEBF7;color:#4B4460;letter-spacing:-.3px}
+.type-k.k-brand{background:var(--brand-soft);color:var(--brand-d)}
+.type-k.k-accent{background:var(--accent-soft);color:var(--accent-d)}
+.type-v{font-size:14.5px;font-weight:700;line-height:1.55;color:#3B3054}
+
+/* ── 하단 심사방향 바 (모바일) ─────────────── */
+.vbar{display:none;position:fixed;left:10px;right:10px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:60;align-items:center;gap:9px;min-height:54px;padding:0 14px;border-radius:16px;border:2px solid var(--line);font-size:16px;font-weight:900;letter-spacing:-.4px;box-shadow:0 10px 24px rgba(40,20,70,.18)}
+@media (max-width:899px){.vbar.show{display:flex}#p1.on{padding-bottom:78px}}
+.vbar-dot{width:10px;height:10px;border-radius:50%;background:currentColor;flex:none}
+.vbar-t{flex:1;min-width:0;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vbar-go{flex:none;font-size:12.5px;font-weight:900;opacity:.9;background:rgba(255,255,255,.72);border-radius:9px;padding:4px 7px}
+.vbar.lv-red{background:var(--bad-bg);border-color:var(--bad-line);color:var(--bad)}
+.vbar.lv-amber{background:var(--warn-bg);border-color:var(--warn-line);color:var(--warn)}
+.vbar.lv-green{background:var(--ok-bg);border-color:var(--ok-line);color:var(--ok)}
+.vbar.lv-neutral{background:var(--brand-soft);border-color:var(--brand-line);color:var(--brand-d)}
+
+/* ── 토스트 / 확인 시트 ───────────────────── */
+.toast{position:fixed;left:50%;transform:translateX(-50%) translateY(8px);bottom:calc(26px + env(safe-area-inset-bottom));background:#241B38;color:#fff;border-radius:14px;padding:12px 18px;font-size:15.5px;font-weight:800;box-shadow:0 10px 26px rgba(30,20,50,.3);opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;z-index:90;max-width:88vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.sheet{position:fixed;inset:0;background:rgba(28,18,46,.46);display:none;align-items:flex-end;justify-content:center;z-index:80}
+.sheet.on{display:flex}
+.sheet-box{width:100%;max-width:520px;background:#fff;border-radius:24px 24px 0 0;padding:22px 18px calc(20px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(30,20,50,.2)}
+.sheet-box h3{font-size:20px;font-weight:900;letter-spacing:-.6px;margin-bottom:8px}
+.sheet-box p{font-size:15.5px;font-weight:700;color:var(--muted);line-height:1.6;margin-bottom:16px}
+.sheet-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sheet-btns .btn{min-height:54px;font-size:17px}
+.btn-danger{background:#DC2626;color:#fff;box-shadow:0 8px 20px rgba(220,38,38,.24)}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="bar-in">
+    <div class="logo" aria-hidden="true">🩺</div>
+    <div class="brand">
+      <h1>보험 상담 도우미</h1>
+      <div class="sub">고객과 함께 보는 보장 점검</div>
+    </div>
+    <button type="button" class="reset" id="resetBtn">↺ 새 상담</button>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="상담 단계">
+    <button type="button" class="tab" role="tab" data-tab="1" aria-selected="true" aria-controls="p1"><span class="tn">①</span>고지사항</button>
+    <button type="button" class="tab" role="tab" data-tab="2" aria-selected="false" aria-controls="p2"><span class="tn">②</span>보장 공백</button>
+    <button type="button" class="tab" role="tab" data-tab="3" aria-selected="false" aria-controls="p3"><span class="tn">③</span>연령별 질환</button>
+    <button type="button" class="tab" role="tab" data-tab="4" aria-selected="false" aria-controls="p4"><span class="tn">④</span>상담 요약</button>
+  </nav>
+</div>
+
+<main>
+  <!-- ① 고지사항 -->
+  <section class="panel on" id="p1" role="tabpanel" aria-label="고지사항 체크">
+    <div class="cols">
+      <div class="col">
+        <div class="card">
+          <div class="sec-h">고지사항 체크<span class="count" id="noticeProg">0 / 12 확인</span></div>
+          <p class="lead">청약서 질문 문구를 기준으로 고객에게 하나씩 물어보세요. 예 / 아니오를 누르면 심사 방향이 바로 바뀝니다. 다시 누르면 미확인으로 돌아갑니다.</p>
+        </div>
+        <div class="card" id="gA"></div>
+        <div class="card" id="gB"></div>
+        <div class="card" id="gC"></div>
+      </div>
+      <div class="col">
+        <div id="verdict"></div>
+        <div class="card">
+          <div class="sec-h">청약 전 유의사항</div>
+          <ul class="warn-list">
+            <li><b>01</b><span>계약 전 알릴 의무는 <b style="color:var(--ink)">진단명이 아니라 청약서 질문 문구</b> 기준입니다. 질문에 해당하는지로 판단하세요.</span></li>
+            <li><b>02</b><span>고지의무를 위반하면 회사가 계약을 해지하거나 보험금을 지급하지 않을 수 있습니다.</span></li>
+            <li><b>03</b><span>병원 방문·검사 예정이 있으면 결과가 나온 뒤로 청약을 미루는 편이 안전합니다.</span></li>
+            <li><b>04</b><span>간편심사는 고지 항목이 줄어든 대신 <b style="color:var(--ink)">할증·감액·부담보</b>가 붙을 수 있습니다.</span></li>
+            <li><b>05</b><span>3개월 이내 항목은 치료·검사가 끝난 뒤 3개월이 지난 시점에 다시 판단하세요.</span></li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="sec-h">심사 유형 한눈에</div>
+          <div class="type-row"><span class="type-k">일반심사</span><span class="type-v">건강상태 질문에 모두 답하고 필요하면 서류심사. 표준체·건강체 할인 대상이 됩니다.</span></div>
+          <div class="type-row"><span class="type-k k-brand">3·5·5</span><span class="type-v">3개월 이내 진찰·검사 / 5년 이내 입원·수술 / 5년 이내 중대질환만 고지. 서류 없이 인수됩니다.</span></div>
+          <div class="type-row"><span class="type-k k-accent">유병자·무할증</span><span class="type-v">고지 문턱을 더 낮춘 전용 상품. 할증·감액·부담보가 붙을 수 있습니다.</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ② 보장 공백 -->
+  <section class="panel" id="p2" role="tabpanel" aria-label="보장 공백 점검">
+    <div class="cols">
+      <div class="col">
+        <div class="card">
+          <div class="sec-h">고객 연령대</div>
+          <div class="chips" id="ageChips"></div>
+        </div>
+        <div class="card">
+          <div class="sec-h">기존 실손 세대</div>
+          <div class="chips" id="silChips"></div>
+          <p class="lead" style="margin:11px 0 0">실손은 가입 시기에 따라 보장 범위와 자기부담이 다릅니다. 모르면 증권의 가입일을 확인하세요.</p>
+        </div>
+        <div class="card">
+          <div class="sec-h">주요 담보 보유 · 만기</div>
+          <p class="lead">가입된 담보의 <b style="color:var(--ink)">만기 연령</b>을 누르세요. 미가입은 회색으로 표시됩니다.</p>
+          <div id="covList"></div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card">
+          <div class="sec-h">핵심 상담 포인트</div>
+          <div id="covPoints"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ③ 연령별 질환 -->
+  <section class="panel" id="p3" role="tabpanel" aria-label="연령별 주요 질환">
+    <div class="card">
+      <div class="sec-h">연령대 선택</div>
+      <div class="chips scroll" id="age3Chips"></div>
+      <div class="legend" style="margin-top:12px">
+        <span class="lg lg-cancer">암</span>
+        <span class="lg lg-heart">심장 질환</span>
+        <span class="lg lg-brain">뇌혈관 질환</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="sec-h" id="rankTitle">주요 사망원인 순위</div>
+      <div class="rank-grid" id="rankList"></div>
+      <p class="src" style="padding:13px 0 0">출처 : 국가데이터처 「2025년 사망원인통계 결과」(2026.9.22 공표) — 통계표 7 「연령대별 사망원인 순위」. 사망률은 인구 10만 명당, 사인은 WHO 원사인 기준이며 연령대별 순위는 10위까지만 공표되어 11~20위는 제공되지 않습니다.</p>
+    </div>
+    <div class="card">
+      <div class="sec-h">상담 포인트</div>
+      <p class="note-p" id="age3Note"></p>
+    </div>
+  </section>
+
+  <!-- ④ 상담 요약 -->
+  <section class="panel" id="p4" role="tabpanel" aria-label="상담 요약과 메모">
+    <div class="cols">
+      <div class="col">
+        <div class="card">
+          <div class="sec-h">요약 미리보기</div>
+          <pre id="sumPreview"></pre>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card">
+          <div class="sec-h">상담 정보</div>
+          <label class="fld"><span>상담 일시</span><input type="datetime-local" class="dt" id="dateInput"></label>
+          <div class="fld"><span>고객 연령대</span>
+            <div class="ro"><span id="sumAge">미선택</span><span class="hint">② 보장 공백 탭에서 선택</span></div>
+          </div>
+          <div class="fld" style="margin-bottom:0"><span>핵심 니즈 (자동 반영)</span>
+            <div class="needs" id="sumNeeds"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="sec-h">상담 메모</div>
+          <textarea class="memo" id="memoInput" placeholder="상담 중 나온 요청, 다음에 확인할 서류, 고객의 관심사를 적어 두세요." aria-label="상담 메모"></textarea>
+        </div>
+        <div>
+          <div class="btns">
+            <button type="button" class="btn btn-primary" id="copyBtn">📋 텍스트 복사</button>
+            <button type="button" class="btn btn-ghost" id="saveBtn">📤 파일 저장</button>
+            <button type="button" class="btn btn-prompt" id="followBtn">📅 후속 일정 잡기</button>
+          </div>
+          <p class="tiny">복사한 내용은 문자·카톡으로 보내거나 상담 기록으로 남길 수 있습니다. ‘후속 일정 잡기’를 누르면 요약과 요청 문구가 복사되니 피클(망고) 채팅에 붙여넣어 주세요. 복사가 되지 않으면 미리보기를 길게 눌러 주세요. 파일 저장은 .txt로 내려받습니다.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<button type="button" class="vbar" id="vBar"><span class="vbar-dot"></span><span class="vbar-t" id="vBarT">확인 중</span><span class="vbar-go">결과 보기</span></button>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="sheet-box">
+    <h3 id="sheetTitle">새 상담을 시작할까요?</h3>
+    <p>지금 체크한 고지사항, 보장 점검, 상담 메모가 모두 지워집니다. 지운 내용은 되돌릴 수 없습니다.</p>
+    <div class="sheet-btns">
+      <button type="button" class="btn btn-ghost" id="sheetCancel">취소</button>
+      <button type="button" class="btn btn-danger" id="sheetOk">지우고 시작</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  function ssGet(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+  function ssSet(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
+
+  /* ─────────────── 데이터 ─────────────── */
+
+  var NOTICE = [
+    {
+      id: 'A', tag: '3개월 이내', note: '진단 · 검사 · 입원 · 수술',
+      items: [
+        { id: 'a1', t: '질병 확정진단', s: '의사에게 질병 진단을 받은 경우' },
+        { id: 'a2', t: '질병 의심소견', s: '검사 후 추가검사·재검사가 필요한 소견' },
+        { id: 'a3', t: '입원', s: '질병·상해로 입원한 경우' },
+        { id: 'a4', t: '수술', s: '질병·상해로 수술을 받은 경우' },
+        { id: 'a5', t: '추가검사', s: '조직검사·내시경·MRI 등 정밀검사' }
+      ]
+    },
+    {
+      id: 'B', tag: '5년 이내', note: '입원 · 수술 / 중대질환',
+      items: [
+        { id: 'b1', t: '입원 · 수술', s: '질병·상해로 1일 이상 입원 또는 수술' },
+        { id: 'b2', t: '암 · 뇌 · 심장 등 중대질환', s: '진단 또는 치료를 받은 경우' }
+      ]
+    },
+    {
+      id: 'C', tag: '기저질환', note: '현재 치료 · 투약 중',
+      items: [
+        { id: 'c1', t: '고혈압' },
+        { id: 'c2', t: '당뇨병' },
+        { id: 'c3', t: '고지혈증' },
+        { id: 'c4', t: '갑상선 질환' },
+        { id: 'c5', t: '기타 만성질환', s: '정기 투약 · 통원 치료' }
+      ]
+    }
+  ];
+
+  var AGES = [
+    { v: '20', t: '20대' }, { v: '30', t: '30대' }, { v: '40', t: '40대' },
+    { v: '50', t: '50대' }, { v: '60', t: '60대' }, { v: '70', t: '70대 이상' }
+  ];
+  var AGE_MID = { '20': 27, '30': 35, '40': 45, '50': 55, '60': 65, '70': 75 };
+
+  var SIL = [
+    { v: '1', t: '1세대' }, { v: '2', t: '2세대' }, { v: '3', t: '3세대' },
+    { v: '4', t: '4세대' }, { v: 'none', t: '미가입' }
+  ];
+
+  var COVS = [
+    { id: 'cancer', t: '일반암 진단비', s: '암 진단 시 일시금' },
+    { id: 'minor', t: '유사암 진단비', s: '갑상선암 · 경계성 종양 등' },
+    { id: 'brain', t: '뇌혈관 진단비', s: '뇌출혈 · 뇌경색' },
+    { id: 'heart', t: '허혈성심장 진단비', s: '협심증 · 심근경색' },
+    { id: 'surgery', t: '질병 · 상해 수술비', s: '1~5종 수술비' },
+    { id: 'care', t: '표적항암 · 중입자 등 주요치료비', s: '신의료기술 치료비' }
+  ];
+
+  var AGE_RANK = { '10': '10대', '20': '20대', '30': '30대', '40': '40대', '50': '50대', '60': '60대', '70': '70대', '80': '80세 이상' };
+  var AGE_NOTE = {
+    '10': '10대는 <b>자살 1위, 운수사고 3위</b>입니다. 질병보다 상해 위험이 커서 <b>상해·후유장해</b> 담보가 우선입니다.',
+    '20': '20대도 <b>자살 1위, 운수사고 3위</b>입니다. 상해 담보에 더해 발생률이 낮은 만큼 <b>소액 암 진단비</b>를 부담 없이 준비할 수 있는 시기입니다.',
+    '30': '30대는 <b>자살 1위, 암 2위</b>입니다. 30대부터 암이 사망원인 상위로 올라오므로 <b>암 진단비 공백</b>을 먼저 확인하세요.',
+    '40': '40대는 <b>자살과 암이 1·2위로 거의 같고</b>, 간 질환·심장·뇌혈관이 뒤를 잇습니다. 가족력이 있으면 <b>암 진단비를 최우선</b>으로 봅니다.',
+    '50': '50대부터 <b>암이 1위</b>로 올라섭니다. 진단비만 있으면 치료비 공백이 생기므로 <b>진단비 · 수술비 · 치료비 3종</b>을 함께 점검하세요.',
+    '60': '60대는 <b>암 · 심장 · 뇌혈관이 1~3위</b>입니다. 어느 한 곳에 치우치지 않은 <b>3대 질환 균형</b>이 핵심입니다.',
+    '70': '70대는 <b>암이 압도적 1위</b>이고 <b>뇌혈관이 심장보다 앞섭니다</b>. 70세·80세 만기 담보가 곧 끝나는 시점이니 <b>만기 공백</b>을 꼭 확인하세요.',
+    '80': '80세 이상은 <b>폐렴이 2위, 심장 3위</b>입니다. 치료비보다 <b>입원 · 간병 · 실손</b> 보장의 비중이 커집니다.'
+  };
+
+  var RANK = {
+    '10': [
+      ['고의적 자해(자살)', '8.6', 399, ''], ['악성신생물(암)', '1.9', 90, 'cancer'], ['운수사고', '1.1', 52, ''],
+      ['가해(타살)', '0.4', 18, ''], ['심장 질환', '0.4', 17, 'heart'], ['선천 기형·염색체 이상', '0.3', 15, ''],
+      ['불의의 물에 빠짐(익사)', '0.3', 13, ''], ['추락', '0.2', 8, ''], ['인플루엔자', '0.2', 7, ''], ['연기·불·불꽃 노출', '0.2', 7, '']
+    ],
+    '20': [
+      ['고의적 자해(자살)', '20.8', 1209, ''], ['악성신생물(암)', '4.2', 244, 'cancer'], ['운수사고', '2.8', 160, ''],
+      ['심장 질환', '1.4', 82, 'heart'], ['뇌혈관 질환', '0.6', 37, 'brain'], ['당뇨병', '0.4', 25, ''],
+      ['추락', '0.4', 25, ''], ['간 질환', '0.4', 23, ''], ['선천 기형·염색체 이상', '0.3', 17, ''], ['유독성 물질 중독·노출', '0.3', 17, '']
+    ],
+    '30': [
+      ['고의적 자해(자살)', '28.2', 1865, ''], ['악성신생물(암)', '9.8', 651, 'cancer'], ['심장 질환', '3.3', 219, 'heart'],
+      ['간 질환', '3.2', 209, ''], ['운수사고', '2.8', 184, ''], ['뇌혈관 질환', '2.4', 157, 'brain'],
+      ['당뇨병', '1.2', 81, ''], ['폐렴', '0.7', 47, ''], ['추락', '0.5', 35, ''], ['정신활성물질 정신·행동장애', '0.5', 33, '']
+    ],
+    '40': [
+      ['고의적 자해(자살)', '34.3', 2607, ''], ['악성신생물(암)', '33.3', 2532, 'cancer'], ['간 질환', '10.7', 810, ''],
+      ['심장 질환', '9.7', 734, 'heart'], ['뇌혈관 질환', '7.2', 545, 'brain'], ['당뇨병', '3.2', 246, ''],
+      ['운수사고', '3.0', 226, ''], ['정신활성물질 정신·행동장애', '1.7', 127, ''], ['폐렴', '1.6', 123, ''], ['추락', '1.2', 93, '']
+    ],
+    '50': [
+      ['악성신생물(암)', '97.2', 8369, 'cancer'], ['고의적 자해(자살)', '35.6', 3061, ''], ['심장 질환', '23.4', 2014, 'heart'],
+      ['간 질환', '22.7', 1958, ''], ['뇌혈관 질환', '16.6', 1428, 'brain'], ['당뇨병', '8.8', 761, ''],
+      ['폐렴', '5.9', 507, ''], ['운수사고', '5.1', 439, ''], ['정신활성물질 정신·행동장애', '3.5', 303, ''], ['추락', '3.4', 293, '']
+    ],
+    '60': [
+      ['악성신생물(암)', '256.0', 20033, 'cancer'], ['심장 질환', '50.9', 3983, 'heart'], ['뇌혈관 질환', '37.9', 2967, 'brain'],
+      ['고의적 자해(자살)', '29.0', 2273, ''], ['간 질환', '25.1', 1964, ''], ['폐렴', '22.0', 1725, ''],
+      ['당뇨병', '21.1', 1652, ''], ['운수사고', '9.5', 746, ''], ['패혈증', '7.9', 617, ''], ['추락', '7.4', 577, '']
+    ],
+    '70': [
+      ['악성신생물(암)', '600.0', 26044, 'cancer'], ['심장 질환', '142.0', 6164, 'heart'], ['뇌혈관 질환', '119.7', 5194, 'brain'],
+      ['폐렴', '111.6', 4842, ''], ['당뇨병', '59.3', 2574, ''], ['패혈증', '33.4', 1450, ''],
+      ['만성 하기도 질환', '33.3', 1446, ''], ['고의적 자해(자살)', '32.9', 1430, ''], ['알츠하이머병', '30.3', 1316, ''], ['간 질환', '29.8', 1293, '']
+    ],
+    '80': [
+      ['악성신생물(암)', '1304.1', 32187, 'cancer'], ['폐렴', '960.0', 23695, ''], ['심장 질환', '832.6', 20549, 'heart'],
+      ['뇌혈관 질환', '585.9', 14461, 'brain'], ['알츠하이머병', '481.9', 11894, ''], ['고혈압성 질환', '281.6', 6950, ''],
+      ['패혈증', '258.8', 6387, ''], ['당뇨병', '245.1', 6050, ''], ['만성 하기도 질환', '171.3', 4229, ''], ['간 질환', '53.8', 1327, '']
+    ]
+  };
+  var CAT_TAG = { cancer: '암', heart: '심장', brain: '뇌혈관' };
+
+  /* ─────────────── 상태 ─────────────── */
+
+  var NS = {};                                   // 고지사항: null | 'y' | 'n'
+  NOTICE.forEach(function (g) {
+    g.items.forEach(function (it) {
+      var v = lsGet('ic:n:' + it.id);
+      NS[it.id] = (v === 'y' || v === 'n') ? v : null;
+    });
+  });
+
+  var CA = { age: lsGet('ic:age'), silson: lsGet('ic:silson'), cov: {} };
+  COVS.forEach(function (c) { var v = lsGet('ic:cov:' + c.id); if (v) CA.cov[c.id] = v; });
+
+  var age3 = lsGet('ic:age3') || '50';
+  if (!RANK[age3]) age3 = '50';
+
+  var DATE = lsGet('ic:date') || '';
+  var MEMO = lsGet('ic:memo') || '';
+
+  function nowLocal() {
+    var d = new Date();
+    var p = function (n) { return String(n).padStart(2, '0'); };
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+  function ageLabel(v) { for (var i = 0; i < AGES.length; i++) { if (AGES[i].v === v) return AGES[i].t; } return ''; }
+  function silLabel(v) { for (var i = 0; i < SIL.length; i++) { if (SIL[i].v === v) return SIL[i].t; } return ''; }
+  function num(n) { return Number(n).toLocaleString('ko-KR'); }
+
+  /* ─────────────── 토스트 / 시트 ─────────────── */
+
+  var toastTimer = null;
+  function toast(msg) {
+    var t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('on'); }, 2000);
+  }
+  function openSheet() { $('#sheet').classList.add('on'); }
+  function closeSheet() { $('#sheet').classList.remove('on'); }
+
+  /* ─────────────── ① 고지사항 ─────────────── */
+
+  function buildNotice() {
+    NOTICE.forEach(function (g) {
+      var host = $('#g' + g.id);
+      var head = document.createElement('div');
+      head.className = 'group-head';
+      head.innerHTML = '<span class="gtag">' + g.tag + '</span><span class="gnote">' + g.note + '</span>';
+      host.appendChild(head);
+      g.items.forEach(function (it) {
+        var row = document.createElement('div');
+        row.className = 'item';
+        row.setAttribute('data-id', it.id);
+        row.innerHTML =
+          '<div class="item-head"><span class="item-t">' + it.t + '</span>' +
+          (it.s ? '<span class="item-s">' + it.s + '</span>' : '') + '</div>' +
+          '<div class="yn" role="group" aria-label="' + it.t + ' 해당 여부">' +
+          '<button type="button" class="yn-b" data-v="n" aria-pressed="false">아니오</button>' +
+          '<button type="button" class="yn-b" data-v="y" aria-pressed="false">예</button>' +
+          '</div>';
+        host.appendChild(row);
+      });
+    });
+  }
+
+  function computeVerdict() {
+    var answered = 0, total = 0, aYes = [], b1 = false, b2 = false, cYes = [];
+    NOTICE.forEach(function (g) {
+      g.items.forEach(function (it) {
+        total++;
+        var v = NS[it.id];
+        if (v) answered++;
+        if (v === 'y') {
+          if (g.id === 'A') aYes.push(it.t);
+          if (g.id === 'B' && it.id === 'b1') b1 = true;
+          if (g.id === 'B' && it.id === 'b2') b2 = true;
+          if (g.id === 'C') cYes.push(it.t);
+        }
+      });
+    });
+    var un = total - answered;
+    var v;
+
+    if (aYes.length) {
+      v = {
+        level: 'red',
+        title: '청약 보류 · 3개월 경과 후 재검토',
+        desc: '최근 3개월 이내 ' + aYes.join(' · ') + ' 이력은 간편심사(3·5·5)에서도 고지 대상입니다. 치료·검사가 끝난 뒤 3개월이 지난 시점에 다시 판단하는 것이 안전합니다.',
+        points: [
+          '현재 치료 중이면 인수 자체가 어려울 수 있습니다.',
+          '검사 결과가 나오면 결과에 따라 고지 항목이 달라집니다.',
+          '일반심사로 진행하려면 진단서·검사결과지가 필요합니다.'
+        ]
+      };
+      if (b2) v.points.push('5년 이내 중대질환 병력도 있어 완화된 간편심사·유병자 전용 상품을 함께 봐야 합니다.');
+    } else if (b2) {
+      v = {
+        level: 'red',
+        title: '유병자 간편심사 · 무할증 플랜 검토',
+        desc: '5년 이내 암·뇌혈관·심장질환 병력은 3·5·5 초경증 간편고지로는 인수가 어렵습니다. 고지 항목이 더 넓은 간편심사(예: 3·10·5)나 유병자 전용 상품을 검토하세요.',
+        points: [
+          '상품·회사별 고지 유형(3·5·5 / 3·10·5 등)을 청약 전에 확인하세요.',
+          '할증·감액·부담보 조건이 붙을 수 있습니다.',
+          '병력에 따라 일반심사가 더 유리한 경우도 있습니다.'
+        ]
+      };
+    } else if (b1) {
+      v = {
+        level: 'amber',
+        title: '3·5·5 초경증 간편고지 검토',
+        desc: '5년 이내 입원·수술 이력은 3·5·5 간편심사의 고지 항목입니다. 해당 사실을 고지하고 간편심사로 청약할 수 있습니다.',
+        points: [
+          '입원·수술 사유와 시기를 청약서에 정확히 기재하세요.',
+          '인수 결과에 따라 할증·부담보가 붙을 수 있습니다.',
+          '최근 3개월 이내 재검사·치료가 있었는지 확인하세요.'
+        ]
+      };
+    } else if (cYes.length) {
+      v = {
+        level: 'amber',
+        title: '간편고지 · 무할증 플랜 우선 검토',
+        desc: cYes.join(' · ') + '으로 치료·투약 중이면 상품별로 고지 대상 여부가 갈립니다. 무할증(유병자) 플랜이 있으면 인수 문턱이 낮습니다.',
+        points: [
+          '진단명이 아니라 청약서 질문 문구에 해당하는지로 판단하세요.',
+          '최근 3개월 내 검사·진단이 없으면 3·5·5가 가능한 상품이 있습니다.',
+          '혈압·혈당 조절 상태가 인수 조건에 영향을 줍니다.'
+        ]
+      };
+    } else if (un > 0) {
+      v = {
+        level: 'neutral',
+        title: '확인 중 — ' + un + '개 항목 남음',
+        desc: '고객에게 하나씩 물어보고 예 / 아니오를 눌러 주세요. 지금까지 확인된 항목은 모두 해당 없음입니다.',
+        points: ['3개월 이내 항목부터 확인하면 심사 방향이 빨리 잡힙니다.']
+      };
+    } else {
+      v = {
+        level: 'green',
+        title: '일반심사(표준체) 청약 가능',
+        desc: '3개월·5년 고지 항목과 기저질환이 모두 해당 없음으로 확인되었습니다. 표준체 심사로 진행할 수 있습니다.',
+        points: [
+          '건강체 할인 가능 여부를 함께 확인하세요.',
+          '청약서 질문 문구와 실제 병원 이력을 한 번 더 대조하세요.',
+          '최근 건강검진에서 재검사 소견이 있었는지 확인하세요.'
+        ]
+      };
+    }
+    return v;
+  }
+
+  var currentTab = 1;
+  var verdictInView = false;
+
+  function updateBar(v) {
+    var bar = $('#vBar');
+    if (!bar) return;
+    bar.className = 'vbar lv-' + v.level + (currentTab === 1 && !verdictInView ? ' show' : '');
+    $('#vBarT').textContent = v.title;
+  }
+
+  function renderVerdict() {
+    var v = computeVerdict();
+    updateBar(v);
+    $('#verdict').innerHTML =
+      '<div class="verdict v-' + v.level + '">' +
+      '<div class="v-lab">심사 · 인수 방향</div>' +
+      '<div class="v-t">' + v.title + '</div>' +
+      '<p class="v-d">' + v.desc + '</p>' +
+      (v.points.length ? '<ul>' + v.points.map(function (p) { return '<li>' + p + '</li>'; }).join('') + '</ul>' : '') +
+      '</div>';
+  }
+
+  function refreshNotice() {
+    var total = 0, done = 0;
+    NOTICE.forEach(function (g) {
+      g.items.forEach(function (it) {
+        total++;
+        if (NS[it.id]) done++;
+        var row = document.querySelector('.item[data-id="' + it.id + '"]');
+        if (!row) return;
+        $$('.yn-b', row).forEach(function (b) {
+          b.setAttribute('aria-pressed', NS[it.id] === b.getAttribute('data-v') ? 'true' : 'false');
+        });
+        row.classList.toggle('is-yes', NS[it.id] === 'y');
+      });
+    });
+    $('#noticeProg').textContent = done + ' / ' + total + ' 확인';
+    renderVerdict();
+  }
+
+  /* ─────────────── ② 보장 공백 ─────────────── */
+
+  function buildTab2() {
+    $('#ageChips').innerHTML = AGES.map(function (a) {
+      return '<button type="button" class="chip" data-age="' + a.v + '" aria-pressed="false">' + a.t + '</button>';
+    }).join('');
+    $('#silChips').innerHTML = SIL.map(function (s) {
+      return '<button type="button" class="chip" data-sil="' + s.v + '" aria-pressed="false">' + s.t + '</button>';
+    }).join('');
+    $('#covList').innerHTML = COVS.map(function (c) {
+      var opts = [['none', '미가입'], ['70', '70세'], ['80', '80세'], ['90', '90세'], ['100', '100세']];
+      return '<div class="cov"><div class="cov-h"><span class="cov-t">' + c.t + '</span><span class="cov-s">' + c.s + '</span></div>' +
+        '<div class="man" role="group" aria-label="' + c.t + ' 만기">' +
+        opts.map(function (o) {
+          return '<button type="button" class="mb" data-cov="' + c.id + '" data-v="' + o[0] + '" aria-pressed="false">' + o[1] + '</button>';
+        }).join('') +
+        '</div></div>';
+    }).join('');
+  }
+
+  function computePoints() {
+    var pts = [], age = AGE_MID[CA.age];
+    var any = !!CA.silson;
+    COVS.forEach(function (c) { if (CA.cov[c.id]) any = true; });
+    if (!any) return [];
+
+    /* 실손 */
+    if (!CA.silson) {
+      pts.push({ l: 'info', t: '실손 세대를 선택해 주세요', b: '실손은 보장 점검의 출발점입니다.' });
+    } else if (CA.silson === 'none') {
+      pts.push({ l: 'bad', t: '실손보험 공백', b: '실손이 없으면 입원·통원비를 전액 부담합니다. 가장 먼저 채워야 할 기본 보장입니다.' });
+    } else if (CA.silson === '1' || CA.silson === '2') {
+      pts.push({ l: 'warn', t: CA.silson + '세대 실손 유지 중', b: '자기부담은 적지만 갱신 보험료 부담이 큽니다. 비급여·도수치료 특약 한도를 함께 확인하세요.' });
+    } else if (CA.silson === '3') {
+      pts.push({ l: 'warn', t: '3세대 실손 유지 중', b: '비급여 자기부담률과 갱신 보험료 추이를 확인하고, 특약 구성이 지금의 치료 패턴에 맞는지 보세요.' });
+    } else {
+      pts.push({ l: 'good', t: '4세대 실손 유지 중', b: '보험료는 낮지만 급여 20% · 비급여 30% 자기부담입니다. 비급여 특약 가입 여부를 확인하세요.' });
+    }
+
+    /* 담보 공백 */
+    if (CA.cov.cancer === 'none') {
+      pts.push({ l: 'bad', t: '일반암 진단비 공백', b: '암 진단 시 목돈이 나오는 기본 담보가 없습니다. 가장 먼저 채워야 할 항목입니다.' });
+    }
+    if (CA.cov.care === 'none') {
+      pts.push({ l: 'bad', t: '신의료기술 치료비 공백', b: '표적항암·면역항암·중입자·로봇수술은 진단비와 별도 담보입니다. 치료비가 크게 깨지는 구간을 메우세요.' });
+    }
+    if (CA.cov.brain === 'none' && CA.cov.heart === 'none') {
+      pts.push({ l: 'warn', t: '뇌 · 심장 진단비 공백', b: '암에만 치우친 구성입니다. 뇌혈관·허혈성심장은 60대 이후 사망원인 2·3위 구간입니다.' });
+    }
+    if (CA.cov.minor === 'none') {
+      pts.push({ l: 'warn', t: '유사암 진단비 공백', b: '갑상선암·경계성 종양은 발생 빈도가 높습니다. 일반암과 별도로 준비하는 항목입니다.' });
+    }
+    if (CA.cov.surgery === 'none') {
+      pts.push({ l: 'warn', t: '수술비 공백', b: '질병·상해 수술은 진단비와 별개로 나가는 비용입니다. 1~5종 수술비 구조를 확인하세요.' });
+    }
+
+    /* 만기 임박 */
+    var soon = [], minLeft = 99;
+    COVS.forEach(function (c) {
+      var v = CA.cov[c.id];
+      if (!v || v === 'none') return;
+      var left = age ? (+v - age) : null;
+      if (left !== null && left <= 10) {
+        soon.push(c.t + ' (' + v + '세 만기)');
+        if (left < minLeft) minLeft = left;
+      }
+    });
+    if (soon.length) {
+      pts.push({
+        l: 'warn',
+        t: '만기 임박 — ' + soon.join(', '),
+        b: '고객 연령대 기준 ' + (minLeft <= 0 ? '이미 보장이 끝났습니다.' : minLeft + '년 안에 보장이 끝납니다.') + ' 갱신·재가입 시점의 보험료와 인수 조건을 지금 확인하세요.'
+      });
+    }
+
+    /* 미확인 */
+    var unchk = COVS.filter(function (c) { return !CA.cov[c.id]; }).map(function (c) { return c.t; });
+    if (unchk.length) {
+      pts.push({ l: 'info', t: '아직 확인하지 않음', b: unchk.join(', ') + ' — 확인되면 점검 결과에 반영됩니다.' });
+    }
+    if (!CA.age) {
+      pts.push({ l: 'info', t: '고객 연령대를 선택해 주세요', b: '만기 공백과 연령별 위험을 함께 계산합니다.' });
+    }
+
+    var order = { bad: 0, warn: 1, good: 2, info: 3 };
+    pts.sort(function (a, b) { return order[a.l] - order[b.l]; });
+    return pts;
+  }
+
+  function renderPoints() {
+    var pts = computePoints();
+    var host = $('#covPoints');
+    if (!pts.length) {
+      host.innerHTML = '<div class="empty"><div class="empty-ico">👆</div>' +
+        '<p class="empty-t">고객의 현재 보장을 하나씩 눌러 주세요</p>' +
+        '<p class="empty-b">실손 세대와 담보별 가입·만기를 체크하면 핵심 상담 포인트가 바로 나옵니다.</p></div>';
+      return;
+    }
+    var tagName = { bad: '공백', warn: '주의', good: '양호', info: '확인' };
+    host.innerHTML = pts.map(function (p) {
+      return '<div class="pt pt-' + p.l + '"><span class="pt-tag">' + tagName[p.l] + '</span>' +
+        '<div class="pt-body"><div class="pt-t">' + p.t + '</div><div class="pt-b">' + p.b + '</div></div></div>';
+    }).join('');
+  }
+
+  function refreshTab2() {
+    $$('#ageChips .chip').forEach(function (b) {
+      b.setAttribute('aria-pressed', CA.age === b.getAttribute('data-age') ? 'true' : 'false');
+    });
+    $$('#silChips .chip').forEach(function (b) {
+      b.setAttribute('aria-pressed', CA.silson === b.getAttribute('data-sil') ? 'true' : 'false');
+    });
+    $$('#covList .mb').forEach(function (b) {
+      var id = b.getAttribute('data-cov');
+      b.setAttribute('aria-pressed', CA.cov[id] === b.getAttribute('data-v') ? 'true' : 'false');
+    });
+    renderPoints();
+  }
+
+  /* ─────────────── ③ 연령별 질환 ─────────────── */
+
+  function buildTab3() {
+    $('#age3Chips').innerHTML = Object.keys(AGE_RANK).map(function (k) {
+      return '<button type="button" class="chip" data-age3="' + k + '" aria-pressed="false">' + AGE_RANK[k] + '</button>';
+    }).join('');
+  }
+
+  function renderRanks() {
+    $$('#age3Chips .chip').forEach(function (b) {
+      b.setAttribute('aria-pressed', age3 === b.getAttribute('data-age3') ? 'true' : 'false');
+    });
+    $('#rankTitle').textContent = AGE_RANK[age3] + ' 주요 사망원인';
+    $('#rankList').innerHTML = RANK[age3].map(function (r, i) {
+      var cls = r[3] ? ' r-' + r[3] : '';
+      return '<div class="rank' + cls + '">' +
+        '<span class="rk">' + (i + 1) + '</span>' +
+        '<div class="rmain"><div class="rn">' + r[0] + (r[3] ? '<em class="tag tag-' + r[3] + '">' + CAT_TAG[r[3]] + '</em>' : '') + '</div>' +
+        '<div class="rs">사망 ' + num(r[2]) + '명</div></div>' +
+        '<div class="rv"><b>' + r[1] + '</b><span>10만명당</span></div>' +
+        '</div>';
+    }).join('');
+    $('#age3Note').innerHTML = AGE_NOTE[age3];
+  }
+
+  /* ─────────────── ④ 상담 요약 ─────────────── */
+
+  function fmtDate(v) {
+    if (!v) return '미입력';
+    var parts = v.split('T');
+    return parts[0].replace(/-/g, '.') + ' ' + (parts[1] || '');
+  }
+
+  function buildSummary() {
+    var v = computeVerdict();
+    var L = [];
+    L.push('보험 상담 요약');
+    L.push('상담 일시 : ' + fmtDate(DATE || nowLocal()));
+    L.push('고객 연령대 : ' + (CA.age ? ageLabel(CA.age) : '미선택'));
+    L.push('');
+    L.push('[1] 고지사항 점검');
+    NOTICE.forEach(function (g) {
+      var ys = g.items.filter(function (i) { return NS[i.id] === 'y'; }).map(function (i) { return i.t; });
+      var un = g.items.filter(function (i) { return !NS[i.id]; }).map(function (i) { return i.t; });
+      var s;
+      if (ys.length) s = '예 — ' + ys.join(', ');
+      else if (un.length === g.items.length) s = '미확인';
+      else if (un.length) s = '해당 없음 (미확인 ' + un.length + '개)';
+      else s = '해당 없음';
+      L.push('· ' + g.tag + ' : ' + s);
+    });
+    L.push('→ 심사 방향 : ' + v.title);
+    L.push('');
+    L.push('[2] 보장 공백 점검');
+    L.push('· 실손 : ' + (CA.silson ? silLabel(CA.silson) : '미확인'));
+    COVS.forEach(function (c) {
+      var cv = CA.cov[c.id];
+      L.push('· ' + c.t + ' : ' + (cv ? (cv === 'none' ? '미가입' : cv + '세 만기') : '미확인'));
+    });
+    var pts = computePoints().filter(function (p) { return p.l !== 'info'; });
+    if (pts.length) {
+      L.push('· 핵심 포인트');
+      pts.slice(0, 5).forEach(function (p) { L.push('  - ' + p.t + (p.l === 'good' ? ' (양호)' : '')); });
+    }
+    L.push('');
+    L.push('[3] 연령별 주요 질환 — ' + AGE_RANK[age3]);
+    RANK[age3].slice(0, 5).forEach(function (r, i) {
+      L.push('  ' + (i + 1) + '위 ' + r[0] + ' (10만명당 ' + r[1] + ')');
+    });
+    L.push('  출처: 국가데이터처 「2025년 사망원인통계 결과」(2026.9.22 공표)');
+    L.push('');
+    L.push('[4] 상담 메모');
+    L.push(MEMO ? MEMO : '(없음)');
+    return L.join('\n');
+  }
+
+  function renderTab4() {
+    $('#sumPreview').textContent = buildSummary();
+    $('#sumAge').textContent = CA.age ? ageLabel(CA.age) : '미선택';
+    var v = computeVerdict();
+    var cls = { red: 'b', amber: 'a', green: 'g', neutral: 'n' }[v.level] || 'n';
+    var pts = computePoints().filter(function (p) { return p.l === 'bad' || p.l === 'warn'; }).slice(0, 3);
+    var html = '<span class="need ' + cls + '">' + v.title + '</span>';
+    if (pts.length) {
+      html += pts.map(function (p) { return '<span class="need">' + p.t + '</span>'; }).join('');
+    } else if (!pts.length && v.level === 'green') {
+      html += '<span class="need g">보장 공백 없음</span>';
+    } else {
+      html += '<span class="need empty">② 탭에서 보장을 체크하면 채워집니다</span>';
+    }
+    $('#sumNeeds').innerHTML = html;
+  }
+
+  /* ─────────────── 동기화 ─────────────── */
+
+  function syncAll() {
+    refreshNotice();
+    refreshTab2();
+    renderTab4();
+  }
+
+  /* ─────────────── 탭 전환 ─────────────── */
+
+  function showTab(n, remember) {
+    currentTab = Number(n);
+    updateBar(computeVerdict());
+    $$('.tab').forEach(function (b) {
+      b.setAttribute('aria-selected', b.getAttribute('data-tab') === String(n) ? 'true' : 'false');
+    });
+    $$('.panel').forEach(function (p) {
+      p.classList.toggle('on', p.id === 'p' + n);
+    });
+    if (remember) ssSet('ic:tab', String(n));
+    if (remember && window.scrollTo) window.scrollTo(0, 0);
+    if (n === 4) renderTab4();
+  }
+
+  /* ─────────────── 복사 / 저장 ─────────────── */
+
+  function legacyCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '0';
+      ta.style.left = '0';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
+  }
+
+  function copySummary() {
+    var text = buildSummary();
+    var okMsg = function () { toast('요약을 복사했습니다'); };
+    var fallback = function () {
+      var el = $('#sumPreview');
+      var selected = false;
+      try {
+        var range = document.createRange();
+        range.selectNodeContents(el);
+        var sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+        selected = true;
+        if (el.scrollIntoView) el.scrollIntoView({ block: 'nearest' });
+      } catch (e) { selected = false; }
+      toast(selected ? '요약을 선택했어요 — 길게 눌러 복사해 주세요' : '요약을 길게 눌러 복사해 주세요');
+    };
+    try {
+      if (legacyCopy(text)) { okMsg(); return; }
+    } catch (e) {}
+    fallback();
+  }
+
+  /* 후속 일정 — 요약 + 요청 문구를 복사해 피클 채팅에 붙여넣도록 안내 */
+  function followUp() {
+    var text = buildSummary() + '\n\n위 상담 내용으로 후속 일정을 잡아줘.';
+    try {
+      if (legacyCopy(text)) { toast('복사했습니다 — 피클 채팅에 붙여넣어 주세요'); return; }
+    } catch (e) { }
+    toast('요약을 길게 눌러 복사한 뒤 피클 채팅에 붙여넣어 주세요');
+  }
+
+  function saveFile() {
+    var text = buildSummary();
+    var stamp = (DATE || nowLocal()).replace(/[-:]/g, '').replace('T', '_');
+    var name = '보험상담요약_' + stamp + '.txt';
+    try {
+      var blob = new Blob(['\ufeff' + text], { type: 'text/plain;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () {
+        try { URL.revokeObjectURL(url); } catch (e) {}
+        a.remove();
+      }, 2000);
+      toast('요약 파일을 저장합니다');
+    } catch (e) {
+      toast('이 환경에서는 파일 저장이 막혀 있습니다');
+    }
+  }
+
+  /* ─────────────── 초기화 ─────────────── */
+
+  function resetAll() {
+    NOTICE.forEach(function (g) {
+      g.items.forEach(function (it) { NS[it.id] = null; lsDel('ic:n:' + it.id); });
+    });
+    CA.age = null; lsDel('ic:age');
+    CA.silson = null; lsDel('ic:silson');
+    COVS.forEach(function (c) { delete CA.cov[c.id]; lsDel('ic:cov:' + c.id); });
+    DATE = nowLocal(); lsDel('ic:date');
+    $('#dateInput').value = DATE;
+    MEMO = ''; lsDel('ic:memo');
+    $('#memoInput').value = '';
+    closeSheet();
+    syncAll();
+    showTab(1, true);
+    toast('새 상담을 시작합니다');
+  }
+
+  /* ─────────────── 이벤트 ─────────────── */
+
+  buildNotice();
+  buildTab2();
+  buildTab3();
+
+  $('#dateInput').value = DATE || nowLocal();
+  $('#memoInput').value = MEMO;
+  renderRanks();
+  syncAll();
+
+  var savedTab = ssGet('ic:tab');
+  showTab(savedTab === '2' || savedTab === '3' || savedTab === '4' ? savedTab : '1', false);
+
+  $$('.tab').forEach(function (b) {
+    b.addEventListener('click', function () { showTab(b.getAttribute('data-tab'), true); });
+  });
+
+  document.addEventListener('click', function (e) {
+    var yn = e.target.closest ? e.target.closest('.yn-b') : null;
+    if (yn) {
+      var row = yn.closest('.item');
+      var id = row.getAttribute('data-id');
+      var v = yn.getAttribute('data-v');
+      var next = (NS[id] === v) ? null : v;
+      NS[id] = next;
+      if (next) lsSet('ic:n:' + id, next); else lsDel('ic:n:' + id);
+      syncAll();
+      return;
+    }
+    var ageBtn = e.target.closest ? e.target.closest('#ageChips .chip') : null;
+    if (ageBtn) {
+      var av = ageBtn.getAttribute('data-age');
+      CA.age = (CA.age === av) ? null : av;
+      if (CA.age) lsSet('ic:age', CA.age); else lsDel('ic:age');
+      syncAll();
+      return;
+    }
+    var silBtn = e.target.closest ? e.target.closest('#silChips .chip') : null;
+    if (silBtn) {
+      var sv = silBtn.getAttribute('data-sil');
+      CA.silson = (CA.silson === sv) ? null : sv;
+      if (CA.silson) lsSet('ic:silson', CA.silson); else lsDel('ic:silson');
+      syncAll();
+      return;
+    }
+    var covBtn = e.target.closest ? e.target.closest('#covList .mb') : null;
+    if (covBtn) {
+      var cid = covBtn.getAttribute('data-cov');
+      var cv = covBtn.getAttribute('data-v');
+      if (CA.cov[cid] === cv) { delete CA.cov[cid]; lsDel('ic:cov:' + cid); }
+      else { CA.cov[cid] = cv; lsSet('ic:cov:' + cid, cv); }
+      syncAll();
+      return;
+    }
+    var a3 = e.target.closest ? e.target.closest('#age3Chips .chip') : null;
+    if (a3) {
+      age3 = a3.getAttribute('data-age3');
+      lsSet('ic:age3', age3);
+      renderRanks();
+      renderTab4();
+    }
+  });
+
+  $('#dateInput').addEventListener('change', function () {
+    DATE = this.value;
+    if (DATE) lsSet('ic:date', DATE); else lsDel('ic:date');
+    renderTab4();
+  });
+
+  var memoTimer = null;
+  $('#memoInput').addEventListener('input', function () {
+    MEMO = this.value;
+    clearTimeout(memoTimer);
+    memoTimer = setTimeout(function () {
+      if (MEMO) lsSet('ic:memo', MEMO); else lsDel('ic:memo');
+    }, 400);
+    renderTab4();
+  });
+  $('#memoInput').addEventListener('blur', function () {
+    clearTimeout(memoTimer);
+    MEMO = this.value;
+    if (MEMO) lsSet('ic:memo', MEMO); else lsDel('ic:memo');
+  });
+
+  $('#copyBtn').addEventListener('click', copySummary);
+  $('#saveBtn').addEventListener('click', saveFile);
+  $('#followBtn').addEventListener('click', followUp);
+
+  $('#vBar').addEventListener('click', function () {
+    var v = $('#verdict');
+    if (v && v.scrollIntoView) v.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      verdictInView = entries[0].isIntersecting;
+      updateBar(computeVerdict());
+    }, { threshold: 0.06 });
+    io.observe($('#verdict'));
+  }
+
+  $('#resetBtn').addEventListener('click', openSheet);
+  $('#sheetCancel').addEventListener('click', closeSheet);
+  $('#sheetOk').addEventListener('click', resetAll);
+  $('#sheet').addEventListener('click', function (e) { if (e.target === this) closeSheet(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
+
+
+  /* ─────────────── PWA (홈 화면 설치·오프라인) ─────────────── */
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js').catch(function () { });
+    });
+  }
+
+})();
+</script>
+</body>
+</html>
