@@ -1,25 +1,26 @@
 {
-  "name": "YW매일일정표",
-  "short_name": "YW매일일정표",
-  "description": "YW매일일정표 — 매일 일정·업로드 루틴·상시 체크리스트를 달력 하나로 관리하는 앱입니다. 자료는 이 기기에 저장되고, 원하면 구글 드라이브·캘린더·YW일정표와 자동으로 맞춰집니다.",
+  "name": "YW일정표2.0",
+  "short_name": "YW일정표2.0",
+  "description": "YW매일일정표는 YW일정표2.0으로 통합되었습니다. 매일 일정·업로드 루틴·상시 체크리스트와 일간·주간·월간·연간 일정표를 한 앱에서 씁니다.",
   "lang": "ko",
   "dir": "ltr",
   "id": "./",
-  "start_url": "./index.html",
-  "scope": "./",
+  "start_url": "../yongwoo-schedule/index.html?view=daily",
+  "scope": "../yongwoo-schedule/",
   "display": "standalone",
   "display_override": ["standalone", "minimal-ui"],
-  "orientation": "portrait",
+  "orientation": "any",
   "background_color": "#FAF8FF",
   "theme_color": "#7C3AED",
   "categories": ["productivity", "business", "utilities"],
   "icons": [
-    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "./icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
-    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+    { "src": "../yongwoo-schedule/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "../yongwoo-schedule/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "../yongwoo-schedule/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "../yongwoo-schedule/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
   ],
   "shortcuts": [
-    { "name": "오늘 일정", "short_name": "오늘", "url": "./index.html?today=1" }
+    { "name": "오늘 (매일 일정·체크)", "short_name": "오늘", "url": "../yongwoo-schedule/index.html?view=daily" },
+    { "name": "월간 일정표", "short_name": "월간", "url": "../yongwoo-schedule/index.html?view=month" }
   ]
 }
