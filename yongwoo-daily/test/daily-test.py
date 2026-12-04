@@ -11,7 +11,7 @@ import json
 import os
 import threading
 import time
-from urllib.parse import urlparse
+from urllib.parse import urlparse, parse_qs, unquote
 
 from playwright.sync_api import sync_playwright
 
@@ -21,8 +21,20 @@ ART = os.path.join(OUT, ".test-artifacts")
 PORT = 8931
 URL = f"http://127.0.0.1:{PORT}/index.html"
 FILE_NAME = "yongwoo-daily-sync.json"
+SCHED_NAME = "yongwoo-schedule-sync.json"
 
 RESULTS = []
+
+# 같은 브라우저에 이미 쓰고 있던 용우일정표 자료(localStorage)
+SCHED_LOCAL = {
+    "yongwooSchedule.events.v1": [
+        {"id": "s9", "date": "2026-12-22", "endDate": "", "allDay": True, "start": "", "end": "",
+         "title": "브라우저 일정표 일정", "memo": "", "color": "blue", "createdAt": 1, "updatedAt": 1,
+         "deletedAt": 0, "gcalId": "", "gcalEventKey": "", "gcalUpdated": "", "gcalDirty": 0,
+         "gcalAliasIds": []}
+    ],
+    "yongwooSchedule.sync.v1": {"rev": 1764800000000, "deleted": {}, "known": {"items": {"s9": 1}, "files": {}}},
+}
 
 
 def check(name, cond, detail=""):
@@ -54,15 +66,54 @@ def wait_until(page, fn, timeout=10.0, interval=150):
         return False
 
 
-# ── 구글 드라이브 흉내 ──────────────────────────────────────────────
+# ── 구글(드라이브 · 캘린더) 흉내 ────────────────────────────────────
 class FakeDrive:
+    """드라이브 앱 전용 공간(파일 여러 개)과 구글 캘린더(primary)를 메모리에서 흉내냅니다."""
+
     def __init__(self):
-        self.file_id = None
-        self.payload = None
+        self.files = {}          # 이름 -> {"id","payload","modifiedTime"}
         self.uploads = 0
+        self.events = {}         # gcalId -> 구글 일정
+        self.cal_posts = []
+        self.cal_patches = []
+        self.cal_deletes = []
+        self.cal_lists = 0
+        self.perm_denied = False
+        self.seq = 0
+
+    # 기존 점검에서 쓰던 이름 그대로
+    @property
+    def file_id(self):
+        f = self.files.get(FILE_NAME)
+        return f["id"] if f else None
+
+    def _json(self, name):
+        f = self.files.get(name)
+        if not f:
+            return None
+        p = f.get("payload")
+        if p is None:
+            return None
+        if isinstance(p, (dict, list)):
+            return p
+        try:
+            return json.loads(p)
+        except Exception:  # noqa: BLE001
+            return None
 
     def record(self):
-        return json.loads(self.payload) if self.payload else None
+        return self._json(FILE_NAME)
+
+    def sched(self):
+        return self._json(SCHED_NAME)
+
+    def seed_sched(self, payload):
+        self.files[SCHED_NAME] = {"id": "file-sched-1", "payload": payload,
+                                  "modifiedTime": "2026-12-04T00:00:00.000Z"}
+
+    def seed_cal(self, items):
+        for it in items:
+            self.events[it["id"]] = json.loads(json.dumps(it))
 
 
 def multipart_json(body):
@@ -72,11 +123,19 @@ def multipart_json(body):
     return tail.rsplit("\r\n--", 1)[0]
 
 
+def multipart_meta(body):
+    head = body.split("\r\n\r\n")[0]
+    try:
+        return json.loads(head)
+    except Exception:  # noqa: BLE001
+        return {}
+
+
 def install_drive(ctx, store):
     cors = {
         "access-control-allow-origin": "*",
         "access-control-allow-headers": "*",
-        "access-control-allow-methods": "GET,POST,PATCH,OPTIONS",
+        "access-control-allow-methods": "GET,POST,PATCH,PUT,DELETE,OPTIONS",
     }
 
     def handle(route, request):
@@ -90,38 +149,117 @@ def install_drive(ctx, store):
         method = request.method
         u = urlparse(request.url)
         path = u.path
+        q = parse_qs(u.query)
         if method == "OPTIONS":
             route.fulfill(status=204, headers=cors)
             return
+
+        # ── 구글 캘린더(primary) ──
+        if "/calendar/v3/calendars/primary/events" in path:
+            if store.perm_denied:
+                route.fulfill(status=403, headers=cors, content_type="application/json",
+                              body=json.dumps({"error": {"code": 403,
+                                                         "message": "Request had insufficient authentication scopes.",
+                                                         "errors": [{"reason": "insufficientPermissions"}]}}))
+                return
+            rest = path.split("/events")[-1].strip("/")
+            if not rest:
+                if method == "GET":
+                    store.cal_lists += 1
+                    route.fulfill(status=200, headers=cors, content_type="application/json",
+                                  body=json.dumps({"items": list(store.events.values())}))
+                    return
+                if method == "POST":
+                    body = json.loads(request.post_data or "{}")
+                    store.seq += 1
+                    gid = "gnew%d" % store.seq
+                    ev = {"id": gid, "status": "confirmed", "summary": body.get("summary", ""),
+                          "start": body.get("start", {}), "end": body.get("end", {}),
+                          "updated": "U" + gid}
+                    store.events[gid] = ev
+                    store.cal_posts.append(ev)
+                    route.fulfill(status=200, headers=cors, content_type="application/json",
+                                  body=json.dumps(ev))
+                    return
+            else:
+                gid = unquote(rest)
+                if method == "PATCH":
+                    body = json.loads(request.post_data or "{}")
+                    cur = store.events.get(gid)
+                    if not cur:
+                        route.fulfill(status=404, headers=cors, content_type="application/json", body="{}")
+                        return
+                    for k in ("summary", "start", "end"):
+                        if k in body:
+                            cur[k] = body[k]
+                    cur["updated"] = "U%s-p%d" % (gid, len(store.cal_patches) + 1)
+                    store.cal_patches.append({"id": gid, "body": body})
+                    route.fulfill(status=200, headers=cors, content_type="application/json",
+                                  body=json.dumps(cur))
+                    return
+                if method == "DELETE":
+                    if gid not in store.events:
+                        route.fulfill(status=410, headers=cors)
+                        return
+                    del store.events[gid]
+                    store.cal_deletes.append(gid)
+                    route.fulfill(status=204, headers=cors)
+                    return
+                if method == "GET":
+                    route.fulfill(status=200 if gid in store.events else 404, headers=cors,
+                                  content_type="application/json",
+                                  body=json.dumps(store.events.get(gid, {})))
+                    return
+            route.fulfill(status=404, headers=cors, content_type="application/json", body="{}")
+            return
+
+        # ── 드라이브(앱 전용 공간) ──
         if path.endswith("/drive/v3/files") and method == "GET":
+            name_q = q.get("q", [""])[0]
             files = []
-            if store.file_id:
-                files = [{
-                    "id": store.file_id,
-                    "name": FILE_NAME,
-                    "modifiedTime": "2026-12-04T00:00:00.000Z",
-                    "size": str(len(store.payload or "")),
-                }]
+            for name, f in store.files.items():
+                if not f.get("id"):
+                    continue
+                if name_q and name not in name_q:
+                    continue
+                files.append({"id": f["id"], "name": name,
+                              "modifiedTime": f.get("modifiedTime", "2026-12-04T00:00:00.000Z"),
+                              "size": str(len(str(f.get("payload") or "")))})
             route.fulfill(status=200, headers=cors, content_type="application/json",
                           body=json.dumps({"files": files}))
             return
         if path.endswith("/upload/drive/v3/files") and method == "POST":
             body = request.post_data or ""
-            store.payload = multipart_json(body)
-            store.file_id = "file-daily-1"
+            meta = multipart_meta(body)
+            name = meta.get("name") or FILE_NAME
+            text = multipart_json(body)
+            fid = store.files.get(name, {}).get("id") or ("file-%d" % (len(store.files) + 1))
+            store.files[name] = {"id": fid, "payload": text, "modifiedTime": "2026-12-04T00:00:01.000Z"}
             store.uploads += 1
             route.fulfill(status=200, headers=cors, content_type="application/json",
-                          body=json.dumps({"id": store.file_id}))
+                          body=json.dumps({"id": fid}))
             return
-        if "/upload/drive/v3/files/" in path and method == "PATCH":
-            store.payload = request.post_data or ""
+        if "/upload/drive/v3/files/" in path and method in ("PATCH", "PUT"):
+            fid = path.rsplit("/", 1)[-1]
+            text = request.post_data or ""
+            for _name, f in store.files.items():
+                if f.get("id") == fid:
+                    f["payload"] = text
+                    f["modifiedTime"] = "2026-12-04T00:00:0%d.000Z" % (2 + store.uploads % 7)
+                    break
             store.uploads += 1
             route.fulfill(status=200, headers=cors, content_type="application/json",
-                          body=json.dumps({"id": store.file_id or "file-daily-1"}))
+                          body=json.dumps({"id": fid}))
             return
-        if path.endswith("alt=media") or "alt=media" in (u.query or ""):
-            route.fulfill(status=200, headers=cors, content_type="application/json",
-                          body=store.payload or "")
+        if "alt=media" in (u.query or ""):
+            fid = path.rsplit("/", 1)[-1]
+            text = ""
+            for _name, f in store.files.items():
+                if f.get("id") == fid:
+                    p = f.get("payload")
+                    text = p if isinstance(p, str) else json.dumps(p, ensure_ascii=False)
+                    break
+            route.fulfill(status=200, headers=cors, content_type="application/json", body=text)
             return
         route.fulfill(status=404, headers=cors, content_type="application/json", body="{}")
 
@@ -131,19 +269,29 @@ def install_drive(ctx, store):
 GIS_STUB = """
 window.google = { accounts: { oauth2: {
   initTokenClient: function(cfg){
-    return { requestAccessToken: function(){
+    window.__gisScopes = (window.__gisScopes || []).concat([String(cfg.scope || '')]);
+    return { requestAccessToken: function(o){
       window.__gisAsks = (window.__gisAsks || 0) + 1;
-      setTimeout(function(){ cfg.callback({ access_token: 'fake-token', expires_in: 3600 }); }, 30);
+      window.__gisPrompts = (window.__gisPrompts || []).concat([(o && o.prompt) || '']);
+      setTimeout(function(){ cfg.callback({ access_token: 'fake-token', expires_in: 3600,
+        scope: 'https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/calendar.events' }); }, 30);
     } };
   }
 } } };
 """
 
 
-def open_page(ctx, store, record_requests=None):
+def open_page(ctx, store, record_requests=None, seed_local=None):
     install_drive(ctx, store)
     page = ctx.new_page()
     page.add_init_script(GIS_STUB)
+    if seed_local:
+        js = "try{"
+        for k, v in seed_local.items():
+            val = v if isinstance(v, str) else json.dumps(v, ensure_ascii=False)
+            js += "localStorage.setItem(%s, %s);" % (json.dumps(k), json.dumps(val, ensure_ascii=False))
+        js += "}catch(e){}"
+        page.add_init_script(js)
     errors = {"console": [], "page": [], "failed": []}
     page.on("console", lambda m: errors["console"].append(m.text) if m.type == "error" else None)
     page.on("pageerror", lambda e: errors["page"].append(str(e)))
@@ -181,7 +329,7 @@ def run_device(p, label, width, height, mobile, store):
     page, errors = open_page(ctx, store, reqs)
 
     # 1. 기본 표시
-    check(f"[{label}] 페이지 제목", page.title() == "매일 일정 & 업로드 캘린더", page.title())
+    check(f"[{label}] 페이지 제목", page.title() == "용우매일일정표", page.title())
     check(f"[{label}] 월 제목 2026년 12월", txt(page, "#calTitle") == "2026년 12월", txt(page, "#calTitle"))
     check(f"[{label}] 상단 오늘 칩 금요일", "금요일" in txt(page, "#todayChip"), txt(page, "#todayChip"))
     check(f"[{label}] 오늘 셀 표시", page.locator(".cell.today").count() == 1
@@ -306,7 +454,9 @@ def run_device(p, label, width, height, mobile, store):
     check(f"[{label}] 상시 삭제 되돌리기", txt(page, "#alwaysCount") == "1/1", txt(page, "#alwaysCount"))
 
     # 9. 동기화 표시 초기 상태
-    check(f"[{label}] 드라이브 버튼 기본 제목", txt(page, "#driveTitle") == "구글 드라이브 연결", txt(page, "#driveTitle"))
+    check(f"[{label}] 연동 버튼 기본 제목", txt(page, "#driveTitle") == "구글 연동(드라이브·캘린더)", txt(page, "#driveTitle"))
+    check(f"[{label}] 헤더 이름 용우매일일정표", "용우매일일정표" in txt(page, ".brand-tx h1"), txt(page, ".brand-tx h1"))
+    check(f"[{label}] 부제 매일 일정 & 업로드 캘린더", "매일 일정 & 업로드 캘린더" in txt(page, ".brand-tx p"), txt(page, ".brand-tx p"))
     check(f"[{label}] 상태 미연결", txt(page, "#drivePill") == "미연결", txt(page, "#drivePill"))
     check(f"[{label}] 지금 동기화 비활성", page.locator("#syncNowBtn").is_disabled())
     check(f"[{label}] 백업·복원 버튼 있음",
@@ -397,9 +547,9 @@ def run_device(p, label, width, height, mobile, store):
     ok = wait_until(page, lambda: txt(page, "#drivePill") == "동기화됨", 12)
     check(f"[{label}] 연결 후 동기화 완료 표시", ok, txt(page, "#drivePill"))
     check(f"[{label}] 연결 후 시트 닫힘", not page.locator("#driveSheet").is_visible())
-    check(f"[{label}] 연결된 제목", txt(page, "#driveTitle") == "구글 드라이브 연결됨", txt(page, "#driveTitle"))
-    check(f"[{label}] 마지막 동기화 시각 표시",
-          "마지막 동기화 · 오늘" in txt(page, "#driveSub"), txt(page, "#driveSub"))
+    check(f"[{label}] 연결된 제목", txt(page, "#driveTitle") == "구글 연동됨", txt(page, "#driveTitle"))
+    check(f"[{label}] 캘린더·일정표 동기화 표시",
+          "구글 캘린더·용우일정표" in txt(page, "#driveSub"), txt(page, "#driveSub"))
     check(f"[{label}] 지금 동기화 활성", not page.locator("#syncNowBtn").is_disabled())
     check(f"[{label}] 드라이브 파일 이름", store.file_id is not None
           and store.record().get("app") == "yongwoo-daily", store.file_id)
@@ -454,7 +604,7 @@ def run_device(p, label, width, height, mobile, store):
     man = page.evaluate("""async () => {
         const r = await fetch('./manifest.json'); return [r.status, (await r.json()).short_name];
       }""")
-    check(f"[{label}] manifest 200 / 이름", man[0] == 200 and man[1] == "매일 일정", man)
+    check(f"[{label}] manifest 200 / 이름", man[0] == 200 and man[1] == "용우매일일정표", man)
     sw = page.evaluate("() => (navigator.serviceWorker ? true : false)")
     reg_ok = wait_until(page, lambda: page.evaluate(
         "() => navigator.serviceWorker.getRegistration().then(r => !!r)"), 8)
@@ -575,7 +725,7 @@ def run_two_devices(p):
     target["text"] = "폰에서 만든 일정(수정됨)"
     target["upd"] = bump
     rec["rev"] = bump
-    store.payload = json.dumps(rec, ensure_ascii=False)
+    store.files[FILE_NAME]["payload"] = json.dumps(rec, ensure_ascii=False)
     pc.click("#syncNowBtn")
     check("[병합] 최신 수정 우선 반영", wait_until(
         pc, lambda: any(e["text"] == "폰에서 만든 일정(수정됨)" for e in day_events(pc, "2026-12-21")), 12),
@@ -601,6 +751,269 @@ def run_two_devices(p):
     browser.close()
 
 
+# ── 구글 캘린더 · 용우일정표 양방향 연동 ────────────────────────────
+def run_calendar(p):
+    print("\n===== 구글 캘린더 · 용우일정표 연동 =====", flush=True)
+    store = FakeDrive()
+    # 구글 캘린더에 이미 있던 일정 (종일 / 여러 날 종일 / 한국시각 14:00 / 일정표와 같은 gcalId)
+    store.seed_cal([
+        {"id": "g1", "status": "confirmed", "summary": "종일 행사", "updated": "U1",
+         "start": {"date": "2026-12-08"}, "end": {"date": "2026-12-09"}},
+        {"id": "g2", "status": "confirmed", "summary": "이틀 출장", "updated": "U2",
+         "start": {"date": "2026-12-11"}, "end": {"date": "2026-12-13"}},
+        {"id": "g3", "status": "confirmed", "summary": "오후 미팅", "updated": "U3",
+         "start": {"dateTime": "2026-12-10T05:00:00Z"}, "end": {"dateTime": "2026-12-10T06:00:00Z"}},
+        {"id": "g4", "status": "confirmed", "summary": "거래처 방문", "updated": "U4",
+         "start": {"date": "2026-12-15"}, "end": {"date": "2026-12-16"}},
+    ])
+    # 용우일정표가 드라이브에 두는 파일 (첨부 files 포함 — 그대로 보존되어야 함)
+    store.seed_sched({
+        "app": "yongwoo-schedule", "version": 1, "rev": 1764800000000,
+        "items": [
+            {"kind": "event", "id": "s1", "date": "2026-12-10", "endDate": "", "allDay": False,
+             "start": "09:00", "end": "10:00", "title": "일정표 회의", "memo": "", "color": "blue",
+             "createdAt": 1, "updatedAt": 1, "deletedAt": 0, "gcalId": "", "gcalEventKey": "",
+             "gcalUpdated": "", "gcalDirty": 0, "gcalAliasIds": [], "upd": 1},
+            {"kind": "event", "id": "s2", "date": "2026-12-15", "endDate": "", "allDay": True,
+             "start": "", "end": "", "title": "거래처 방문", "memo": "", "color": "green",
+             "createdAt": 1, "updatedAt": 1, "deletedAt": 0, "gcalId": "g4", "gcalEventKey": "",
+             "gcalUpdated": "U4", "gcalDirty": 0, "gcalAliasIds": [], "upd": 1},
+            {"kind": "event", "id": "s3", "date": "2026-12-20", "endDate": "2026-12-21", "allDay": True,
+             "start": "", "end": "", "title": "향우회 행사", "memo": "", "color": "purple",
+             "createdAt": 1, "updatedAt": 1, "deletedAt": 0, "gcalId": "", "gcalEventKey": "",
+             "gcalUpdated": "", "gcalDirty": 0, "gcalAliasIds": [], "upd": 1},
+        ],
+        "files": [{"id": "att1", "eventId": "s1", "name": "자료.pdf", "type": "application/pdf",
+                   "size": 3, "kind": "file", "createdAt": 1, "data": "QUJD"}],
+        "deleted": {},
+    })
+
+    browser = p.chromium.launch()
+    ctx = browser.new_context(
+        viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True,
+        has_touch=True, locale="ko-KR", timezone_id="Asia/Seoul", accept_downloads=True,
+    )
+    page, errors = open_page(ctx, store, seed_local=SCHED_LOCAL)
+
+    def add(ds, text, t=""):
+        page.click(f'.cell[data-date="{ds}"]')
+        page.wait_for_timeout(120)
+        page.fill("#evTime", t)
+        page.fill("#evText", text)
+        page.click('#evForm button[type="submit"]')
+        page.wait_for_timeout(240)
+
+    # 0) 연결 전 — 이 기기에만 있는 일정 두 건
+    add("2026-12-17", "기기에만 있던 일정")
+    add("2026-12-10", "오후 미팅", "14:00")
+    check("[연동] 연결 전에는 구글 표시 없음", "구글" not in txt(page, "#eventList"), txt(page, "#eventList"))
+    check("[연동] 연결 전에는 일정표 파일을 고치지 않음",
+          (store.sched() or {}).get("rev") == 1764800000000, (store.sched() or {}).get("rev"))
+
+    page.click('.cell[data-date="2026-12-22"]')
+    page.wait_for_timeout(180)
+    check("[연동] 같은 브라우저 일정표 자료 표시",
+          "브라우저 일정표 일정" in txt(page, "#eventList"), txt(page, "#eventList"))
+
+    # 1) 연결 — 한 번의 동의로 드라이브 + 캘린더
+    page.click("#driveBtn")
+    page.wait_for_timeout(150)
+    page.click("#driveConnect")
+    ok = wait_until(page, lambda: txt(page, "#drivePill") in ("캘린더됨", "동기화됨"), 20)
+    check("[연동] 연결 완료", ok, txt(page, "#drivePill"))
+    scopes = page.evaluate("() => window.__gisScopes || []")
+    check("[연동] 한 번에 드라이브+캘린더 동의",
+          bool(scopes) and "drive.appdata" in scopes[0] and "calendar.events" in scopes[0], scopes)
+    check("[연동] 연결 시 동의 화면", "consent" in page.evaluate("() => window.__gisPrompts || []"),
+          page.evaluate("() => window.__gisPrompts || []"))
+
+    # 2) 구글 → 앱 (종일·여러 날·시간)
+    wait_until(page, lambda: page.locator('.cell[data-date="2026-12-08"] .dot.g').count() == 1, 15)
+    check("[연동] 달력에 구글 점", page.locator('.cell[data-date="2026-12-08"] .dot.g').count() == 1)
+    page.click('.cell[data-date="2026-12-08"]')
+    page.wait_for_timeout(200)
+    t = txt(page, "#eventList")
+    check("[연동] 구글 종일 일정 표시", "종일 행사" in t, t)
+    check("[연동] 📅 구글 배지", "📅 구글" in t, t)
+    check("[연동] 종일 표시", "종일" in t, t)
+    page.click('.cell[data-date="2026-12-11"]')
+    page.wait_for_timeout(180)
+    check("[연동] 여러 날 종일(첫날)", "이틀 출장" in txt(page, "#eventList"), txt(page, "#eventList"))
+    page.click('.cell[data-date="2026-12-12"]')
+    page.wait_for_timeout(180)
+    check("[연동] 여러 날 종일(끝나는 날)", "이틀 출장" in txt(page, "#eventList"), txt(page, "#eventList"))
+    page.click('.cell[data-date="2026-12-10"]')
+    page.wait_for_timeout(180)
+    t = txt(page, "#eventList")
+    check("[연동] 시간 일정 한국시각(14:00)", "오후 미팅" in t and "14:00" in t, t)
+    check("[연동] 같은 날·제목 일정은 한 줄",
+          page.locator('#eventList .ev:has-text("오후 미팅")').count() == 1, t)
+    evs = day_events(page, "2026-12-10")
+    check("[연동] 기존 일정이 gcalId로 이어짐",
+          any(e["text"] == "오후 미팅" and e.get("gcalId") == "g3" for e in evs), evs)
+
+    # 3) 용우일정표 → 앱
+    check("[연동] 용우일정표 일정 표시", "일정표 회의" in t, t)
+    check("[연동] 🗓️ 일정표 배지", "🗓️ 일정표" in t, t)
+    check("[연동] 달력에 일정표 점", page.locator('.cell[data-date="2026-12-10"] .dot.s').count() == 1)
+    page.click('.cell[data-date="2026-12-20"]')
+    page.wait_for_timeout(180)
+    check("[연동] 일정표 여러 날(첫날)", "향우회 행사" in txt(page, "#eventList"), txt(page, "#eventList"))
+    page.click('.cell[data-date="2026-12-21"]')
+    page.wait_for_timeout(180)
+    check("[연동] 일정표 여러 날(둘째 날)", "향우회 행사" in txt(page, "#eventList"), txt(page, "#eventList"))
+    page.click('.cell[data-date="2026-12-15"]')
+    page.wait_for_timeout(180)
+    check("[연동] 같은 gcalId 일정은 일정표와 한 줄",
+          page.locator('#eventList .ev:has-text("거래처 방문")').count() == 1, txt(page, "#eventList"))
+
+    # 4) 기기에만 있던 일정 올리기
+    page.click("#driveBtn")
+    page.wait_for_timeout(220)
+    check("[연동] 기기에만 있는 일정 올리기 버튼", page.locator("#gcalLegacy").is_visible())
+    check("[연동] 올리기 버튼에 개수 표시", "1개" in txt(page, "#gcalLegacy"), txt(page, "#gcalLegacy"))
+    page.click("#gcalLegacy")
+    ok = wait_until(page, lambda: any(x["summary"] == "기기에만 있던 일정" for x in store.cal_posts), 15)
+    check("[연동] 기존 일정을 캘린더로 올림", ok, [x["summary"] for x in store.cal_posts])
+    ok = wait_until(page, lambda: any(e.get("gcalId") for e in day_events(page, "2026-12-17")), 12)
+    check("[연동] 올린 일정에 gcalId 저장", ok, day_events(page, "2026-12-17"))
+
+    # 5) 앱 → 구글 (종일·시간) + 용우일정표 파일
+    add("2026-12-16", "새 일정")
+    ok = wait_until(page, lambda: any(x["summary"] == "새 일정" for x in store.cal_posts), 12)
+    check("[연동] 새 일정 POST", ok, [x["summary"] for x in store.cal_posts])
+    posted = [x for x in store.cal_posts if x["summary"] == "새 일정"][-1] if ok else {}
+    check("[연동] 시간 없으면 종일 일정",
+          posted.get("start") == {"date": "2026-12-16"} and posted.get("end") == {"date": "2026-12-17"}, posted)
+    ok = wait_until(page, lambda: any(e.get("gcalId") for e in day_events(page, "2026-12-16")), 10)
+    check("[연동] 새 일정에 gcalId 저장", ok, day_events(page, "2026-12-16"))
+    check("[연동] 화면에 📅 구글 배지", "📅 구글" in txt(page, "#eventList"), txt(page, "#eventList"))
+
+    add("2026-12-16", "시간 일정", "15:30")
+    ok = wait_until(page, lambda: any(x["summary"] == "시간 일정" for x in store.cal_posts), 12)
+    posted = [x for x in store.cal_posts if x["summary"] == "시간 일정"][-1] if ok else {}
+    check("[연동] 시간 일정 POST(+09:00 · 1시간)",
+          posted.get("start", {}).get("dateTime") == "2026-12-16T15:30:00+09:00"
+          and posted.get("end", {}).get("dateTime") == "2026-12-16T16:30:00+09:00", posted)
+
+    ok = wait_until(page, lambda: store.sched() is not None
+                    and any(str(i.get("id", "")).startswith("dly-") for i in store.sched()["items"]), 12)
+    sch = store.sched() or {}
+    dly = [i for i in sch.get("items", []) if str(i.get("id", "")).startswith("dly-")]
+    check("[연동] 용우일정표 파일에 일정 보탬", ok and bool(dly), [i.get("title") for i in dly])
+    item = next((i for i in dly if i.get("title") == "새 일정"), None)
+    check("[연동] 일정표 schema 그대로",
+          bool(item) and item.get("kind") == "event" and item.get("allDay") is True
+          and item.get("color") == "blue" and "createdAt" in item and "upd" in item
+          and item.get("date") == "2026-12-16", item)
+    check("[연동] 일정표 기존 일정·첨부 보존",
+          any(i.get("id") == "s1" for i in sch.get("items", []))
+          and bool(sch.get("files")) and sch["files"][0].get("data") == "QUJD", sch.get("files"))
+    check("[연동] 구글에서 받은 일정은 일정표로 보내지 않음",
+          not any(i.get("title") in ("종일 행사", "이틀 출장") for i in dly), [i.get("title") for i in dly])
+    check("[연동] 같은 날·제목 일정표 항목은 중복 생성 안 함",
+          len([i for i in dly if i.get("title") == "거래처 방문"]) == 0, [i.get("title") for i in dly])
+
+    # 6) 삭제 → 구글 DELETE + 되돌리기
+    page.click('.cell[data-date="2026-12-08"]')
+    page.wait_for_timeout(180)
+    page.click('#eventList .ev:has-text("종일 행사") .del')
+    ok = wait_until(page, lambda: "g1" not in store.events, 12)
+    check("[연동] 지우면 구글에서도 삭제", ok, store.cal_deletes)
+    check("[연동] 화면에서도 사라짐", "종일 행사" not in txt(page, "#eventList"), txt(page, "#eventList"))
+    page.click("#toastUndo")
+    ok = wait_until(page, lambda: "종일 행사" in txt(page, "#eventList"), 8)
+    check("[연동] 되돌리기로 화면 복구", ok, txt(page, "#eventList"))
+    ok = wait_until(page, lambda: any(x["summary"] == "종일 행사" for x in store.cal_posts), 12)
+    check("[연동] 되돌린 일정 다시 올림", ok, [x["summary"] for x in store.cal_posts])
+
+    # 7) 지운 일정은 용우일정표에서도 삭제 표시
+    page.click('.cell[data-date="2026-12-16"]')
+    page.wait_for_timeout(180)
+    page.click('#eventList .ev:has-text("새 일정") .del')
+    ok = wait_until(page, lambda: bool([k for k in (store.sched() or {}).get("deleted", {})
+                                        if str(k).startswith("dly-")]), 12)
+    check("[연동] 일정표에서도 삭제 표시", ok, (store.sched() or {}).get("deleted"))
+    loc = page.evaluate("() => JSON.parse(localStorage.getItem('yongwooSchedule.events.v1') || '[]')")
+    check("[연동] 일정표 localStorage 에도 일정 보탬",
+          any(str(i.get("id", "")).startswith("dly-") for i in loc), [i.get("id") for i in loc])
+    st = page.evaluate("() => JSON.parse(localStorage.getItem('yongwooSchedule.sync.v1') || '{}')")
+    check("[연동] 일정표 동기화 상태(known)에도 등록",
+          any(str(k).startswith("dly-") for k in ((st.get("known") or {}).get("items") or {})), st)
+    check("[연동] 일정표 localStorage 기존 일정 보존",
+          any(i.get("id") == "s9" for i in loc), [i.get("id") for i in loc])
+    check("[연동] 일정표 삭제 표시 뒤 항목 제거",
+          not any(i.get("title") == "새 일정" for i in (store.sched() or {}).get("items", [])),
+          [i.get("title") for i in (store.sched() or {}).get("items", [])])
+
+    # 8) 오프라인 → 복귀 후 밀린 변경 올리기
+    ctx.set_offline(True)
+    page.click('.cell[data-date="2026-12-19"]')
+    page.wait_for_timeout(120)
+    page.fill("#evText", "오프라인 일정")
+    page.click('#evForm button[type="submit"]')
+    page.wait_for_timeout(1500)
+    check("[연동] 오프라인에도 입력 저장", "오프라인 일정" in txt(page, "#eventList"), txt(page, "#eventList"))
+    ctx.set_offline(False)
+    page.click("#syncNowBtn")
+    ok = wait_until(page, lambda: any(x["summary"] == "오프라인 일정" for x in store.cal_posts), 15)
+    check("[연동] 복귀 후 밀린 일정 올림", ok, [x["summary"] for x in store.cal_posts])
+
+    # 9) 캘린더 권한 부족 → 다시 허용
+    store.perm_denied = True
+    page.click("#syncNowBtn")
+    ok = wait_until(page, lambda: txt(page, "#drivePill") == "캘린더 권한", 12)
+    check("[연동] 캘린더 권한 부족 표시", ok, txt(page, "#drivePill"))
+    page.click("#driveBtn")
+    page.wait_for_timeout(220)
+    check("[연동] 권한 다시 허용 버튼", page.locator("#gcalPerm").is_visible())
+    store.perm_denied = False
+    page.click("#gcalPerm")
+    ok = wait_until(page, lambda: txt(page, "#drivePill") in ("캘린더됨", "동기화됨"), 15)
+    check("[연동] 권한 재허용 뒤 회복", ok, txt(page, "#drivePill"))
+    if page.locator("#driveSheet").is_visible():
+        page.click('[data-act="drive-close"]')
+        page.wait_for_timeout(150)
+
+    # 10) 연결 해제 — 기기 자료는 그대로
+    page.click("#driveBtn")
+    page.wait_for_timeout(200)
+    page.click("#driveOff")
+    page.wait_for_timeout(400)
+    check("[연동] 연결 해제", txt(page, "#drivePill") == "미연결", txt(page, "#drivePill"))
+    page.click('.cell[data-date="2026-12-16"]')
+    page.wait_for_timeout(180)
+    check("[연동] 해제해도 기기 일정 유지", "시간 일정" in txt(page, "#eventList"), txt(page, "#eventList"))
+
+    # 권한 부족(403)은 일부러 만든 상황이라 브라우저가 남기는 자원 오류는 빼고 봅니다
+    real_console = [m for m in errors["console"] if "403 (Forbidden)" not in m]
+    check("[연동] 콘솔 에러 0건", len(real_console) == 0, real_console)
+    check("[연동] 페이지 오류 0건", len(errors["page"]) == 0, errors["page"])
+
+    ctx.close()
+
+    # 11) 용우일정표 파일이 없으면 이 앱이 새로 만들지 않는다
+    store2 = FakeDrive()
+    ctx2 = browser.new_context(viewport={"width": 390, "height": 844}, locale="ko-KR",
+                               timezone_id="Asia/Seoul", is_mobile=True, has_touch=True)
+    page2, err2 = open_page(ctx2, store2)
+    page2.click("#driveBtn")
+    page2.wait_for_timeout(150)
+    page2.click("#driveConnect")
+    wait_until(page2, lambda: txt(page2, "#drivePill") in ("캘린더됨", "동기화됨"), 20)
+    page2.click('.cell[data-date="2026-12-23"]')
+    page2.wait_for_timeout(150)
+    page2.fill("#evText", "일정표 없이 추가")
+    page2.click('#evForm button[type="submit"]')
+    page2.wait_for_timeout(2500)
+    check("[연동] 일정표 파일은 임의로 만들지 않음", SCHED_NAME not in store2.files, list(store2.files))
+    check("[연동] 파일이 없어도 일정은 구글에 올라감",
+          any(x["summary"] == "일정표 없이 추가" for x in store2.cal_posts), [x["summary"] for x in store2.cal_posts])
+    check("[연동] 두 번째 기기 콘솔 에러 0건", len(err2["console"]) == 0, err2["console"])
+    ctx2.close()
+    browser.close()
+
+
 def main():
     os.makedirs(ART, exist_ok=True)
     handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=APP)
@@ -612,6 +1025,7 @@ def main():
         run_device(p, "모바일", 390, 844, True, FakeDrive())
         run_device(p, "PC", 1280, 800, False, FakeDrive())
         run_two_devices(p)
+        run_calendar(p)
 
     httpd.shutdown()
     total = len(RESULTS)

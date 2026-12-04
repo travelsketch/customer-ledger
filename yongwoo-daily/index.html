@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#7C3AED">
-<meta name="description" content="매일 일정·업로드 루틴·상시 체크리스트를 달력 하나로 관리하는 앱입니다. 자료는 이 기기에 저장되고, 원하면 구글 드라이브로 PC·폰이 자동으로 맞춰집니다.">
+<meta name="description" content="용우매일일정표 — 매일 일정·업로드 루틴·상시 체크리스트를 달력 하나로 관리하는 앱입니다. 자료는 이 기기에 저장되고, 원하면 구글 드라이브·캘린더·용우일정표와 자동으로 맞춰집니다.">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="매일 일정">
+<meta name="apple-mobile-web-app-title" content="용우매일일정표">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./icon-192.png">
-<title>매일 일정 &amp; 업로드 캘린더</title>
+<title>용우매일일정표</title>
 <style>
 :root{
   --purple:#7C3AED; --purple-d:#6D28D9; --purple-l:#A855F7;
@@ -120,6 +120,8 @@ main{max-width:1240px;margin:0 auto;padding:14px 12px 0}
 .marks{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:15px}
 .dot{width:7px;height:7px;border-radius:50%;background:var(--purple);display:block}
 .dot.soft{background:#C9B4F0}
+.dot.g{background:#3B82F6}
+.dot.s{background:#10B981}
 .badge{
   font-size:10.5px;font-weight:900;line-height:1.25;letter-spacing:-.4px;white-space:nowrap;
   padding:1px 5px;border-radius:8px;background:var(--purple-soft);color:var(--purple-d);
@@ -192,12 +194,22 @@ main{max-width:1240px;margin:0 auto;padding:14px 12px 0}
   box-shadow:inset 0 0 0 1px var(--purple-line);font-variant-numeric:tabular-nums;
 }
 .ev.fixed .t{color:var(--pink-d);box-shadow:inset 0 0 0 1px var(--pink-line)}
+.ev.gcal{background:#EEF6FF;border-color:#CFE3FB}
+.ev.sched{background:#EEFBF3;border-color:#C9EBD7}
+.ev.sched .t{color:#0B7A54;box-shadow:inset 0 0 0 1px #C9EBD7;background:#fff}
+.ev.sched .t.none{color:#4E8F76}
+.ev.gcal .t{color:#1D4ED8;box-shadow:inset 0 0 0 1px #CFE3FB;background:#fff}
+.ev.gcal .t.none{color:#5B7DB1}
 .ev .t.none{color:var(--faint);font-family:inherit;font-size:13px;font-weight:800}
 .ev .tx{flex:1;min-width:0;font-size:17px;font-weight:800;line-height:1.35;word-break:break-word;letter-spacing:-.3px}
 .tag{
   flex:none;font-size:11px;font-weight:900;color:var(--pink-d);background:#fff;
   border:1px solid var(--pink-line);border-radius:7px;padding:1px 6px;letter-spacing:-.2px;
 }
+.tag.gtag{color:#1D4ED8;border-color:#CFE3FB;background:#fff;font-size:10.5px;white-space:nowrap}
+.tag.stag{color:#0B7A54;border-color:#C9EBD7;background:#fff;font-size:10.5px;white-space:nowrap}
+.ev .del.gdel{color:#9DB9DC}
+.ev .del.gdel:active{background:#E3EEFC;color:#1D4ED8}
 
 /* 체크리스트 한 줄 */
 .check-item{
@@ -361,8 +373,8 @@ input.err{border-color:var(--pink);box-shadow:0 0 0 4px rgba(236,72,153,.16)}
       </svg>
     </div>
     <div class="brand-tx">
-      <h1>매일 일정 &amp; 업로드</h1>
-      <p>스케줄 · 업로드 체크 · 상시 할 일</p>
+      <h1>용우매일일정표</h1>
+      <p>매일 일정 &amp; 업로드 캘린더</p>
     </div>
     <div class="today-chip" id="todayChip">
       <b>12월 4일</b><span>금요일</span>
@@ -376,8 +388,8 @@ input.err{border-color:var(--pink);box-shadow:0 0 0 4px rgba(236,72,153,.16)}
     <button type="button" class="sync-btn" id="driveBtn" aria-haspopup="dialog">
       <span class="si" id="driveIco" aria-hidden="true">☁️</span>
       <span class="stx">
-        <b id="driveTitle">구글 드라이브 연결</b>
-        <small id="driveSub">PC·폰 일정·체크 자동 맞춤</small>
+        <b id="driveTitle">구글 연동(드라이브·캘린더)</b>
+        <small id="driveSub">PC·폰 일정·체크 + 구글 캘린더·용우일정표 양방향</small>
       </span>
       <span class="state-pill" id="drivePill">미연결</span>
     </button>
@@ -410,6 +422,8 @@ input.err{border-color:var(--pink);box-shadow:0 0 0 4px rgba(236,72,153,.16)}
       <div class="cal-grid" id="calGrid" role="group" aria-label="월간 달력"></div>
       <div class="legend">
         <span><i class="dot"></i> 일정</span>
+        <span><i class="dot g"></i> 구글</span>
+        <span><i class="dot s"></i> 용우일정표</span>
         <span><i class="dot soft"></i> 고정 일정만</span>
         <span><i class="badge-mini" id="legendBadge">2/4</i> 체크 완료</span>
       </div>
@@ -506,18 +520,20 @@ input.err{border-color:var(--pink);box-shadow:0 0 0 4px rgba(236,72,153,.16)}
     </section>
 
   </div>
-  <p class="foot">체크하고 입력하면 이 기기의 앱 안에 자동으로 저장됩니다. ☁️ 구글 드라이브를 연결하면 PC와 폰이 같은 내용으로 맞춰집니다.</p>
+  <p class="foot">체크하고 입력하면 이 기기의 앱 안에 자동으로 저장됩니다. ☁️ 구글을 연결하면 PC·폰이 같아지고, 날짜별 일정은 구글 캘린더·용우일정표와 함께 맞춰집니다.</p>
 </main>
 
 <!-- ☁️ 연결 안내 -->
 <div class="sheet" id="driveSheet" role="dialog" aria-modal="true" aria-labelledby="driveSheetTitle" hidden>
   <div class="sheet-box">
-    <h3 id="driveSheetTitle">☁️ 구글 드라이브 연결</h3>
-    <p>일정·루틴·체크 내용을 내 구글 드라이브의 앱 전용 공간에만 저장하고, PC와 폰이 자동으로 맞춰지게 합니다. 이 앱만 쓰는 공간이라 다른 곳에서는 보이지 않습니다.</p>
+    <h3 id="driveSheetTitle">☁️ 구글 연동(드라이브·캘린더)</h3>
+    <p>일정·루틴·체크는 내 구글 드라이브 앱 전용 공간에만 보관하고, 날짜별 일정은 내 구글 캘린더(primary)와 양방향으로 맞춥니다. 같은 계정의 <b>용우일정표</b>와도 일정을 나눠 가집니다.</p>
     <p class="sheet-note" id="driveSheetNote">한 번만 연결하면 이후에는 저장할 때마다 자동으로 맞춰집니다.</p>
     <div class="sheet-acts">
-      <button type="button" class="add-btn" id="driveConnect">☁️ 연결하기</button>
+      <button type="button" class="add-btn" id="driveConnect">☁️ 구글 연동 허용 (드라이브·캘린더)</button>
       <button type="button" class="add-btn" id="driveNow" hidden>🔄 지금 동기화</button>
+      <button type="button" class="ghost-btn" id="gcalPerm" hidden>📅 캘린더 권한 다시 허용</button>
+      <button type="button" class="ghost-btn" id="gcalLegacy" hidden>⬆️ 이 기기에만 있는 일정 캘린더에 올리기</button>
       <button type="button" class="ghost-btn" id="driveOff" hidden>연결 해제</button>
       <button type="button" class="ghost-btn" data-act="drive-close">닫기</button>
     </div>
@@ -547,7 +563,28 @@ input.err{border-color:var(--pink);box-shadow:0 0 0 4px rgba(236,72,153,.16)}
   var SYNC_KEY = 'yongwooDaily.sync.v1';
   var SYNC_FILE = 'yongwoo-daily-sync.json';
   var DRIVE_CLIENT_ID = '91800638138-023926bb7buaaqi853kdire6j29plj8o.apps.googleusercontent.com';
+  /* 드라이브(앱 전용 공간) + 구글 캘린더를 한 번의 동의로 함께 씁니다 */
+  var GOOGLE_SCOPES = 'https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/calendar.events';
   var TOMB_KEEP_MS = 1000 * 60 * 60 * 24 * 180;
+
+  /* 📅 구글 캘린더 (primary) 양방향 */
+  var GCAL_API = 'https://www.googleapis.com/calendar/v3/calendars/primary/events';
+  var GCAL_TZ = 'Asia/Seoul';
+  var GCAL_FROM = '2025-01-01T00:00:00Z';
+  var GCAL_TO = '2028-12-31T23:59:59Z';
+  var GCAL_FROM_DATE = '2025-01-01';
+  var GCAL_TO_DATE = '2028-12-31';
+  var KEY_GCAL = 'cal:gcal';
+  var KEY_GCAL_DEL = 'cal:gcaldel';
+  var KEY_GCAL_DONE = 'cal:gcaldone';
+
+  /* 🗓️ 용우일정표 (같은 계정의 드라이브 앱 전용 공간 파일 · 같은 브라우저의 localStorage) */
+  var KEY_SCHED = 'cal:sched';
+  var SCHED_FILE = 'yongwoo-schedule-sync.json';
+  var SCHED_APP = 'yongwoo-schedule';
+  var SCHED_LS_EVENTS = 'yongwooSchedule.events.v1';
+  var SCHED_LS_SYNC = 'yongwooSchedule.sync.v1';
+  var DLY_PREFIX = 'dly-';
 
   function dayKey(ds){ return 'cal:day:' + ds; }
   function $(s){ return document.querySelector(s); }
@@ -745,6 +782,9 @@ input.err{border-color:var(--pink);box-shadow:0 0 0 4px rgba(236,72,153,.16)}
       var cnt = dayCounts(ds, data);
       var hasFixed = fixedFor(ds).length > 0;
       var hasEvents = data.events.length > 0;
+      var hasLocal = data.events.some(function(e){ return !e.gcalId; });
+      var hasG = data.events.some(function(e){ return !!e.gcalId; });
+      var hasS = schedOn(ds, data).length > 0;
       var showBadge = cnt.total > 0 && (cnt.done > 0 || data.todos.length > 0);
       var full = cnt.total > 0 && cnt.done >= cnt.total;
 
@@ -756,12 +796,16 @@ input.err{border-color:var(--pink);box-shadow:0 0 0 4px rgba(236,72,153,.16)}
       if(ds === S.sel) cls += ' sel';
 
       var marks = '';
-      if(hasEvents) marks += '<i class="dot"></i>';
-      else if(hasFixed) marks += '<i class="dot soft"></i>';
+      if(hasLocal) marks += '<i class="dot"></i>';
+      if(hasG) marks += '<i class="dot g"></i>';
+      if(hasS) marks += '<i class="dot s"></i>';
+      if(!hasEvents && !hasG && !hasS && hasFixed) marks += '<i class="dot soft"></i>';
       if(showBadge) marks += '<span class="badge' + (full ? ' full' : '') + '">' + cnt.done + '/' + cnt.total + '</span>';
 
       var label = (dt.getMonth()+1) + '월 ' + dt.getDate() + '일 ' + WD_LONG[wd];
-      if(hasEvents || hasFixed) label += ', 일정 있음';
+      if(hasLocal || hasG || hasS || hasFixed) label += ', 일정 있음';
+      if(hasG) label += ', 구글 일정 있음';
+      if(hasS) label += ', 용우일정표 일정 있음';
       if(showBadge) label += ', 체크 ' + cnt.done + '/' + cnt.total;
 
       html += '<button type="button" class="' + cls + '" data-act="pick" data-date="' + ds + '" aria-pressed="' + (ds === S.sel) + '" aria-label="' + esc(label) + '"' + (out ? ' data-out="1"' : '') + '>'
@@ -818,16 +862,34 @@ input.err{border-color:var(--pink);box-shadow:0 0 0 4px rgba(236,72,153,.16)}
         }).join('')
       : '<li class="empty">이 요일의 고정 일정이 없습니다. 위의 ‘고정 일정 관리’에서 추가할 수 있어요.</li>';
 
-    /* 직접 추가 일정 */
-    var evs = data.events.slice().sort(function(a,b){
-      return String(a.time || '99:99').localeCompare(String(b.time || '99:99'));
+    /* 직접 추가 일정 + 구글 캘린더 + 용우일정표 */
+    var rows = [];
+    data.events.forEach(function(ev){
+      rows.push({ time: ev.time || '', text: ev.text, ev: ev });
     });
-    $('#eventList').innerHTML = evs.length
-      ? evs.map(function(ev){
-          return '<li class="ev">'
-            + '<span class="t' + (ev.time ? '' : ' none') + '">' + (ev.time ? esc(ev.time) : '시간 미정') + '</span>'
+    schedOn(S.sel, data).forEach(function(it){
+      rows.push({ time: it.start || '', text: it.title, sc: it });
+    });
+    rows.sort(function(a,b){
+      var at = a.time || '99:99', bt = b.time || '99:99';
+      return at === bt ? String(a.text).localeCompare(String(b.text)) : at.localeCompare(bt);
+    });
+    $('#eventList').innerHTML = rows.length
+      ? rows.map(function(row){
+          if(row.sc){
+            return '<li class="ev sched">'
+              + '<span class="t' + (row.time ? '' : ' none') + '">' + (row.time ? esc(row.time) : '종일') + '</span>'
+              + '<span class="tx">' + esc(row.text) + '</span>'
+              + '<span class="tag stag">🗓️ 일정표</span>'
+              + '</li>';
+          }
+          var ev = row.ev;
+          var tg = ev.gcalId ? '<span class="tag gtag">📅 구글</span>' : '';
+          return '<li class="ev' + (ev.gcalId ? ' gcal' : '') + '">'
+            + '<span class="t' + (ev.time ? '' : ' none') + '">' + (ev.time ? esc(ev.time) : (ev.gcalId ? '종일' : '시간 미정')) + '</span>'
             + '<span class="tx">' + esc(ev.text) + '</span>'
-            + '<button type="button" class="del" data-act="del-event" data-id="' + esc(ev.id) + '" aria-label="' + esc(ev.text) + ' 일정 삭제">×</button>'
+            + tg
+            + '<button type="button" class="del' + (ev.gcalId ? ' gdel' : '') + '" data-act="del-event" data-id="' + esc(ev.id) + '" aria-label="' + esc(ev.text) + ' 일정 삭제">×</button>'
             + '</li>';
         }).join('')
       : '<li class="empty">이날 따로 추가한 일정이 없습니다.</li>';
@@ -984,7 +1046,9 @@ input.err{border-color:var(--pink);box-shadow:0 0 0 4px rgba(236,72,153,.16)}
       return;
     }
     var data = getDay(S.sel);
-    data.events.push({ id: uid('e'), time: timeEl.value || '', text: text, upd: now() });
+    var ev = { id: uid('e'), time: timeEl.value || '', text: text, upd: now(), dly: 1 };
+    if(drive.isOn()) ev.gcalDirty = now();      /* 연결되어 있으면 구글 캘린더에도 바로 올립니다 */
+    data.events.push(ev);
     saveDay(S.sel, data);
     textEl.value = '';
     renderCalendar();
@@ -1078,10 +1142,11 @@ input.err{border-color:var(--pink);box-shadow:0 0 0 4px rgba(236,72,153,.16)}
 
   function removeItem(kind, id){
     var snap = snapshot();
-    var label = '';
+    var label = '', removedEv = null;
+    var removedDs = S.sel;
     if(kind === 'event'){
       var d = getDay(S.sel);
-      d.events = d.events.filter(function(e){ if(e.id === id){ label = e.text; return false; } return true; });
+      d.events = d.events.filter(function(e){ if(e.id === id){ label = e.text; removedEv = e; return false; } return true; });
       saveDay(S.sel, d);
       renderCalendar(); renderDay();
     }else if(kind === 'todo'){
@@ -1104,7 +1169,11 @@ input.err{border-color:var(--pink);box-shadow:0 0 0 4px rgba(236,72,153,.16)}
     }
     markTomb(TOMB_PREFIX[kind] + id, now());
     commit();
-    showToast('‘' + label + '’ 삭제했습니다', function(){ restore(snap); });
+    if(removedEv) gcal.onRemoved(removedEv);      /* 구글 캘린더에서도 지웁니다 */
+    showToast('‘' + label + '’ 삭제했습니다', function(){
+      restore(snap);
+      if(removedEv && removedEv.gcalId) gcal.restoreRemoved(removedDs, removedEv.gcalId, removedEv.id);
+    });
   }
 
   /* ══════════════════════════════════════════════════════════════
@@ -1242,7 +1311,7 @@ input.err{border-color:var(--pink);box-shadow:0 0 0 4px rgba(236,72,153,.16)}
   }
 
   function createDrive(opt){
-    var SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
+    var SCOPE = GOOGLE_SCOPES;
     var KEY = opt.settingsKey;
     var FILE = opt.fileName;
 
@@ -1485,6 +1554,7 @@ input.err{border-color:var(--pink);box-shadow:0 0 0 4px rgba(236,72,153,.16)}
       running = run().then(function(){
         running = null;
         setStatus('on');
+        if(opt.onSynced){ try{ opt.onSynced(); }catch(e){} }
         paint();
         return true;
       }).catch(function(err){
@@ -1546,11 +1616,20 @@ input.err{border-color:var(--pink);box-shadow:0 0 0 4px rgba(236,72,153,.16)}
       setInterval(function(){ if(!running) paint(); }, 60000);
     }
 
+    function reconsent(){
+      setStatus('syncing');
+      return askToken(true).then(function(tk){ setStatus('on'); return tk; });
+    }
+
     return {
       init: init, sync: sync, connect: connect, disconnect: disconnect,
       markChange: markChange, isOn: isOn, label: label, pill: pill,
       status: function(){ return status; }, note: function(){ return note; },
-      refresh: paint, lastSyncAt: lastSyncAt, ago: ago
+      refresh: paint, lastSyncAt: lastSyncAt, ago: ago,
+      /* 캘린더·용우일정표 연동이 같은 열쇠·같은 승인을 함께 쓰도록 내어 줍니다. */
+      api: api, ensureToken: ensureToken, download: download, uploadText: upload,
+      invalidateToken: function(){ token = ''; tokenExp = 0; },
+      reconsent: reconsent
     };
   }
 
@@ -1562,34 +1641,873 @@ input.err{border-color:var(--pink);box-shadow:0 0 0 4px rgba(236,72,153,.16)}
     build: buildPayload,
     apply: applyPayload,
     merge: mergePayload,
-    onStatus: paintDriveUI
+    onStatus: paintDriveUI,
+    onSynced: function(){ if(gcal) gcal.sync(false); }
   });
+
+  /* ══════════════════════════════════════════════════════════════
+     📅 구글 캘린더(primary) 양방향 + 🗓️ 용우일정표 연동
+     - 구글 캘린더: 받아오기(종일·시간) / 올리기(POST·PATCH) / 지우기(DELETE)
+     - 용우일정표: 같은 계정 드라이브의 yongwoo-schedule-sync.json 과
+                   같은 브라우저의 localStorage(yongwooSchedule.*)를 읽고,
+                   이 앱에서 만든 날짜별 일정만 'dly-' 항목으로 안전하게 보태 씁니다.
+     - 고정 일정(요일 반복)은 구글·일정표 어지럽히지 않도록 이 앱에만 둡니다.
+     ══════════════════════════════════════════════════════════════ */
+  function addDays(ds, n){
+    var d = parseYmd(ds);
+    d.setDate(d.getDate() + n);
+    return ymd(d);
+  }
+  function isDateStr(s){ return /^\d{4}-\d{2}-\d{2}$/.test(String(s || '')); }
+  function isTimeStr(s){ return /^\d{1,2}:\d{2}$/.test(String(s || '')); }
+  function normText(s){ return String(s || '').replace(/\s+/g, ' ').trim().toLowerCase(); }
+  function readObj(key){
+    try{
+      var o = JSON.parse(localStorage.getItem(key) || '{}');
+      return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {};
+    }catch(e){ return {}; }
+  }
+  function writeObj(key, o){ try{ localStorage.setItem(key, JSON.stringify(o || {})); }catch(e){} }
+  function eachDayKey(fn){
+    var keys = [];
+    try{
+      for(var i=0;i<localStorage.length;i++){
+        var k = localStorage.key(i);
+        if(k && k.indexOf('cal:day:') === 0) keys.push(k);
+      }
+    }catch(e){}
+    keys.sort();
+    keys.forEach(function(k){ fn(k.slice(8), getDay(k.slice(8))); });
+  }
+  function kstParts(iso){
+    var d = new Date(String(iso || ''));
+    if(isNaN(d.getTime())) return null;
+    var k = new Date(d.getTime() + 9 * 3600 * 1000);
+    return {
+      date: k.getUTCFullYear() + '-' + pad(k.getUTCMonth() + 1) + '-' + pad(k.getUTCDate()),
+      hm: pad(k.getUTCHours()) + ':' + pad(k.getUTCMinutes())
+    };
+  }
+  /* 구글 일정 → 이 앱의 날짜별 칸(여러 날 종일 일정은 날마다 한 칸씩) */
+  function gcalItems(it){
+    if(!it || !it.id) return [];
+    var s = it.start || {}, e = it.end || {};
+    var title = String(it.summary || '').replace(/\s+/g, ' ').trim().slice(0, 200) || '(제목 없음)';
+    var gid = String(it.id), gupd = String(it.updated || '');
+    var out = [];
+    if(s.date){
+      var start = String(s.date);
+      if(!isDateStr(start)) return [];
+      var last = e.date ? addDays(String(e.date), -1) : start;
+      if(!isDateStr(last) || last < start) last = start;
+      var ds = start, guard = 0;
+      while(ds <= last && guard < 62){
+        out.push({ date: ds, time: '', title: title, gcalId: gid, gcalUpdated: gupd });
+        ds = addDays(ds, 1);
+        guard++;
+      }
+    }else if(s.dateTime){
+      var a = kstParts(s.dateTime);
+      if(!a) return [];
+      out.push({ date: a.date, time: a.hm, title: title, gcalId: gid, gcalUpdated: gupd });
+    }
+    return out;
+  }
+  /* 이 앱의 날짜별 일정 → 구글에 보낼 본문(시간 없으면 종일, 있으면 1시간) */
+  function gcalBody(ds, ev){
+    var body = { summary: String(ev.text || '').slice(0, 200) || '(제목 없음)' };
+    if(isTimeStr(ev.time)){
+      var p = String(ev.time).split(':');
+      var mins = Number(p[0]) * 60 + Number(p[1]) + 60;
+      var endDs = ds, endMins = mins;
+      if(mins >= 1440){ endDs = addDays(ds, 1); endMins = mins - 1440; }
+      var et = pad(Math.floor(endMins / 60)) + ':' + pad(endMins % 60);
+      body.start = { dateTime: ds + 'T' + ev.time + ':00+09:00', timeZone: GCAL_TZ };
+      body.end = { dateTime: endDs + 'T' + et + ':00+09:00', timeZone: GCAL_TZ };
+    }else{
+      body.start = { date: ds };
+      body.end = { date: addDays(ds, 1) };
+    }
+    return body;
+  }
+
+  var G = { status: 'off', perm: false, lastSyncAt: 0, label: '구글 캘린더', pill: '대기' };
+  var LAST_ST = null;
+
+  function createGcal(){
+    var running = null, timer = null, lastRun = 0, note = '', perm = false;
+
+    function conf(){ try{ return JSON.parse(localStorage.getItem(KEY_GCAL) || '{}') || {}; }catch(e){ return {}; } }
+    function setConf(patch){
+      var c = conf();
+      for(var k in patch){ if(Object.prototype.hasOwnProperty.call(patch, k)) c[k] = patch[k]; }
+      try{ localStorage.setItem(KEY_GCAL, JSON.stringify(c)); }catch(e){}
+    }
+    function isOn(){ return drive.isOn(); }
+    function isOnline(){ return !!navigator.onLine; }
+    function ago(t){
+      if(!t) return '';
+      var d = now() - t;
+      if(d < 60000) return '방금';
+      if(d < 3600000) return Math.floor(d / 60000) + '분 전';
+      if(d < 86400000) return Math.floor(d / 3600000) + '시간 전';
+      return Math.floor(d / 86400000) + '일 전';
+    }
+    function label(){
+      if(!isOn()) return '미연결';
+      if(perm) return '캘린더 권한 필요';
+      if(running) return '동기화 중…';
+      if(!isOnline()) return '오프라인';
+      var t = Number(conf().lastSyncAt) || 0;
+      return t ? '구글 캘린더 · ' + ago(t) : '구글 캘린더 연결됨';
+    }
+    function pill(){
+      if(!isOn()) return '대기';
+      if(perm) return '캘린더 권한';
+      if(running) return '맞추는 중';
+      return (Number(conf().lastSyncAt) || 0) ? '캘린더됨' : '대기';
+    }
+    function refresh(){
+      G.status = (running ? 'syncing' : (isOnline() ? (perm ? 'auth' : 'on') : 'offline'));
+      G.perm = perm;
+      G.label = label();
+      G.pill = pill();
+      G.lastSyncAt = Number(conf().lastSyncAt) || 0;
+      G.note = note;
+      if(LAST_ST) paintDriveUI(LAST_ST);
+    }
+
+    function calError(res, body){
+      var e = new Error('http-' + res.status);
+      e.status = res.status;
+      try{
+        var j = JSON.parse(body || '{}');
+        var er = (j.error && j.error.errors && j.error.errors[0]) || {};
+        if(er.reason) e.reason = String(er.reason);
+        if(er.message) e.detail = String(er.message);
+        else if(j.error && j.error.status) e.reason = e.reason || String(j.error.status);
+      }catch(x){}
+      return e;
+    }
+    function isPerm(err){
+      var r = String((err && err.reason) || '');
+      var m = String((err && err.detail) || '') + ' ' + String((err && err.message) || '');
+      return r === 'insufficientPermissions' || r === 'ACCESS_TOKEN_SCOPE_INSUFFICIENT' ||
+        /insufficient/i.test(r) || /insufficient authentication scopes/i.test(m);
+    }
+    function needJson(res){
+      if(!res.ok) return res.text().then(function(t){ throw calError(res, t); });
+      return res.json().catch(function(){ return {}; });
+    }
+
+    function list(){
+      var items = [], pageToken = '', guard = 0;
+      function step(){
+        var url = GCAL_API + '?timeMin=' + encodeURIComponent(GCAL_FROM) +
+          '&timeMax=' + encodeURIComponent(GCAL_TO) +
+          '&singleEvents=true&orderBy=startTime&maxResults=2500&showDeleted=false' +
+          (pageToken ? '&pageToken=' + encodeURIComponent(pageToken) : '');
+        return drive.api(url, { method: 'GET' }).then(needJson).then(function(j){
+          (j.items || []).forEach(function(it){ items.push(it); });
+          pageToken = j.nextPageToken || '';
+          guard++;
+          if(pageToken && guard < 20) return step();
+          return { items: items, complete: !pageToken };
+        });
+      }
+      return step();
+    }
+
+    /* ── 받아오기 ─────────────────────────────── */
+    function pull(items, complete){
+      var changed = false, created = 0, updated = 0, linked = 0, removed = 0;
+      var seen = {};
+      var pending = readObj(KEY_GCAL_DEL);   /* 방금 지운 일정은 다시 만들지 않습니다 */
+      (items || []).forEach(function(it){
+        if(!it || !it.id || it.status === 'cancelled') return;
+        var parts = gcalItems(it);
+        parts.forEach(function(part){
+          if(part.date < GCAL_FROM_DATE || part.date > GCAL_TO_DATE) return;
+          if(pending[part.gcalId]) return;
+          seen[part.gcalId + '|' + part.date] = 1;
+          var data = getDay(part.date);
+          var same = data.events.filter(function(e){ return e.gcalId === part.gcalId; });
+          if(same.length){
+            var keep = same[0];
+            var dirty = same.some(function(e){ return Number(e.gcalDirty) > 0; });
+            var did = false;
+            /* 구글 쪽에서 바뀐 경우에만 제목·시간을 가져옵니다.
+               이 기기(다른 기기 포함)에서 고친 내용이 구글의 옛 제목으로 되돌아가지 않도록. */
+            if(!dirty && part.gcalUpdated && String(keep.gcalUpdated || '') !== part.gcalUpdated){
+              keep.gcalUpdated = part.gcalUpdated;
+              if(keep.text !== part.title || keep.time !== part.time){
+                keep.text = part.title;
+                keep.time = part.time;
+                keep.upd = now();
+                updated++;
+              }
+              did = true;
+            }
+            if(same.length > 1){
+              data.events = data.events.filter(function(e){ return e === keep; });
+              removed += same.length - 1;
+              did = true;
+            }
+            if(did){ saveDay(part.date, data); changed = true; }
+            return;
+          }
+          var twin = null;
+          for(var i=0;i<data.events.length;i++){
+            var e = data.events[i];
+            if(e.gcalId || Number(e.gcalDirty) > 0) continue;
+            if(normText(e.text) === normText(part.title)){ twin = e; break; }
+          }
+          if(twin){
+            twin.gcalId = part.gcalId;
+            twin.gcalUpdated = part.gcalUpdated;
+            if(part.time && !twin.time) twin.time = part.time;
+            twin.upd = now();
+            linked++; changed = true;
+            saveDay(part.date, data);
+            return;
+          }
+          data.events.push({
+            id: uid('e'), time: part.time, text: part.title, upd: now(),
+            gcalId: part.gcalId, gcalUpdated: part.gcalUpdated
+          });
+          created++; changed = true;
+          saveDay(part.date, data);
+        });
+      });
+      /* 구글에서 지운 일정 반영 — 목록 끝까지 받아온 경우에만, 한꺼번에 지우지는 않음 */
+      if(complete){
+        var gone = [], liveN = 0;
+        eachDayKey(function(ds, data){
+          data.events.forEach(function(e){
+            if(!e.gcalId || Number(e.gcalDirty) > 0) return;
+            liveN++;
+            if(ds < GCAL_FROM_DATE || ds > GCAL_TO_DATE) return;
+            if(seen[e.gcalId + '|' + ds]) return;
+            gone.push({ ds: ds, id: e.id });
+          });
+        });
+        if(gone.length > 20 && gone.length > liveN / 2){
+          note = 'delete-guard';
+        }else if(gone.length){
+          var byDay = {};
+          gone.forEach(function(g){ (byDay[g.ds] = byDay[g.ds] || []).push(g.id); });
+          Object.keys(byDay).forEach(function(ds){
+            var data = getDay(ds);
+            data.events = data.events.filter(function(e){ return byDay[ds].indexOf(e.id) < 0; });
+            saveDay(ds, data);
+            removed += byDay[ds].length;
+          });
+          changed = true;
+        }
+      }
+      return { changed: changed, created: created, updated: updated, linked: linked, removed: removed };
+    }
+
+    /* ── 올리기 ─────────────────────────────── */
+    function post(body){
+      return drive.api(GCAL_API, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json; charset=UTF-8' },
+        body: JSON.stringify(body)
+      }).then(needJson);
+    }
+    function patch(gid, body){
+      return drive.api(GCAL_API + '/' + encodeURIComponent(gid), {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json; charset=UTF-8' },
+        body: JSON.stringify(body)
+      }).then(needJson);
+    }
+    function removeEvent(gid){
+      return drive.api(GCAL_API + '/' + encodeURIComponent(gid), { method: 'DELETE' }).then(function(res){
+        if(res.status === 404 || res.status === 410) return true;
+        if(!res.ok) return res.text().then(function(t){ throw calError(res, t); });
+        return true;
+      });
+    }
+    function applyGcal(ev, j){
+      ev.gcalId = String((j && j.id) || ev.gcalId || '');
+      ev.gcalUpdated = String((j && j.updated) || '');
+      ev.gcalDirty = 0;
+    }
+    function pushDeletes(){
+      var dels = readObj(KEY_GCAL_DEL);
+      var done = readObj(KEY_GCAL_DONE);
+      var ids = Object.keys(dels);
+      var limit = now() - 1000 * 60 * 60 * 24 * 3;
+      Object.keys(done).forEach(function(k){ if(!done[k] || done[k] < limit) delete done[k]; });
+      if(!ids.length){ writeObj(KEY_GCAL_DEL, dels); writeObj(KEY_GCAL_DONE, done); return Promise.resolve(0); }
+      var i = 0;
+      function step(){
+        if(i >= ids.length){
+          writeObj(KEY_GCAL_DEL, dels);
+          writeObj(KEY_GCAL_DONE, done);
+          return Promise.resolve(ids.length);
+        }
+        var gid = ids[i++];
+        return removeEvent(gid).then(function(){
+          delete dels[gid];
+          done[gid] = now();
+          return step();
+        }, function(err){
+          if(isPerm(err)) throw err;
+          return step();          /* 다음 동기화 때 다시 시도 */
+        });
+      }
+      return step();
+    }
+    function pushDirty(){
+      var days = {}, queue = [];
+      eachDayKey(function(ds, data){
+        data.events.forEach(function(e){
+          if(Number(e.gcalDirty) > 0){
+            days[ds] = data;
+            queue.push({ ds: ds, ev: e, data: data });
+          }
+        });
+      });
+      if(!queue.length) return Promise.resolve(0);
+      var i = 0;
+      function step(){
+        if(i >= queue.length) return Promise.resolve(queue.length);
+        var row = queue[i++];
+        if(Number(row.ev.gcalDirty) <= 0) return step();
+        var body = gcalBody(row.ds, row.ev);
+        var p;
+        if(row.ev.gcalId){
+          p = patch(row.ev.gcalId, body).then(function(j){ applyGcal(row.ev, j); }, function(err){
+            if(err && err.status === 404){
+              row.ev.gcalId = '';
+              return post(body).then(function(j){ applyGcal(row.ev, j); });
+            }
+            throw err;
+          });
+        }else{
+          p = post(body).then(function(j){ applyGcal(row.ev, j); });
+        }
+        return p.then(function(){
+          saveDay(row.ds, row.data);   /* 중간에 끊겨도 두 번 만들지 않도록 바로 적어 둡니다 */
+          return step();
+        });
+      }
+      return step();
+    }
+    function hasDirty(){
+      var found = false;
+      eachDayKey(function(ds, data){
+        if(!found && data.events.some(function(e){ return Number(e.gcalDirty) > 0; })) found = true;
+      });
+      return found || Object.keys(readObj(KEY_GCAL_DEL)).length > 0;
+    }
+
+    /* ── 한 번 동기화 ─────────────────────────── */
+    function run(){
+      return list().then(function(r){
+        var m = pull(r.items || [], r.complete);
+        return pushDeletes().then(function(){
+          return pushDirty();
+        }).then(function(sent){
+          return { changed: m.changed || sent > 0 || m.linked > 0, created: m.created, updated: m.updated, removed: m.removed };
+        });
+      });
+    }
+    function sync(manual){
+      if(running) return running;
+      if(!isOn()){ refresh(); return schedRefresh(manual).then(function(){ return false; }); }
+      if(!isOnline()){ refresh(); return Promise.resolve(false); }
+      if(!manual && !hasDirty() && now() - lastRun < 15000){ return Promise.resolve(true); }
+      lastRun = now();
+      running = run().then(function(r){
+        running = null;
+        perm = false;
+        note = '';
+        setConf({ lastSyncAt: now() });
+        if(r && r.changed){ stampRev(now()); drive.markChange(); renderAll(); }
+        refresh();
+        return schedSync(manual).then(function(){ return true; });
+      }).catch(function(err){
+        running = null;
+        var m = String((err && err.message) || err || '');
+        if(isPerm(err)){ perm = true; refresh(); return false; }
+        if(!isOnline() || m === 'offline' || m === 'Failed to fetch' || m === 'Load failed' || m === 'http-0'){
+          note = 'offline';
+        }else if(m === 'popup' || m === 'popup_failed_to_open' || m === 'access_denied' || m === 'interaction_required' || m === 'no-token'){
+          note = 'auth';
+        }else{
+          note = m;
+        }
+        refresh();
+        return schedSync(manual).then(function(){ return false; });
+      });
+      refresh();
+      return running;
+    }
+    function markChange(){
+      if(!isOn()) return;
+      if(!isOnline()){ refresh(); return; }
+      if(timer) clearTimeout(timer);
+      timer = setTimeout(function(){ timer = null; sync(false); }, 1200);
+    }
+
+    /* ── 기기에만 있는 일정을 캘린더로 올리기 ───── */
+    function legacy(){
+      var out = [];
+      eachDayKey(function(ds, data){
+        if(ds < GCAL_FROM_DATE || ds > GCAL_TO_DATE) return;
+        data.events.forEach(function(e){ if(!e.gcalId) out.push({ ds: ds, ev: e, data: data }); });
+      });
+      return out;
+    }
+    function legacyCount(){ return isOn() ? legacy().length : 0; }
+    function uploadLegacy(){
+      if(!isOn()) return Promise.resolve(0);
+      if(!isOnline()){ refresh(); return Promise.resolve(0); }
+      var sent = 0;
+      running = list().then(function(r){
+        pull(r.items || [], r.complete);
+        var days = {};
+        eachDayKey(function(ds, data){ days[ds] = data; });
+        Object.keys(days).forEach(function(ds){
+          if(ds < GCAL_FROM_DATE || ds > GCAL_TO_DATE) return;
+          var hit = false;
+          days[ds].events.forEach(function(e){
+            if(e.gcalId) return;
+            e.gcalDirty = now(); hit = true; sent++;
+          });
+          if(hit) saveDay(ds, days[ds]);
+        });
+        return pushDirty();
+      }).then(function(){
+        running = null;
+        setConf({ lastSyncAt: now() });
+        perm = false;
+        refresh();
+        stampRev(now());
+        drive.markChange();
+        renderAll();
+        return sent;
+      }, function(err){
+        running = null;
+        if(isPerm(err)) perm = true;
+        note = String((err && err.message) || err);
+        refresh();
+        return -1;
+      });
+      refresh();
+      return running;
+    }
+    function reconsent(){
+      if(!isOnline()) return Promise.resolve(false);
+      return drive.reconsent().then(function(){
+        perm = false;
+        return sync(true);
+      }).catch(function(err){
+        note = String((err && err.message) || err);
+        refresh();
+        return false;
+      });
+    }
+
+    function init(){
+      refresh();
+      window.addEventListener('online', function(){ if(isOn()) sync(false); });
+      window.addEventListener('offline', function(){ refresh(); });
+      document.addEventListener('visibilitychange', function(){ if(!document.hidden && isOn()) sync(false); });
+      window.addEventListener('focus', function(){ if(isOn() && !document.hidden) sync(false); });
+      if(isOn()) setTimeout(function(){ sync(false); }, 2600);
+    }
+
+    return {
+      init: init, sync: sync, markChange: markChange, refresh: refresh,
+      label: label, pill: pill, isOn: isOn, perm: function(){ return perm; },
+      lastSyncAt: function(){ return Number(conf().lastSyncAt) || 0; },
+      legacyCount: legacyCount, uploadLegacy: uploadLegacy, reconsent: reconsent,
+      onRemoved: function(ev){
+        if(!ev || !ev.gcalId || !isOn()) return;
+        var dels = readObj(KEY_GCAL_DEL);
+        dels[String(ev.gcalId)] = now();
+        writeObj(KEY_GCAL_DEL, dels);
+        markChange();
+      },
+      restoreRemoved: function(ds, gcalId, localId){
+        if(!gcalId) return;
+        var dels = readObj(KEY_GCAL_DEL);
+        if(dels[gcalId]){ delete dels[gcalId]; writeObj(KEY_GCAL_DEL, dels); return; }
+        var done = readObj(KEY_GCAL_DONE);
+        if(!done[gcalId]) return;
+        var data = getDay(ds);
+        data.events.forEach(function(e){
+          if(e.id !== localId) return;
+          e.gcalId = '';
+          e.gcalUpdated = '';
+          if(isOn()) e.gcalDirty = now();
+        });
+        saveDay(ds, data);
+        if(isOn()) markChange();
+      },
+      /* 시험·점검용 */
+      _pull: pull, _push: pushDirty, _list: list, _toItems: gcalItems, _body: gcalBody
+    };
+  }
+
+  var gcal = createGcal();
+
+  /* ── 🗓️ 용우일정표 연동 ──────────────────────────────────
+     같은 계정의 드라이브 파일(yongwoo-schedule-sync.json)은 읽기만 하고,
+     이 앱에서 만든 날짜별 일정만 'dly-' 접두사 항목으로 보태 씁니다.
+     (용우일정표의 schema·files·deleted 는 그대로 보존합니다) */
+  var SCHED = { items: [], driveItems: [], loaded: false };
+  var schedInfo = null, schedReadAt = 0, schedMod = '', schedRaw = null, schedRawId = '', schedRunning = null;
+
+  function schedNorm(it){
+    if(!it || !it.id) return null;
+    var date = String(it.date || '');
+    if(!isDateStr(date)) return null;
+    var endDate = isDateStr(it.endDate) ? String(it.endDate) : '';
+    if(endDate && endDate < date) endDate = '';
+    var start = (it.allDay === false && isTimeStr(it.start)) ? String(it.start) : '';
+    return {
+      id: String(it.id), date: date, endDate: endDate, allDay: !start, start: start,
+      title: String(it.title || '').slice(0, 200),
+      updatedAt: Number(it.updatedAt) || Number(it.upd) || 0,
+      deletedAt: Number(it.deletedAt) || 0,
+      gcalId: String(it.gcalId || ''),
+      upd: Math.max(Number(it.updatedAt) || 0, Number(it.upd) || 0, Number(it.deletedAt) || 0)
+    };
+  }
+  function schedMerge(a, b){
+    var map = {}, order = [];
+    [a || [], b || []].forEach(function(arr){
+      arr.forEach(function(it){
+        if(!it || !it.id) return;
+        if(!map[it.id]){ map[it.id] = it; order.push(it.id); return; }
+        if((it.upd || 0) > (map[it.id].upd || 0)) map[it.id] = it;
+      });
+    });
+    return order.map(function(id){ return map[id]; }).sort(function(x, y){
+      return x.date < y.date ? -1 : x.date > y.date ? 1 : 0;
+    });
+  }
+  function schedCovers(it, ds){
+    if(!it.endDate) return it.date === ds;
+    return it.date <= ds && ds <= it.endDate;
+  }
+  function schedFromLocal(){
+    var items = [], del = {};
+    try{
+      var raw = JSON.parse(localStorage.getItem(SCHED_LS_EVENTS) || '[]');
+      if(Array.isArray(raw)) raw.forEach(function(it){ var n = schedNorm(it); if(n) items.push(n); });
+    }catch(e){}
+    try{
+      var st = JSON.parse(localStorage.getItem(SCHED_LS_SYNC) || '{}') || {};
+      del = (st.deleted && typeof st.deleted === 'object') ? st.deleted : {};
+    }catch(e){}
+    return items.filter(function(it){
+      if(it.deletedAt) return false;
+      if(Number(del[it.id]) > (it.upd || 0)) return false;
+      return true;
+    });
+  }
+  function schedFromPayload(p){
+    var items = [];
+    var del = (p && p.deleted && typeof p.deleted === 'object') ? p.deleted : {};
+    ((p && p.items) || []).forEach(function(it){
+      if(!it || it.kind !== 'event') return;
+      var n = schedNorm(it);
+      if(!n || n.deletedAt) return;
+      if(Number(del[n.id]) > (n.upd || 0)) return;
+      items.push(n);
+    });
+    return items;
+  }
+  function schedCacheRead(){
+    try{
+      var o = JSON.parse(localStorage.getItem(KEY_SCHED) || '{}');
+      if(o && Array.isArray(o.items)) SCHED.items = o.items;
+    }catch(e){}
+    SCHED.loaded = true;
+  }
+  function schedCacheWrite(){
+    try{ localStorage.setItem(KEY_SCHED, JSON.stringify({ at: now(), items: SCHED.items })); }catch(e){}
+  }
+  /* 이날 보여 줄 용우일정표 일정 (이 앱·구글에 같은 일정이 있으면 숨김) */
+  function schedOn(ds, data){
+    var out = [];
+    var evs = (data && data.events) || [];
+    SCHED.items.forEach(function(it){
+      if(!it || !it.title || it.deletedAt) return;
+      if(String(it.id).indexOf(DLY_PREFIX) === 0) return;
+      if(!schedCovers(it, ds)) return;
+      for(var i=0;i<evs.length;i++){
+        var e = evs[i];
+        if(it.gcalId && e.gcalId && String(it.gcalId) === String(e.gcalId)) return;
+        if(normText(e.text) === normText(it.title)) return;
+      }
+      out.push(it);
+    });
+    return out.sort(function(a, b){
+      var at = a.start || '99:99', bt = b.start || '99:99';
+      return at < bt ? -1 : at > bt ? 1 : 0;
+    });
+  }
+  /* 용우일정표로 보낼 일정 — 이 앱에서 만든 일정(dly)과, 아직 구글에 없는 기기 일정만.
+     구글 캘린더에서 받아 온 일정은 용우일정표가 자기 구글 연동으로 이미 갖고 있으므로 보내지 않습니다. */
+  function schedDesired(){
+    var out = [];
+    eachDayKey(function(ds, data){
+      if(ds < GCAL_FROM_DATE || ds > GCAL_TO_DATE) return;
+      data.events.forEach(function(e){
+        if(!e || !e.text) return;
+        if(!e.dly && e.gcalId) return;
+        out.push({ ds: ds, ev: e });
+      });
+    });
+    return out;
+  }
+  function schedItemOf(ds, ev){
+    var t = Number(ev.upd) || now();
+    return {
+      kind: 'event', id: DLY_PREFIX + ev.id, date: ds, endDate: '',
+      allDay: !isTimeStr(ev.time), start: isTimeStr(ev.time) ? String(ev.time) : '', end: '',
+      title: String(ev.text || '').slice(0, 200), memo: '', color: 'blue',
+      createdAt: t, updatedAt: t, deletedAt: 0,
+      gcalId: String(ev.gcalId || ''), gcalEventKey: '', gcalUpdated: String(ev.gcalUpdated || ''),
+      gcalDirty: 0, gcalAliasIds: [], upd: t
+    };
+  }
+  function schedHasTwin(items, item){
+    for(var i=0;i<items.length;i++){
+      var it = items[i];
+      if(!it || !it.id || it.deletedAt) continue;
+      if(it.id === item.id) continue;
+      if(String(it.id).indexOf(DLY_PREFIX) === 0) continue;
+      if(item.gcalId && it.gcalId && String(it.gcalId) === String(item.gcalId)) return true;
+      if(String(it.date) === String(item.date) && normText(it.title) === normText(item.title)) return true;
+    }
+    return false;
+  }
+  function schedSameItem(cur, want){
+    if(!cur) return false;
+    if(cur.deletedAt) return false;
+    return String(cur.date) === String(want.date) &&
+      String(cur.title || '') === String(want.title) &&
+      String(cur.start || '') === String(want.start) &&
+      String(cur.gcalId || '') === String(want.gcalId);
+  }
+  function schedFindFile(){
+    var q = encodeURIComponent("name = '" + SCHED_FILE + "' and trashed = false");
+    var url = 'https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&pageSize=5&orderBy=modifiedTime desc&q=' + q +
+      '&fields=' + encodeURIComponent('files(id,name,modifiedTime,size)');
+    return drive.api(url, { method: 'GET' }).then(function(res){
+      if(!res.ok) return null;
+      return res.json().catch(function(){ return {}; }).then(function(j){ return (j && j.files && j.files[0]) || null; });
+    });
+  }
+  function schedDownloadJson(id){
+    return drive.api('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(id) + '?alt=media', { method: 'GET' })
+      .then(function(res){
+        if(!res.ok) throw new Error('http-' + res.status);
+        return res.text();
+      }).then(function(text){
+        try{ return JSON.parse(text); }catch(e){ return null; }
+      });
+  }
+  function schedRefresh(force){
+    function localOnly(){
+      SCHED.items = schedMerge(schedFromLocal(), SCHED.driveItems || []);
+      SCHED.loaded = true;
+      schedCacheWrite();
+      return Promise.resolve(true);
+    }
+    if(!drive.isOn() || !navigator.onLine) return localOnly();
+    if(!force && schedReadAt && now() - schedReadAt < 240000) return localOnly();
+    return schedFindFile().then(function(f){
+      schedInfo = f;
+      if(!f){ SCHED.driveItems = []; schedRaw = null; schedRawId = ''; return localOnly(); }
+      var mod = String(f.modifiedTime || '');
+      if(!force && mod && mod === schedMod && schedRaw){ schedReadAt = now(); return localOnly(); }
+      return schedDownloadJson(f.id).then(function(p){
+        if(!p || p.app !== SCHED_APP) return [];
+        schedMod = mod;
+        schedRaw = p;
+        schedRawId = f.id;
+        return schedFromPayload(p);
+      }).then(function(items){
+        SCHED.driveItems = items || [];
+        schedReadAt = now();
+        return localOnly();
+      });
+    }).catch(function(){ return localOnly(); });
+  }
+  /* 이 앱의 일정을 용우일정표 파일에 보태기(용우일정표 자료는 그대로) */
+  function schedPayloadWrite(fileId, p){
+    if(!p || p.app !== SCHED_APP || !Array.isArray(p.items)) return 0;
+    var items = p.items.slice();
+    var deleted = (p.deleted && typeof p.deleted === 'object') ? p.deleted : {};
+    var byId = {};
+    items.forEach(function(it){ if(it && it.id) byId[it.id] = it; });
+    var live = {}, dirty = false;
+    schedDesired().forEach(function(row){
+      live[row.ev.id] = 1;
+      var want = schedItemOf(row.ds, row.ev);
+      var cur = byId[want.id];
+      if(cur){
+        if(schedSameItem(cur, want)) return;
+        Object.keys(want).forEach(function(k){ cur[k] = want[k]; });
+        dirty = true;
+        return;
+      }
+      if(schedHasTwin(items, want)) return;
+      items.push(want);
+      byId[want.id] = want;
+      if(deleted[want.id]) delete deleted[want.id];
+      dirty = true;
+    });
+    items = items.filter(function(it){
+      if(!it || !it.id || String(it.id).indexOf(DLY_PREFIX) !== 0) return true;
+      if(live[String(it.id).slice(DLY_PREFIX.length)]) return true;
+      deleted[it.id] = now();
+      delete byId[it.id];
+      dirty = true;
+      return false;
+    });
+    if(!dirty) return 0;
+    p.items = items;
+    p.deleted = deleted;
+    p.rev = Math.max(now(), Number(p.rev) + 1 || 0);
+    var text = JSON.stringify(p);
+    return drive.uploadText(text, fileId).then(function(){
+      schedMod = '';
+      schedReadAt = 0;
+      schedRaw = p;
+      return 1;
+    }).catch(function(){ return 0; });
+  }
+  function schedPush(){
+    if(!drive.isOn() || !navigator.onLine) return Promise.resolve(0);
+    if(schedRaw && schedInfo && schedRawId === schedInfo.id){
+      return Promise.resolve(schedPayloadWrite(schedInfo.id, schedRaw));
+    }
+    if(!schedInfo) return schedFindFile().then(function(f){
+      schedInfo = f;
+      if(!f) return 0;
+      return schedDownloadJson(f.id).then(function(p){ return schedPayloadWrite(f.id, p); });
+    }).catch(function(){ return 0; });
+    return schedDownloadJson(schedInfo.id).then(function(p){ return schedPayloadWrite(schedInfo.id, p); }).catch(function(){ return 0; });
+  }
+  /* 같은 브라우저에 용우일정표 자료가 있으면 그쪽 localStorage 에도 함께 적어 둡니다 */
+  function schedLocalWrite(){
+    var raw = null;
+    try{ raw = localStorage.getItem(SCHED_LS_EVENTS); }catch(e){}
+    if(raw === null) return;
+    var arr;
+    try{ arr = JSON.parse(raw); }catch(e){ return; }
+    if(!Array.isArray(arr)) return;
+    var byId = {};
+    arr.forEach(function(it){ if(it && it.id) byId[it.id] = it; });
+    var live = {}, changed = false;
+    schedDesired().forEach(function(row){
+      live[row.ev.id] = 1;
+      var want = schedItemOf(row.ds, row.ev);
+      var cur = byId[want.id];
+      if(cur){
+        if(schedSameItem(cur, want)) return;
+        Object.keys(want).forEach(function(k){ cur[k] = want[k]; });
+        changed = true;
+        return;
+      }
+      arr.push(want);
+      byId[want.id] = want;
+      changed = true;
+    });
+    var before = arr.length;
+    arr = arr.filter(function(it){
+      if(!it || !it.id || String(it.id).indexOf(DLY_PREFIX) !== 0) return true;
+      return !!live[String(it.id).slice(DLY_PREFIX.length)];
+    });
+    if(arr.length !== before) changed = true;
+    if(!changed) return;
+    try{ localStorage.setItem(SCHED_LS_EVENTS, JSON.stringify(arr)); }catch(e){ return; }
+    try{
+      var st = JSON.parse(localStorage.getItem(SCHED_LS_SYNC) || '{}') || {};
+      st.rev = Math.max(now(), Number(st.rev) || 0);
+      st.known = st.known || {};
+      st.known.items = st.known.items || {};
+      arr.forEach(function(it){
+        if(it && it.id && String(it.id).indexOf(DLY_PREFIX) === 0) st.known.items[it.id] = 1;
+      });
+      localStorage.setItem(SCHED_LS_SYNC, JSON.stringify(st));
+    }catch(e){}
+  }
+  function schedSync(manual){
+    if(schedRunning) return schedRunning;
+    schedRunning = schedRefresh(manual).then(function(){
+      renderAll();
+      return schedPush();
+    }).then(function(){
+      schedLocalWrite();
+      return true;
+    }).catch(function(){ return false; }).then(function(r){
+      schedRunning = null;
+      return r;
+    });
+    return schedRunning;
+  }
+  function schedInit(){
+    schedCacheRead();
+    SCHED.items = schedMerge(schedFromLocal(), SCHED.items);
+    SCHED.loaded = true;
+  }
 
   function commit(){
     stampRev(now());
     drive.markChange();
+    gcal.markChange();
   }
 
   /* ── 동기화 화면 ─────────────────────────── */
   function paintDriveUI(st){
     var btn = $('#driveBtn'), sub = $('#driveSub'); if(!btn) return;
+    LAST_ST = st;
     var on = !!st.on;
     btn.classList.toggle('on', on && st.status !== 'offline' && st.status !== 'error');
-    $('#driveTitle').textContent = on ? '구글 드라이브 연결됨' : '구글 드라이브 연결';
+    $('#driveTitle').textContent = on ? '구글 연동됨' : '구글 연동(드라이브·캘린더)';
     var s = st.label;
     if(st.running) s = '동기화 중…';
     else if(st.status === 'offline') s = on ? '인터넷이 없어 이 기기에만 저장 중' : '인터넷이 없어 연결할 수 없습니다';
     else if(st.status === 'error') s = on ? '동기화 오류 · 눌러서 다시 시도' : '연결하지 못했습니다 · 다시 시도해 주세요';
     else if(st.status === 'auth') s = on ? '다시 연결해 주세요' : '연결이 취소되었습니다 · 다시 시도해 주세요';
-    else if(!on) s = 'PC·폰 일정·체크 자동 맞춤';
+    else if(!on) s = 'PC·폰 일정·체크 + 구글 캘린더·용우일정표';
+    if(on && !st.running && st.status !== 'offline' && st.status !== 'error' && st.status !== 'auth'){
+      if(G.perm) s = '📅 구글 캘린더 권한을 다시 허용해 주세요';
+      else if(G.status === 'syncing') s = '구글 캘린더·용우일정표 동기화 중…';
+      else if(G.lastSyncAt) s = '구글 캘린더·용우일정표 · ' + gcalAgo(G.lastSyncAt) + ' 동기화';
+      else if(on) s = '구글 캘린더·용우일정표 연결됨';
+    }
     sub.textContent = s;
     sub.title = st.lastSyncAt ? new Date(st.lastSyncAt).toLocaleString('ko-KR') : '';
     var pillEl = $('#drivePill');
-    pillEl.textContent = st.pill;
-    pillEl.className = 'state-pill' + (on && st.pill === '동기화됨' ? ' on' : (st.status === 'error' || st.status === 'auth' || st.status === 'offline') ? ' warn' : '');
+    var pill = st.pill;
+    if(on && G.perm) pill = '캘린더 권한';
+    pillEl.textContent = pill;
+    pillEl.className = 'state-pill' + (on && (pill === '동기화됨' || pill === '캘린더됨') ? ' on' : (st.status === 'error' || st.status === 'auth' || st.status === 'offline' || G.perm) ? ' warn' : '');
     var nowBtn = $('#syncNowBtn');
     if(nowBtn) nowBtn.disabled = !on;
     paintSheet();
+  }
+
+  function gcalAgo(t){
+    if(!t) return '';
+    var d = now() - t;
+    if(d < 60000) return '방금';
+    if(d < 3600000) return Math.floor(d / 60000) + '분 전';
+    if(d < 86400000) return Math.floor(d / 3600000) + '시간 전';
+    return Math.floor(d / 86400000) + '일 전';
   }
 
   function paintSheet(){
@@ -1598,9 +2516,17 @@ input.err{border-color:var(--pink);box-shadow:0 0 0 4px rgba(236,72,153,.16)}
     $('#driveConnect').hidden = on;
     $('#driveNow').hidden = !on;
     $('#driveOff').hidden = !on;
+    var legacyBtn = $('#gcalLegacy');
+    var n = on ? gcal.legacyCount() : 0;
+    if(legacyBtn){
+      legacyBtn.hidden = !(on && n > 0);
+      legacyBtn.textContent = '⬆️ 이 기기에만 있는 일정 ' + n + '개 캘린더에 올리기';
+    }
+    var permBtn = $('#gcalPerm');
+    if(permBtn) permBtn.hidden = !(on && gcal.perm());
     $('#driveSheetNote').textContent = on
-      ? '이 기기의 ' + drive.label() + ' 상태입니다.'
-      : '한 번만 연결하면 이후에는 저장할 때마다 자동으로 맞춰집니다.';
+      ? ('상태 · ' + drive.label() + ' / ' + gcal.label())
+      : '한 번만 연결하면 드라이브·구글 캘린더·용우일정표에 함께 맞춰집니다.';
   }
 
   function openSheet(){ paintSheet(); $('#driveSheet').hidden = false; }
@@ -1717,7 +2643,9 @@ input.err{border-color:var(--pink);box-shadow:0 0 0 4px rgba(236,72,153,.16)}
   $('#syncNowBtn').addEventListener('click', function(){
     if(!drive.isOn()){ openSheet(); return; }
     drive.sync(true).then(function(ok){
-      showToast(ok ? '구글 드라이브와 동기화했습니다' : '동기화하지 못했습니다 · ' + drive.label());
+      return gcal.sync(true).then(function(ok2){
+        showToast(ok || ok2 ? '구글·일정표와 동기화했습니다' : '동기화하지 못했습니다 · ' + drive.label());
+      });
     });
   });
   $('#driveConnect').addEventListener('click', function(){
@@ -1725,27 +2653,57 @@ input.err{border-color:var(--pink);box-shadow:0 0 0 4px rgba(236,72,153,.16)}
     b.disabled = true;
     b.textContent = '연결하는 중…';
     drive.connect().then(function(){
+      return gcal.sync(true);
+    }).then(function(){
       closeSheet();
-      showToast('구글 드라이브에 연결했습니다 · PC·폰 자동 동기화');
+      var n = gcal.legacyCount();
+      paintSheet();
+      showToast(n > 0
+        ? '구글에 연결했습니다 · ☁️를 눌러 이 기기에만 있는 일정 ' + n + '개를 올릴 수 있어요'
+        : '구글에 연결했습니다 · 드라이브·캘린더·용우일정표 자동 동기화');
     }).catch(function(err){
       var m = String((err && err.message) || '');
       showToast(m === 'popup' || m === 'popup_failed_to_open' ? '로그인 창이 닫혔습니다. 다시 시도해 주세요' : '연결하지 못했습니다 — ' + (m || '알 수 없는 오류'));
     }).then(function(){
       b.disabled = false;
-      b.textContent = '☁️ 연결하기';
+      b.textContent = '☁️ 구글 연동 허용 (드라이브·캘린더)';
       paintSheet();
     });
   });
   $('#driveNow').addEventListener('click', function(){
     drive.sync(true).then(function(ok){
+      return gcal.sync(true).then(function(ok2){
+        closeSheet();
+        showToast(ok || ok2 ? '구글·일정표와 동기화했습니다' : '동기화하지 못했습니다 · ' + drive.label());
+      });
+    });
+  });
+  $('#gcalPerm').addEventListener('click', function(){
+    var b = this;
+    b.disabled = true;
+    gcal.reconsent().then(function(){
+      showToast(G.perm ? '캘린더 권한을 허용해 주셔야 일정이 맞춰집니다' : '구글 캘린더 권한을 다시 받았습니다');
+      paintSheet();
+      b.disabled = false;
+    });
+  });
+  $('#gcalLegacy').addEventListener('click', function(){
+    var b = this;
+    var n = gcal.legacyCount();
+    if(!n) return;
+    b.disabled = true;
+    b.textContent = '올리는 중…';
+    gcal.uploadLegacy().then(function(sent){
       closeSheet();
-      showToast(ok ? '구글 드라이브와 동기화했습니다' : '동기화하지 못했습니다 · ' + drive.label());
+      showToast(sent > 0 ? sent + '개 일정을 구글 캘린더에 올렸습니다' : (sent === 0 ? '올릴 일정이 없습니다' : '일부만 올렸습니다 · 잠시 뒤 다시 시도해 주세요'));
+      b.disabled = false;
+      paintSheet();
     });
   });
   $('#driveOff').addEventListener('click', function(){
     drive.disconnect().then(function(){
       closeSheet();
-      showToast('드라이브 연결을 해제했습니다 · 이 기기 저장은 그대로');
+      showToast('구글 연동을 해제했습니다 · 이 기기 저장은 그대로');
     });
   });
   $('#backupBtn').addEventListener('click', backupJSON);
@@ -1775,8 +2733,10 @@ input.err{border-color:var(--pink);box-shadow:0 0 0 4px rgba(236,72,153,.16)}
     });
   }
 
+  schedInit();
   init();
   drive.init();
+  gcal.init();
 })();
 </script>
 </body>
