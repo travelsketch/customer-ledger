@@ -1791,8 +1791,8 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
     if(age !== null && age >= 0) html += '<span class="cage">만 ' + age + '세</span>';
     html += '    </div>';
     if(c.phone){
-      html += '    <a class="cphone" href="tel:' + esc(digits(c.phone)) + '" data-tel="1">📞 ' + esc(formatPhone(c.phone)) +
-              (carrierOf(c) ? '<span class="ccarrier">' + esc(carrierOf(c)) + '</span>' : '') + '</a>';
+      html += '    <a class="cphone" href="tel:' + esc(digits(c.phone)) + '" data-tel="1">📞 ' + esc(formatPhone(c.phone)) + '</a>';
+      if(carrierOf(c)) html += '<span class="ccarrier">' + esc(carrierOf(c)) + '</span>';
     }else if(carrierOf(c)){
       html += '    <div class="cline"><span class="k">통신사</span><span class="v">' + esc(carrierOf(c)) + '</span></div>';
     }
@@ -2504,7 +2504,7 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
             '<input id="f_name" value="' + esc(draft.name) + '" placeholder="예) 홍길동" enterkeyhint="next"></label>';
     body += '<label class="field"><span class="label">주민등록번호</span>' +
             '<input id="f_rrn" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="14" value="' + esc(draft.rrn || draft.birth || '') + '" placeholder="651206-1234567">' +
-            '<span class="hint">6자리만 넣어도 됩니다. 뒤 7자리는 달력·인쇄에 쓰지 않습니다.</span></label>';
+            '<span class="hint">6자리만 넣어도 됩니다. 뒤 7자리는 생일 달력에 쓰지 않습니다.</span></label>';
     body += '<div class="field-row">' +
             '<label class="field"><span class="label">휴대전화</span>' +
             '<input id="f_phone" type="tel" inputmode="tel" value="' + esc(draft.phone) + '" placeholder="010-1234-5678">' +
