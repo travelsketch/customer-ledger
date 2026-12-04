@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>용우입출금관리대장</title>
+<title>YW입출금관리대장</title>
 <meta name="description" content="입금·출금을 적고 계산기·영수증 사진·PDF·인쇄·엑셀 내보내기까지 되는 휴대폰 앱. 자료는 이 기기에만 저장됩니다.">
 <meta name="theme-color" content="#7C3AED">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="용우입출금">
+<meta name="apple-mobile-web-app-title" content="YW입출금">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./icon-192.png">
@@ -330,7 +330,7 @@ textarea{min-height:76px;resize:vertical;line-height:1.45}
   main{padding:16px 16px 0}
 }
 
-/* ══ 공통 헤더·메뉴 바 (용우매일일정표와 통일 · 2026-12-04) ══ */
+/* ══ 공통 헤더·메뉴 바 (YW매일일정표와 통일 · 2026-12-04) ══ */
 .appbar,.topbar{
   background:linear-gradient(120deg,#6D28D9 0%,#7C3AED 52%,#DB2777 100%);
   border-bottom:0;color:#fff;padding:calc(12px + env(safe-area-inset-top)) 14px 13px;
@@ -425,7 +425,7 @@ textarea{min-height:76px;resize:vertical;line-height:1.45}
     <div class="brand">
       <span class="logo" aria-hidden="true">₩</span>
       <div style="min-width:0">
-        <h1>용우입출금관리대장</h1>
+        <h1>YW입출금관리대장</h1>
         <p class="sub">입금·출금을 쉽고 간단하게</p>
       </div>
     </div>
@@ -765,7 +765,7 @@ textarea{min-height:76px;resize:vertical;line-height:1.45}
 
       <p class="section-title">위험한 작업</p>
       <button type="button" class="btn danger" id="btnClearAll" style="width:100%;min-height:50px">모든 기록 지우기 (백업 먼저!)</button>
-      <p class="file-note" style="margin-top:10px" id="appVersion">용우입출금관리대장 v1.0.0</p>
+      <p class="file-note" style="margin-top:10px" id="appVersion">YW입출금관리대장 v1.0.0</p>
     </div>
   </div>
 </div>
@@ -825,13 +825,13 @@ textarea{min-height:76px;resize:vertical;line-height:1.45}
 <script>
 'use strict';
 /* ═══════════════════════════════════════════════════════════
-   용우입출금관리대장 — 앱 코드
+   YW입출금관리대장 — 앱 코드
    자료는 이 기기의 IndexedDB 에만 저장됩니다. 외부 전송 없음.
    ═══════════════════════════════════════════════════════════ */
 
 var $ = function (sel, root) { return (root || document).querySelector(sel); };
 var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
-var APP_NAME = '용우입출금관리대장';
+var APP_NAME = 'YW입출금관리대장';
 var APP_VERSION = '1.1.0';
 var DB_NAME = 'yongwoo-cashbook';
 var DB_VER = 1;
@@ -1713,7 +1713,7 @@ function buildPrintHTML(list, opts) {
   var now = new Date();
 
   var h = '';
-  h += '<div class="doc-title">용우입출금관리대장</div>';
+  h += '<div class="doc-title">YW입출금관리대장</div>';
   h += '<div class="doc-name">입 출 금 관 리 대 장</div>';
   h += '<div class="doc-meta"><div>기간 : ' + esc(printRangeText(sorted)) + '</div>' +
     '<div>출력 : ' + fmtDateTime(now) + ' · ' + sorted.length + '건</div></div>';
@@ -1733,7 +1733,7 @@ function buildPrintHTML(list, opts) {
     '<span class="s">총 출금 <b>' + fmtWon(sumOut) + '</b></span>' +
     '<span class="s">잔액 <b>' + fmtWon(sumIn - sumOut) + '</b></span>' +
     '</div>';
-  h += '<p class="doc-note">※ 위 금액은 용우입출금관리대장 앱에 기록된 내역을 출력한 것입니다. 첨부 표시는 해당 내역에 붙은 사진·PDF 개수입니다.</p>';
+  h += '<p class="doc-note">※ 위 금액은 YW입출금관리대장 앱에 기록된 내역을 출력한 것입니다. 첨부 표시는 해당 내역에 붙은 사진·PDF 개수입니다.</p>';
 
   if (withPhotos) {
     var photos = [];
@@ -1751,7 +1751,7 @@ function buildPrintHTML(list, opts) {
       h += '</div></div>';
     }
   }
-  h += '<div class="foot">용우입출금관리대장 · 이 기기에 저장된 기록 · ' + fmtDateTime(now) + '</div>';
+  h += '<div class="foot">YW입출금관리대장 · 이 기기에 저장된 기록 · ' + fmtDateTime(now) + '</div>';
   return '<div class="print-doc">' + h + '</div>';
 }
 
@@ -2175,7 +2175,7 @@ function handleRestoreFile(file) {
     var pack;
     try { pack = JSON.parse(String(fr.result || '')); }
     catch (e) { toast('백업 파일을 읽을 수 없습니다'); return; }
-    if (!pack || !Array.isArray(pack.entries)) { toast('용우입출금관리대장 백업 파일이 아닙니다'); return; }
+    if (!pack || !Array.isArray(pack.entries)) { toast('YW입출금관리대장 백업 파일이 아닙니다'); return; }
     var entries = pack.entries.filter(function (e) { return e && typeof e.id === 'string'; });
     var atts = Array.isArray(pack.attachments) ? pack.attachments : [];
     var when = pack.exportedAt ? fmtDateTime(new Date(pack.exportedAt)) : '날짜 없음';
@@ -2230,7 +2230,7 @@ function makeReceiptImage(lines) {
     g.fillText('영 수 증', c.width / 2, 118);
     g.fillStyle = '#6b7c8c';
     g.font = '24px "Noto Sans CJK KR", "Malgun Gothic", sans-serif';
-    g.fillText('용우입출금관리대장 · 연습용', c.width / 2, 162);
+    g.fillText('YW입출금관리대장 · 연습용', c.width / 2, 162);
     g.strokeStyle = '#9fb0c0'; g.setLineDash([12, 9]);
     g.beginPath(); g.moveTo(56, 205); g.lineTo(c.width - 56, 205); g.stroke();
     g.setLineDash([]);
@@ -2953,7 +2953,7 @@ function createDriveSync(opt) {
 }
 
 /* ══════════════════════════════════════════════════════════════
-   ☁️ 구글 드라이브 자동 연동 (용우입출금관리대장 연결고리)
+   ☁️ 구글 드라이브 자동 연동 (YW입출금관리대장 연결고리)
    - 자료는 이 기기 IndexedDB + 구글 드라이브 앱 전용 공간(appDataFolder)
    - 연결하지 않으면 지금처럼 이 기기에만 저장합니다.
    ══════════════════════════════════════════════════════════════ */
@@ -3242,7 +3242,7 @@ else init();
 </script>
 
 <script>
-/* 공통 메뉴 바: 날짜 칩 + 알약 버튼 동작 (용우매일일정표와 같은 모양) */
+/* 공통 메뉴 바: 날짜 칩 + 알약 버튼 동작 (YW매일일정표와 같은 모양) */
 (function () {
   var d = new Date(), wk = '일월화수목금토'[d.getDay()];
   var b = document.getElementById('dateChipBig'), s = document.getElementById('dateChipSub');

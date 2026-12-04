@@ -1,5 +1,5 @@
 """
-용우노트 v1.1.0 신규 기능 자동 검증 (Playwright + 로컬 HTTP 서버, 모바일 412x915)
+YW노트 v1.1.0 신규 기능 자동 검증 (Playwright + 로컬 HTTP 서버, 모바일 412x915)
 - 폴더 추가: Enter 키, 메인 화면 자동 전환, 더보기 메뉴의 '폴더 관리', 편집기에서 새 폴더 적용
 - 선택: 목록 보기 선택 표시, 선택/완료 버튼, 전체 선택·해제, 폴더 일괄 이동(기존/새 폴더),
          선택할 노트 0개 안내, 길게 누르기·우클릭(길게 누르기)로 선택 모드
@@ -88,7 +88,7 @@ def main():
         check("앱 정보에 버전 표시", ("v" + ver) in page.locator("#sheetBody").inner_text(), ver)
         page.click("#sheetClose")
         page.wait_for_timeout(250)
-        check("서비스 워커 캐시가 현재 버전과 같음", page.evaluate("fetch('./sw.js').then(r=>r.text()).then(t=>t.indexOf('yongwoo-note-v' + APP_VERSION + '-r2')>=0)"))
+        check("서비스 워커 캐시가 현재 버전과 같음", page.evaluate("fetch('./sw.js').then(r=>r.text()).then(t=>t.indexOf('yongwoo-note-v' + APP_VERSION + '-r4')>=0)"))
         check("노트 4개 준비", page.locator("#noteList .card-note").count() == 4, str(page.locator("#noteList .card-note").count()))
 
         print("\n[2] 폴더 추가 — Enter 키와 자동 전환")

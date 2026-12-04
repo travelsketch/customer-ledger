@@ -1,4 +1,4 @@
-"""용우노트 앱 아이콘 생성 (icon.svg 와 같은 도안으로 icon-192/512/512-maskable PNG).
+"""YW노트 앱 아이콘 생성 (icon.svg 와 같은 도안으로 icon-192/512/512-maskable PNG).
 
 도안: 파란 바탕 + 흰 노트 + 노란 형광펜/펜 — 갤럭시 홈 화면에서 한눈에 띄도록 고대비.
 실행: python3 apps/yongwoo-note/test/make-icons.py

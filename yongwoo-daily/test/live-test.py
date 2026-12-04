@@ -41,8 +41,8 @@ def run(p, label, width, height, mobile):
     page.wait_for_timeout(1200)
 
     check(f"[{label}] 서버 응답 200", resp.status == 200, resp.status)
-    check(f"[{label}] 제목", page.title() == "용우매일일정표", page.title())
-    check(f"[{label}] 헤더 이름", "용우매일일정표" in txt(page, ".brand-tx h1"), txt(page, ".brand-tx h1"))
+    check(f"[{label}] 제목", page.title() == "YW매일일정표", page.title())
+    check(f"[{label}] 헤더 이름", "YW매일일정표" in txt(page, ".brand-tx h1"), txt(page, ".brand-tx h1"))
     check(f"[{label}] 연동 버튼 문구", "구글 연동" in txt(page, "#driveTitle") and "캘린더" in txt(page, "#driveTitle"), txt(page, "#driveTitle"))
     check(f"[{label}] 달력 제목", "2026년 12월" in txt(page, "#calTitle"), txt(page, "#calTitle"))
     check(f"[{label}] 오늘 셀", page.locator(".cell.today").count() == 1)
@@ -100,7 +100,7 @@ def run(p, label, width, height, mobile):
         const r = await fetch('./manifest.json'); const j = await r.json();
         return [r.status, j.short_name, j.display];
       }""")
-    check(f"[{label}] manifest", man[0] == 200 and man[1] == "용우매일일정표" and man[2] == "standalone", man)
+    check(f"[{label}] manifest", man[0] == 200 and man[1] == "YW매일일정표" and man[2] == "standalone", man)
     reg = page.evaluate("() => navigator.serviceWorker.getRegistration().then(r => !!r)")
     check(f"[{label}] 서비스 워커", bool(reg))
     page.wait_for_timeout(400)

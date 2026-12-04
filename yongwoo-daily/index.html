@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#7C3AED">
-<meta name="description" content="용우매일일정표 — 매일 일정·업로드 루틴·상시 체크리스트를 달력 하나로 관리하는 앱입니다. 자료는 이 기기에 저장되고, 원하면 구글 드라이브·캘린더·용우일정표와 자동으로 맞춰집니다.">
+<meta name="description" content="YW매일일정표 — 매일 일정·업로드 루틴·상시 체크리스트를 달력 하나로 관리하는 앱입니다. 자료는 이 기기에 저장되고, 원하면 구글 드라이브·캘린더·YW일정표와 자동으로 맞춰집니다.">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="용우매일일정표">
+<meta name="apple-mobile-web-app-title" content="YW매일일정표">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./icon-192.png">
-<title>용우매일일정표</title>
+<title>YW매일일정표</title>
 <style>
 :root{
   --purple:#7C3AED; --purple-d:#6D28D9; --purple-l:#A855F7;
@@ -528,7 +528,7 @@ input.err{border-color:var(--pink);box-shadow:0 0 0 4px rgba(236,72,153,.16)}
       </svg>
     </div>
     <div class="brand-tx">
-      <h1>용우매일일정표</h1>
+      <h1>YW매일일정표</h1>
       <p>매일 일정 &amp; 업로드 캘린더</p>
     </div>
     <div class="today-chip" id="todayChip">
@@ -544,7 +544,7 @@ input.err{border-color:var(--pink);box-shadow:0 0 0 4px rgba(236,72,153,.16)}
       <span class="si" id="driveIco" aria-hidden="true">☁️</span>
       <span class="stx">
         <b id="driveTitle">구글 연동(드라이브·캘린더)</b>
-        <small id="driveSub">PC·폰 일정·체크 + 구글 캘린더·용우일정표 양방향</small>
+        <small id="driveSub">PC·폰 일정·체크 + 구글 캘린더·YW일정표 양방향</small>
       </span>
       <span class="state-pill" id="drivePill">미연결</span>
     </button>
@@ -582,7 +582,7 @@ input.err{border-color:var(--pink);box-shadow:0 0 0 4px rgba(236,72,153,.16)}
       <div class="legend">
         <span><i class="dot"></i> 일정</span>
         <span><i class="dot g"></i> 구글</span>
-        <span><i class="dot s"></i> 용우일정표</span>
+        <span><i class="dot s"></i> YW일정표</span>
         <span><i class="dot soft"></i> 고정 일정만</span>
         <span><i class="badge-mini" id="legendBadge">2/4</i> 체크 완료</span>
       </div>
@@ -696,14 +696,14 @@ input.err{border-color:var(--pink);box-shadow:0 0 0 4px rgba(236,72,153,.16)}
     </section>
 
   </div>
-  <p class="foot">체크하고 입력하면 이 기기의 앱 안에 자동으로 저장됩니다. ☁️ 구글을 연결하면 PC·폰이 같아지고, 날짜별 일정은 구글 캘린더·용우일정표와 함께 맞춰집니다.</p>
+  <p class="foot">체크하고 입력하면 이 기기의 앱 안에 자동으로 저장됩니다. ☁️ 구글을 연결하면 PC·폰이 같아지고, 날짜별 일정은 구글 캘린더·YW일정표와 함께 맞춰집니다.</p>
 </main>
 
 <!-- ☁️ 연결 안내 -->
 <div class="sheet" id="driveSheet" role="dialog" aria-modal="true" aria-labelledby="driveSheetTitle" hidden>
   <div class="sheet-box">
     <h3 id="driveSheetTitle">☁️ 구글 연동(드라이브·캘린더)</h3>
-    <p>일정·루틴·체크는 내 구글 드라이브 앱 전용 공간에만 보관하고, 날짜별 일정은 내 구글 캘린더(primary)와 양방향으로 맞춥니다. 같은 계정의 <b>용우일정표</b>와도 일정을 나눠 가집니다.</p>
+    <p>일정·루틴·체크는 내 구글 드라이브 앱 전용 공간에만 보관하고, 날짜별 일정은 내 구글 캘린더(primary)와 양방향으로 맞춥니다. 같은 계정의 <b>YW일정표</b>와도 일정을 나눠 가집니다.</p>
     <p class="sheet-note" id="driveSheetNote">한 번만 연결하면 이후에는 저장할 때마다 자동으로 맞춰집니다.</p>
     <div class="sheet-acts">
       <button type="button" class="add-btn" id="driveConnect">☁️ 구글 연동 허용 (드라이브·캘린더)</button>
@@ -805,7 +805,7 @@ input.err{border-color:var(--pink);box-shadow:0 0 0 4px rgba(236,72,153,.16)}
   var KEY_GCAL_DEL = 'cal:gcaldel';
   var KEY_GCAL_DONE = 'cal:gcaldone';
 
-  /* 🗓️ 용우일정표 (같은 계정의 드라이브 앱 전용 공간 파일 · 같은 브라우저의 localStorage) */
+  /* 🗓️ YW일정표 (같은 계정의 드라이브 앱 전용 공간 파일 · 같은 브라우저의 localStorage) */
   var KEY_SCHED = 'cal:sched';
   var SCHED_FILE = 'yongwoo-schedule-sync.json';
   var SCHED_APP = 'yongwoo-schedule';
@@ -1039,7 +1039,7 @@ input.err{border-color:var(--pink);box-shadow:0 0 0 4px rgba(236,72,153,.16)}
       var label = (dt.getMonth()+1) + '월 ' + dt.getDate() + '일 ' + WD_LONG[wd];
       if(hasLocal || hasG || hasS || hasFixed) label += ', 일정 있음';
       if(hasG) label += ', 구글 일정 있음';
-      if(hasS) label += ', 용우일정표 일정 있음';
+      if(hasS) label += ', YW일정표 일정 있음';
       if(showBadge) label += ', 체크 ' + cnt.done + '/' + cnt.total;
 
       html += '<button type="button" class="' + cls + '" data-act="pick" data-date="' + ds + '" aria-pressed="' + (ds === S.sel) + '" aria-label="' + esc(label) + '"' + (out ? ' data-out="1"' : '') + '>'
@@ -1097,7 +1097,7 @@ input.err{border-color:var(--pink);box-shadow:0 0 0 4px rgba(236,72,153,.16)}
         }).join('')
       : '<li class="empty">이 요일의 고정 일정이 없습니다. 위의 ‘고정 일정 관리’에서 추가할 수 있어요.</li>';
 
-    /* 직접 추가 일정 + 구글 캘린더 + 용우일정표 */
+    /* 직접 추가 일정 + 구글 캘린더 + YW일정표 */
     var rows = [];
     data.events.forEach(function(ev){
       rows.push({ time: ev.time || '', text: ev.text, ev: ev });
@@ -1423,7 +1423,7 @@ input.err{border-color:var(--pink);box-shadow:0 0 0 4px rgba(236,72,153,.16)}
   /* ══════════════════════════════════════════════════════════════
      ✏️ 일정 · 할 일 · 루틴 · 고정 일정 · 상시 항목 수정
      - 구글 캘린더 일정은 gcalDirty 표시 → PATCH
-     - 용우일정표 일정은 일정표 파일(yongwoo-schedule-sync.json)의 그 항목만 고쳐 씀
+     - YW일정표 일정은 일정표 파일(yongwoo-schedule-sync.json)의 그 항목만 고쳐 씀
      ══════════════════════════════════════════════════════════════ */
   var EDIT = null, editDays = [];
 
@@ -1451,7 +1451,7 @@ input.err{border-color:var(--pink);box-shadow:0 0 0 4px rgba(236,72,153,.16)}
       sub = ev.gcalId ? '구글 캘린더 일정입니다.'
         : (ev.dly ? '이 앱에서 만든 일정입니다.' : '이 기기에 저장된 일정입니다.');
       if(ev.gcalId) note = '저장하면 구글 캘린더에도 함께 바뀝니다(제목·시간·메모).';
-      else if(ev.dly) note = '저장하면 용우일정표에도 반영됩니다.';
+      else if(ev.dly) note = '저장하면 YW일정표에도 반영됩니다.';
       $('#editTime').value = ev.time || '';
       $('#editText').value = ev.text || '';
       $('#editMemo').value = ev.memo || '';
@@ -1460,8 +1460,8 @@ input.err{border-color:var(--pink);box-shadow:0 0 0 4px rgba(236,72,153,.16)}
       if(!it){ showToast('수정할 일정표 일정을 찾지 못했습니다'); return; }
       ed.raw = it;
       head = '일정표 일정 수정'; label = '일정 내용'; showTime = true; showMemo = true;
-      sub = it.gcalId ? '용우일정표의 구글 연동 일정입니다.' : '용우일정표 일정입니다.';
-      note = '저장하면 용우일정표에도 함께 반영됩니다' + (it.gcalId ? ' (구글 캘린더에는 용우일정표가 다음 동기화 때 올립니다).' : '.');
+      sub = it.gcalId ? 'YW일정표의 구글 연동 일정입니다.' : 'YW일정표 일정입니다.';
+      note = '저장하면 YW일정표에도 함께 반영됩니다' + (it.gcalId ? ' (구글 캘린더에는 YW일정표가 다음 동기화 때 올립니다).' : '.');
       $('#editTime').value = it.start || '';
       $('#editText').value = it.title || '';
       $('#editMemo').value = it.memo || '';
@@ -1609,7 +1609,7 @@ input.err{border-color:var(--pink);box-shadow:0 0 0 4px rgba(236,72,153,.16)}
           renderCalendar(); renderDay();
           showToast('저장하지 못했습니다 · 구글 연동과 인터넷을 확인해 주세요');
         }else if(res === 'local'){
-          showToast('이 기기의 일정표 자료를 고쳤습니다 · 용우일정표에서 동기화해 주세요');
+          showToast('이 기기의 일정표 자료를 고쳤습니다 · YW일정표에서 동기화해 주세요');
         }else{
           showToast('일정표 일정을 고쳤습니다');
         }
@@ -1618,7 +1618,7 @@ input.err{border-color:var(--pink);box-shadow:0 0 0 4px rgba(236,72,153,.16)}
     }
   }
 
-  /* 용우일정표 항목을 고쳐 씁니다(일정표의 다른 항목·첨부는 그대로).
+  /* YW일정표 항목을 고쳐 씁니다(일정표의 다른 항목·첨부는 그대로).
      'drive' = 일정표 파일까지 고쳤음 · 'local' = 이 브라우저의 일정표 자료만 · 'none' = 저장하지 못함 */
   function schedApplyPatch(it, patch, t){
     if(!it) return it;
@@ -1628,7 +1628,7 @@ input.err{border-color:var(--pink);box-shadow:0 0 0 4px rgba(236,72,153,.16)}
     it.memo = String(patch.memo || '');
     it.updatedAt = t;
     it.upd = t;
-    if(it.gcalId) it.gcalDirty = t;   /* 용우일정표가 자기 구글 연동으로도 맞추도록 */
+    if(it.gcalId) it.gcalDirty = t;   /* YW일정표가 자기 구글 연동으로도 맞추도록 */
     return it;
   }
   function schedWriteIds(ids, patch){
@@ -1674,7 +1674,7 @@ input.err{border-color:var(--pink);box-shadow:0 0 0 4px rgba(236,72,153,.16)}
   function schedEditItem(item, patch){
     return schedWriteIds([item.id], patch);
   }
-  /* 구글 일정(gcalId)을 고쳤을 때 같은 일정을 가진 용우일정표 항목도 함께 맞춥니다 */
+  /* 구글 일정(gcalId)을 고쳤을 때 같은 일정을 가진 YW일정표 항목도 함께 맞춥니다 */
   function schedPatchByGcal(gid, patch){
     if(!gid) return Promise.resolve('none');
     var ids = [];
@@ -1934,13 +1934,13 @@ input.err{border-color:var(--pink);box-shadow:0 0 0 4px rgba(236,72,153,.16)}
   function ppHead(){
     var t = new Date();
     return '<div class="pp-head">'
-      + '<div class="pp-brand">용우매일일정표<small>매일 일정 &amp; 업로드 캘린더</small></div>'
+      + '<div class="pp-brand">YW매일일정표<small>매일 일정 &amp; 업로드 캘린더</small></div>'
       + '<div class="pp-date">' + t.getFullYear() + '.' + pad(t.getMonth() + 1) + '.' + pad(t.getDate()) + ' 출력</div>'
       + '</div>';
   }
   function ppFoot(){
     var t = new Date();
-    return '<div class="pp-foot"><span>용우매일일정표 · 이 기기에 저장된 일정</span><span>'
+    return '<div class="pp-foot"><span>YW매일일정표 · 이 기기에 저장된 일정</span><span>'
       + t.getFullYear() + '년 ' + (t.getMonth() + 1) + '월 ' + t.getDate() + '일 '
       + pad(t.getHours()) + ':' + pad(t.getMinutes()) + '</span></div>';
   }
@@ -2603,7 +2603,7 @@ input.err{border-color:var(--pink);box-shadow:0 0 0 4px rgba(236,72,153,.16)}
       markChange: markChange, isOn: isOn, label: label, pill: pill,
       status: function(){ return status; }, note: function(){ return note; },
       refresh: paint, lastSyncAt: lastSyncAt, ago: ago,
-      /* 캘린더·용우일정표 연동이 같은 열쇠·같은 승인을 함께 쓰도록 내어 줍니다. */
+      /* 캘린더·YW일정표 연동이 같은 열쇠·같은 승인을 함께 쓰도록 내어 줍니다. */
       api: api, ensureToken: ensureToken, download: download, uploadText: upload,
       invalidateToken: function(){ token = ''; tokenExp = 0; },
       reconsent: reconsent
@@ -2623,9 +2623,9 @@ input.err{border-color:var(--pink);box-shadow:0 0 0 4px rgba(236,72,153,.16)}
   });
 
   /* ══════════════════════════════════════════════════════════════
-     📅 구글 캘린더(primary) 양방향 + 🗓️ 용우일정표 연동
+     📅 구글 캘린더(primary) 양방향 + 🗓️ YW일정표 연동
      - 구글 캘린더: 받아오기(종일·시간) / 올리기(POST·PATCH) / 지우기(DELETE)
-     - 용우일정표: 같은 계정 드라이브의 yongwoo-schedule-sync.json 과
+     - YW일정표: 같은 계정 드라이브의 yongwoo-schedule-sync.json 과
                    같은 브라우저의 localStorage(yongwooSchedule.*)를 읽고,
                    이 앱에서 만든 날짜별 일정만 'dly-' 항목으로 안전하게 보태 씁니다.
      - 고정 일정(요일 반복)은 구글·일정표 어지럽히지 않도록 이 앱에만 둡니다.
@@ -3137,10 +3137,10 @@ input.err{border-color:var(--pink);box-shadow:0 0 0 4px rgba(236,72,153,.16)}
 
   var gcal = createGcal();
 
-  /* ── 🗓️ 용우일정표 연동 ──────────────────────────────────
+  /* ── 🗓️ YW일정표 연동 ──────────────────────────────────
      같은 계정의 드라이브 파일(yongwoo-schedule-sync.json)은 읽기만 하고,
      이 앱에서 만든 날짜별 일정만 'dly-' 접두사 항목으로 보태 씁니다.
-     (용우일정표의 schema·files·deleted 는 그대로 보존합니다) */
+     (YW일정표의 schema·files·deleted 는 그대로 보존합니다) */
   var SCHED = { items: [], driveItems: [], loaded: false };
   var schedInfo = null, schedReadAt = 0, schedMod = '', schedRaw = null, schedRawId = '', schedRunning = null;
 
@@ -3216,7 +3216,7 @@ input.err{border-color:var(--pink);box-shadow:0 0 0 4px rgba(236,72,153,.16)}
   function schedCacheWrite(){
     try{ localStorage.setItem(KEY_SCHED, JSON.stringify({ at: now(), items: SCHED.items })); }catch(e){}
   }
-  /* 이날 보여 줄 용우일정표 일정 (이 앱·구글에 같은 일정이 있으면 숨김) */
+  /* 이날 보여 줄 YW일정표 일정 (이 앱·구글에 같은 일정이 있으면 숨김) */
   function schedOn(ds, data){
     var out = [];
     var evs = (data && data.events) || [];
@@ -3236,8 +3236,8 @@ input.err{border-color:var(--pink);box-shadow:0 0 0 4px rgba(236,72,153,.16)}
       return at < bt ? -1 : at > bt ? 1 : 0;
     });
   }
-  /* 용우일정표로 보낼 일정 — 이 앱에서 만든 일정(dly)과, 아직 구글에 없는 기기 일정만.
-     구글 캘린더에서 받아 온 일정은 용우일정표가 자기 구글 연동으로 이미 갖고 있으므로 보내지 않습니다. */
+  /* YW일정표로 보낼 일정 — 이 앱에서 만든 일정(dly)과, 아직 구글에 없는 기기 일정만.
+     구글 캘린더에서 받아 온 일정은 YW일정표가 자기 구글 연동으로 이미 갖고 있으므로 보내지 않습니다. */
   function schedDesired(){
     var out = [];
     eachDayKey(function(ds, data){
@@ -3326,7 +3326,7 @@ input.err{border-color:var(--pink);box-shadow:0 0 0 4px rgba(236,72,153,.16)}
       });
     }).catch(function(){ return localOnly(); });
   }
-  /* 이 앱의 일정을 용우일정표 파일에 보태기(용우일정표 자료는 그대로) */
+  /* 이 앱의 일정을 YW일정표 파일에 보태기(YW일정표 자료는 그대로) */
   function schedPayloadWrite(fileId, p, dry){
     if(!p || p.app !== SCHED_APP || !Array.isArray(p.items)) return 0;
     var items = p.items.slice();
@@ -3374,7 +3374,7 @@ input.err{border-color:var(--pink);box-shadow:0 0 0 4px rgba(236,72,153,.16)}
   function schedPush(){
     if(!drive.isOn() || !navigator.onLine) return Promise.resolve(0);
     /* 1) 먼저 가진 사본으로 바뀔 것이 있는지 보고, 2) 있을 때만 새로 받아 안전하게 씁니다.
-       (다른 기기·용우일정표에서 그사이 바뀠 내용을 덮어쓰지 않도록) */
+       (다른 기기·YW일정표에서 그사이 바뀠 내용을 덮어쓰지 않도록) */
     var held;
     if(schedRaw && schedInfo && schedRawId === schedInfo.id){
       held = Promise.resolve({ id: schedInfo.id, p: schedRaw });
@@ -3397,7 +3397,7 @@ input.err{border-color:var(--pink);box-shadow:0 0 0 4px rgba(236,72,153,.16)}
       });
     }).catch(function(){ return 0; });
   }
-  /* 같은 브라우저에 용우일정표 자료가 있으면 그쪽 localStorage 에도 함께 적어 둡니다 */
+  /* 같은 브라우저에 YW일정표 자료가 있으면 그쪽 localStorage 에도 함께 적어 둡니다 */
   function schedLocalWrite(){
     var raw = null;
     try{ raw = localStorage.getItem(SCHED_LS_EVENTS); }catch(e){}
@@ -3479,12 +3479,12 @@ input.err{border-color:var(--pink);box-shadow:0 0 0 4px rgba(236,72,153,.16)}
     else if(st.status === 'offline') s = on ? '인터넷이 없어 이 기기에만 저장 중' : '인터넷이 없어 연결할 수 없습니다';
     else if(st.status === 'error') s = on ? '동기화 오류 · 눌러서 다시 시도' : '연결하지 못했습니다 · 다시 시도해 주세요';
     else if(st.status === 'auth') s = on ? '다시 연결해 주세요' : '연결이 취소되었습니다 · 다시 시도해 주세요';
-    else if(!on) s = 'PC·폰 일정·체크 + 구글 캘린더·용우일정표';
+    else if(!on) s = 'PC·폰 일정·체크 + 구글 캘린더·YW일정표';
     if(on && !st.running && st.status !== 'offline' && st.status !== 'error' && st.status !== 'auth'){
       if(G.perm) s = '📅 구글 캘린더 권한을 다시 허용해 주세요';
-      else if(G.status === 'syncing') s = '구글 캘린더·용우일정표 동기화 중…';
-      else if(G.lastSyncAt) s = '구글 캘린더·용우일정표 · ' + gcalAgo(G.lastSyncAt) + ' 동기화';
-      else if(on) s = '구글 캘린더·용우일정표 연결됨';
+      else if(G.status === 'syncing') s = '구글 캘린더·YW일정표 동기화 중…';
+      else if(G.lastSyncAt) s = '구글 캘린더·YW일정표 · ' + gcalAgo(G.lastSyncAt) + ' 동기화';
+      else if(on) s = '구글 캘린더·YW일정표 연결됨';
     }
     sub.textContent = s;
     sub.title = st.lastSyncAt ? new Date(st.lastSyncAt).toLocaleString('ko-KR') : '';
@@ -3523,7 +3523,7 @@ input.err{border-color:var(--pink);box-shadow:0 0 0 4px rgba(236,72,153,.16)}
     if(permBtn) permBtn.hidden = !(on && gcal.perm());
     $('#driveSheetNote').textContent = on
       ? ('상태 · ' + drive.label() + ' / ' + gcal.label())
-      : '한 번만 연결하면 드라이브·구글 캘린더·용우일정표에 함께 맞춰집니다.';
+      : '한 번만 연결하면 드라이브·구글 캘린더·YW일정표에 함께 맞춰집니다.';
   }
 
   function openSheet(){ paintSheet(); $('#driveSheet').hidden = false; }
@@ -3718,7 +3718,7 @@ input.err{border-color:var(--pink);box-shadow:0 0 0 4px rgba(236,72,153,.16)}
       paintSheet();
       showToast(n > 0
         ? '구글에 연결했습니다 · ☁️를 눌러 이 기기에만 있는 일정 ' + n + '개를 올릴 수 있어요'
-        : '구글에 연결했습니다 · 드라이브·캘린더·용우일정표 자동 동기화');
+        : '구글에 연결했습니다 · 드라이브·캘린더·YW일정표 자동 동기화');
     }).catch(function(err){
       var m = String((err && err.message) || '');
       showToast(m === 'popup' || m === 'popup_failed_to_open' ? '로그인 창이 닫혔습니다. 다시 시도해 주세요' : '연결하지 못했습니다 — ' + (m || '알 수 없는 오류'));

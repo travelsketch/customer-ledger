@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>용우트랭글 — 걷는 길과 시간 기록</title>
+<title>YW트랭글 — 걷는 길과 시간 기록</title>
 <meta name="description" content="걸은 길을 지도에 그리고, 거리·걸음수·실제 이동시간·휴식시간을 재어 주는 앱입니다. 지도는 진행 방향으로 돌아가고, 잠깐 멈춤과 다시 시작, 사진·음성·메모 기록, 보관함과 GPX 내보내기를 지원합니다.">
 <meta name="theme-color" content="#7C3AED">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="용우트랭글">
+<meta name="apple-mobile-web-app-title" content="YW트랭글">
 <meta name="color-scheme" content="light">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
@@ -245,7 +245,7 @@ body.has-tools .toasts{bottom:calc(212px + env(safe-area-inset-bottom))}
 }
 @media (prefers-reduced-motion:reduce){ *{animation:none !important;transition:none !important} }
 
-/* ══ 공통 테마 (2026-12-04): ‘용우매일일정표’ 보라·핑크로 메뉴 색상 통일 ══ */
+/* ══ 공통 테마 (2026-12-04): ‘YW매일일정표’ 보라·핑크로 메뉴 색상 통일 ══ */
 .appbar{
   background:linear-gradient(120deg,#6D28D9 0%,#7C3AED 52%,#DB2777 100%);
   border-bottom:0; color:#fff; box-shadow:0 6px 18px rgba(124,58,237,.22);
@@ -256,7 +256,7 @@ body.has-tools .toasts{bottom:calc(212px + env(safe-area-inset-bottom))}
 .appbar .ibtn:active{background:rgba(255,255,255,.18)}
 .appbar .ibtn .badge{background:#EC4899}
 
-/* ══ 공통 헤더·메뉴 바 (용우매일일정표와 통일 · 2026-12-04) ══ */
+/* ══ 공통 헤더·메뉴 바 (YW매일일정표와 통일 · 2026-12-04) ══ */
 .appbar,.topbar{
   background:linear-gradient(120deg,#6D28D9 0%,#7C3AED 52%,#DB2777 100%);
   border-bottom:0;color:#fff;padding:calc(12px + env(safe-area-inset-top)) 14px 13px;
@@ -353,7 +353,7 @@ body.has-tools .toasts{bottom:calc(212px + env(safe-area-inset-bottom))}
 }
 
 /* ══════════════════════════════════════════════════════════════
-   용우트랭글 (2026-12-04): 지도 화면 확대 · 회전형 지도
+   YW트랭글 (2026-12-04): 지도 화면 확대 · 회전형 지도
    ─ 상단 바·상태 줄을 납작하게 줄여 그만큼 지도를 키웠습니다.
    ══════════════════════════════════════════════════════════════ */
 .appbar{padding:calc(8px + env(safe-area-inset-top)) 12px 9px}
@@ -437,7 +437,7 @@ body.map-full .modal{z-index:97}
 }
 
 /* ══════════════════════════════════════════════════════════════
-   용우트랭글 (2026-12-04): 브이월드 지도 · 일출·일몰 · 날씨 · 이동경로 리포트
+   YW트랭글 (2026-12-04): 브이월드 지도 · 일출·일몰 · 날씨 · 이동경로 리포트
    ══════════════════════════════════════════════════════════════ */
 
 /* 하늘 줄 — 지금 날씨 + 일출·일몰 (지도 아래, 범례 위) */
@@ -524,7 +524,7 @@ body.map-full .skybar{display:none}
   <div class="bar-in">
     <div class="logo" aria-hidden="true">🗺️</div>
     <div class="brand-tx">
-      <h1>용우트랭글</h1>
+      <h1>YW트랭글</h1>
       <div class="sub">걸은 길 · 거리 · 걸음수 · 시간</div>
     </div>
     <div class="date-chip" aria-label="오늘 날짜"><b id="dateChipBig">12월 4일</b><span id="dateChipSub">금요일</span></div>
@@ -2656,7 +2656,7 @@ function buildGPX(r) {
       '</time><name>' + xmlEsc(nm) + '</name><desc>' + xmlEsc(label) + '</desc></wpt>';
   }).join('\n');
   return '<?xml version="1.0" encoding="UTF-8"?>\n' +
-    '<gpx version="1.1" creator="용우트랭글" xmlns="http://www.topografix.com/GPX/1/1">\n' +
+    '<gpx version="1.1" creator="YW트랭글" xmlns="http://www.topografix.com/GPX/1/1">\n' +
     ' <metadata><name>' + xmlEsc(r.title) + '</name><time>' + iso(r.startedAt) + '</time></metadata>\n' +
     (wpts ? wpts + '\n' : '') +
     ' <trk><name>' + xmlEsc(r.title) + '</name><type>walking</type>\n' + trk + '\n </trk>\n</gpx>\n';
@@ -2664,7 +2664,7 @@ function buildGPX(r) {
 function exportGPX(r) {
   if (!r.points || !r.points.length) { toast('내보낼 경로가 없습니다.'); return; }
   var d = new Date(r.startedAt);
-  var fname = '용우트랭글_' + d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) +
+  var fname = 'YW트랭글_' + d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) +
     '_' + pad2(d.getHours()) + pad2(d.getMinutes()) + '.gpx';
   var blob = new Blob([buildGPX(r)], { type: 'application/gpx+xml;charset=utf-8' });
   var a = document.createElement('a');
@@ -2963,7 +2963,7 @@ function buildSheet(r, snap, photos) {
     return '<img src="' + p.url + '" alt="' + esc(p.name || '사진') + '">';
   }).join('') + '</div>' : '';
   var h = [];
-  h.push('<div class="rep-brand">🗺️ 용우트랭글 · 이동경로 리포트</div>');
+  h.push('<div class="rep-brand">🗺️ YW트랭글 · 이동경로 리포트</div>');
   h.push('<h2 class="rep-title">' + esc(r.title || '이동 기록') + '</h2>');
   h.push('<div class="rep-sub">' + esc(dateLine) + '</div>');
   h.push('<img class="rep-snap" alt="이동 경로 지도" src="' + (snap || '') + '">');
@@ -2971,7 +2971,7 @@ function buildSheet(r, snap, photos) {
   h.push('<table class="rep-table">' + rows + '</table>');
   if (r.note) h.push('<div class="rep-block"><h3>총평</h3><div class="rep-note">' + esc(r.note) + '</div></div>');
   h.push('<div class="rep-block"><h3>남긴 기록 ' + moms.length + '개</h3>' + list + photoHTML + '</div>');
-  h.push('<div class="rep-foot"><span>용우트랭글 · 이동경로 리포트</span><span>' + fmtDateTime(Date.now()) + ' 생성</span></div>');
+  h.push('<div class="rep-foot"><span>YW트랭글 · 이동경로 리포트</span><span>' + fmtDateTime(Date.now()) + ' 생성</span></div>');
   return '<div class="rep-sheet">' + h.join('') + '</div>';
 }
 
@@ -3069,7 +3069,7 @@ function downloadReport(r) {
   if (!REPORT.sheet || REPORT.id !== r.id) { toast('리포트를 아직 만드는 중입니다. 잠시 뒤 다시 눌러 주세요.'); return; }
   var html = buildReportDoc(r, REPORT.snap, REPORT.photos || []);
   var d = new Date();
-  var name = '용우트랭글_리포트_' + d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) +
+  var name = 'YW트랭글_리포트_' + d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) +
     '_' + pad2(d.getHours()) + pad2(d.getMinutes()) + '.html';
   var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
   var a = document.createElement('a');
@@ -3546,7 +3546,7 @@ else init();
 </script>
 
 <script>
-/* 공통 메뉴 바: 날짜 칩 + 알약 버튼 동작 (용우매일일정표와 같은 모양) */
+/* 공통 메뉴 바: 날짜 칩 + 알약 버튼 동작 (YW매일일정표와 같은 모양) */
 (function () {
   var d = new Date(), wk = '일월화수목금토'[d.getDay()];
   var b = document.getElementById('dateChipBig'), s = document.getElementById('dateChipSub');

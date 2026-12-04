@@ -1,4 +1,4 @@
-"""용우 전송함 아이콘 만들기 — 폰 화면과 PC 화면 사이를 오가는 사진.
+"""YW 전송함 아이콘 만들기 — 폰 화면과 PC 화면 사이를 오가는 사진.
 실행: python3 apps/yongwoo-transfer/test/make-icons.py
 """
 from pathlib import Path

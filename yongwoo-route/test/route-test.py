@@ -1,5 +1,5 @@
 """
-용우트랭글 — 자동 검증 (Playwright headless Chromium)
+YW트랭글 — 자동 검증 (Playwright headless Chromium)
 
 검증 항목
   1) GPS 모의 이동: 기록 시작 → 거리·걸음수·실제 이동시간 증가
@@ -13,7 +13,7 @@
   9) 마이크 권한 거부 시 친절한 안내(크래시 없음)
  10) 모바일 390x844 · PC 1280x800 레이아웃, 가로 넘침 없음, 콘솔 오류 0건
  11) alert/confirm/prompt 등 브라우저 기본 대화상자 미사용
- 12) 이름 ‘용우트랭글’, 지도 화면 확대(높이 500px 이상), 전체 화면 토글
+ 12) 이름 ‘YW트랭글’, 지도 화면 확대(높이 500px 이상), 전체 화면 토글
  13) 회전형 지도: 걷는 방향으로 회전 · 나침반 · 북쪽 고정 전환 · 두 손가락 회전
      · 회전 후에도 타일/경로/핀 좌표가 정확히 일치(탭 판정 포함)
  14) 일출·일몰(천문 계산) 표시 · 실시간 날씨(모의 응답) · 15분 캐시 · 실패 시 폴백
@@ -218,11 +218,11 @@ def mobile(browser):
     page.goto(BASE + "/index.html", wait_until="load")
     page.wait_for_function("window.YW && window.YW.stats().points >= 0", timeout=8000)
 
-    check("앱 제목", "용우트랭글" in page.title(), page.title())
-    check("상단 이름 용우트랭글", page.inner_text(".brand-tx h1").strip() == "용우트랭글",
+    check("앱 제목", "YW트랭글" in page.title(), page.title())
+    check("상단 이름 YW트랭글", page.inner_text(".brand-tx h1").strip() == "YW트랭글",
           page.inner_text(".brand-tx h1"))
     man = page.evaluate("fetch('./manifest.webmanifest').then(r => r.json())")
-    check("manifest 이름 용우트랭글", man["name"] == "용우트랭글" and man["short_name"] == "트랭글", man)
+    check("manifest 이름 YW트랭글", man["name"] == "YW트랭글" and man["short_name"] == "트랭글", man)
     check("본문 글자 17.5px", page.evaluate("getComputedStyle(document.body).fontSize") == "17.5px")
     page.wait_for_function("document.getElementById('gpsText').textContent.indexOf('좋음') >= 0", timeout=8000)
     check("GPS 수신 표시", "±8m" in page.inner_text("#gpsText"), page.inner_text("#gpsText"))
@@ -555,7 +555,7 @@ def mobile(browser):
     dl = di.value
     gpx_path = Path(dl.path())
     text = gpx_path.read_text("utf-8")
-    check("GPX 파일명", dl.suggested_filename.endswith(".gpx") and "용우트랭글" in dl.suggested_filename,
+    check("GPX 파일명", dl.suggested_filename.endswith(".gpx") and "YW트랭글" in dl.suggested_filename,
           dl.suggested_filename)
     root = ET.fromstring(text)
     ns = {"g": "http://www.topografix.com/GPX/1/1"}
@@ -1119,7 +1119,7 @@ def sky_maps_report(browser):
     out = ART / "downloaded-report.html"
     dl.save_as(str(out))
     html = out.read_text("utf-8")
-    check("리포트 파일 이름(.html)", dl.suggested_filename.startswith("용우트랭글_리포트_") and dl.suggested_filename.endswith(".html"),
+    check("리포트 파일 이름(.html)", dl.suggested_filename.startswith("YW트랭글_리포트_") and dl.suggested_filename.endswith(".html"),
           dl.suggested_filename)
     check("내려받은 파일: 혼자 열리는 HTML", html.startswith("<!DOCTYPE html>") and "</html>" in html)
     check("내려받은 파일: 제목·요약 표", "부전동 산책" in html and "평균 페이스" in html and "1.83 km" in html)

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>용우웹앱기획</title>
+<title>YW웹앱기획</title>
 <meta name="description" content="만들고 싶은 웹앱 기획서를 적어 두고 망고에게 제작을 맡기는 곳 — 기본 원칙(GitHub 저장·PC 연동)을 지키고, 제작된 웹앱 9종은 보관함에서 바로 엽니다.">
 <meta name="theme-color" content="#7C3AED">
 <meta name="color-scheme" content="light">
@@ -372,7 +372,7 @@ select.inp{appearance:none;-webkit-appearance:none;padding-right:42px;cursor:poi
   <div class="top-in">
     <div class="logo" aria-hidden="true">🛠️</div>
     <div class="brand">
-      <h1>용우웹앱기획</h1>
+      <h1>YW웹앱기획</h1>
       <p>기획서 · 기본 원칙 · 제작된 웹앱 보관함</p>
     </div>
     <button class="ask" id="askTop" type="button" data-ask="latest"
@@ -424,7 +424,7 @@ select.inp{appearance:none;-webkit-appearance:none;padding-right:42px;cursor:poi
         <div class="f-row">
           <label class="f-label" for="f-title">앱 이름 <span class="req">필수</span></label>
           <input class="inp" id="f-title" name="title" type="text" maxlength="40"
-                 placeholder="예) 용우보험만기관리" enterkeyhint="done">
+                 placeholder="예) YW보험만기관리" enterkeyhint="done">
           <p class="err" id="e-title" hidden><span aria-hidden="true">⚠️</span> 앱 이름을 먼저 적어 주세요.</p>
         </div>
 
@@ -564,12 +564,12 @@ var PRINCIPLES = [
 var PRINCIPLE_IDS = ["github","pc"];
 
 var REFS = [
-  {n:"용우고객관리대장", d:"고객·가입보험 관리, 검색·인쇄·백업", u:"https://travelsketch.github.io/customer-ledger/"},
-  {n:"용우입출금관리대장", d:"입출금 기록·기간 요약·엑셀 백업", u:"https://travelsketch.github.io/customer-ledger/yongwoo-cashbook/"},
-  {n:"용우노트", d:"폴더·핀·검색·첨부가 되는 메모장", u:"https://travelsketch.github.io/customer-ledger/yongwoo-note/"},
-  {n:"용우일정표", d:"일·주·월·연 뷰, 음력·공휴일, 구글 캘린더 연동", u:"https://travelsketch.github.io/customer-ledger/yongwoo-schedule/"},
-  {n:"용우매일일정표", d:"매일 일정·루틴·상시 체크리스트", u:"https://travelsketch.github.io/customer-ledger/yongwoo-daily/"},
-  {n:"용우트랭글", d:"걷기 경로와 거리· 걸음수 기록, GPX", u:"https://travelsketch.github.io/customer-ledger/yongwoo-route/"},
+  {n:"YW고객관리대장", d:"고객·가입보험 관리, 검색·인쇄·백업", u:"https://travelsketch.github.io/customer-ledger/"},
+  {n:"YW입출금관리대장", d:"입출금 기록·기간 요약·엑셀 백업", u:"https://travelsketch.github.io/customer-ledger/yongwoo-cashbook/"},
+  {n:"YW노트", d:"폴더·핀·검색·첨부가 되는 메모장", u:"https://travelsketch.github.io/customer-ledger/yongwoo-note/"},
+  {n:"YW일정표", d:"일·주·월·연 뷰, 음력·공휴일, 구글 캘린더 연동", u:"https://travelsketch.github.io/customer-ledger/yongwoo-schedule/"},
+  {n:"YW매일일정표", d:"매일 일정·루틴·상시 체크리스트", u:"https://travelsketch.github.io/customer-ledger/yongwoo-daily/"},
+  {n:"YW트랭글", d:"걷기 경로와 거리· 걸음수 기록, GPX", u:"https://travelsketch.github.io/customer-ledger/yongwoo-route/"},
   {n:"예외질환 검색기", d:"보험사별 예외질환 검색, 개인 메모", u:"https://travelsketch.github.io/customer-ledger/yongwoo-disease/"},
   {n:"보험 상담 도우미", d:"고객과 함께 보는 보장 점검 도구", u:"https://travelsketch.github.io/customer-ledger/yongwoo-consult/"},
   {n:"GA 업무 체크리스트", d:"하루 루틴·월 마감 체크", u:"https://travelsketch.github.io/customer-ledger/yongwoo-ga-checklist/"}
@@ -577,17 +577,17 @@ var REFS = [
 
 /* 제작된 웹앱 보관함 — 기존 9종 (2026-12-04 주소 확인완료) */
 var LIB = [
-  {n:"용우고객관리대장", d:"고객과 가입보험을 한곳에서 — 통합 검색·납입·만기 임박 필터·인쇄·엑셀 시트",
+  {n:"YW고객관리대장", d:"고객과 가입보험을 한곳에서 — 통합 검색·납입·만기 임박 필터·인쇄·엑셀 시트",
    u:"https://travelsketch.github.io/customer-ledger/", em:"👥", pc:true, drive:true, t:["고객·보험","검색","인쇄"]},
-  {n:"용우입출금관리대장", d:"입출금 기록, 기간별 요약, 계산기·영수증 사진·엑셀·CSV 백업",
+  {n:"YW입출금관리대장", d:"입출금 기록, 기간별 요약, 계산기·영수증 사진·엑셀·CSV 백업",
    u:"https://travelsketch.github.io/customer-ledger/yongwoo-cashbook/", em:"💰", pc:true, drive:true, t:["가계부","요약","엑셀"]},
-  {n:"용우노트", d:"삼성 노트처럼 — 폴더·체크리스트·손글씨·사진·PDF·A4 인쇄",
+  {n:"YW노트", d:"삼성 노트처럼 — 폴더·체크리스트·손글씨·사진·PDF·A4 인쇄",
    u:"https://travelsketch.github.io/customer-ledger/yongwoo-note/", em:"📝", pc:true, drive:true, t:["메모","첨부","인쇄"]},
-  {n:"용우일정표", d:"일·주·월·연 4개 뷰, 음력과 공휴일, 구글 캘린더 양방향 연동",
+  {n:"YW일정표", d:"일·주·월·연 4개 뷰, 음력과 공휴일, 구글 캘린더 양방향 연동",
    u:"https://travelsketch.github.io/customer-ledger/yongwoo-schedule/", em:"📅", pc:true, drive:true, t:["일정","음력","공휴일"]},
-  {n:"용우매일일정표", d:"매일 일정·업로드 루틴·상시 체크리스트를 달력 하나로",
+  {n:"YW매일일정표", d:"매일 일정·업로드 루틴·상시 체크리스트를 달력 하나로",
    u:"https://travelsketch.github.io/customer-ledger/yongwoo-daily/", em:"🗓️", pc:true, drive:true, t:["일정","루틴","체크"]},
-  {n:"용우트랭글", d:"걸은 길을 지도에 그리고 거리·걸음수·이동시간·휴식시간 기록, GPX 내보내기",
+  {n:"YW트랭글", d:"걸은 길을 지도에 그리고 거리·걸음수·이동시간·휴식시간 기록, GPX 내보내기",
    u:"https://travelsketch.github.io/customer-ledger/yongwoo-route/", em:"🥾", pc:true, drive:false, t:["걷기","기록","지도"]},
   {n:"예외질환 검색기", d:"질병명·KCD코드로 보험사 22곳 간편심사 예외질환·인수기준 비교, 개인 메모",
    u:"https://travelsketch.github.io/customer-ledger/yongwoo-disease/", em:"🔎", pc:true, drive:true, t:["보험","검색","상담"]},
@@ -597,7 +597,7 @@ var LIB = [
    u:"https://travelsketch.github.io/customer-ledger/yongwoo-ga-checklist/", em:"📋", pc:true, drive:false, t:["GA","체크리스트","마감"]}
 ];
 var SHELF_FILTERS = ["전체","기본 앱","내 기획서","드라이브 동기화"];
-var GENERIC_REQUEST = "용우웹앱기획에 저장한 기획서를 제작해 줘. 기본 원칙대로 GitHub에 저장하고 PC와 연동되게 만들어 줘.";
+var GENERIC_REQUEST = "YW웹앱기획에 저장한 기획서를 제작해 줘. 기본 원칙대로 GitHub에 저장하고 PC와 연동되게 만들어 줘.";
 
 /* ── DOM ──────────────────────────────── */
 var $ = function(id){ return document.getElementById(id); };
@@ -791,10 +791,10 @@ function emptyHtml(filtered){
     '<article class="spec example" style="margin-top:12px">' +
       '<div class="spec-top"><div style="min-width:0;flex:1">' +
         '<div class="spec-no">예시 · SPEC 00</div>' +
-        '<h3 class="spec-title">용우보험만기관리</h3>' +
+        '<h3 class="spec-title">YW보험만기관리</h3>' +
       '</div><span class="ex-stamp">구상 중</span></div>' +
       '<p class="spec-purpose">고객 보험의 만기일·납입일을 한 화면에서 보고, 다가온 고객에게 바로 연락하기</p>' +
-      '<div class="spec-meta"><span>📚 용우고객관리대장</span><span>🚀 GitHub Pages</span><span>📅 오늘</span></div>' +
+      '<div class="spec-meta"><span>📚 YW고객관리대장</span><span>🚀 GitHub Pages</span><span>📅 오늘</span></div>' +
       '<div class="tags"><span class="tag">검색·필터</span><span class="tag">체크리스트·알림</span><span class="tag">엑셀·JSON 백업</span></div>' +
       '<p style="font-size:12.5px;font-weight:700;color:var(--faint);margin-top:9px">예시일 뿐, 저장된 기획서는 아니에요.</p>' +
     '</article>';
@@ -1140,10 +1140,10 @@ cardsEl.addEventListener("change", function(e){
 cardsEl.addEventListener("click", function(e){
   var seed = e.target.closest("#btnSeed");
   if(!seed) return;
-  fTitle.value = "용우보험만기관리";
+  fTitle.value = "YW보험만기관리";
   fPurpose.value = "고객 보험의 만기일·납입일을 한 화면에서 보고, 다가온 고객에게 바로 연락하기";
   fNotes.value = "첫 화면에 이번 달 만기 고객을 크게 보여 주고,\n고객을 누르면 전화 걸기 버튼이 나오게 해 주세요.";
-  fRef.value = "용우고객관리대장";
+  fRef.value = "YW고객관리대장";
   ["검색·필터","체크리스트·알림","엑셀·JSON 백업"].forEach(function(f){
     var b = featChips.querySelector('.chip[data-feat="' + f.replace(/"/g,'') + '"]');
     if(b) b.setAttribute("aria-pressed","true");
@@ -1189,12 +1189,12 @@ $("btnExport").addEventListener("click", function(){
   if(specs.length === 0){ toast("내보낼 기획서가 없어요"); return; }
   var d = new Date();
   var stamp = d.getFullYear() + String(d.getMonth()+1).padStart(2,"0") + String(d.getDate()).padStart(2,"0");
-  var payload = { app: "용우웹앱기획", version: 2, exportedAt: nowIso(), principles: PRINCIPLE_IDS.slice(), specs: specs };
+  var payload = { app: "YW웹앱기획", version: 2, exportedAt: nowIso(), principles: PRINCIPLE_IDS.slice(), specs: specs };
   var blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
   var url = URL.createObjectURL(blob);
   var a = document.createElement("a");
   a.href = url;
-  a.download = "용우웹앱기획-기획서-" + stamp + ".json";
+  a.download = "YW웹앱기획-기획서-" + stamp + ".json";
   a.rel = "noopener";
   document.body.appendChild(a);
   a.click();
@@ -1281,7 +1281,7 @@ function latestSpec(){
 function requestText(s){
   if(!s) return GENERIC_REQUEST;
   var out = [];
-  out.push("[용우웹앱기획] 만들고 싶은 앱 기획서");
+  out.push("[YW웹앱기획] 만들고 싶은 앱 기획서");
   out.push("");
   out.push("■ 앱 이름: " + s.title);
   if(s.purpose) out.push("■ 한 줄 목적: " + s.purpose);

@@ -1,5 +1,5 @@
 """
-용우노트 v1.2.1 신규 기능 자동 검증 (Playwright + 로컬 HTTP 서버, 모바일 412x915)
+YW노트 v1.2.1 신규 기능 자동 검증 (Playwright + 로컬 HTTP 서버, 모바일 412x915)
 - 공구줄에 취소선(S) 버튼: 밑줄 바로 옆 배치, 제목·aria-label, 가로 스크롤, 첫 화면에 B/I/U/S 보임
 - 취소선 적용·한 번 더 눌러 해제, 커서만 두고 눌러 이어 적기
 - 굵게·기울임·밑줄·취소선의 켜짐 상태(.on · aria-pressed)가 커서·선택 위치에 따라 바뀜
@@ -133,7 +133,7 @@ def main():
         print("\n[1] 버전 · 캐시")
         check("APP_VERSION 1.2.1", page.evaluate("APP_VERSION") == "1.2.1", page.evaluate("APP_VERSION"))
         check("서비스 워커 캐시 v1.2.1-r2",
-              page.evaluate("fetch('./sw.js').then(r=>r.text()).then(t=>t.indexOf('yongwoo-note-v1.2.1-r2')>=0)"))
+              page.evaluate("fetch('./sw.js').then(r=>r.text()).then(t=>t.indexOf('yongwoo-note-v1.2.1-r4')>=0)"))
         page.evaluate("openAbout()")
         page.wait_for_timeout(350)
         check("앱 정보에 v1.2.1", "v1.2.1" in page.locator("#sheetBody").inner_text(),

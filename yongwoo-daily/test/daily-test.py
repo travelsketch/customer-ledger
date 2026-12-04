@@ -2,7 +2,7 @@
 """Playwright 점검: 매일 일정 & 업로드 캘린더 (PWA + 구글 드라이브 모의 동기화)
 
 - 모바일 390x844 / PC 1280x800 에서 UI·기능·레이아웃
-- 일정·할 일·루틴·고정·상시 항목 수정(구글 캘린더 PATCH·용우일정표 파일 반영)
+- 일정·할 일·루틴·고정·상시 항목 수정(구글 캘린더 PATCH·YW일정표 파일 반영)
 - 사진·영상·파일 첨부(자동 압축·IndexedDB·크게 보기·내려받기·삭제·되돌리기)
 - 인쇄 / PDF 미리보기(하루·이번 달, @media print)
 - 구글 드라이브(appDataFolder) 요청을 가로채 메모리 파일로 흉내내고,
@@ -56,7 +56,7 @@ def make_test_files():
 
 RESULTS = []
 
-# 같은 브라우저에 이미 쓰고 있던 용우일정표 자료(localStorage)
+# 같은 브라우저에 이미 쓰고 있던 YW일정표 자료(localStorage)
 SCHED_LOCAL = {
     "yongwooSchedule.events.v1": [
         {"id": "s9", "date": "2026-12-22", "endDate": "", "allDay": True, "start": "", "end": "",
@@ -383,7 +383,7 @@ def run_device(p, label, width, height, mobile, store):
     page, errors = open_page(ctx, store, reqs)
 
     # 1. 기본 표시
-    check(f"[{label}] 페이지 제목", page.title() == "용우매일일정표", page.title())
+    check(f"[{label}] 페이지 제목", page.title() == "YW매일일정표", page.title())
     check(f"[{label}] 월 제목 2026년 12월", txt(page, "#calTitle") == "2026년 12월", txt(page, "#calTitle"))
     check(f"[{label}] 상단 오늘 칩 금요일", "금요일" in txt(page, "#todayChip"), txt(page, "#todayChip"))
     check(f"[{label}] 오늘 셀 표시", page.locator(".cell.today").count() == 1
@@ -704,7 +704,7 @@ def run_device(p, label, width, height, mobile, store):
     check(f"[{label}] 인쇄 버튼이 인쇄 창 호출", page.evaluate("() => window.__printed") == 1,
           page.evaluate("() => window.__printed"))
     check(f"[{label}] 인쇄용 본문 채움", page.locator("#printRoot .paper").count() == 1
-          and "용우매일일정표" in txt(page, "#printRoot"))
+          and "YW매일일정표" in txt(page, "#printRoot"))
     page.emulate_media(media="print")
     page.wait_for_timeout(250)
     pst = page.evaluate("""() => ({
@@ -729,7 +729,7 @@ def run_device(p, label, width, height, mobile, store):
 
     # 9. 동기화 표시 초기 상태
     check(f"[{label}] 연동 버튼 기본 제목", txt(page, "#driveTitle") == "구글 연동(드라이브·캘린더)", txt(page, "#driveTitle"))
-    check(f"[{label}] 헤더 이름 용우매일일정표", "용우매일일정표" in txt(page, ".brand-tx h1"), txt(page, ".brand-tx h1"))
+    check(f"[{label}] 헤더 이름 YW매일일정표", "YW매일일정표" in txt(page, ".brand-tx h1"), txt(page, ".brand-tx h1"))
     check(f"[{label}] 부제 매일 일정 & 업로드 캘린더", "매일 일정 & 업로드 캘린더" in txt(page, ".brand-tx p"), txt(page, ".brand-tx p"))
     check(f"[{label}] 상태 미연결", txt(page, "#drivePill") == "미연결", txt(page, "#drivePill"))
     check(f"[{label}] 지금 동기화 비활성", page.locator("#syncNowBtn").is_disabled())
@@ -823,7 +823,7 @@ def run_device(p, label, width, height, mobile, store):
     check(f"[{label}] 연결 후 시트 닫힘", not page.locator("#driveSheet").is_visible())
     check(f"[{label}] 연결된 제목", txt(page, "#driveTitle") == "구글 연동됨", txt(page, "#driveTitle"))
     check(f"[{label}] 캘린더·일정표 동기화 표시",
-          "구글 캘린더·용우일정표" in txt(page, "#driveSub"), txt(page, "#driveSub"))
+          "구글 캘린더·YW일정표" in txt(page, "#driveSub"), txt(page, "#driveSub"))
     check(f"[{label}] 지금 동기화 활성", not page.locator("#syncNowBtn").is_disabled())
     check(f"[{label}] 드라이브 파일 이름", store.file_id is not None
           and store.record().get("app") == "yongwoo-daily", store.file_id)
@@ -899,7 +899,7 @@ def run_device(p, label, width, height, mobile, store):
     man = page.evaluate("""async () => {
         const r = await fetch('./manifest.json'); return [r.status, (await r.json()).short_name];
       }""")
-    check(f"[{label}] manifest 200 / 이름", man[0] == 200 and man[1] == "용우매일일정표", man)
+    check(f"[{label}] manifest 200 / 이름", man[0] == 200 and man[1] == "YW매일일정표", man)
     sw = page.evaluate("() => (navigator.serviceWorker ? true : false)")
     reg_ok = wait_until(page, lambda: page.evaluate(
         "() => navigator.serviceWorker.getRegistration().then(r => !!r)"), 8)
@@ -1048,9 +1048,9 @@ def run_two_devices(p):
     browser.close()
 
 
-# ── 구글 캘린더 · 용우일정표 양방향 연동 ────────────────────────────
+# ── 구글 캘린더 · YW일정표 양방향 연동 ────────────────────────────
 def run_calendar(p):
-    print("\n===== 구글 캘린더 · 용우일정표 연동 =====", flush=True)
+    print("\n===== 구글 캘린더 · YW일정표 연동 =====", flush=True)
     store = FakeDrive()
     # 구글 캘린더에 이미 있던 일정 (종일 / 여러 날 종일 / 한국시각 14:00 / 일정표와 같은 gcalId)
     store.seed_cal([
@@ -1063,7 +1063,7 @@ def run_calendar(p):
         {"id": "g4", "status": "confirmed", "summary": "거래처 방문", "updated": "U4",
          "start": {"date": "2026-12-15"}, "end": {"date": "2026-12-16"}},
     ])
-    # 용우일정표가 드라이브에 두는 파일 (첨부 files 포함 — 그대로 보존되어야 함)
+    # YW일정표가 드라이브에 두는 파일 (첨부 files 포함 — 그대로 보존되어야 함)
     store.seed_sched({
         "app": "yongwoo-schedule", "version": 1, "rev": 1764800000000,
         "items": [
@@ -1149,8 +1149,8 @@ def run_calendar(p):
     check("[연동] 기존 일정이 gcalId로 이어짐",
           any(e["text"] == "오후 미팅" and e.get("gcalId") == "g3" for e in evs), evs)
 
-    # 3) 용우일정표 → 앱
-    check("[연동] 용우일정표 일정 표시", "일정표 회의" in t, t)
+    # 3) YW일정표 → 앱
+    check("[연동] YW일정표 일정 표시", "일정표 회의" in t, t)
     check("[연동] 🗓️ 일정표 배지", "🗓️ 일정표" in t, t)
     check("[연동] 달력에 일정표 점", page.locator('.cell[data-date="2026-12-10"] .dot.s').count() == 1)
     page.click('.cell[data-date="2026-12-20"]')
@@ -1175,7 +1175,7 @@ def run_calendar(p):
     ok = wait_until(page, lambda: any(e.get("gcalId") for e in day_events(page, "2026-12-17")), 12)
     check("[연동] 올린 일정에 gcalId 저장", ok, day_events(page, "2026-12-17"))
 
-    # 5) 앱 → 구글 (종일·시간) + 용우일정표 파일
+    # 5) 앱 → 구글 (종일·시간) + YW일정표 파일
     add("2026-12-16", "새 일정")
     ok = wait_until(page, lambda: any(x["summary"] == "새 일정" for x in store.cal_posts), 12)
     check("[연동] 새 일정 POST", ok, [x["summary"] for x in store.cal_posts])
@@ -1209,7 +1209,7 @@ def run_calendar(p):
                     and any(str(i.get("id", "")).startswith("dly-") for i in store.sched()["items"]), 12)
     sch = store.sched() or {}
     dly = [i for i in sch.get("items", []) if str(i.get("id", "")).startswith("dly-")]
-    check("[연동] 용우일정표 파일에 일정 보탬", ok and bool(dly), [i.get("title") for i in dly])
+    check("[연동] YW일정표 파일에 일정 보탬", ok and bool(dly), [i.get("title") for i in dly])
     item = next((i for i in dly if i.get("title") == "새 일정"), None)
     check("[연동] 일정표 schema 그대로",
           bool(item) and item.get("kind") == "event" and item.get("allDay") is True
@@ -1238,7 +1238,7 @@ def run_calendar(p):
     ok = wait_until(page, lambda: any(x["summary"] == "종일 행사" for x in store.cal_posts), 12)
     check("[연동] 되돌린 일정 다시 올림", ok, [x["summary"] for x in store.cal_posts])
 
-    # 7) 지운 일정은 용우일정표에서도 삭제 표시
+    # 7) 지운 일정은 YW일정표에서도 삭제 표시
     page.click('.cell[data-date="2026-12-16"]')
     page.wait_for_timeout(180)
     page.click('#eventList .ev:has-text("새 일정") .del')
@@ -1299,7 +1299,7 @@ def run_calendar(p):
     check("[수정] 같은 일정 한 줄 유지",
           page.locator('#eventList .ev:has-text("오프라인 일정")').count() == 1)
 
-    # 8-2) ✏️ 용우일정표 일정 수정 → 일정표 파일의 그 항목만 고침
+    # 8-2) ✏️ YW일정표 일정 수정 → 일정표 파일의 그 항목만 고침
     page.click('.cell[data-date="2026-12-10"]')
     page.wait_for_timeout(280)
     page.click('#eventList .ev.sched:has-text("일정표 회의") .edit')
@@ -1311,7 +1311,7 @@ def run_calendar(p):
     page.click("#editSave")
     ok = wait_until(page, lambda: bool(store.sched())
                     and any(i.get("id") == "s1" and i.get("title") == "일정표 회의 변경" for i in store.sched()["items"]), 15)
-    check("[수정] 용우일정표 파일 반영", ok,
+    check("[수정] YW일정표 파일 반영", ok,
           [(i.get("id"), i.get("title")) for i in (store.sched() or {}).get("items", [])])
     sched_item = next((i for i in (store.sched() or {}).get("items", []) if i.get("id") == "s1"), {})
     check("[수정] 일정표 시간·메모 저장",
@@ -1327,7 +1327,7 @@ def run_calendar(p):
           any(i.get("id") == "s9" for i in loc),
           [(i.get("id"), i.get("title")) for i in loc])
 
-    # 8-3) 구글 일정을 고치면 같은 gcalId의 용우일정표 항목도 맞춤
+    # 8-3) 구글 일정을 고치면 같은 gcalId의 YW일정표 항목도 맞춤
     page.click('.cell[data-date="2026-12-15"]')
     page.wait_for_timeout(280)
     page.click('#eventList .ev:has-text("거래처 방문") .edit')
@@ -1383,7 +1383,7 @@ def run_calendar(p):
 
     ctx.close()
 
-    # 11) 용우일정표 파일이 없으면 이 앱이 새로 만들지 않는다
+    # 11) YW일정표 파일이 없으면 이 앱이 새로 만들지 않는다
     store2 = FakeDrive()
     ctx2 = browser.new_context(viewport={"width": 390, "height": 844}, locale="ko-KR",
                                timezone_id="Asia/Seoul", is_mobile=True, has_touch=True)

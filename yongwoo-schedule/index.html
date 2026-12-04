@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>용우일정표</title>
+<title>YW일정표</title>
 <meta name="description" content="일간·주간·월간·연간이 한 번에 연동되는 연간일정표 — 음력과 공휴일 표시, 메모·사진·파일 첨부, A4 인쇄, 구글 캘린더 양방향·드라이브 동기화.">
 <meta name="theme-color" content="#7C3AED">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="용우일정표">
+<meta name="apple-mobile-web-app-title" content="YW일정표">
 <meta name="color-scheme" content="light">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
@@ -365,7 +365,7 @@ input[type=date],input[type=time]{color-scheme:light}
 }
 
 
-/* ══ 공통 테마 (2026-12-04): ‘용우매일일정표’ 보라·핑크로 메뉴 색상 통일 ══ */
+/* ══ 공통 테마 (2026-12-04): ‘YW매일일정표’ 보라·핑크로 메뉴 색상 통일 ══ */
 .appbar{
   background:linear-gradient(120deg,#6D28D9 0%,#7C3AED 52%,#DB2777 100%);
   border-bottom:0; color:#fff; box-shadow:0 6px 18px rgba(124,58,237,.22);
@@ -376,7 +376,7 @@ input[type=date],input[type=time]{color-scheme:light}
 .appbar .ibtn:active{background:rgba(255,255,255,.18)}
 .appbar .ibtn .badge{background:#EC4899}
 
-/* ══ 공통 헤더·메뉴 바 (용우매일일정표와 통일 · 2026-12-04) ══ */
+/* ══ 공통 헤더·메뉴 바 (YW매일일정표와 통일 · 2026-12-04) ══ */
 .appbar,.topbar{
   background:linear-gradient(120deg,#6D28D9 0%,#7C3AED 52%,#DB2777 100%);
   border-bottom:0;color:#fff;padding:calc(12px + env(safe-area-inset-top)) 14px 13px;
@@ -481,7 +481,7 @@ input[type=date],input[type=time]{color-scheme:light}
         </svg>
       </span>
       <div class="brand-tx">
-        <h1>용우일정표</h1>
+        <h1>YW일정표</h1>
         <span class="sub" id="barSub">오늘 ·</span>
       </div>
       <div class="date-chip" aria-label="오늘 날짜"><b id="dateChipBig">12월 4일</b><span id="dateChipSub">금요일</span></div>
@@ -642,13 +642,13 @@ input[type=date],input[type=time]{color-scheme:light}
 /* ==== core.js ==== */
 'use strict';
 /* ═══════════════════════════════════════════════════════════════
-   용우일정표 — 일간·주간·월간·연간 연간일정표 (단일 파일 PWA)
+   YW일정표 — 일간·주간·월간·연간 연간일정표 (단일 파일 PWA)
    일정은 이 기기의 localStorage, 사진·파일은 IndexedDB 에 저장되고
    원하면 구글 드라이브 앱 전용 공간(appDataFolder)으로 PC·폰이 자동으로
    맞춰집니다. 음력은 한국천문연구원(KASI) 월력요항 표로 계산합니다.
    ═══════════════════════════════════════════════════════════════ */
 
-var APP_NAME = '용우일정표';
+var APP_NAME = 'YW일정표';
 var APP_VERSION = '1.1.1';
 var DB_NAME = 'yongwoo-schedule';
 var DB_VER = 1;
@@ -1960,7 +1960,7 @@ function dedupEvents(opt) {
 
 /* ==== gcal.js ==== */
 /* ══════════════ 구글 캘린더 양방향 동기화 ══════════════
-   primary 캘린더와 용우일정표를 양쪽에서 맞춥니다.
+   primary 캘린더와 YW일정표를 양쪽에서 맞춥니다.
    - 받아오기: 구글 캘린더의 일정을 날짜·시각·제목·장소·설명 그대로 가져오고,
      이미 이 앱에 같은 날짜·제목으로 있는 일정은 새로 만들지 않고 잇습니다(gcalId).
    - 보내기: 앱에서 추가·수정·삭제한 일정은 구글 캘린더에도 그대로 반영합니다.
@@ -2883,7 +2883,7 @@ function loadImageEl(file) {
     img.src = url;
   });
 }
-/* 사진은 긴 변 1600px·JPEG 80%로 자동 압축 (용우노트와 같은 기준) */
+/* 사진은 긴 변 1600px·JPEG 80%로 자동 압축 (YW노트와 같은 기준) */
 var IMG_MAX_SIDE = 1600, IMG_QUALITY = 0.8, IMG_KEEP_BYTES = 1000000;
 function compressImage(file) {
   var type = guessType(file);
@@ -3228,7 +3228,7 @@ function openMainMenu() {
     '<button type="button" class="sheet-row" data-act="restoreJSON"><span class="sr-l"><span class="sr-ico">📥</span><span class="sr-tx">백업 복원<small>백업 파일 불러오기</small></span></span></button>' +
     '<button type="button" class="sheet-row" data-act="about"><span class="sr-l"><span class="sr-ico">ℹ️</span><span class="sr-tx">음력·공휴일 안내 / 정보</span></span><span class="sr-v">v' + APP_VERSION + '</span></button>' +
     '<p class="sheet-note">일정은 이 기기에 저장되고, 구글을 연결하면 내 드라이브의 앱 전용 공간과 내 캘린더(primary)에만 보관됩니다. 사진 ' + S.atts.length + '개 · ' + fmtSize(size) + '</p>';
-  openSheet('menu', '용우일정표', h);
+  openSheet('menu', 'YW일정표', h);
 }
 
 function openAbout() {
@@ -3445,7 +3445,7 @@ function printEventHTML(e, o) {
 }
 function buildPrintDoc() {
   var o = printOpts();
-  var head = '<div class="pd-head"><span class="pd-name">용우일정표</span><span class="pd-date">' + esc(fmtLongDate(todayYMD())) + ' 출력</span></div>';
+  var head = '<div class="pd-head"><span class="pd-name">YW일정표</span><span class="pd-date">' + esc(fmtLongDate(todayYMD())) + ' 출력</span></div>';
   var body = '';
   if (S.view === 'day') {
     var d = parseYMD(S.sel), evs = eventsOn(S.sel), h = holidayOf(S.sel);
@@ -3560,7 +3560,7 @@ function exportJSON() {
         events: S.events, files: files.filter(Boolean)
       };
       var blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
-      downloadBlob(blob, safeName('용우일정표-백업-' + todayYMD()) + '.json');
+      downloadBlob(blob, safeName('YW일정표-백업-' + todayYMD()) + '.json');
       toast('백업 파일을 내려받았습니다');
     });
   });
@@ -3571,7 +3571,7 @@ function handleRestoreFile(file) {
   fr.onload = function () {
     var p = null;
     try { p = JSON.parse(String(fr.result)); } catch (e) { p = null; }
-    if (!p || p.app !== 'yongwoo-schedule' || !Array.isArray(p.events)) { toast('용우일정표 백업 파일이 아닙니다'); return; }
+    if (!p || p.app !== 'yongwoo-schedule' || !Array.isArray(p.events)) { toast('YW일정표 백업 파일이 아닙니다'); return; }
     askConfirm('백업으로 복원할까요?<br><span style="font-size:13.5px;color:#5b6b7b">이 기기의 일정 ' + liveEvents().length + '개가 백업 내용 ' + p.events.length + '개로 바뀝니다.</span>', '복원', true).then(function (ok) {
       if (!ok) return;
       var evs = p.events.map(normEvent);
@@ -3844,7 +3844,7 @@ document.addEventListener('DOMContentLoaded', init);
 </script>
 
 <script>
-/* 공통 메뉴 바: 날짜 칩 + 알약 버튼 동작 (용우매일일정표와 같은 모양) */
+/* 공통 메뉴 바: 날짜 칩 + 알약 버튼 동작 (YW매일일정표와 같은 모양) */
 (function () {
   var d = new Date(), wk = '일월화수목금토'[d.getDay()];
   var b = document.getElementById('dateChipBig'), s = document.getElementById('dateChipSub');

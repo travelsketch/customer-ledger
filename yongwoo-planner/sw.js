@@ -1,5 +1,5 @@
-/* 용우웹앱기획 서비스 워커 — 인터넷이 없어도 앱이 열리도록 파일을 기기에 보관합니다. */
-var CACHE = 'yongwoo-planner-v1.0.0-r1';
+/* YW웹앱기획 서비스 워커 — 인터넷이 없어도 앱이 열리도록 파일을 기기에 보관합니다. */
+var CACHE = 'yongwoo-planner-v1.0.0-r2';   // 앱 이름 변경(YW) — 캐시 갱신용
 var ASSETS = [
   './',
   './index.html',

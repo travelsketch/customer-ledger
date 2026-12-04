@@ -1,5 +1,5 @@
 """
-용우노트 v1.2.0 신규 기능 자동 검증 (Playwright + 로컬 HTTP 서버, 모바일 412x915)
+YW노트 v1.2.0 신규 기능 자동 검증 (Playwright + 로컬 HTTP 서버, 모바일 412x915)
 - 폴더 관리: 모든 폴더(기본 4개 + 사용자 폴더) 표시, 노트 개수, '개인' = 기본 폴더 뱃지
 - 폴더 이름 수정: 수정 버튼 → 입력창 → Enter 저장, 칩·관리 목록·저장소 반영, updatedAt 갱신
 - 유효성: 빈 이름, 16자 제한, 중복 이름, 취소(Esc·취소 버튼)
@@ -116,7 +116,7 @@ def main():
         print("\n[1] 버전 · 캐시")
         check("APP_VERSION 1.2.1", page.evaluate("APP_VERSION") == "1.2.1", page.evaluate("APP_VERSION"))
         check("서비스 워커 캐시 v1.2.1-r2",
-              page.evaluate("fetch('./sw.js').then(r=>r.text()).then(t=>t.indexOf('yongwoo-note-v1.2.1-r2')>=0)"))
+              page.evaluate("fetch('./sw.js').then(r=>r.text()).then(t=>t.indexOf('yongwoo-note-v1.2.1-r4')>=0)"))
         page.evaluate("openAbout()")
         page.wait_for_timeout(300)
         check("앱 정보에 v1.2.1", "v1.2.1" in page.locator("#sheetBody").inner_text(), page.locator("#sheetBody").inner_text()[:60])
