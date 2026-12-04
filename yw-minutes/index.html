@@ -88,9 +88,10 @@ main{max-width:1240px;margin:0 auto;padding:14px 12px 0}
 .state-pill.on{color:#0B7A54;border-color:#BEE6D3;background:#EFFAF4}
 .state-pill.warn{color:var(--pink-d);border-color:var(--pink-line);background:var(--pink-soft)}
 @media (min-width:900px){
-  .pill-drive{flex:1 1 300px}
+  .pill-drive{flex:0 0 400px}
   .menubar{flex-wrap:nowrap}
   .pill-drive .pt small{white-space:normal}
+  #syncNowBtn,#backupBtn,#restoreBtn,#printBtn{flex:1 1 0}
 }
 @media (max-width:899px){
   .menubar{display:grid;grid-template-columns:1fr 1fr;gap:7px}
@@ -1988,7 +1989,7 @@ main{max-width:1240px;margin:0 auto;padding:14px 12px 0}
   function focusForm() {
     var card = $('#formCard');
     if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    setTimeout(function () { try { $('#f_title').focus({ preventScroll: true }); } catch (e) {} }, 320);
+    try { $('#f_title').focus({ preventScroll: true }); } catch (e) {}
   }
   function toPreview() {
     if (window.matchMedia('(max-width:979px)').matches) {
@@ -2110,7 +2111,7 @@ main{max-width:1240px;margin:0 auto;padding:14px 12px 0}
     $('#zoomBtn').addEventListener('click', openView);
     $('#editBtn').addEventListener('click', function () {
       $('#formCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
-      setTimeout(function () { try { $('#f_title').focus({ preventScroll: true }); } catch (e) {} }, 320);
+      try { $('#f_title').focus({ preventScroll: true }); } catch (e) {}
     });
     $('#shareBtn').addEventListener('click', function () { shareRecord(collectForm()); });
     $('#printPrev').addEventListener('click', function () { printPaper(collectForm()); });
