@@ -1,5 +1,5 @@
 /* YW입출금관리대장 서비스 워커 — 인터넷이 없어도 앱이 열리도록 파일을 기기에 보관합니다. */
-var CACHE = 'yongwoo-cashbook-v1.2.0-r2';   // v1.2.0 — 분류 항목 11개(수입/지출별) · 장부 미리보기
+var CACHE = 'yongwoo-cashbook-v1.3.0';   // v1.3.0 — 분류표 4열(분류·내용·금액·비고) · 전체/기간요약 미리보기
 var ASSETS = [
   './',
   './index.html',
