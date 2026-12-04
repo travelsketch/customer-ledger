@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>용우일정표</title>
 <meta name="description" content="일간·주간·월간·연간이 한 번에 연동되는 연간일정표 — 음력과 공휴일 표시, 메모·사진·파일 첨부, A4 인쇄, 구글 캘린더 양방향·드라이브 동기화.">
-<meta name="theme-color" content="#0f766e">
+<meta name="theme-color" content="#7C3AED">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="용우일정표">
@@ -15,12 +15,12 @@
 <link rel="apple-touch-icon" href="./icon-192.png">
 <style>
 :root{
-  --brand:#0f766e; --brand-d:#0a5a54; --brand-soft:#e4f3f1; --brand-line:#b3dbd5;
-  --accent:#ffc93c; --accent-d:#c98f00;
-  --ink:#16212b; --muted:#5c6a77; --faint:#8b97a3;
-  --line:#dbe4e8; --bg:#f1f5f6; --card:#ffffff;
+  --brand:#7C3AED; --brand-d:#6D28D9; --brand-soft:#F4ECFF; --brand-line:#E3D3FA;
+  --accent:#EC4899; --accent-d:#DB2777;
+  --ink:#251B36; --muted:#6B6280; --faint:#726A86;
+  --line:#EDE4FA; --bg:#FAF8FF; --card:#ffffff;
   --sun:#cf3527; --sat:#1b5fae;
-  --radius:16px; --shadow:0 1px 2px rgba(12,35,40,.05),0 8px 20px rgba(12,35,40,.07);
+  --radius:16px; --shadow:0 1px 2px rgba(109,40,217,.05),0 8px 22px rgba(109,40,217,.08);
   --tap:46px;
   --c-blue:#1b6fd0; --c-green:#0f8a4a; --c-orange:#d9760a; --c-red:#c53030; --c-purple:#7b3fbf; --c-gray:#5f6b78;
 }
@@ -42,7 +42,7 @@ h1,h2,h3,p{margin:0}
 /* ── 상단 ───────────────────────────────── */
 .appbar{position:sticky;top:0;z-index:30;background:#fff;border-bottom:1px solid var(--line)}
 .bar-in{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:6px;padding:7px 10px}
-.logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#14a196,#0a5a54);display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 3px 8px rgba(15,118,110,.32)}
+.logo{width:40px;height:40px;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 3px 10px rgba(76,29,149,.28)}
 .brand-tx{flex:1;min-width:0;display:flex;flex-direction:column;padding-left:4px}
 .brand-tx h1{font-size:20px;font-weight:800;letter-spacing:-.4px;line-height:1.15}
 .brand-tx .sub{font-size:12.5px;color:var(--muted);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -62,9 +62,9 @@ h1,h2,h3,p{margin:0}
 
 /* 보기 탭 */
 .viewbar{max-width:1080px;margin:0 auto;padding:8px 10px 0}
-.viewtabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:#e7eef0;border-radius:13px;padding:4px}
+.viewtabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:#F1EAFC;border-radius:13px;padding:4px}
 .vtab{min-height:42px;border-radius:10px;font-size:15.5px;font-weight:800;color:#3a4854;letter-spacing:-.3px;display:flex;align-items:center;justify-content:center}
-.vtab.on{background:#fff;color:var(--brand-d);box-shadow:0 1px 3px rgba(12,35,40,.16)}
+.vtab.on{background:#fff;color:var(--brand-d);box-shadow:0 1px 4px rgba(109,40,217,.22)}
 .vtab:active{transform:scale(.985)}
 
 /* 기간 이동 줄 */
@@ -92,21 +92,21 @@ main{max-width:1080px;margin:0 auto;padding:6px 10px 10px}
 .cal-head div.sun{color:var(--sun)}
 .cal-head div.sat{color:var(--sat)}
 .cal-grid{display:grid;grid-template-columns:repeat(7,1fr)}
-.cell{position:relative;min-height:84px;padding:4px 3px 5px;border-right:1px solid #edf1f3;border-bottom:1px solid #edf1f3;display:flex;flex-direction:column;gap:1px;background:#fff;text-align:left;overflow:hidden}
+.cell{position:relative;min-height:84px;padding:4px 3px 5px;border-right:1px solid #F1EAFB;border-bottom:1px solid #F1EAFB;display:flex;flex-direction:column;gap:1px;background:#fff;text-align:left;overflow:hidden}
 .cell:nth-child(7n){border-right:0}
-.cell.out{background:#fafcfc}
-.cell.out .dnum{color:#b8c2ca}
-.cell.out .lun{color:#c6ced4}
-.cell:active{background:#f2f8f7}
-.cell.sel{background:#e9f6f4;box-shadow:inset 0 0 0 2px var(--brand)}
+.cell.out{background:#FCFAFE}
+.cell.out .dnum{color:#8E85A0}
+.cell.out .lun{color:#8E85A0}
+.cell:active{background:#F7F2FF}
+.cell.sel{background:#F4ECFF;box-shadow:inset 0 0 0 2px var(--brand)}
 .dnum{font-size:15px;font-weight:800;letter-spacing:-.3px;line-height:1.15;padding-left:2px;display:flex;align-items:center;gap:3px}
 .cell.sun .dnum{color:var(--sun)}
 .cell.sat .dnum{color:var(--sat)}
 .cell.today .dnum span.num{background:var(--brand);color:#fff;border-radius:50%;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-size:14px}
 .cell.holiday .dnum{color:var(--sun)}
-.lun{font-size:9.5px;font-weight:700;color:#9aa6b1;line-height:1.1;padding-left:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lun{font-size:9.5px;font-weight:700;color:#7C7390;line-height:1.1;padding-left:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lun.first{color:var(--brand);font-weight:900}
-.lun.full{color:#b0741d;font-weight:900}
+.lun.full{color:#8A5A12;font-weight:900}
 .hol{font-size:9.5px;font-weight:800;color:var(--sun);line-height:1.15;padding-left:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chips{display:flex;flex-direction:column;gap:2px;margin-top:1px;min-width:0}
 .chip{display:flex;align-items:center;gap:3px;font-size:9.5px;font-weight:800;line-height:1.25;border-radius:4px;padding:1px 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff;letter-spacing:-.2px}
@@ -134,11 +134,11 @@ main{max-width:1080px;margin:0 auto;padding:6px 10px 10px}
 .dp-acts button.ghost{background:#eef2f4;color:#3a4854}
 .dp-body{padding:8px 10px 12px;display:flex;flex-direction:column;gap:8px}
 .empty-sm{text-align:center;color:var(--muted);font-size:14px;font-weight:700;padding:18px 8px}
-.add-btn{width:100%;min-height:46px;border-radius:12px;background:var(--brand);color:#fff;font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 4px 12px rgba(15,118,110,.24)}
+.add-btn{width:100%;min-height:46px;border-radius:12px;background:var(--brand);color:#fff;font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 4px 12px rgba(124,58,237,.24)}
 .add-btn.ghost{background:#fff;color:var(--brand-d);box-shadow:none;border:1.5px dashed var(--brand-line)}
 
 /* ── 일정 카드 ─────────────────────────── */
-.ev{position:relative;display:flex;gap:9px;background:#fff;border-radius:13px;padding:10px 11px 10px 13px;box-shadow:0 1px 2px rgba(12,35,40,.06);border:1px solid #eaf0f2;width:100%;text-align:left;overflow:hidden}
+.ev{position:relative;display:flex;gap:9px;background:#fff;border-radius:13px;padding:10px 11px 10px 13px;box-shadow:0 1px 2px rgba(109,40,217,.07);border:1px solid #EFE7FB;width:100%;text-align:left;overflow:hidden}
 .ev:before{content:'';position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--evc,var(--c-blue))}
 .ev:active{background:#f7fbfb}
 .ev .ev-time{flex:none;font-size:12.5px;font-weight:800;color:var(--muted);min-width:52px;line-height:1.35;padding-top:1px}
@@ -176,12 +176,12 @@ main{max-width:1080px;margin:0 auto;padding:6px 10px 10px}
 .wday .hol-tag{font-size:11px;font-weight:800;color:var(--sun);background:#fdecea;border-radius:6px;padding:1px 6px}
 
 /* ── 일간 ──────────────────────────────── */
-.day-hero{background:linear-gradient(135deg,#12867c,#0a5a54);color:#fff;border-radius:var(--radius);padding:16px 16px 14px;box-shadow:0 8px 22px rgba(10,90,84,.22)}
+.day-hero{background:linear-gradient(120deg,#6D28D9 0%,#7C3AED 52%,#DB2777 100%);color:#fff;border-radius:var(--radius);padding:16px 16px 14px;box-shadow:0 8px 22px rgba(10,90,84,.22)}
 .day-hero .dh-top{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap}
 .day-hero .dh-date{font-size:27px;font-weight:800;letter-spacing:-1px;line-height:1.1}
 .day-hero .dh-wd{font-size:16px;font-weight:800;opacity:.92;padding-bottom:3px}
 .day-hero .dh-lun{font-size:14px;font-weight:700;opacity:.92;margin-top:5px}
-.day-hero .dh-sub{font-size:12.5px;font-weight:700;color:#d5efec;margin-top:2px}
+.day-hero .dh-sub{font-size:12.5px;font-weight:700;color:rgba(255,255,255,.88);margin-top:2px}
 .day-hero .dh-tags{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}
 .day-hero .dh-tags span{background:rgba(255,255,255,.18);border-radius:8px;padding:2px 8px;font-size:12px;font-weight:800}
 .day-hero .dh-tags span.hol{background:#fff2b8;color:#8a5a00}
@@ -239,7 +239,7 @@ main{max-width:1080px;margin:0 auto;padding:6px 10px 10px}
 .row2{display:flex;gap:8px}
 .row2 > *{flex:1;min-width:0}
 input[type=date],input[type=time],input[type=text].inp,textarea.inp{width:100%;border:1.5px solid var(--line);border-radius:11px;background:#fff;padding:0 11px;height:48px;font-size:16px;outline:none}
-input[type=date]:focus,input[type=time]:focus,.inp:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(15,118,110,.12)}
+input[type=date]:focus,input[type=time]:focus,.inp:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(124,58,237,.12)}
 textarea.inp{height:auto;min-height:150px;padding:11px;line-height:1.6;resize:vertical}
 .ed-title-in{width:100%;border:0;outline:none;background:transparent;font-size:20px;font-weight:800;letter-spacing:-.4px;padding:4px 2px}
 .ed-title-in::placeholder{color:#b6c0c8;font-weight:700}
@@ -280,7 +280,7 @@ input[type=date],input[type=time]{color-scheme:light}
 .sheet-sec{font-size:12.5px;font-weight:800;color:var(--faint);padding:16px 2px 4px}
 .sheet .btn{width:100%;margin-top:8px}
 .btn{min-height:48px;padding:0 16px;border-radius:12px;font-size:15px;font-weight:800;background:#eef2f4;color:#2b3546;display:inline-flex;align-items:center;justify-content:center;gap:6px}
-.btn.primary{background:var(--brand);color:#fff;box-shadow:0 4px 12px rgba(15,118,110,.24)}
+.btn.primary{background:var(--brand);color:#fff;box-shadow:0 4px 12px rgba(124,58,237,.24)}
 .btn.danger-line{background:#fff;border:1.5px solid #e5b4ae;color:#a3261e}
 .confirm-box{background:#fff;border-radius:18px;width:100%;max-width:340px;padding:20px 18px 16px;box-shadow:0 12px 40px rgba(8,30,34,.32);text-align:center}
 .confirm-box p{font-size:15.5px;font-weight:700;line-height:1.55;margin-bottom:16px}
@@ -348,7 +348,7 @@ input[type=date],input[type=time]{color-scheme:light}
 #printRoot{display:none}
 
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(90px + env(safe-area-inset-bottom));z-index:120;background:rgba(14,32,36,.95);color:#fff;font-size:14px;font-weight:700;padding:11px 16px;border-radius:12px;max-width:88vw;text-align:center;box-shadow:0 8px 22px rgba(8,30,34,.3);line-height:1.45}
-.fab{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));min-width:60px;height:60px;border-radius:30px;background:var(--brand);color:#fff;font-size:26px;font-weight:400;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(15,118,110,.4);z-index:35;padding:0 18px;gap:6px}
+.fab{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));min-width:60px;height:60px;border-radius:30px;background:var(--brand);color:#fff;font-size:26px;font-weight:400;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(124,58,237,.4);z-index:35;padding:0 18px;gap:6px}
 .fab span{font-size:15px;font-weight:800}
 .fab:active{transform:scale(.96)}
 @media (max-width:380px){
@@ -364,6 +364,104 @@ input[type=date],input[type=time]{color-scheme:light}
   @page{size:A4;margin:12mm 11mm 13mm}
 }
 
+
+/* ══ 공통 테마 (2026-12-04): ‘용우매일일정표’ 보라·핑크로 메뉴 색상 통일 ══ */
+.appbar{
+  background:linear-gradient(120deg,#6D28D9 0%,#7C3AED 52%,#DB2777 100%);
+  border-bottom:0; color:#fff; box-shadow:0 6px 18px rgba(124,58,237,.22);
+}
+.appbar .brand-tx h1{color:#fff;text-shadow:0 1px 3px rgba(76,29,149,.35)}
+.appbar .brand-tx .sub{color:#fff;text-shadow:0 1px 2px rgba(76,29,149,.45)}
+.appbar .ibtn{color:#fff}
+.appbar .ibtn:active{background:rgba(255,255,255,.18)}
+.appbar .ibtn .badge{background:#EC4899}
+
+/* ══ 공통 헤더·메뉴 바 (용우매일일정표와 통일 · 2026-12-04) ══ */
+.appbar,.topbar{
+  background:linear-gradient(120deg,#6D28D9 0%,#7C3AED 52%,#DB2777 100%);
+  border-bottom:0;color:#fff;padding:calc(12px + env(safe-area-inset-top)) 14px 13px;
+  box-shadow:0 6px 18px rgba(124,58,237,.22);
+}
+.appbar .bar-in,.appbar .appbar-in,.topbar .topbar-row{display:flex;align-items:center;gap:10px}
+.appbar .logo,.topbar .logo{
+  width:46px;height:46px;min-width:46px;flex:none;border-radius:14px;display:grid;place-items:center;
+  font-size:23px;color:#fff;background:rgba(255,255,255,.2);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.5);
+}
+.appbar .brand-tx,.appbar .brand,.topbar .brand-tx{min-width:0;flex:1}
+.appbar .brand-tx h1,.appbar .brand h1,.topbar .brand-tx h1{
+  font-size:20px;font-weight:900;letter-spacing:-.5px;color:#fff;line-height:1.22;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.appbar .brand-tx .sub,.appbar .brand .sub,.topbar .brand-tx .sub{
+  display:block;font-size:12.5px;font-weight:700;color:rgba(255,255,255,.92);
+  text-shadow:0 1px 2px rgba(76,29,149,.45);margin-top:2px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.date-chip{
+  flex:none;background:rgba(255,255,255,.95);color:#6D28D9;border-radius:13px;padding:6px 10px;
+  text-align:center;line-height:1.12;box-shadow:0 3px 10px rgba(76,29,149,.18);
+}
+.date-chip b{display:block;font-size:15.5px;font-weight:900;letter-spacing:-.4px;white-space:nowrap}
+.date-chip span{display:block;font-size:10.5px;font-weight:800;color:#6D28D9;letter-spacing:-.1px}
+
+.menu-wrap{padding:10px 12px 0}
+.menu-card{
+  background:#fff;border-radius:18px;border:1.5px solid var(--line);
+  box-shadow:var(--shadow);padding:11px;
+}
+.menu-card .drive-btn{
+  width:100%;display:flex;align-items:center;gap:10px;text-align:left;padding:9px 11px;
+  border-radius:15px;border:1.8px solid #E3D3FA;color:inherit;box-shadow:none;min-height:0;
+  background:linear-gradient(135deg,#F7F0FF 0%,#FDEBF4 100%);
+}
+.menu-card .drive-btn:active{transform:translateY(1px)}
+.menu-card .drive-ico{
+  width:38px;height:38px;min-width:38px;flex:none;border-radius:12px;display:grid;place-items:center;
+  font-size:19px;background:#fff;box-shadow:inset 0 0 0 1.5px #E3D3FA;
+}
+.menu-card .stx{flex:1;min-width:0;display:block}
+.menu-card .drive-txt{
+  display:block;font-size:15.5px;font-weight:900;color:#6D28D9;letter-spacing:-.4px;line-height:1.25;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.menu-card .drive-hint{
+  display:block;font-size:12px;font-weight:800;color:#6B6280;margin-top:2px;line-height:1.3;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.menu-card .drive-btn.on{background:linear-gradient(135deg,#EFFAF4 0%,#F4F0FF 100%);border-color:#BEE6D3}
+.menu-card .drive-btn.on .drive-txt{color:#0E7C56}
+.menu-card .drive-btn.sync{border-color:#D9C6F8;background:linear-gradient(135deg,#F4F0FF 0%,#FDEBF4 100%)}
+.menu-card .drive-btn.warn{background:#FDEBF4;border-color:#FBD0E4}
+.menu-card .drive-btn.warn .drive-txt{color:#B01E63}
+.state-pill{
+  flex:none;align-self:center;font-size:11px;font-weight:900;padding:5px 8px;border-radius:9px;
+  background:#fff;color:#6D28D9;border:1.5px solid #E3D3FA;white-space:nowrap;letter-spacing:-.2px;
+}
+.menu-card .drive-btn.on .state-pill{color:#0B7A54;border-color:#BEE6D3;background:#EFFAF4}
+.menu-card .drive-btn.sync .state-pill{color:#6D28D9;border-color:#D9C6F8;background:#F7F2FF}
+.menu-card .drive-btn.warn .state-pill{color:#DB2777;border-color:#FBD0E4;background:#FDEBF4}
+.state-pill::after{content:"미연결"}
+.menu-card .drive-btn.on .state-pill::after{content:"연결됨"}
+.menu-card .drive-btn.sync .state-pill::after{content:"동기화 중"}
+.menu-card .drive-btn.warn .state-pill::after{content:"확인 필요"}
+
+.menu-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+.menu-tools > button,.menu-tools > .gpschip,.menu-tools > .wakechip{
+  min-height:44px;border-radius:12px;font-size:13px;font-weight:900;letter-spacing:-.3px;
+  color:#6D28D9;background:#fff;border:1.5px solid #E3D3FA;
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:0 8px;
+  white-space:nowrap;box-shadow:none;margin:0;width:auto;
+}
+.menu-tools > button:active{background:#F4ECFF}
+.menu-tools > button[disabled]{opacity:.45}
+.menu-tools > .gpschip.ok{background:#EFFAF4;border-color:#BEE6D3;color:#0B7A54}
+.menu-tools > .wakechip.on{background:#F4ECFF;border-color:#E3D3FA;color:#6D28D9}
+@media (min-width:860px){
+  .menu-card{display:flex;align-items:center;gap:12px}
+  .menu-card .drive-btn{flex:1}
+  .menu-tools{flex:none;margin-top:0;display:flex}
+  .menu-tools > button,.menu-tools > .gpschip,.menu-tools > .wakechip{padding:0 16px;min-height:44px}
+}
 </style>
 </head>
 <body>
@@ -373,12 +471,12 @@ input[type=date],input[type=time]{color-scheme:light}
       <span class="logo" aria-hidden="true">
         <svg viewBox="0 0 24 24" width="25" height="25">
           <rect x="3" y="4.6" width="18" height="16.2" rx="2.8" fill="#ffffff"></rect>
-          <rect x="3" y="4.6" width="18" height="4.4" rx="2.2" fill="#ffc93c"></rect>
-          <rect x="5.6" y="11.4" width="3.1" height="2.6" rx="0.7" fill="#0f766e"></rect>
-          <rect x="10.4" y="11.4" width="3.1" height="2.6" rx="0.7" fill="#b3dbd5"></rect>
-          <rect x="15.2" y="11.4" width="3.1" height="2.6" rx="0.7" fill="#b3dbd5"></rect>
-          <rect x="5.6" y="15.9" width="3.1" height="2.6" rx="0.7" fill="#b3dbd5"></rect>
-          <rect x="10.4" y="15.9" width="3.1" height="2.6" rx="0.7" fill="#b3dbd5"></rect>
+          <rect x="3" y="4.6" width="18" height="4.4" rx="2.2" fill="#EC4899"></rect>
+          <rect x="5.6" y="11.4" width="3.1" height="2.6" rx="0.7" fill="#7C3AED"></rect>
+          <rect x="10.4" y="11.4" width="3.1" height="2.6" rx="0.7" fill="#DCCBF3"></rect>
+          <rect x="15.2" y="11.4" width="3.1" height="2.6" rx="0.7" fill="#DCCBF3"></rect>
+          <rect x="5.6" y="15.9" width="3.1" height="2.6" rx="0.7" fill="#DCCBF3"></rect>
+          <rect x="10.4" y="15.9" width="3.1" height="2.6" rx="0.7" fill="#DCCBF3"></rect>
           <rect x="15.2" y="15.9" width="3.1" height="2.6" rx="0.7" fill="#cf3527"></rect>
         </svg>
       </span>
@@ -386,17 +484,26 @@ input[type=date],input[type=time]{color-scheme:light}
         <h1>용우일정표</h1>
         <span class="sub" id="barSub">오늘 ·</span>
       </div>
-      <button class="ibtn" id="btnSearch" type="button" aria-label="일정 검색" title="검색">🔍</button>
-      <button class="ibtn" id="btnMenu" type="button" aria-label="더보기" title="더보기">⋮</button>
+      <div class="date-chip" aria-label="오늘 날짜"><b id="dateChipBig">12월 4일</b><span id="dateChipSub">금요일</span></div>
     </div>
   </header>
 
   <div class="drive-wrap" id="driveWrap">
-    <button id="driveBarBtn" class="drive-btn" type="button">
-      <span class="drive-ico">☁️</span>
-      <span class="drive-txt" id="driveText">구글 연동</span>
-      <span class="drive-hint" id="driveHint">드라이브·캘린더</span>
-    </button>
+    <section class="menu-card" aria-label="구글 동기화와 도구">
+      <button id="driveBarBtn" class="drive-btn" type="button">
+        <span class="drive-ico">☁️</span>
+        <span class="stx"><b class="drive-txt" id="driveText">구글 연동</b><small class="drive-hint" id="driveHint">드라이브·캘린더</small></span>
+        <span class="state-pill" aria-hidden="true"></span>
+      </button>
+      <div class="menu-tools">
+        <button type="button" data-menu="sync">🔄 동기화</button>
+        <button type="button" data-menu="backup">📤 백업</button>
+        <button type="button" data-menu="restore">📥 복원</button>
+        <button type="button" data-menu="print">🖨️ 인쇄</button>
+        <button type="button" id="btnSearch" aria-label="일정 검색" title="검색">🔍 검색</button>
+        <button type="button" id="btnMenu" aria-label="더보기" title="더보기">⋮ 더보기</button>
+      </div>
+    </section>
   </div>
 
   <div class="viewbar">
@@ -2625,7 +2732,7 @@ function renderWeek() {
         '<span class="wd">' + WEEK_KO[w] + '</span>' +
         '<span class="wdt">' + (d.getMonth() + 1) + '/' + d.getDate() + '<em>' + esc(lunarText(ds)) + '</em></span>' +
         (h ? '<span class="hol-tag">' + esc(h) + '</span>' : '') +
-        (ds === today ? '<span class="hol-tag" style="background:#e4f3f1;color:#0a5a54">오늘</span>' : '') +
+        (ds === today ? '<span class="hol-tag" style="background:#F4ECFF;color:#6D28D9">오늘</span>' : '') +
         (evs.length ? '<span class="wcnt">' + evs.length + '건</span>' : '<span class="wcnt none">일정 없음</span>') +
         '<button type="button" class="wadd" data-act="add" data-ds="' + ds + '">＋ 추가</button>' +
       '</div>' +
@@ -2857,7 +2964,7 @@ function updateEdDateInfo() {
   var ds = $('#edDate').value || S.ed.date;
   var l = lunarText(ds), h = holidayOf(ds);
   var w = parseYMD(ds) ? WEEK_KO[wdOf(ds)] + '요일' : '';
-  $('#edLunar').innerHTML = '<b style="color:#0a5a54">' + esc(l || '음력 없음') + '</b>' +
+  $('#edLunar').innerHTML = '<b style="color:#6D28D9">' + esc(l || '음력 없음') + '</b>' +
     (h ? ' · <span style="color:#c0392b">' + esc(h) + '</span>' : '') +
     (w ? ' · <span style="color:#8b97a3">' + w + '</span>' : '');
   var end = $('#edEnd').value;
@@ -3735,5 +3842,38 @@ function init() {
 document.addEventListener('DOMContentLoaded', init);
 
 </script>
+
+<script>
+/* 공통 메뉴 바: 날짜 칩 + 알약 버튼 동작 (용우매일일정표와 같은 모양) */
+(function () {
+  var d = new Date(), wk = '일월화수목금토'[d.getDay()];
+  var b = document.getElementById('dateChipBig'), s = document.getElementById('dateChipSub');
+  if (b) b.textContent = (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
+  if (s) s.textContent = wk + '요일';
+  var drive = document.getElementById('driveBarBtn') || document.getElementById('btnConn');
+  var syncBtn = document.querySelector('.menu-tools [data-menu="sync"]');
+  function paintSync() {
+    if (!syncBtn || !drive) return;
+    syncBtn.disabled = !(drive.classList.contains('on') || drive.classList.contains('sync'));
+  }
+  paintSync();
+  if (drive && window.MutationObserver) {
+    new MutationObserver(paintSync).observe(drive, { attributes: true, attributeFilter: ['class'] });
+  }
+  var list = document.querySelectorAll('.menu-tools [data-menu]');
+  for (var i = 0; i < list.length; i++) {
+    list[i].addEventListener('click', function () {
+      var A = window.__YW_MENU_ACTIONS || {};
+      var f = A[this.getAttribute('data-menu')];
+      if (f) f();
+    });
+  }
+})();
+</script>
+<script>window.__YW_MENU_ACTIONS = {
+  sync: function(){ if (typeof syncAll === 'function') syncAll(true); },
+  backup: function(){ if (typeof exportJSON === 'function') exportJSON(); },
+  restore: function(){ var b = document.getElementById('restorePick'); if (b) b.click(); },
+  print: function(){ if (typeof openPrint === 'function') openPrint(); }};</script>
 </body>
 </html>

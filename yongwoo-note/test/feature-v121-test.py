@@ -132,8 +132,8 @@ def main():
 
         print("\n[1] 버전 · 캐시")
         check("APP_VERSION 1.2.1", page.evaluate("APP_VERSION") == "1.2.1", page.evaluate("APP_VERSION"))
-        check("서비스 워커 캐시 v1.2.1-r1",
-              page.evaluate("fetch('./sw.js').then(r=>r.text()).then(t=>t.indexOf('yongwoo-note-v1.2.1-r1')>=0)"))
+        check("서비스 워커 캐시 v1.2.1-r2",
+              page.evaluate("fetch('./sw.js').then(r=>r.text()).then(t=>t.indexOf('yongwoo-note-v1.2.1-r2')>=0)"))
         page.evaluate("openAbout()")
         page.wait_for_timeout(350)
         check("앱 정보에 v1.2.1", "v1.2.1" in page.locator("#sheetBody").inner_text(),
@@ -164,8 +164,8 @@ def main():
             return out;
         }""")
         check("켜짐 스타일이 배경·테두리·글자색으로 구분됨",
-              style_on["bg"] == "rgb(232, 238, 252)" and style_on["color"] == "rgb(22, 57, 158)" and
-              style_on["border"] >= 1 and style_on["borderColor"] == "rgb(194, 211, 247)", str(style_on))
+              style_on["bg"] == "rgb(244, 236, 255)" and style_on["color"] == "rgb(109, 40, 217)" and
+              style_on["border"] >= 1 and style_on["borderColor"] == "rgb(227, 211, 250)", str(style_on))
 
         print("\n[3] 취소선 적용 · 한 번 더 누르면 해제")
         page.evaluate("newNote()")

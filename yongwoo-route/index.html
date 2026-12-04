@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>용우 이동경로 — 걷는 길과 시간 기록</title>
 <meta name="description" content="걸은 길을 지도에 그리고, 거리·걸음수·실제 이동시간·휴식시간을 재어 주는 앱입니다. 잠깐 멈춤과 다시 시작, 사진·음성·메모 기록, 보관함과 GPX 내보내기를 지원합니다.">
-<meta name="theme-color" content="#0f766e">
+<meta name="theme-color" content="#7C3AED">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="이동경로">
@@ -15,12 +15,12 @@
 <link rel="apple-touch-icon" href="./icon-192.png">
 <style>
 :root{
-  --brand:#0f766e; --brand-d:#0a5b55; --brand-soft:#e4f4f1; --brand-line:#b6dfd8;
-  --ink:#152029; --muted:#576873; --faint:#84929c;
-  --line:#dce6e8; --bg:#f1f6f5; --card:#ffffff;
+  --brand:#7C3AED; --brand-d:#6D28D9; --brand-soft:#F4ECFF; --brand-line:#E3D3FA;
+  --ink:#251B36; --muted:#6B6280; --faint:#726A86;
+  --line:#EDE4FA; --bg:#FAF8FF; --card:#ffffff;
   --go:#0b7a4b; --go-d:#075e39; --pause:#c2680a; --pause-d:#9a5208; --stop:#b3261e;
-  --blue:#1d4ed8; --orange:#c2680a; --red:#b3261e; --violet:#6d28d9;
-  --radius:20px; --shadow:0 1px 2px rgba(10,40,38,.05),0 8px 22px rgba(10,40,38,.08);
+  --blue:#7C3AED; --orange:#c2680a; --red:#b3261e; --violet:#6d28d9;
+  --radius:20px; --shadow:0 1px 2px rgba(109,40,217,.05),0 8px 24px rgba(109,40,217,.09);
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
@@ -43,7 +43,7 @@ ul{list-style:none}
 /* ── 상단 바 ───────────────────────────────── */
 .appbar{position:sticky;top:0;z-index:30;background:#fff;border-bottom:1px solid var(--line)}
 .bar-in{max-width:1040px;margin:0 auto;display:flex;align-items:center;gap:9px;padding:9px 12px}
-.logo{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#149b8e,#0a5a53);display:flex;align-items:center;justify-content:center;font-size:25px;flex:none;box-shadow:0 3px 10px rgba(15,118,110,.32)}
+.logo{width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;font-size:25px;flex:none;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55)}
 .brand-tx{flex:1;min-width:0;display:flex;flex-direction:column}
 .brand-tx h1{font-size:21px;font-weight:900;letter-spacing:-.5px;line-height:1.2}
 .brand-tx .sub{font-size:12.5px;color:var(--muted);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -138,7 +138,7 @@ main.layout{max-width:1040px;margin:0 auto;padding:10px 12px 6px;display:grid;ga
 .mo-ico{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:19px;flex:none;background:#e7f1ef}
 .mo-ico.photo{background:#e6edfd}
 .mo-ico.audio{background:#f0e9fd}
-.mo-ico.memo{background:#e4f4f1}
+.mo-ico.memo{background:#FDEBF4}
 .mo-main{flex:1;min-width:0;display:flex;flex-direction:column}
 .mo-main b{font-size:15.5px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mo-main small{font-size:13px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -147,7 +147,7 @@ main.layout{max-width:1040px;margin:0 auto;padding:10px 12px 6px;display:grid;ga
 /* ── 보관함 ───────────────────────────────── */
 .arc-list{display:flex;flex-direction:column;gap:9px}
 .arc-btn{width:100%;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:11px 13px;display:flex;flex-direction:column;gap:3px}
-.arc-btn:active{background:#f4f9f8;border-color:var(--brand-line)}
+.arc-btn:active{background:#FBF7FF;border-color:var(--brand-line)}
 .arc-date{font-size:12.5px;font-weight:800;color:var(--faint)}
 .arc-title{font-size:17px;font-weight:900;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .arc-stats{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13.5px;font-weight:800;color:var(--muted);margin-top:1px}
@@ -164,7 +164,7 @@ main.layout{max-width:1040px;margin:0 auto;padding:10px 12px 6px;display:grid;ga
 .a-row{display:flex;gap:9px}
 .act{flex:1;min-height:61px;border-radius:16px;font-size:19.5px;font-weight:900;color:#fff;display:flex;align-items:center;justify-content:center;gap:7px;letter-spacing:-.4px;box-shadow:0 4px 13px rgba(0,0,0,.16)}
 .act:active{transform:scale(.985)}
-.act.go{background:var(--go);box-shadow:0 4px 13px rgba(11,122,75,.3)}
+.act.go{background:linear-gradient(120deg,#6D28D9 0%,#7C3AED 52%,#DB2777 100%);box-shadow:0 6px 16px rgba(124,58,237,.32)}
 .act.pause{background:var(--pause);box-shadow:0 4px 13px rgba(194,104,10,.3)}
 .act.stop{background:var(--stop);box-shadow:0 4px 13px rgba(179,38,30,.28)}
 .act[disabled]{opacity:.5}
@@ -192,7 +192,7 @@ main.layout{max-width:1040px;margin:0 auto;padding:10px 12px 6px;display:grid;ga
 .modal-body p{margin:0 0 10px}
 .modal-acts{display:flex;gap:9px;margin-top:15px;flex-wrap:wrap}
 .mbtn{flex:1;min-height:54px;border-radius:14px;font-size:17px;font-weight:900;background:#eef3f2;color:#2b3b44;padding:0 12px;white-space:nowrap}
-.mbtn.primary{background:var(--brand);color:#fff;box-shadow:0 3px 10px rgba(15,118,110,.28)}
+.mbtn.primary{background:var(--brand);color:#fff;box-shadow:0 3px 10px rgba(124,58,237,.28)}
 .mbtn.danger{background:var(--stop);color:#fff}
 .mbtn.ghost{background:#fff;border:2px solid var(--line);color:#35464f}
 .mbtn:active{transform:scale(.985)}
@@ -207,7 +207,7 @@ main.layout{max-width:1040px;margin:0 auto;padding:10px 12px 6px;display:grid;ga
 .fin-stats>div{background:#f5faf9;border:1.5px solid #e4eeec;border-radius:13px;padding:8px 11px}
 .fin-stats span{display:block;font-size:12.5px;font-weight:800;color:var(--muted)}
 .fin-stats b{font-size:19px;font-weight:900;font-variant-numeric:tabular-nums}
-.dnote{background:#f5faf9;border-left:4px solid var(--brand-line);border-radius:0 12px 12px 0;padding:9px 12px;font-size:15px;font-weight:700;color:#33454e;white-space:pre-wrap;margin:10px 0}
+.dnote{background:#FBF7FF;border-left:4px solid var(--brand-line);border-radius:0 12px 12px 0;padding:9px 12px;font-size:15px;font-weight:700;color:#33454e;white-space:pre-wrap;margin:10px 0}
 .detail-map{height:270px;border-radius:15px;overflow:hidden;background:#e8efec;margin-bottom:12px;border:1.5px solid var(--line)}
 .detail-map canvas{display:block;width:100%;height:100%;touch-action:none}
 .dg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -219,7 +219,7 @@ main.layout{max-width:1040px;margin:0 auto;padding:10px 12px 6px;display:grid;ga
 .mo-media img,.mo-media video{width:100%;border-radius:14px;background:#0b1418;max-height:52vh;object-fit:contain}
 .mo-media audio{width:100%}
 .mo-head{display:flex;align-items:center;gap:11px;margin-bottom:8px}
-.mo-head .mo-big{width:48px;height:48px;border-radius:14px;background:#e4f4f1;display:flex;align-items:center;justify-content:center;font-size:24px;flex:none}
+.mo-head .mo-big{width:48px;height:48px;border-radius:14px;background:#FDEBF4;display:flex;align-items:center;justify-content:center;font-size:24px;flex:none}
 .mo-head b{font-size:18px;font-weight:900;display:block}
 .mo-head .mo-sub{font-size:13px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
 .toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(112px + env(safe-area-inset-bottom));z-index:90;display:flex;flex-direction:column;gap:8px;width:calc(100% - 28px);max-width:430px;pointer-events:none}
@@ -244,6 +244,113 @@ body.has-tools .toasts{bottom:calc(212px + env(safe-area-inset-bottom))}
   .act{font-size:18px}
 }
 @media (prefers-reduced-motion:reduce){ *{animation:none !important;transition:none !important} }
+
+/* ══ 공통 테마 (2026-12-04): ‘용우매일일정표’ 보라·핑크로 메뉴 색상 통일 ══ */
+.appbar{
+  background:linear-gradient(120deg,#6D28D9 0%,#7C3AED 52%,#DB2777 100%);
+  border-bottom:0; color:#fff; box-shadow:0 6px 18px rgba(124,58,237,.22);
+}
+.appbar .brand-tx h1{color:#fff;text-shadow:0 1px 3px rgba(76,29,149,.35)}
+.appbar .brand-tx .sub{color:#fff;text-shadow:0 1px 2px rgba(76,29,149,.45)}
+.appbar .ibtn{color:#fff}
+.appbar .ibtn:active{background:rgba(255,255,255,.18)}
+.appbar .ibtn .badge{background:#EC4899}
+
+/* ══ 공통 헤더·메뉴 바 (용우매일일정표와 통일 · 2026-12-04) ══ */
+.appbar,.topbar{
+  background:linear-gradient(120deg,#6D28D9 0%,#7C3AED 52%,#DB2777 100%);
+  border-bottom:0;color:#fff;padding:calc(12px + env(safe-area-inset-top)) 14px 13px;
+  box-shadow:0 6px 18px rgba(124,58,237,.22);
+}
+.appbar .bar-in,.appbar .appbar-in,.topbar .topbar-row{display:flex;align-items:center;gap:10px}
+.appbar .logo,.topbar .logo{
+  width:46px;height:46px;min-width:46px;flex:none;border-radius:14px;display:grid;place-items:center;
+  font-size:23px;color:#fff;background:rgba(255,255,255,.2);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.5);
+}
+.appbar .brand-tx,.appbar .brand,.topbar .brand-tx{min-width:0;flex:1}
+.appbar .brand-tx h1,.appbar .brand h1,.topbar .brand-tx h1{
+  font-size:20px;font-weight:900;letter-spacing:-.5px;color:#fff;line-height:1.22;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.appbar .brand-tx .sub,.appbar .brand .sub,.topbar .brand-tx .sub{
+  display:block;font-size:12.5px;font-weight:700;color:rgba(255,255,255,.92);
+  text-shadow:0 1px 2px rgba(76,29,149,.45);margin-top:2px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.date-chip{
+  flex:none;background:rgba(255,255,255,.95);color:#6D28D9;border-radius:13px;padding:6px 10px;
+  text-align:center;line-height:1.12;box-shadow:0 3px 10px rgba(76,29,149,.18);
+}
+.date-chip b{display:block;font-size:15.5px;font-weight:900;letter-spacing:-.4px;white-space:nowrap}
+.date-chip span{display:block;font-size:10.5px;font-weight:800;color:#6D28D9;letter-spacing:-.1px}
+
+.menu-wrap{padding:10px 12px 0}
+.menu-card{
+  background:#fff;border-radius:18px;border:1.5px solid var(--line);
+  box-shadow:var(--shadow);padding:11px;
+}
+.menu-card .drive-btn{
+  width:100%;display:flex;align-items:center;gap:10px;text-align:left;padding:9px 11px;
+  border-radius:15px;border:1.8px solid #E3D3FA;color:inherit;box-shadow:none;min-height:0;
+  background:linear-gradient(135deg,#F7F0FF 0%,#FDEBF4 100%);
+}
+.menu-card .drive-btn:active{transform:translateY(1px)}
+.menu-card .drive-ico{
+  width:38px;height:38px;min-width:38px;flex:none;border-radius:12px;display:grid;place-items:center;
+  font-size:19px;background:#fff;box-shadow:inset 0 0 0 1.5px #E3D3FA;
+}
+.menu-card .stx{flex:1;min-width:0;display:block}
+.menu-card .drive-txt{
+  display:block;font-size:15.5px;font-weight:900;color:#6D28D9;letter-spacing:-.4px;line-height:1.25;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.menu-card .drive-hint{
+  display:block;font-size:12px;font-weight:800;color:#6B6280;margin-top:2px;line-height:1.3;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.menu-card .drive-btn.on{background:linear-gradient(135deg,#EFFAF4 0%,#F4F0FF 100%);border-color:#BEE6D3}
+.menu-card .drive-btn.on .drive-txt{color:#0E7C56}
+.menu-card .drive-btn.sync{border-color:#D9C6F8;background:linear-gradient(135deg,#F4F0FF 0%,#FDEBF4 100%)}
+.menu-card .drive-btn.warn{background:#FDEBF4;border-color:#FBD0E4}
+.menu-card .drive-btn.warn .drive-txt{color:#B01E63}
+.state-pill{
+  flex:none;align-self:center;font-size:11px;font-weight:900;padding:5px 8px;border-radius:9px;
+  background:#fff;color:#6D28D9;border:1.5px solid #E3D3FA;white-space:nowrap;letter-spacing:-.2px;
+}
+.menu-card .drive-btn.on .state-pill{color:#0B7A54;border-color:#BEE6D3;background:#EFFAF4}
+.menu-card .drive-btn.sync .state-pill{color:#6D28D9;border-color:#D9C6F8;background:#F7F2FF}
+.menu-card .drive-btn.warn .state-pill{color:#DB2777;border-color:#FBD0E4;background:#FDEBF4}
+.state-pill::after{content:"미연결"}
+.menu-card .drive-btn.on .state-pill::after{content:"연결됨"}
+.menu-card .drive-btn.sync .state-pill::after{content:"동기화 중"}
+.menu-card .drive-btn.warn .state-pill::after{content:"확인 필요"}
+
+.menu-card .gpschip{
+  display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:9px 11px;border-radius:15px;
+  border:1.8px solid #E3D3FA;background:linear-gradient(135deg,#F7F0FF 0%,#FDEBF4 100%);
+  font-size:13.5px;font-weight:800;color:#6B6280;white-space:normal;line-height:1.3;box-shadow:none;
+}
+.menu-card .gpschip .dot{width:9px;height:9px;border-radius:50%;background:#B9AFCB;flex:none}
+.menu-card .gpschip.ok{background:linear-gradient(135deg,#EFFAF4 0%,#F4F0FF 100%);border-color:#BEE6D3;color:#0B7A54}
+.menu-card .gpschip.ok .dot{background:#0B7A54}
+.menu-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+.menu-tools > button,.menu-tools > .gpschip,.menu-tools > .wakechip{
+  min-height:44px;border-radius:12px;font-size:13px;font-weight:900;letter-spacing:-.3px;
+  color:#6D28D9;background:#fff;border:1.5px solid #E3D3FA;
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:0 8px;
+  white-space:nowrap;box-shadow:none;margin:0;width:auto;
+}
+.menu-tools > button:active{background:#F4ECFF}
+.menu-tools > button[disabled]{opacity:.45}
+.menu-tools > .gpschip.ok{background:#EFFAF4;border-color:#BEE6D3;color:#0B7A54}
+.menu-tools > .wakechip.on{background:#F4ECFF;border-color:#E3D3FA;color:#6D28D9}
+@media (min-width:860px){
+  .menu-card{display:flex;align-items:center;gap:12px}
+  .menu-card .drive-btn{flex:1}
+  .menu-card .gpschip{width:auto;flex:1}
+  .menu-tools{flex:none;margin-top:0;display:flex}
+  .menu-tools > button,.menu-tools > .gpschip,.menu-tools > .wakechip{padding:0 16px;min-height:44px}
+}
 </style>
 </head>
 <body>
@@ -255,13 +362,18 @@ body.has-tools .toasts{bottom:calc(212px + env(safe-area-inset-bottom))}
       <h1>용우 이동경로</h1>
       <div class="sub">걸은 길 · 거리 · 걸음수 · 시간</div>
     </div>
-    <button class="ibtn" id="btnSettings" aria-label="설정">⚙️</button>
+    <div class="date-chip" aria-label="오늘 날짜"><b id="dateChipBig">12월 4일</b><span id="dateChipSub">금요일</span></div>
   </div>
 </header>
 
 <div class="statusbar">
-  <span class="gpschip" id="gpsChip"><i class="dot"></i><span id="gpsText">GPS 찾는 중…</span></span>
-  <button class="wakechip" id="wakeChip" aria-pressed="true" title="화면 꺼짐 방지"><span aria-hidden="true">🔆</span><span id="wakeText">화면 켜둠</span></button>
+  <section class="menu-card" aria-label="기록 상태와 도구">
+    <span class="gpschip" id="gpsChip"><i class="dot"></i><span id="gpsText">GPS 찾는 중…</span></span>
+    <div class="menu-tools">
+      <button class="wakechip" id="wakeChip" aria-pressed="true" title="화면 꺼짐 방지"><span aria-hidden="true">🔆</span><span id="wakeText">화면 켜둠</span></button>
+      <button type="button" id="btnSettings" aria-label="설정">⚙️ 설정</button>
+    </div>
+  </section>
 </div>
 
 <main class="layout">
@@ -768,7 +880,7 @@ MapView.prototype.drawBase = function (ox, oy, z) {
   var stepM = nice[nice.length - 1];
   for (var i = 0; i < nice.length; i++) { if (nice[i] / mpp >= 46) { stepM = nice[i]; break; } }
   var step = stepM / mpp;
-  ctx.strokeStyle = 'rgba(15,118,110,.11)';
+  ctx.strokeStyle = 'rgba(124,58,237,.11)';
   ctx.lineWidth = 1;
   var x0 = ((ox % step) + step) % step;
   for (var x = x0; x < w; x += step) {
@@ -871,7 +983,7 @@ MapView.prototype.drawRoute = function (z) {
       ctx.beginPath();
       sp.forEach(function (p, i) { if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
       ctx.stroke();
-      ctx.strokeStyle = '#1d4ed8';
+      ctx.strokeStyle = '#7C3AED';
       ctx.lineWidth = 5;
       ctx.stroke();
     });
@@ -928,7 +1040,7 @@ MapView.prototype.resumeMark = function (x, y) {
 };
 MapView.prototype.momentPin = function (x, y, m) {
   var ctx = this.ctx;
-  var color = m.type === 'photo' ? '#1d4ed8' : m.type === 'audio' ? '#6d28d9' : '#0f766e';
+  var color = m.type === 'photo' ? '#7C3AED' : m.type === 'audio' ? '#EC4899' : '#6D28D9';
   var ico = m.type === 'photo' ? '📷' : m.type === 'audio' ? '🎙️' : '📝';
   ctx.save();
   ctx.beginPath(); ctx.arc(x, y, 15, 0, Math.PI * 2);
@@ -949,18 +1061,18 @@ MapView.prototype.drawCurrent = function (z) {
     var r = this.acc / mpp;
     if (r > 8) {
       ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(29,78,216,.10)'; ctx.fill();
-      ctx.strokeStyle = 'rgba(29,78,216,.35)'; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = 'rgba(124,58,237,.10)'; ctx.fill();
+      ctx.strokeStyle = 'rgba(124,58,237,.35)'; ctx.lineWidth = 1.5; ctx.stroke();
     }
   }
   var t = (Date.now() % 2000) / 2000;
   ctx.beginPath(); ctx.arc(p.x, p.y, 13 + t * 9, 0, Math.PI * 2);
-  ctx.strokeStyle = 'rgba(29,78,216,' + (0.45 * (1 - t)).toFixed(3) + ')';
+  ctx.strokeStyle = 'rgba(124,58,237,' + (0.45 * (1 - t)).toFixed(3) + ')';
   ctx.lineWidth = 2.5; ctx.stroke();
   ctx.beginPath(); ctx.arc(p.x, p.y, 9.5, 0, Math.PI * 2);
   ctx.fillStyle = '#fff'; ctx.fill();
   ctx.beginPath(); ctx.arc(p.x, p.y, 7, 0, Math.PI * 2);
-  ctx.fillStyle = '#1d4ed8'; ctx.fill();
+  ctx.fillStyle = '#7C3AED'; ctx.fill();
 };
 
 /* ═══════════════════════════════════════════════════════════
@@ -2129,6 +2241,34 @@ function init() {
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
 else init();
 
+})();
+</script>
+
+<script>
+/* 공통 메뉴 바: 날짜 칩 + 알약 버튼 동작 (용우매일일정표와 같은 모양) */
+(function () {
+  var d = new Date(), wk = '일월화수목금토'[d.getDay()];
+  var b = document.getElementById('dateChipBig'), s = document.getElementById('dateChipSub');
+  if (b) b.textContent = (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
+  if (s) s.textContent = wk + '요일';
+  var drive = document.getElementById('driveBarBtn') || document.getElementById('btnConn');
+  var syncBtn = document.querySelector('.menu-tools [data-menu="sync"]');
+  function paintSync() {
+    if (!syncBtn || !drive) return;
+    syncBtn.disabled = !(drive.classList.contains('on') || drive.classList.contains('sync'));
+  }
+  paintSync();
+  if (drive && window.MutationObserver) {
+    new MutationObserver(paintSync).observe(drive, { attributes: true, attributeFilter: ['class'] });
+  }
+  var list = document.querySelectorAll('.menu-tools [data-menu]');
+  for (var i = 0; i < list.length; i++) {
+    list[i].addEventListener('click', function () {
+      var A = window.__YW_MENU_ACTIONS || {};
+      var f = A[this.getAttribute('data-menu')];
+      if (f) f();
+    });
+  }
 })();
 </script>
 </body>

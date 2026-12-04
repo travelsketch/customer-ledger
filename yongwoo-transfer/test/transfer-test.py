@@ -451,9 +451,12 @@ def main():
         check("목록 2개", page.locator(".file").count() == 2, page.locator(".file").count())
         first_name = page.locator(".file .f-name").first.inner_text()
         check("목록 최신순(영상이 먼저)", first_name == "VID_20261202_1402.mp4", first_name)
-        check("목록에 용량·날짜", "MB" in page.locator(".file .f-meta").first.inner_text() and
-              "오늘" in page.locator(".file .f-meta").first.inner_text(),
-              page.locator(".file .f-meta").first.inner_text())
+        # 날짜 문구는 '오늘 …' 또는 '12월 2일 …'처럼 실행 날짜에 따라 달라지므로
+        # 용량·시각·종류가 함께 표시되는지로 확인한다.
+        meta_txt = page.locator(".file .f-meta").first.inner_text()
+        check("목록에 용량·날짜",
+              re.search(r"MB\s·\s(?:\d+월 \d+일 |오늘 )?(?:오전|오후) \d+:\d\d\s·\s영상", meta_txt) is not None,
+              meta_txt)
         page.wait_for_timeout(800)
         check("썸네일 로드", page.evaluate(
             "Array.from(document.querySelectorAll('.file img')).some(function(i){return i.src.indexOf('blob:')===0 && i.classList.contains('on')})"))

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>용우 전송함 — 폰 사진·영상을 PC로</title>
 <meta name="description" content="휴대폰의 사진과 영상을 원본 그대로 구글 드라이브의 '용우 전송함 (폰→PC)' 폴더로 보내고, PC에서 바로 내려받는 앱입니다.">
-<meta name="theme-color" content="#1d4ed8">
+<meta name="theme-color" content="#7C3AED">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="용우 전송함">
@@ -15,14 +15,14 @@
 <link rel="apple-touch-icon" href="./icon-192.png">
 <style>
 :root{
-  --brand:#1d4ed8; --brand-d:#16399e; --brand-soft:#e8eefc; --brand-line:#c2d3f7;
+  --brand:#7C3AED; --brand-d:#6D28D9; --brand-soft:#F4ECFF; --brand-line:#E3D3FA;
   --accent:#ffc93c; --accent-d:#e0a800;
-  --ink:#1a1f2b; --muted:#65707f; --faint:#8f9aa8;
-  --line:#dfe5ee; --bg:#f4f6fa; --card:#ffffff;
+  --ink:#251B36; --muted:#6B6280; --faint:#726A86;
+  --line:#EDE4FA; --bg:#FAF8FF; --card:#ffffff;
   --ok:#0b6b3a; --ok-bg:#e9f7ee; --ok-line:#bfe3cd;
   --warn:#8a4b00; --warn-bg:#fff4e0; --warn-line:#eccfa2;
   --bad:#a3261e; --bad-bg:#fdecea; --bad-line:#eab7b1;
-  --radius:20px; --shadow:0 1px 2px rgba(16,32,64,.05),0 8px 22px rgba(16,32,64,.08);
+  --radius:20px; --shadow:0 1px 2px rgba(109,40,217,.05),0 8px 24px rgba(109,40,217,.09);
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
@@ -43,7 +43,7 @@ h1,h2,h3,p{margin:0}
 /* ── 상단 바 ───────────────────────────── */
 .appbar{position:sticky;top:0;z-index:30;background:#fff;border-bottom:1px solid var(--line)}
 .bar-in{max-width:900px;margin:0 auto;display:flex;align-items:center;gap:8px;padding:9px 12px}
-.logo{width:44px;height:44px;border-radius:13px;background:linear-gradient(135deg,#1d4ed8,#16399e);display:flex;align-items:center;justify-content:center;font-size:23px;flex:none;box-shadow:0 3px 9px rgba(29,78,216,.3)}
+.logo{width:44px;height:44px;border-radius:13px;background:rgba(255,255,255,.22);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55);display:flex;align-items:center;justify-content:center;font-size:23px;flex:none;box-shadow:0 3px 9px rgba(124,58,237,.3)}
 .brand-tx{flex:1;min-width:0;display:flex;flex-direction:column;padding-left:2px}
 .brand-tx h1{font-size:21px;font-weight:800;letter-spacing:-.4px;line-height:1.2}
 .brand-tx .sub{font-size:12.5px;color:var(--muted);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -70,11 +70,11 @@ main{max-width:900px;margin:0 auto;padding:12px 12px 8px;display:flex;flex-direc
 .lead b{color:var(--ink)}
 
 /* ── 보내기 ───────────────────────────── */
-.drop{margin-bottom:12px;min-height:92px;border:2.5px dashed var(--brand-line);border-radius:16px;background:#f7f9ff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--brand-d);font-size:16px;font-weight:800;text-align:center;padding:12px}
+.drop{margin-bottom:12px;min-height:92px;border:2.5px dashed var(--brand-line);border-radius:16px;background:#FBF7FF;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--brand-d);font-size:16px;font-weight:800;text-align:center;padding:12px}
 .drop small{display:block;font-size:13.5px;font-weight:700;color:var(--muted)}
 .drop.over{background:var(--brand-soft);border-color:var(--brand);transform:scale(.995)}
 @media (max-width:759px){ .drop{display:none} }
-.big-btn{width:100%;min-height:66px;border-radius:16px;background:var(--brand);color:#fff;font-size:19.5px;font-weight:800;letter-spacing:-.3px;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 5px 14px rgba(29,78,216,.28);padding:8px 10px}
+.big-btn{width:100%;min-height:66px;border-radius:16px;background:var(--brand);color:#fff;font-size:19.5px;font-weight:800;letter-spacing:-.3px;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 5px 14px rgba(124,58,237,.28);padding:8px 10px}
 .big-btn:active{transform:scale(.99)}
 .big-btn.ghost{margin-top:9px;min-height:56px;font-size:17.5px;background:#fff;color:var(--brand-d);border:2px solid var(--brand-line);box-shadow:none}
 .toggle{display:flex;align-items:center;gap:10px;margin-top:14px;min-height:48px;font-size:15.5px;font-weight:700;color:#33415a;cursor:pointer}
@@ -95,7 +95,7 @@ main{max-width:900px;margin:0 auto;padding:12px 12px 8px;display:flex;flex-direc
 .q-name{font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .q-meta{font-size:12.5px;font-weight:700;color:var(--muted);margin-top:2px}
 .q-bar{height:9px;border-radius:6px;background:#e2e9f4;overflow:hidden;margin-top:7px}
-.q-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#1d4ed8,#4f86ff);border-radius:6px;transition:width .2s}
+.q-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7C3AED,#EC4899);border-radius:6px;transition:width .2s}
 .q-state{font-size:13px;font-weight:800;color:var(--brand-d);flex:none;min-width:52px;text-align:right}
 .q-item.done .q-state{color:var(--ok)}
 .q-item.done .q-bar i{background:#3ba76a}
@@ -122,7 +122,7 @@ main{max-width:900px;margin:0 auto;padding:12px 12px 8px;display:flex;flex-direc
 .f-bar{height:8px;border-radius:5px;background:#e6ecf6;overflow:hidden;margin-top:6px}
 .f-bar i{display:block;height:100%;width:0;background:var(--brand)}
 .f-acts{grid-area:acts;display:flex;flex-direction:column;gap:6px;flex:none}
-.f-btn{min-height:44px;min-width:48px;padding:0 10px;border-radius:11px;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:4px;background:#eef3fd;color:var(--brand-d)}
+.f-btn{min-height:44px;min-width:48px;padding:0 10px;border-radius:11px;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:4px;background:#F1EAFC;color:var(--brand-d)}
 .f-btn.del{background:#fbf0ef;color:var(--bad)}
 .f-btn:active{transform:scale(.97)}
 @media (max-width:560px){
@@ -140,7 +140,7 @@ main{max-width:900px;margin:0 auto;padding:12px 12px 8px;display:flex;flex-direc
 
 /* ── PC 안내 ─────────────────────────── */
 .addr{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap}
-.addr code{flex:1;min-width:0;display:flex;align-items:center;padding:12px 13px;border-radius:12px;background:#f5f8ff;border:1.5px solid var(--brand-line);font-family:ui-monospace,"D2Coding",Consolas,monospace;font-size:13.5px;font-weight:700;color:var(--brand-d);word-break:break-all;line-height:1.4}
+.addr code{flex:1;min-width:0;display:flex;align-items:center;padding:12px 13px;border-radius:12px;background:#F9F4FF;border:1.5px solid var(--brand-line);font-family:ui-monospace,"D2Coding",Consolas,monospace;font-size:13.5px;font-weight:700;color:var(--brand-d);word-break:break-all;line-height:1.4}
 .addr button{min-height:50px;padding:0 18px;border-radius:12px;background:var(--brand);color:#fff;font-size:16px;font-weight:800;flex:none}
 .qr-row{display:flex;align-items:center;gap:16px;margin-top:16px;flex-wrap:wrap}
 .qr-box{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:8px;flex:none}
@@ -151,7 +151,7 @@ main{max-width:900px;margin:0 auto;padding:12px 12px 8px;display:flex;flex-direc
 .pc-steps li{display:flex;gap:8px;align-items:flex-start}
 .pc-steps .n{width:22px;height:22px;border-radius:50%;background:var(--brand-soft);color:var(--brand-d);font-size:12.5px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px}
 .fine{font-size:12.5px;font-weight:700;color:var(--faint);margin-top:14px;line-height:1.5}
-.folder-link{display:inline-flex;align-items:center;gap:6px;margin-top:12px;min-height:48px;padding:0 15px;border-radius:12px;background:#f0f6ff;color:var(--brand-d);font-size:15px;font-weight:800;text-decoration:none;border:1.5px solid var(--brand-line)}
+.folder-link{display:inline-flex;align-items:center;gap:6px;margin-top:12px;min-height:48px;padding:0 15px;border-radius:12px;background:#F7F0FF;color:var(--brand-d);font-size:15px;font-weight:800;text-decoration:none;border:1.5px solid var(--brand-line)}
 
 footer{max-width:900px;margin:0 auto;padding:6px 18px 10px;text-align:center;font-size:12.5px;font-weight:700;color:var(--faint);line-height:1.6}
 
@@ -178,7 +178,7 @@ footer{max-width:900px;margin:0 auto;padding:6px 18px 10px;text-align:center;fon
 .field{margin-top:14px}
 .field label{display:block;font-size:14px;font-weight:800;color:#3c4859;margin-bottom:6px}
 .field input{width:100%;min-height:50px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;font-size:15px;outline:none;background:#fbfcfe}
-.field input:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(29,78,216,.12)}
+.field input:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(124,58,237,.12)}
 .set-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 0;border-bottom:1px solid #eef1f6;font-size:15px;font-weight:700}
 .set-row:last-child{border-bottom:0}
 .set-row .sr-sub{display:block;font-size:12.5px;font-weight:700;color:var(--muted);margin-top:2px}
@@ -206,6 +206,104 @@ footer{max-width:900px;margin:0 auto;padding:6px 18px 10px;text-align:center;fon
   .big-btn{min-height:60px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+
+/* ══ 공통 테마 (2026-12-04): ‘용우매일일정표’ 보라·핑크로 메뉴 색상 통일 ══ */
+.appbar{
+  background:linear-gradient(120deg,#6D28D9 0%,#7C3AED 52%,#DB2777 100%);
+  border-bottom:0; color:#fff; box-shadow:0 6px 18px rgba(124,58,237,.22);
+}
+.appbar .brand-tx h1{color:#fff;text-shadow:0 1px 3px rgba(76,29,149,.35)}
+.appbar .brand-tx .sub{color:#fff;text-shadow:0 1px 2px rgba(76,29,149,.45)}
+.appbar .ibtn{color:#fff}
+.appbar .ibtn:active{background:rgba(255,255,255,.18)}
+.appbar .ibtn .badge{background:#EC4899}
+
+/* ══ 공통 헤더·메뉴 바 (용우매일일정표와 통일 · 2026-12-04) ══ */
+.appbar,.topbar{
+  background:linear-gradient(120deg,#6D28D9 0%,#7C3AED 52%,#DB2777 100%);
+  border-bottom:0;color:#fff;padding:calc(12px + env(safe-area-inset-top)) 14px 13px;
+  box-shadow:0 6px 18px rgba(124,58,237,.22);
+}
+.appbar .bar-in,.appbar .appbar-in,.topbar .topbar-row{display:flex;align-items:center;gap:10px}
+.appbar .logo,.topbar .logo{
+  width:46px;height:46px;min-width:46px;flex:none;border-radius:14px;display:grid;place-items:center;
+  font-size:23px;color:#fff;background:rgba(255,255,255,.2);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.5);
+}
+.appbar .brand-tx,.appbar .brand,.topbar .brand-tx{min-width:0;flex:1}
+.appbar .brand-tx h1,.appbar .brand h1,.topbar .brand-tx h1{
+  font-size:20px;font-weight:900;letter-spacing:-.5px;color:#fff;line-height:1.22;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.appbar .brand-tx .sub,.appbar .brand .sub,.topbar .brand-tx .sub{
+  display:block;font-size:12.5px;font-weight:700;color:rgba(255,255,255,.92);
+  text-shadow:0 1px 2px rgba(76,29,149,.45);margin-top:2px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.date-chip{
+  flex:none;background:rgba(255,255,255,.95);color:#6D28D9;border-radius:13px;padding:6px 10px;
+  text-align:center;line-height:1.12;box-shadow:0 3px 10px rgba(76,29,149,.18);
+}
+.date-chip b{display:block;font-size:15.5px;font-weight:900;letter-spacing:-.4px;white-space:nowrap}
+.date-chip span{display:block;font-size:10.5px;font-weight:800;color:#6D28D9;letter-spacing:-.1px}
+
+.menu-wrap{padding:10px 12px 0}
+.menu-card{
+  background:#fff;border-radius:18px;border:1.5px solid var(--line);
+  box-shadow:var(--shadow);padding:11px;
+}
+.menu-card .drive-btn{
+  width:100%;display:flex;align-items:center;gap:10px;text-align:left;padding:9px 11px;
+  border-radius:15px;border:1.8px solid #E3D3FA;color:inherit;box-shadow:none;min-height:0;
+  background:linear-gradient(135deg,#F7F0FF 0%,#FDEBF4 100%);
+}
+.menu-card .drive-btn:active{transform:translateY(1px)}
+.menu-card .drive-ico{
+  width:38px;height:38px;min-width:38px;flex:none;border-radius:12px;display:grid;place-items:center;
+  font-size:19px;background:#fff;box-shadow:inset 0 0 0 1.5px #E3D3FA;
+}
+.menu-card .stx{flex:1;min-width:0;display:block}
+.menu-card .drive-txt{
+  display:block;font-size:15.5px;font-weight:900;color:#6D28D9;letter-spacing:-.4px;line-height:1.25;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.menu-card .drive-hint{
+  display:block;font-size:12px;font-weight:800;color:#6B6280;margin-top:2px;line-height:1.3;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.menu-card .drive-btn.on{background:linear-gradient(135deg,#EFFAF4 0%,#F4F0FF 100%);border-color:#BEE6D3}
+.menu-card .drive-btn.on .drive-txt{color:#0E7C56}
+.menu-card .drive-btn.sync{border-color:#D9C6F8;background:linear-gradient(135deg,#F4F0FF 0%,#FDEBF4 100%)}
+.menu-card .drive-btn.warn{background:#FDEBF4;border-color:#FBD0E4}
+.menu-card .drive-btn.warn .drive-txt{color:#B01E63}
+.state-pill{
+  flex:none;align-self:center;font-size:11px;font-weight:900;padding:5px 8px;border-radius:9px;
+  background:#fff;color:#6D28D9;border:1.5px solid #E3D3FA;white-space:nowrap;letter-spacing:-.2px;
+}
+.menu-card .drive-btn.on .state-pill{color:#0B7A54;border-color:#BEE6D3;background:#EFFAF4}
+.menu-card .drive-btn.sync .state-pill{color:#6D28D9;border-color:#D9C6F8;background:#F7F2FF}
+.menu-card .drive-btn.warn .state-pill{color:#DB2777;border-color:#FBD0E4;background:#FDEBF4}
+.state-pill::after{content:"미연결"}
+.menu-card .drive-btn.on .state-pill::after{content:"연결됨"}
+.menu-card .drive-btn.sync .state-pill::after{content:"동기화 중"}
+.menu-card .drive-btn.warn .state-pill::after{content:"확인 필요"}
+
+.menu-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+.menu-tools > button,.menu-tools > .gpschip,.menu-tools > .wakechip{
+  min-height:44px;border-radius:12px;font-size:13px;font-weight:900;letter-spacing:-.3px;
+  color:#6D28D9;background:#fff;border:1.5px solid #E3D3FA;
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:0 8px;
+  white-space:nowrap;box-shadow:none;margin:0;width:auto;
+}
+.menu-tools > button:active{background:#F4ECFF}
+.menu-tools > button[disabled]{opacity:.45}
+.menu-tools > .gpschip.ok{background:#EFFAF4;border-color:#BEE6D3;color:#0B7A54}
+.menu-tools > .wakechip.on{background:#F4ECFF;border-color:#E3D3FA;color:#6D28D9}
+@media (min-width:860px){
+  .menu-card{display:flex;align-items:center;gap:12px}
+  .menu-card .drive-btn{flex:1}
+  .menu-tools{flex:none;margin-top:0;display:flex}
+  .menu-tools > button,.menu-tools > .gpschip,.menu-tools > .wakechip{padding:0 16px;min-height:44px}
+}
 </style>
 </head>
 <body>
@@ -216,16 +314,22 @@ footer{max-width:900px;margin:0 auto;padding:6px 18px 10px;text-align:center;fon
       <h1>용우 전송함</h1>
       <div class="sub" id="subLine">폰 사진·영상을 PC로, 원본 그대로</div>
     </div>
-    <button class="ibtn" id="btnSettings" aria-label="설정">⚙️</button>
+    <div class="date-chip" aria-label="오늘 날짜"><b id="dateChipBig">12월 4일</b><span id="dateChipSub">금요일</span></div>
   </div>
 </header>
 
 <div class="conn-wrap">
-  <button class="drive-btn" id="btnConn" aria-live="polite">
-    <span class="drive-ico" id="connIco">☁️</span>
-    <span class="drive-txt" id="connText">구글 드라이브 연결하기</span>
-    <span class="drive-hint" id="connHint">한 번만</span>
-  </button>
+  <section class="menu-card" aria-label="구글 연결과 도구">
+    <button class="drive-btn" id="btnConn" aria-live="polite">
+      <span class="drive-ico" id="connIco">☁️</span>
+      <span class="stx"><b class="drive-txt" id="connText">구글 드라이브 연결하기</b><small class="drive-hint" id="connHint">한 번만</small></span>
+      <span class="state-pill" aria-hidden="true"></span>
+    </button>
+    <div class="menu-tools">
+      <button type="button" id="btnRefresh">🔄 새로고침</button>
+      <button type="button" id="btnSettings" aria-label="설정">⚙️ 설정</button>
+    </div>
+  </section>
 </div>
 
 <main>
@@ -264,9 +368,6 @@ footer{max-width:900px;margin:0 auto;padding:6px 18px 10px;text-align:center;fon
       <span class="step" aria-hidden="true">2</span>
       <h2 id="listTitle">전송함</h2>
       <span class="count" id="fileCount">0개</span>
-      <div class="list-tools">
-        <button class="mini" id="btnRefresh">🔄 새로고침</button>
-      </div>
     </div>
     <div id="listBody">
       <div class="empty" id="listEmpty">
@@ -1927,6 +2028,34 @@ function init() {
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
 else init();
+</script>
+
+<script>
+/* 공통 메뉴 바: 날짜 칩 + 알약 버튼 동작 (용우매일일정표와 같은 모양) */
+(function () {
+  var d = new Date(), wk = '일월화수목금토'[d.getDay()];
+  var b = document.getElementById('dateChipBig'), s = document.getElementById('dateChipSub');
+  if (b) b.textContent = (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
+  if (s) s.textContent = wk + '요일';
+  var drive = document.getElementById('driveBarBtn') || document.getElementById('btnConn');
+  var syncBtn = document.querySelector('.menu-tools [data-menu="sync"]');
+  function paintSync() {
+    if (!syncBtn || !drive) return;
+    syncBtn.disabled = !(drive.classList.contains('on') || drive.classList.contains('sync'));
+  }
+  paintSync();
+  if (drive && window.MutationObserver) {
+    new MutationObserver(paintSync).observe(drive, { attributes: true, attributeFilter: ['class'] });
+  }
+  var list = document.querySelectorAll('.menu-tools [data-menu]');
+  for (var i = 0; i < list.length; i++) {
+    list[i].addEventListener('click', function () {
+      var A = window.__YW_MENU_ACTIONS || {};
+      var f = A[this.getAttribute('data-menu')];
+      if (f) f();
+    });
+  }
+})();
 </script>
 </body>
 </html>

@@ -32,7 +32,7 @@ with sync_playwright() as p:
     check("start_url 상대경로", man["start_url"] == "./index.html", man["start_url"])
     check("scope 상대경로", man["scope"] == "./", man["scope"])
     check("배포 버전 v1.2.1", page.evaluate("APP_VERSION") == "1.2.1", page.evaluate("APP_VERSION"))
-    check("서비스 워커 캐시 v1.2.1-r1", page.evaluate("fetch('./sw.js').then(r=>r.text()).then(t=>t.indexOf('yongwoo-note-v1.2.1-r1')>=0)"))
+    check("서비스 워커 캐시 v1.2.1-r2", page.evaluate("fetch('./sw.js').then(r=>r.text()).then(t=>t.indexOf('yongwoo-note-v1.2.1-r2')>=0)"))
     check("폴더 추가 버튼", page.locator("#folderBar [data-folder='__add']").count() == 1)
     check("선택 막대 이동 버튼", page.locator("#selMove").count() == 1)
 

@@ -88,7 +88,7 @@ def main():
         check("앱 정보에 버전 표시", ("v" + ver) in page.locator("#sheetBody").inner_text(), ver)
         page.click("#sheetClose")
         page.wait_for_timeout(250)
-        check("서비스 워커 캐시가 현재 버전과 같음", page.evaluate("fetch('./sw.js').then(r=>r.text()).then(t=>t.indexOf('yongwoo-note-v' + APP_VERSION + '-r1')>=0)"))
+        check("서비스 워커 캐시가 현재 버전과 같음", page.evaluate("fetch('./sw.js').then(r=>r.text()).then(t=>t.indexOf('yongwoo-note-v' + APP_VERSION + '-r2')>=0)"))
         check("노트 4개 준비", page.locator("#noteList .card-note").count() == 4, str(page.locator("#noteList .card-note").count()))
 
         print("\n[2] 폴더 추가 — Enter 키와 자동 전환")

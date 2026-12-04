@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>용우입출금관리대장</title>
 <meta name="description" content="입금·출금을 적고 계산기·영수증 사진·PDF·인쇄·엑셀 내보내기까지 되는 휴대폰 앱. 자료는 이 기기에만 저장됩니다.">
-<meta name="theme-color" content="#12558a">
+<meta name="theme-color" content="#7C3AED">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="용우입출금">
@@ -14,11 +14,11 @@
 <link rel="apple-touch-icon" href="./icon-192.png">
 <style>
 :root{
-  --brand:#12558a; --brand-dark:#0b3f66; --brand-soft:#e6eff7;
+  --brand:#7C3AED; --brand-dark:#6D28D9; --brand-soft:#F4ECFF;
   --in:#0b6b3a; --in-strong:#0a5c32; --in-bg:#e7f5ec; --in-line:#bfe3cd;
   --out:#b3261e; --out-strong:#951c16; --out-bg:#fdecea; --out-line:#f2c9c4;
-  --ink:#16202a; --muted:#56687a; --line:#d3dee9; --bg:#eef2f7; --card:#ffffff;
-  --radius:16px; --shadow:0 1px 2px rgba(16,42,67,.06),0 6px 18px rgba(16,42,67,.08);
+  --ink:#251B36; --muted:#6B6280; --line:#EDE4FA; --bg:#FAF8FF; --card:#ffffff;
+  --radius:16px; --shadow:0 1px 2px rgba(109,40,217,.05),0 8px 22px rgba(109,40,217,.08);
   --tap:48px;
 }
 *{box-sizing:border-box}
@@ -38,10 +38,10 @@ h1,h2,h3,p{margin:0}
 .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 
 /* ── 상단 바 ───────────────────────────── */
-.appbar{position:sticky;top:0;z-index:30;background:linear-gradient(135deg,#12558a,#0f6b66);color:#fff;box-shadow:0 2px 10px rgba(9,38,64,.22)}
+.appbar{position:sticky;top:0;z-index:30;background:linear-gradient(120deg,#6D28D9 0%,#7C3AED 52%,#DB2777 100%);color:#fff;box-shadow:0 6px 18px rgba(124,58,237,.22)}
 .appbar-in{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:10px 14px calc(10px) 14px}
 .brand{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
-.logo{width:42px;height:42px;border-radius:12px;background:#fff;color:var(--brand);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:22px;flex:none;box-shadow:inset 0 0 0 2px rgba(18,85,138,.12)}
+.logo{width:42px;height:42px;border-radius:12px;background:#fff;color:var(--brand);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:22px;flex:none;box-shadow:inset 0 0 0 2px rgba(124,58,237,.12)}
 .brand h1{font-size:20px;font-weight:800;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .brand .sub{font-size:14px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .icon-btn{min-width:var(--tap);min-height:var(--tap);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:12px;font-size:22px;line-height:1;gap:2px;background:rgba(255,255,255,.12)}
@@ -61,15 +61,15 @@ main{max-width:760px;margin:0 auto;padding:12px 12px 0}
 .drive-btn .drive-txt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .drive-btn .drive-hint{font-size:12.5px;font-weight:600;color:var(--muted);white-space:nowrap;flex:none}
 .drive-btn.on{background:var(--in-bg);border-color:var(--in-line);color:var(--in-strong)}
-.drive-btn.sync{background:var(--brand-soft);border-color:#bcd4ea}
+.drive-btn.sync{background:var(--brand-soft);border-color:#E3D3FA}
 .drive-btn.warn{background:#fff3df;border-color:#eccfa2;color:#8a4b00}
 .card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px;margin-bottom:12px}
 
 /* ── 요약 ─────────────────────────────── */
 .summary{padding:12px 12px 14px}
-.period-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:#e8eef5;border-radius:12px;padding:5px}
+.period-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:#F1EAFC;border-radius:12px;padding:5px}
 .period-tabs button{min-height:44px;border-radius:9px;font-size:17px;font-weight:700;color:var(--muted)}
-.period-tabs button.on{background:#fff;color:var(--brand);box-shadow:0 1px 4px rgba(16,42,67,.16)}
+.period-tabs button.on{background:#fff;color:var(--brand);box-shadow:0 1px 4px rgba(109,40,217,.2)}
 .range-row{display:flex;align-items:center;gap:6px;margin-top:8px;flex-wrap:wrap}
 .range-row label{display:flex;align-items:center;gap:6px;font-size:16px;color:var(--muted)}
 .range-row input[type=date]{min-height:44px;border:1.5px solid var(--line);border-radius:10px;padding:0 8px;background:#fff;font-size:16px;width:150px}
@@ -82,7 +82,7 @@ main{max-width:760px;margin:0 auto;padding:12px 12px 0}
 .sum em{display:block;font-style:normal;font-size:16px;opacity:.8;margin-top:1px}
 .sum.in{background:var(--in-bg);border-color:var(--in-line);color:var(--in-strong)}
 .sum.out{background:var(--out-bg);border-color:var(--out-line);color:var(--out-strong)}
-.sum.bal{grid-column:1 / -1;background:#eef1f6;border-color:#cfd9e6;color:#0e2233;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sum.bal{grid-column:1 / -1;background:#F6F2FE;border-color:#E3D3FA;color:#2A1B45;display:flex;align-items:center;justify-content:space-between;gap:10px}
 .sum.bal strong{font-size:29px}
 .sum.bal.neg{background:#fff1ef;border-color:#eab6af;color:#8f1a13}
 
@@ -90,26 +90,26 @@ main{max-width:760px;margin:0 auto;padding:12px 12px 0}
 .tools{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:12px;margin-bottom:12px}
 .search-row{display:flex;gap:8px}
 .search-box{position:relative;flex:1;min-width:0}
-.search-box input[type=search]{width:100%;min-height:var(--tap);border:1.5px solid var(--line);border-radius:12px;padding:0 14px 0 46px;background:#f8fafc;font-size:17px}
+.search-box input[type=search]{width:100%;min-height:var(--tap);border:1.5px solid var(--line);border-radius:12px;padding:0 14px 0 46px;background:#FBF9FE;font-size:17px}
 .search-box input:focus{outline:none;border-color:var(--brand);background:#fff}
 .search-box .mag{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:16px;color:var(--muted);pointer-events:none}
 .btn{min-height:var(--tap);border-radius:12px;padding:0 14px;font-size:17px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1.5px solid var(--line);background:#fff;color:var(--ink)}
 .btn:active{transform:translateY(1px)}
 .btn:disabled{opacity:.55;cursor:default}
-.btn.ghost{background:#f4f7fa}
+.btn.ghost{background:#F6F2FE}
 .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
 .btn.danger{background:#fff;border-color:#e7b1ac;color:var(--out-strong)}
 .btn.soft-in{background:var(--in-bg);border-color:var(--in-line);color:var(--in-strong)}
 .btn.soft-out{background:var(--out-bg);border-color:var(--out-line);color:var(--out-strong)}
-.btn.calc-btn{background:#eaf4f2;border-color:#bfe0d8;color:#0d5f55;flex:none}
+.btn.calc-btn{background:#F4ECFF;border-color:#E3D3FA;color:#6D28D9;flex:none}
 .filter-row{display:flex;gap:8px;margin-top:10px;align-items:center}
-.type-tabs{display:flex;background:#e8eef5;border-radius:11px;padding:4px;gap:4px;flex:1}
+.type-tabs{display:flex;background:#F1EAFC;border-radius:11px;padding:4px;gap:4px;flex:1}
 .type-tabs button{flex:1;min-height:44px;border-radius:8px;font-weight:700;font-size:17px;color:var(--muted)}
-.type-tabs button.on{background:#fff;color:var(--brand);box-shadow:0 1px 3px rgba(16,42,67,.15)}
+.type-tabs button.on{background:#fff;color:var(--brand);box-shadow:0 1px 3px rgba(109,40,217,.2)}
 .type-tabs button[data-type=in].on{color:var(--in-strong)}
 .type-tabs button[data-type=out].on{color:var(--out-strong)}
 .filter-row .btn{flex:none;padding:0 10px;font-size:16px}
-.select-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;padding:10px;background:#eef6ff;border:1.5px solid #c2dcf5;border-radius:12px}
+.select-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;padding:10px;background:#F7F0FF;border:1.5px solid #E3D3FA;border-radius:12px}
 .select-bar .count{font-weight:800;color:var(--brand);margin-right:auto;font-size:17px}
 .select-bar .btn{min-height:44px;padding:0 12px;font-size:16px}
 
@@ -151,7 +151,7 @@ body.selecting .entry{padding-left:10px}
 /* ── 하단 고정 버튼 ───────────────────── */
 .bottom-bar{position:fixed;left:0;right:0;bottom:0;z-index:25;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(to top,rgba(238,242,247,.98) 60%,rgba(238,242,247,.6) 100%)}
 .bottom-in{max-width:760px;margin:0 auto;display:flex;gap:8px}
-.fab{flex:1;min-height:56px;border-radius:16px;background:linear-gradient(135deg,#12558a,#0f6b66);color:#fff;font-size:19px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 6px 16px rgba(12,66,100,.3)}
+.fab{flex:1;min-height:56px;border-radius:16px;background:linear-gradient(120deg,#6D28D9 0%,#7C3AED 52%,#DB2777 100%);color:#fff;font-size:19px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 6px 16px rgba(12,66,100,.3)}
 .fab:active{transform:translateY(1px)}
 .fab.secondary{flex:none;width:60px;background:#fff;color:var(--brand);border:1.5px solid var(--line);box-shadow:var(--shadow);font-size:24px}
 
@@ -179,7 +179,7 @@ body.selecting .entry{padding-left:10px}
 .type-pick button[data-type=in].on{border-color:var(--in);background:var(--in-bg);color:var(--in-strong)}
 .type-pick button[data-type=out].on{border-color:var(--out);background:var(--out-bg);color:var(--out-strong)}
 input[type=text],input[type=date],input[type=number],input[type=search],select,textarea{width:100%;min-height:var(--tap);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;font-size:17px}
-input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(18,85,138,.12)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(124,58,237,.12)}
 textarea{min-height:76px;resize:vertical;line-height:1.45}
 .amount-row{display:flex;gap:8px}
 .amount-row input{flex:1;font-size:24px;font-weight:800;text-align:right;letter-spacing:-.3px;min-height:56px}
@@ -196,7 +196,7 @@ textarea{min-height:76px;resize:vertical;line-height:1.45}
 .file-note{font-size:16px;color:var(--muted);margin-top:6px}
 .file-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
 .file-item{display:flex;align-items:center;gap:10px;background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:8px}
-.file-item img{width:58px;height:58px;object-fit:cover;border-radius:8px;flex:none;background:#e8eef5}
+.file-item img{width:58px;height:58px;object-fit:cover;border-radius:8px;flex:none;background:#F1EAFC}
 .file-item .pdf-ico{width:58px;height:58px;border-radius:8px;background:#fdecea;color:#b3261e;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;flex:none}
 .file-item .fi-main{flex:1;min-width:0}
 .file-item .fi-name{font-size:16px;font-weight:700;word-break:break-all;line-height:1.3}
@@ -238,7 +238,7 @@ textarea{min-height:76px;resize:vertical;line-height:1.45}
 .calc-keys button.eq{background:var(--brand);color:#fff}
 .calc-keys button.fn{background:#fdecea;color:#a02019;font-size:20px}
 .calc-keys button.pct{background:#eef4f0;color:#0d6b45}
-.calc-apply{width:100%;min-height:56px;margin-top:10px;border-radius:14px;background:linear-gradient(135deg,#0b6b3a,#0f766e);color:#fff;font-size:19px;font-weight:800}
+.calc-apply{width:100%;min-height:56px;margin-top:10px;border-radius:14px;background:linear-gradient(120deg,#7C3AED,#EC4899);color:#fff;font-size:19px;font-weight:800}
 .calc-help{font-size:16px;color:var(--muted);text-align:center;margin-top:8px}
 
 /* ── 내보내기 / 설정 ───────────────────── */
@@ -329,6 +329,93 @@ textarea{min-height:76px;resize:vertical;line-height:1.45}
   .appbar-in{padding-left:20px;padding-right:20px}
   main{padding:16px 16px 0}
 }
+
+/* ══ 공통 헤더·메뉴 바 (용우매일일정표와 통일 · 2026-12-04) ══ */
+.appbar,.topbar{
+  background:linear-gradient(120deg,#6D28D9 0%,#7C3AED 52%,#DB2777 100%);
+  border-bottom:0;color:#fff;padding:calc(12px + env(safe-area-inset-top)) 14px 13px;
+  box-shadow:0 6px 18px rgba(124,58,237,.22);
+}
+.appbar .bar-in,.appbar .appbar-in,.topbar .topbar-row{display:flex;align-items:center;gap:10px}
+.appbar .logo,.topbar .logo{
+  width:46px;height:46px;min-width:46px;flex:none;border-radius:14px;display:grid;place-items:center;
+  font-size:23px;color:#fff;background:rgba(255,255,255,.2);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.5);
+}
+.appbar .brand-tx,.appbar .brand,.topbar .brand-tx{min-width:0;flex:1}
+.appbar .brand-tx h1,.appbar .brand h1,.topbar .brand-tx h1{
+  font-size:20px;font-weight:900;letter-spacing:-.5px;color:#fff;line-height:1.22;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.appbar .brand-tx .sub,.appbar .brand .sub,.topbar .brand-tx .sub{
+  display:block;font-size:12.5px;font-weight:700;color:rgba(255,255,255,.92);
+  text-shadow:0 1px 2px rgba(76,29,149,.45);margin-top:2px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.date-chip{
+  flex:none;background:rgba(255,255,255,.95);color:#6D28D9;border-radius:13px;padding:6px 10px;
+  text-align:center;line-height:1.12;box-shadow:0 3px 10px rgba(76,29,149,.18);
+}
+.date-chip b{display:block;font-size:15.5px;font-weight:900;letter-spacing:-.4px;white-space:nowrap}
+.date-chip span{display:block;font-size:10.5px;font-weight:800;color:#6D28D9;letter-spacing:-.1px}
+
+.menu-wrap{padding:10px 12px 0}
+.menu-card{
+  background:#fff;border-radius:18px;border:1.5px solid var(--line);
+  box-shadow:var(--shadow);padding:11px;
+}
+.menu-card .drive-btn{
+  width:100%;display:flex;align-items:center;gap:10px;text-align:left;padding:9px 11px;
+  border-radius:15px;border:1.8px solid #E3D3FA;color:inherit;box-shadow:none;min-height:0;
+  background:linear-gradient(135deg,#F7F0FF 0%,#FDEBF4 100%);
+}
+.menu-card .drive-btn:active{transform:translateY(1px)}
+.menu-card .drive-ico{
+  width:38px;height:38px;min-width:38px;flex:none;border-radius:12px;display:grid;place-items:center;
+  font-size:19px;background:#fff;box-shadow:inset 0 0 0 1.5px #E3D3FA;
+}
+.menu-card .stx{flex:1;min-width:0;display:block}
+.menu-card .drive-txt{
+  display:block;font-size:15.5px;font-weight:900;color:#6D28D9;letter-spacing:-.4px;line-height:1.25;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.menu-card .drive-hint{
+  display:block;font-size:12px;font-weight:800;color:#6B6280;margin-top:2px;line-height:1.3;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.menu-card .drive-btn.on{background:linear-gradient(135deg,#EFFAF4 0%,#F4F0FF 100%);border-color:#BEE6D3}
+.menu-card .drive-btn.on .drive-txt{color:#0E7C56}
+.menu-card .drive-btn.sync{border-color:#D9C6F8;background:linear-gradient(135deg,#F4F0FF 0%,#FDEBF4 100%)}
+.menu-card .drive-btn.warn{background:#FDEBF4;border-color:#FBD0E4}
+.menu-card .drive-btn.warn .drive-txt{color:#B01E63}
+.state-pill{
+  flex:none;align-self:center;font-size:11px;font-weight:900;padding:5px 8px;border-radius:9px;
+  background:#fff;color:#6D28D9;border:1.5px solid #E3D3FA;white-space:nowrap;letter-spacing:-.2px;
+}
+.menu-card .drive-btn.on .state-pill{color:#0B7A54;border-color:#BEE6D3;background:#EFFAF4}
+.menu-card .drive-btn.sync .state-pill{color:#6D28D9;border-color:#D9C6F8;background:#F7F2FF}
+.menu-card .drive-btn.warn .state-pill{color:#DB2777;border-color:#FBD0E4;background:#FDEBF4}
+.state-pill::after{content:"미연결"}
+.menu-card .drive-btn.on .state-pill::after{content:"연결됨"}
+.menu-card .drive-btn.sync .state-pill::after{content:"동기화 중"}
+.menu-card .drive-btn.warn .state-pill::after{content:"확인 필요"}
+
+.menu-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+.menu-tools > button,.menu-tools > .gpschip,.menu-tools > .wakechip{
+  min-height:44px;border-radius:12px;font-size:13px;font-weight:900;letter-spacing:-.3px;
+  color:#6D28D9;background:#fff;border:1.5px solid #E3D3FA;
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:0 8px;
+  white-space:nowrap;box-shadow:none;margin:0;width:auto;
+}
+.menu-tools > button:active{background:#F4ECFF}
+.menu-tools > button[disabled]{opacity:.45}
+.menu-tools > .gpschip.ok{background:#EFFAF4;border-color:#BEE6D3;color:#0B7A54}
+.menu-tools > .wakechip.on{background:#F4ECFF;border-color:#E3D3FA;color:#6D28D9}
+@media (min-width:860px){
+  .menu-card{display:flex;align-items:center;gap:12px}
+  .menu-card .drive-btn{flex:1}
+  .menu-tools{flex:none;margin-top:0;display:flex}
+  .menu-tools > button,.menu-tools > .gpschip,.menu-tools > .wakechip{padding:0 16px;min-height:44px}
+}
 </style>
 </head>
 <body>
@@ -342,16 +429,25 @@ textarea{min-height:76px;resize:vertical;line-height:1.45}
         <p class="sub">입금·출금을 쉽고 간단하게</p>
       </div>
     </div>
-    <button class="icon-btn" id="btnSettings" aria-label="설정과 백업">⚙<span>설정</span></button>
+    <div class="date-chip" aria-label="오늘 날짜"><b id="dateChipBig">12월 4일</b><span id="dateChipSub">금요일</span></div>
   </div>
 </header>
 
 <div class="drive-wrap">
-  <button type="button" class="drive-btn" id="driveBarBtn" aria-label="구글 드라이브 자동 동기화 상태와 설정">
-    <span class="drive-ico" aria-hidden="true">☁️</span>
-    <span class="drive-txt" id="driveText">구글 드라이브 연결</span>
-    <span class="drive-hint" id="driveHint">PC·폰 자동 동기화</span>
-  </button>
+  <section class="menu-card" aria-label="구글 동기화와 도구">
+    <button type="button" class="drive-btn" id="driveBarBtn" aria-label="구글 드라이브 자동 동기화 상태와 설정">
+      <span class="drive-ico" aria-hidden="true">☁️</span>
+      <span class="stx"><b class="drive-txt" id="driveText">구글 드라이브 연결</b><small class="drive-hint" id="driveHint">PC·폰 자동 동기화</small></span>
+      <span class="state-pill" aria-hidden="true"></span>
+    </button>
+    <div class="menu-tools">
+      <button type="button" data-menu="sync">🔄 동기화</button>
+      <button type="button" data-menu="backup">📤 백업</button>
+      <button type="button" data-menu="restore">📥 복원</button>
+      <button type="button" data-menu="print">🖨️ 인쇄</button>
+      <button type="button" id="btnSettings" aria-label="설정과 백업">⚙️ 설정</button>
+    </div>
+  </section>
 </div>
 
 <main>
@@ -2129,7 +2225,7 @@ function makeReceiptImage(lines) {
     g.fillStyle = '#ffffff'; g.fillRect(0, 0, c.width, c.height);
     g.strokeStyle = '#cfd8e2'; g.lineWidth = 6; g.strokeRect(12, 12, c.width - 24, c.height - 24);
     g.textAlign = 'center';
-    g.fillStyle = '#0b3f66';
+    g.fillStyle = '#6D28D9';
     g.font = 'bold 46px "Noto Sans CJK KR", "Malgun Gothic", sans-serif';
     g.fillText('영 수 증', c.width / 2, 118);
     g.fillStyle = '#6b7c8c';
@@ -3144,5 +3240,38 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 else init();
 
 </script>
+
+<script>
+/* 공통 메뉴 바: 날짜 칩 + 알약 버튼 동작 (용우매일일정표와 같은 모양) */
+(function () {
+  var d = new Date(), wk = '일월화수목금토'[d.getDay()];
+  var b = document.getElementById('dateChipBig'), s = document.getElementById('dateChipSub');
+  if (b) b.textContent = (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
+  if (s) s.textContent = wk + '요일';
+  var drive = document.getElementById('driveBarBtn') || document.getElementById('btnConn');
+  var syncBtn = document.querySelector('.menu-tools [data-menu="sync"]');
+  function paintSync() {
+    if (!syncBtn || !drive) return;
+    syncBtn.disabled = !(drive.classList.contains('on') || drive.classList.contains('sync'));
+  }
+  paintSync();
+  if (drive && window.MutationObserver) {
+    new MutationObserver(paintSync).observe(drive, { attributes: true, attributeFilter: ['class'] });
+  }
+  var list = document.querySelectorAll('.menu-tools [data-menu]');
+  for (var i = 0; i < list.length; i++) {
+    list[i].addEventListener('click', function () {
+      var A = window.__YW_MENU_ACTIONS || {};
+      var f = A[this.getAttribute('data-menu')];
+      if (f) f();
+    });
+  }
+})();
+</script>
+<script>window.__YW_MENU_ACTIONS = {
+  sync: function(){ if (window.CashDrive) CashDrive.sync(true); },
+  backup: function(){ if (typeof exportJson === 'function') exportJson(true); },
+  restore: function(){ var b = document.getElementById('btnRestorePick'); if (b) b.click(); },
+  print: function(){ var b = document.getElementById('btnPrint'); if (b) b.click(); }};</script>
 </body>
 </html>

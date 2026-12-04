@@ -115,8 +115,8 @@ def main():
 
         print("\n[1] 버전 · 캐시")
         check("APP_VERSION 1.2.1", page.evaluate("APP_VERSION") == "1.2.1", page.evaluate("APP_VERSION"))
-        check("서비스 워커 캐시 v1.2.1-r1",
-              page.evaluate("fetch('./sw.js').then(r=>r.text()).then(t=>t.indexOf('yongwoo-note-v1.2.1-r1')>=0)"))
+        check("서비스 워커 캐시 v1.2.1-r2",
+              page.evaluate("fetch('./sw.js').then(r=>r.text()).then(t=>t.indexOf('yongwoo-note-v1.2.1-r2')>=0)"))
         page.evaluate("openAbout()")
         page.wait_for_timeout(300)
         check("앱 정보에 v1.2.1", "v1.2.1" in page.locator("#sheetBody").inner_text(), page.locator("#sheetBody").inner_text()[:60])
