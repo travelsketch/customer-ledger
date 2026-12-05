@@ -1,5 +1,5 @@
 /* 재부설천면향우회 입출금관리 서비스 워커 — 인터넷이 없어도 앱이 열리도록 파일을 기기에 보관합니다. */
-var CACHE = 'seolcheon-cashbook-v1.2.0';   // v1.2.0 — 목록·수입/지출/전체 장부에서 바로 수정·삭제
+var CACHE = 'seolcheon-cashbook-v1.3.0';   // v1.3.0 — 2026 통장 거래내역 91건 자동 반영
 var ASSETS = [
   './',
   './index.html',

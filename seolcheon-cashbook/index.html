@@ -1056,7 +1056,7 @@ textarea{min-height:76px;resize:vertical;line-height:1.45}
 var $ = function (sel, root) { return (root || document).querySelector(sel); };
 var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
 var APP_NAME = '재부설천면향우회 입출금관리';
-var APP_VERSION = '1.2.0';
+var APP_VERSION = '1.3.0';
 var DB_NAME = 'seolcheon-cashbook';
 var DB_VER = 1;
 /* 분류 항목 — 입금·출금별로 나뉩니다 (수입 4개 · 지출 7개) */
@@ -1375,6 +1375,17 @@ function catMemoText(t) {
     if (m && ms.indexOf(m) < 0) ms.push(m);
   });
   if (!ms.length) return '-';
+  /* 통장 거래내역에서 옮긴 비고(No.·구분·잔액·처리점)는 한 줄에 다 담기지 않으므로
+     분류 요약에서는 처리점만 짧게 보여 줍니다. 자세한 비고는 각 내역 줄에 있습니다. */
+  if (ms.some(function (m) { return m.indexOf('\u00b7 구분: ') >= 0; })) {
+    var pts = [];
+    ms.forEach(function (m) {
+      var mm = /처리점\/비고: (.+)$/.exec(m);
+      var p = (mm ? mm[1] : m).trim();
+      if (pts.indexOf(p) < 0) pts.push(p);
+    });
+    return pts.length <= 2 ? pts.join(' / ') : pts.slice(0, 2).join(' / ') + ' 외 ' + (pts.length - 2) + '건';
+  }
   if (ms.length <= 2) return ms.join(' / ');
   return ms.slice(0, 2).join(' / ') + ' 외 ' + (ms.length - 2) + '건';
 }
@@ -2059,7 +2070,7 @@ function printRows(list, withMemo, scope) {
     if (pdfs) attTxt.push('PDF ' + pdfs);
     var content = '<b>' + esc(e.desc || e.category || '(내용 없음)') + '</b>';
     if (e.party) content += '<br><span style="font-size:8pt;color:#333">' + esc(e.party) + '</span>';
-    if (withMemo && e.memo) content += '<br><span style="font-size:7.6pt;color:#555">메모: ' + esc(e.memo) + '</span>';
+    if (withMemo && e.memo) content += '<br><span style="font-size:7.6pt;color:#555;word-break:keep-all">메모: ' + esc(e.memo) + '</span>';
     var amountCell;
     if (scope === 'in') amountCell = '<td class="r in">' + fmtNum(e.amount) + '</td>';
     else if (scope === 'out') amountCell = '<td class="r out">' + fmtNum(e.amount) + '</td>';
@@ -4035,6 +4046,157 @@ function openDriveSheet() {
   $('#driveModal').hidden = false;
 }
 
+/* ── 2026 통장 거래내역 자동 반영 (v1.3.0) ──────────────────
+   ‘재부향우회 통장 거래내역 결산서’(KB국민은행 553701-01-463392)의
+   “2. 일자별 전체 거래내역” No.1 ~ No.91 (신규 개설 1건 + 실거래 90건)을
+   PDF 표기 그대로 옮겨 담았습니다. 입금 27,702,403원 · 출금 15,576,730원 ·
+   잔액 12,125,673원. 처음 한 번만 넣고, 그 뒤에 사용자가 고치거나 지운 내용은
+   다시 덮어쓰지 않습니다. */
+var KB2026_SEED_KEY = 'seolcheonCashbook.kb2026Seeded.v1';
+var KB2026_ROWS = [
+  {"id": "kb2026_001", "date": "2026-01-13", "type": "in", "category": "기타수입", "party": "", "desc": "계좌개설", "amount": 0, "method": "기타", "memo": "No.1 · 구분: 신규 · 잔액: 0원 · 처리점/비고: 괴정역 (P.1)", "sample": false, "createdAt": 1764547201000, "updatedAt": 1764547201000},
+  {"id": "kb2026_002", "date": "2026-01-13", "type": "in", "category": "기타수입", "party": "", "desc": "서경준사무국장", "amount": 2869287, "method": "계좌이체", "memo": "No.2 · 구분: 전자금융 · 잔액: 2,869,287원 · 처리점/비고: 부산은 (P.1)", "sample": false, "createdAt": 1764547202000, "updatedAt": 1764547202000},
+  {"id": "kb2026_003", "date": "2026-01-16", "type": "in", "category": "기타수입", "party": "", "desc": "설천산악회잔금", "amount": 219351, "method": "계좌이체", "memo": "No.3 · 구분: 전자금융 · 잔액: 3,088,638원 · 처리점/비고: 신한은 (P.1)", "sample": false, "createdAt": 1764547203000, "updatedAt": 1764547203000},
+  {"id": "kb2026_004", "date": "2026-01-16", "type": "in", "category": "기타수입", "party": "", "desc": "향우회식비미지급", "amount": 420000, "method": "계좌이체", "memo": "No.4 · 구분: 전자금융 · 잔액: 3,508,638원 · 처리점/비고: 신한은 (P.1)", "sample": false, "createdAt": 1764547204000, "updatedAt": 1764547204000},
+  {"id": "kb2026_005", "date": "2026-01-22", "type": "out", "category": "경조사", "party": "", "desc": "정중석", "amount": 60000, "method": "계좌이체", "memo": "No.5 · 구분: 스마트폰 · 잔액: 3,448,638원 · 처리점/비고: 괴정역 (P.1, 출판화환)", "sample": false, "createdAt": 1764547205000, "updatedAt": 1764547205000},
+  {"id": "kb2026_006", "date": "2026-02-12", "type": "out", "category": "기타지출", "party": "", "desc": "만주성", "amount": 220000, "method": "카드", "memo": "No.6 · 구분: 체크카드 · 잔액: 3,228,638원 · 처리점/비고: KB카드 (P.2)", "sample": false, "createdAt": 1764547206000, "updatedAt": 1764547206000},
+  {"id": "kb2026_007", "date": "2026-02-27", "type": "in", "category": "연회비", "party": "", "desc": "서미재(서경준)", "amount": 200000, "method": "계좌이체", "memo": "No.7 · 구분: 전자금융 · 잔액: 3,428,638원 · 처리점/비고: K뱅크 (P.2)", "sample": false, "createdAt": 1764547207000, "updatedAt": 1764547207000},
+  {"id": "kb2026_008", "date": "2026-02-27", "type": "in", "category": "연회비", "party": "", "desc": "정중석설초52회", "amount": 200000, "method": "계좌이체", "memo": "No.8 · 구분: 스마트폰 · 잔액: 3,628,638원 · 처리점/비고: 대연동 (P.2)", "sample": false, "createdAt": 1764547208000, "updatedAt": 1764547208000},
+  {"id": "kb2026_009", "date": "2026-03-05", "type": "in", "category": "연회비", "party": "", "desc": "김종석", "amount": 200000, "method": "계좌이체", "memo": "No.9 · 구분: 전자금융 · 잔액: 3,828,638원 · 처리점/비고: 기업은 (P.2)", "sample": false, "createdAt": 1764547209000, "updatedAt": 1764547209000},
+  {"id": "kb2026_010", "date": "2026-03-05", "type": "out", "category": "기타지출", "party": "", "desc": "설천산악회모임이인", "amount": 500000, "method": "계좌이체", "memo": "No.10 · 구분: 스마트폰 · 잔액: 3,328,638원 · 처리점/비고: 괴정역 (P.2)", "sample": false, "createdAt": 1764547210000, "updatedAt": 1764547210000},
+  {"id": "kb2026_011", "date": "2026-03-05", "type": "in", "category": "연회비", "party": "", "desc": "이인규", "amount": 200000, "method": "계좌이체", "memo": "No.11 · 구분: 전자금융 · 잔액: 3,528,638원 · 처리점/비고: 부산은 (P.2)", "sample": false, "createdAt": 1764547211000, "updatedAt": 1764547211000},
+  {"id": "kb2026_012", "date": "2026-03-05", "type": "in", "category": "연회비", "party": "", "desc": "박창기", "amount": 200000, "method": "계좌이체", "memo": "No.12 · 구분: 오픈뱅킹 · 잔액: 3,728,638원 · 처리점/비고: 카뱅 (P.2)", "sample": false, "createdAt": 1764547212000, "updatedAt": 1764547212000},
+  {"id": "kb2026_013", "date": "2026-03-06", "type": "out", "category": "기타지출", "party": "", "desc": "재부남해군향우회박", "amount": 1000000, "method": "계좌이체", "memo": "No.13 · 구분: 스마트폰 · 잔액: 2,728,638원 · 처리점/비고: 괴정역 (P.2)", "sample": false, "createdAt": 1764547213000, "updatedAt": 1764547213000},
+  {"id": "kb2026_014", "date": "2026-03-17", "type": "out", "category": "경조사", "party": "", "desc": "정중석", "amount": 120000, "method": "계좌이체", "memo": "No.14 · 구분: 스마트폰 · 잔액: 2,608,638원 · 처리점/비고: 괴정역 (P.2)", "sample": false, "createdAt": 1764547214000, "updatedAt": 1764547214000},
+  {"id": "kb2026_015", "date": "2026-03-23", "type": "out", "category": "경조사", "party": "", "desc": "류정수", "amount": 80000, "method": "계좌이체", "memo": "No.15 · 구분: 스마트폰 · 잔액: 2,528,638원 · 처리점/비고: 괴정역 (P.2)", "sample": false, "createdAt": 1764547215000, "updatedAt": 1764547215000},
+  {"id": "kb2026_016", "date": "2026-03-23", "type": "out", "category": "경조사", "party": "", "desc": "류정수", "amount": 20000, "method": "계좌이체", "memo": "No.16 · 구분: 스마트폰 · 잔액: 2,508,638원 · 처리점/비고: 괴정역 (P.2)", "sample": false, "createdAt": 1764547216000, "updatedAt": 1764547216000},
+  {"id": "kb2026_017", "date": "2026-03-25", "type": "out", "category": "경조사", "party": "", "desc": "정중석", "amount": 120000, "method": "계좌이체", "memo": "No.17 · 구분: 스마트폰 · 잔액: 2,388,638원 · 처리점/비고: 괴정역 (P.2)", "sample": false, "createdAt": 1764547217000, "updatedAt": 1764547217000},
+  {"id": "kb2026_018", "date": "2026-04-05", "type": "out", "category": "경조사", "party": "", "desc": "정중석", "amount": 70000, "method": "계좌이체", "memo": "No.18 · 구분: 스마트폰 · 잔액: 2,318,638원 · 처리점/비고: 괴정역 (P.2)", "sample": false, "createdAt": 1764547218000, "updatedAt": 1764547218000},
+  {"id": "kb2026_019", "date": "2026-04-08", "type": "out", "category": "경조사", "party": "", "desc": "정중석", "amount": 70000, "method": "계좌이체", "memo": "No.19 · 구분: 스마트폰 · 잔액: 2,248,638원 · 처리점/비고: 괴정역 (P.2)", "sample": false, "createdAt": 1764547219000, "updatedAt": 1764547219000},
+  {"id": "kb2026_020", "date": "2026-04-09", "type": "out", "category": "기타지출", "party": "", "desc": "032F174821358", "amount": 100700, "method": "계좌이체", "memo": "No.20 · 구분: CD공동 · 잔액: 2,147,938원 · 처리점/비고: 부산은 (P.2)", "sample": false, "createdAt": 1764547220000, "updatedAt": 1764547220000},
+  {"id": "kb2026_021", "date": "2026-04-09", "type": "in", "category": "기타수입", "party": "", "desc": "032F174821358", "amount": 100700, "method": "계좌이체", "memo": "No.21 · 구분: 출금취소 · 잔액: 2,248,638원 · 처리점/비고: 부산은 (P.3, 취소)", "sample": false, "createdAt": 1764547221000, "updatedAt": 1764547221000},
+  {"id": "kb2026_022", "date": "2026-04-09", "type": "out", "category": "기타지출", "party": "", "desc": "032F175137529", "amount": 100700, "method": "계좌이체", "memo": "No.22 · 구분: CD공동 · 잔액: 2,147,938원 · 처리점/비고: 부산은 (P.3)", "sample": false, "createdAt": 1764547222000, "updatedAt": 1764547222000},
+  {"id": "kb2026_023", "date": "2026-04-15", "type": "in", "category": "이자", "party": "", "desc": "삼천정기이자", "amount": 931093, "method": "계좌이체", "memo": "No.23 · 구분: 전자금융 · 잔액: 3,079,031원 · 처리점/비고: 기업은 (P.3)", "sample": false, "createdAt": 1764547223000, "updatedAt": 1764547223000},
+  {"id": "kb2026_024", "date": "2026-04-15", "type": "out", "category": "경조사", "party": "", "desc": "정중석", "amount": 70000, "method": "계좌이체", "memo": "No.24 · 구분: 스마트폰 · 잔액: 3,009,031원 · 처리점/비고: 괴정역 (P.3)", "sample": false, "createdAt": 1764547224000, "updatedAt": 1764547224000},
+  {"id": "kb2026_025", "date": "2026-04-15", "type": "out", "category": "행사식대", "party": "", "desc": "우장군", "amount": 672000, "method": "카드", "memo": "No.25 · 구분: 체크카드 · 잔액: 2,337,031원 · 처리점/비고: KB카드 (P.3)", "sample": false, "createdAt": 1764547225000, "updatedAt": 1764547225000},
+  {"id": "kb2026_026", "date": "2026-04-16", "type": "in", "category": "협찬금", "party": "", "desc": "경희대", "amount": 2400000, "method": "계좌이체", "memo": "No.26 · 구분: 전자금융 · 잔액: 4,737,031원 · 처리점/비고: 기업은 (P.3)", "sample": false, "createdAt": 1764547226000, "updatedAt": 1764547226000},
+  {"id": "kb2026_027", "date": "2026-04-17", "type": "in", "category": "협찬금", "party": "", "desc": "김종석이사·협찬금", "amount": 100000, "method": "계좌이체", "memo": "No.27 · 구분: 스마트폰 · 잔액: 4,837,031원 · 처리점/비고: 괴정역 (P.3)", "sample": false, "createdAt": 1764547227000, "updatedAt": 1764547227000},
+  {"id": "kb2026_028", "date": "2026-04-21", "type": "in", "category": "기타수입", "party": "", "desc": "김종석", "amount": 720000, "method": "계좌이체", "memo": "No.28 · 구분: 전자금융 · 잔액: 5,557,031원 · 처리점/비고: 기업은 (P.3)", "sample": false, "createdAt": 1764547228000, "updatedAt": 1764547228000},
+  {"id": "kb2026_029", "date": "2026-04-23", "type": "out", "category": "행사준비", "party": "", "desc": "류정수·14회체육대회", "amount": 100000, "method": "계좌이체", "memo": "No.29 · 구분: 스마트폰 · 잔액: 5,457,031원 · 처리점/비고: 괴정역 (P.3)", "sample": false, "createdAt": 1764547229000, "updatedAt": 1764547229000},
+  {"id": "kb2026_030", "date": "2026-04-28", "type": "out", "category": "행사준비", "party": "", "desc": "새남해농협설천지점", "amount": 870750, "method": "계좌이체", "memo": "No.30 · 구분: 스마트폰 · 잔액: 4,586,281원 · 처리점/비고: 괴정역 (P.3, 새남해농협)", "sample": false, "createdAt": 1764547230000, "updatedAt": 1764547230000},
+  {"id": "kb2026_031", "date": "2026-04-28", "type": "in", "category": "기타수입", "party": "", "desc": "설천면체육회", "amount": 1000000, "method": "계좌이체", "memo": "No.31 · 구분: CD공동 · 잔액: 5,586,281원 · 처리점/비고: 농협 (P.3)", "sample": false, "createdAt": 1764547231000, "updatedAt": 1764547231000},
+  {"id": "kb2026_032", "date": "2026-04-28", "type": "in", "category": "기타수입", "party": "", "desc": "(현금 입금)", "amount": 900000, "method": "현금", "memo": "No.32 · 구분: ATM입금 · 잔액: 6,486,281원 · 처리점/비고: 일반업 (P.3)", "sample": false, "createdAt": 1764547232000, "updatedAt": 1764547232000},
+  {"id": "kb2026_033", "date": "2026-04-28", "type": "in", "category": "기타수입", "party": "", "desc": "(현금 입금)", "amount": 1230000, "method": "현금", "memo": "No.33 · 구분: ATM입금 · 잔액: 7,716,281원 · 처리점/비고: 일반업 (P.3)", "sample": false, "createdAt": 1764547233000, "updatedAt": 1764547233000},
+  {"id": "kb2026_034", "date": "2026-04-28", "type": "in", "category": "기타수입", "party": "", "desc": "(현금 입금)", "amount": 3400000, "method": "현금", "memo": "No.34 · 구분: ATM입금 · 잔액: 11,116,281원 · 처리점/비고: 일반업 (P.3)", "sample": false, "createdAt": 1764547234000, "updatedAt": 1764547234000},
+  {"id": "kb2026_035", "date": "2026-04-28", "type": "in", "category": "기타수입", "party": "", "desc": "(현금 입금)", "amount": 850000, "method": "현금", "memo": "No.35 · 구분: ATM입금 · 잔액: 11,966,281원 · 처리점/비고: 일반업 (P.3)", "sample": false, "createdAt": 1764547235000, "updatedAt": 1764547235000},
+  {"id": "kb2026_036", "date": "2026-04-28", "type": "out", "category": "기타지출", "party": "", "desc": "김천구전액", "amount": 1682310, "method": "계좌이체", "memo": "No.36 · 구분: 타행환 · 잔액: 10,283,971원 · 처리점/비고: 괴정역 (P.3)", "sample": false, "createdAt": 1764547236000, "updatedAt": 1764547236000},
+  {"id": "kb2026_037", "date": "2026-04-28", "type": "out", "category": "사무통신비", "party": "", "desc": "이체수수료", "amount": 2800, "method": "기타", "memo": "No.37 · 구분: 수수료 · 잔액: 10,281,171원 · 처리점/비고: 괴정역 (P.3)", "sample": false, "createdAt": 1764547237000, "updatedAt": 1764547237000},
+  {"id": "kb2026_038", "date": "2026-04-28", "type": "out", "category": "기타지출", "party": "", "desc": "김순여전액", "amount": 1200000, "method": "계좌이체", "memo": "No.38 · 구분: 타행환 · 잔액: 9,081,171원 · 처리점/비고: 괴정역 (P.3)", "sample": false, "createdAt": 1764547238000, "updatedAt": 1764547238000},
+  {"id": "kb2026_039", "date": "2026-04-28", "type": "out", "category": "사무통신비", "party": "", "desc": "이체수수료", "amount": 2800, "method": "기타", "memo": "No.39 · 구분: 수수료 · 잔액: 9,078,371원 · 처리점/비고: 괴정역 (P.3)", "sample": false, "createdAt": 1764547239000, "updatedAt": 1764547239000},
+  {"id": "kb2026_040", "date": "2026-04-28", "type": "in", "category": "협찬금", "party": "", "desc": "서경준(협찬금)", "amount": 1660000, "method": "계좌이체", "memo": "No.40 · 구분: 전자금융 · 잔액: 10,738,371원 · 처리점/비고: 카뱅 (P.4)", "sample": false, "createdAt": 1764547240000, "updatedAt": 1764547240000},
+  {"id": "kb2026_041", "date": "2026-04-28", "type": "out", "category": "기타지출", "party": "", "desc": "서경준", "amount": 68200, "method": "계좌이체", "memo": "No.41 · 구분: 스마트폰 · 잔액: 10,670,171원 · 처리점/비고: 괴정역 (P.4)", "sample": false, "createdAt": 1764547241000, "updatedAt": 1764547241000},
+  {"id": "kb2026_042", "date": "2026-04-29", "type": "out", "category": "기타지출", "party": "", "desc": "김선제", "amount": 100000, "method": "계좌이체", "memo": "No.42 · 구분: 스마트폰 · 잔액: 10,570,171원 · 처리점/비고: 괴정역 (P.4)", "sample": false, "createdAt": 1764547242000, "updatedAt": 1764547242000},
+  {"id": "kb2026_043", "date": "2026-04-29", "type": "out", "category": "기타지출", "party": "", "desc": "김정숙", "amount": 70430, "method": "계좌이체", "memo": "No.43 · 구분: 스마트폰 · 잔액: 10,499,741원 · 처리점/비고: 괴정역 (P.4)", "sample": false, "createdAt": 1764547243000, "updatedAt": 1764547243000},
+  {"id": "kb2026_044", "date": "2026-04-29", "type": "out", "category": "기타지출", "party": "", "desc": "정민자", "amount": 109300, "method": "계좌이체", "memo": "No.44 · 구분: 스마트폰 · 잔액: 10,390,441원 · 처리점/비고: 괴정역 (P.4)", "sample": false, "createdAt": 1764547244000, "updatedAt": 1764547244000},
+  {"id": "kb2026_045", "date": "2026-04-29", "type": "out", "category": "기타지출", "party": "", "desc": "서영숙", "amount": 157500, "method": "계좌이체", "memo": "No.45 · 구분: 스마트폰 · 잔액: 10,232,941원 · 처리점/비고: 괴정역 (P.4)", "sample": false, "createdAt": 1764547245000, "updatedAt": 1764547245000},
+  {"id": "kb2026_046", "date": "2026-04-29", "type": "out", "category": "기타지출", "party": "", "desc": "안명진", "amount": 260000, "method": "계좌이체", "memo": "No.46 · 구분: 스마트폰 · 잔액: 9,972,941원 · 처리점/비고: 괴정역 (P.4)", "sample": false, "createdAt": 1764547246000, "updatedAt": 1764547246000},
+  {"id": "kb2026_047", "date": "2026-04-29", "type": "out", "category": "행사준비", "party": "", "desc": "새남해농협설천지점", "amount": 870750, "method": "계좌이체", "memo": "No.47 · 구분: 타행환 · 잔액: 9,102,191원 · 처리점/비고: 괴정역 (P.4)", "sample": false, "createdAt": 1764547247000, "updatedAt": 1764547247000},
+  {"id": "kb2026_048", "date": "2026-04-29", "type": "out", "category": "사무통신비", "party": "", "desc": "이체수수료", "amount": 1600, "method": "기타", "memo": "No.48 · 구분: 수수료 · 잔액: 9,100,591원 · 처리점/비고: 괴정역 (P.4)", "sample": false, "createdAt": 1764547248000, "updatedAt": 1764547248000},
+  {"id": "kb2026_049", "date": "2026-04-29", "type": "out", "category": "기타지출", "party": "", "desc": "김순여전액", "amount": 800000, "method": "계좌이체", "memo": "No.49 · 구분: 타행환 · 잔액: 8,300,591원 · 처리점/비고: 괴정역 (P.4)", "sample": false, "createdAt": 1764547249000, "updatedAt": 1764547249000},
+  {"id": "kb2026_050", "date": "2026-04-29", "type": "out", "category": "사무통신비", "party": "", "desc": "이체수수료", "amount": 1600, "method": "기타", "memo": "No.50 · 구분: 수수료 · 잔액: 8,298,991원 · 처리점/비고: 괴정역 (P.4)", "sample": false, "createdAt": 1764547250000, "updatedAt": 1764547250000},
+  {"id": "kb2026_051", "date": "2026-04-29", "type": "out", "category": "기타지출", "party": "", "desc": "서경준", "amount": 60000, "method": "계좌이체", "memo": "No.51 · 구분: 스마트폰 · 잔액: 8,238,991원 · 처리점/비고: 괴정역 (P.4)", "sample": false, "createdAt": 1764547251000, "updatedAt": 1764547251000},
+  {"id": "kb2026_052", "date": "2026-05-21", "type": "out", "category": "경조사", "party": "", "desc": "정중석·결혼화", "amount": 60000, "method": "계좌이체", "memo": "No.52 · 구분: 스마트폰 · 잔액: 8,178,991원 · 처리점/비고: 괴정역 (P.4)", "sample": false, "createdAt": 1764547252000, "updatedAt": 1764547252000},
+  {"id": "kb2026_053", "date": "2026-06-12", "type": "out", "category": "경조사", "party": "", "desc": "정중석", "amount": 70000, "method": "계좌이체", "memo": "No.53 · 구분: 스마트폰 · 잔액: 8,108,991원 · 처리점/비고: 괴정역 (P.4)", "sample": false, "createdAt": 1764547253000, "updatedAt": 1764547253000},
+  {"id": "kb2026_054", "date": "2026-06-13", "type": "in", "category": "이자", "party": "", "desc": "예금이자", "amount": 1972, "method": "기타", "memo": "No.54 · 구분: 결산이자 · 잔액: 8,110,963원 · 처리점/비고: 괴정역 (P.4)", "sample": false, "createdAt": 1764547254000, "updatedAt": 1764547254000},
+  {"id": "kb2026_055", "date": "2026-06-13", "type": "out", "category": "기타지출", "party": "", "desc": "이자소득세", "amount": 270, "method": "기타", "memo": "No.55 · 구분: 소득세 · 잔액: 8,110,693원 · 처리점/비고: 괴정역 (P.4)", "sample": false, "createdAt": 1764547255000, "updatedAt": 1764547255000},
+  {"id": "kb2026_056", "date": "2026-06-13", "type": "out", "category": "기타지출", "party": "", "desc": "지방소득세", "amount": 20, "method": "기타", "memo": "No.56 · 구분: 지방세 · 잔액: 8,110,673원 · 처리점/비고: 괴정역 (P.4)", "sample": false, "createdAt": 1764547256000, "updatedAt": 1764547256000},
+  {"id": "kb2026_057", "date": "2026-06-15", "type": "in", "category": "기타수입", "party": "", "desc": "지용섭", "amount": 2000000, "method": "계좌이체", "memo": "No.57 · 구분: 전자금융 · 잔액: 10,110,673원 · 처리점/비고: 하나은 (P.4)", "sample": false, "createdAt": 1764547257000, "updatedAt": 1764547257000},
+  {"id": "kb2026_058", "date": "2026-06-18", "type": "out", "category": "경조사", "party": "", "desc": "정중석", "amount": 60000, "method": "계좌이체", "memo": "No.58 · 구분: 스마트폰 · 잔액: 10,050,673원 · 처리점/비고: 괴정역 (P.4)", "sample": false, "createdAt": 1764547258000, "updatedAt": 1764547258000},
+  {"id": "kb2026_059", "date": "2026-07-01", "type": "out", "category": "경조사", "party": "", "desc": "류정수", "amount": 160000, "method": "계좌이체", "memo": "No.59 · 구분: 스마트폰 · 잔액: 9,890,673원 · 처리점/비고: 괴정역 (P.4)", "sample": false, "createdAt": 1764547259000, "updatedAt": 1764547259000},
+  {"id": "kb2026_060", "date": "2026-07-20", "type": "out", "category": "경조사", "party": "", "desc": "정중석·서정철", "amount": 60000, "method": "계좌이체", "memo": "No.60 · 구분: 스마트폰 · 잔액: 9,830,673원 · 처리점/비고: 괴정역 (P.5)", "sample": false, "createdAt": 1764547260000, "updatedAt": 1764547260000},
+  {"id": "kb2026_061", "date": "2026-08-04", "type": "out", "category": "경조사", "party": "", "desc": "류정수·설천면장취임축하·난", "amount": 80000, "method": "계좌이체", "memo": "No.61 · 구분: 스마트폰 · 잔액: 9,750,673원 · 처리점/비고: 괴정역 (P.5)", "sample": false, "createdAt": 1764547261000, "updatedAt": 1764547261000},
+  {"id": "kb2026_062", "date": "2026-08-25", "type": "out", "category": "행사식대", "party": "", "desc": "부성식당", "amount": 1130000, "method": "카드", "memo": "No.62 · 구분: 체크카드 · 잔액: 8,620,673원 · 처리점/비고: KB카드 (P.5)", "sample": false, "createdAt": 1764547262000, "updatedAt": 1764547262000},
+  {"id": "kb2026_063", "date": "2026-08-26", "type": "in", "category": "협찬금", "party": "", "desc": "박창기이사회모임찬조", "amount": 100000, "method": "계좌이체", "memo": "No.63 · 구분: 전자금융 · 잔액: 8,720,673원 · 처리점/비고: 하나은 (P.5)", "sample": false, "createdAt": 1764547263000, "updatedAt": 1764547263000},
+  {"id": "kb2026_064", "date": "2026-08-26", "type": "in", "category": "연회비", "party": "", "desc": "박안식이사님 회비", "amount": 200000, "method": "계좌이체", "memo": "No.64 · 구분: 전자금융 · 잔액: 8,920,673원 · 처리점/비고: 하나은 (P.5)", "sample": false, "createdAt": 1764547264000, "updatedAt": 1764547264000},
+  {"id": "kb2026_065", "date": "2026-08-30", "type": "in", "category": "기타수입", "party": "", "desc": "김옥산", "amount": 300000, "method": "계좌이체", "memo": "No.65 · 구분: 전자금융 · 잔액: 9,220,673원 · 처리점/비고: 수협중 (P.5)", "sample": false, "createdAt": 1764547265000, "updatedAt": 1764547265000},
+  {"id": "kb2026_066", "date": "2026-09-07", "type": "in", "category": "연회비", "party": "", "desc": "박안식이사회비추가", "amount": 100000, "method": "계좌이체", "memo": "No.66 · 구분: 스마트폰 · 잔액: 9,320,673원 · 처리점/비고: 괴정역 (P.5)", "sample": false, "createdAt": 1764547266000, "updatedAt": 1764547266000},
+  {"id": "kb2026_067", "date": "2026-09-07", "type": "in", "category": "연회비", "party": "", "desc": "서정철", "amount": 200000, "method": "계좌이체", "memo": "No.67 · 구분: 전자금융 · 잔액: 9,520,673원 · 처리점/비고: 농협 (P.5)", "sample": false, "createdAt": 1764547267000, "updatedAt": 1764547267000},
+  {"id": "kb2026_068", "date": "2026-09-09", "type": "out", "category": "기타지출", "party": "", "desc": "공남주·서환복", "amount": 120000, "method": "계좌이체", "memo": "No.68 · 구분: 스마트폰 · 잔액: 9,400,673원 · 처리점/비고: 괴정역 (P.5)", "sample": false, "createdAt": 1764547268000, "updatedAt": 1764547268000},
+  {"id": "kb2026_069", "date": "2026-09-15", "type": "in", "category": "연회비", "party": "", "desc": "서영숙 설초56회", "amount": 200000, "method": "계좌이체", "memo": "No.69 · 구분: 전자금융 · 잔액: 9,600,673원 · 처리점/비고: 부산은 (P.5)", "sample": false, "createdAt": 1764547269000, "updatedAt": 1764547269000},
+  {"id": "kb2026_070", "date": "2026-09-16", "type": "in", "category": "연회비", "party": "", "desc": "김종석", "amount": 200000, "method": "계좌이체", "memo": "No.70 · 구분: 전자금융 · 잔액: 9,800,673원 · 처리점/비고: 기업은 (P.5)", "sample": false, "createdAt": 1764547270000, "updatedAt": 1764547270000},
+  {"id": "kb2026_071", "date": "2026-10-02", "type": "in", "category": "연회비", "party": "", "desc": "김길남", "amount": 300000, "method": "계좌이체", "memo": "No.71 · 구분: 전자금융 · 잔액: 10,100,673원 · 처리점/비고: 부산은 (P.5)", "sample": false, "createdAt": 1764547271000, "updatedAt": 1764547271000},
+  {"id": "kb2026_072", "date": "2026-10-06", "type": "in", "category": "연회비", "party": "", "desc": "문성훈", "amount": 200000, "method": "계좌이체", "memo": "No.72 · 구분: 스마트폰 · 잔액: 10,300,673원 · 처리점/비고: 동부산 (P.5)", "sample": false, "createdAt": 1764547272000, "updatedAt": 1764547272000},
+  {"id": "kb2026_073", "date": "2026-10-07", "type": "in", "category": "기타수입", "party": "", "desc": "김인출", "amount": 3000000, "method": "계좌이체", "memo": "No.73 · 구분: 전자금융 · 잔액: 13,300,673원 · 처리점/비고: 부산은 (P.5)", "sample": false, "createdAt": 1764547273000, "updatedAt": 1764547273000},
+  {"id": "kb2026_074", "date": "2026-10-14", "type": "out", "category": "행사준비", "party": "", "desc": "설천면체육회", "amount": 3000000, "method": "계좌이체", "memo": "No.74 · 구분: 타행환 · 잔액: 10,300,673원 · 처리점/비고: 괴정역 (P.5)", "sample": false, "createdAt": 1764547274000, "updatedAt": 1764547274000},
+  {"id": "kb2026_075", "date": "2026-10-15", "type": "in", "category": "연회비", "party": "", "desc": "서찬실", "amount": 200000, "method": "계좌이체", "memo": "No.75 · 구분: 전자금융 · 잔액: 10,500,673원 · 처리점/비고: 토스뱅 (P.6)", "sample": false, "createdAt": 1764547275000, "updatedAt": 1764547275000},
+  {"id": "kb2026_076", "date": "2026-10-15", "type": "in", "category": "연회비", "party": "", "desc": "서도영회비", "amount": 200000, "method": "계좌이체", "memo": "No.76 · 구분: 전자금융 · 잔액: 10,700,673원 · 처리점/비고: 우리은 (P.6)", "sample": false, "createdAt": 1764547276000, "updatedAt": 1764547276000},
+  {"id": "kb2026_077", "date": "2026-10-15", "type": "in", "category": "연회비", "party": "", "desc": "여용훈부회장회비", "amount": 300000, "method": "계좌이체", "memo": "No.77 · 구분: 전자금융 · 잔액: 11,000,673원 · 처리점/비고: 농협 (P.6)", "sample": false, "createdAt": 1764547277000, "updatedAt": 1764547277000},
+  {"id": "kb2026_078", "date": "2026-10-16", "type": "in", "category": "연회비", "party": "", "desc": "박창기", "amount": 200000, "method": "계좌이체", "memo": "No.78 · 구분: 전자금융 · 잔액: 11,200,673원 · 처리점/비고: 카뱅 (P.6)", "sample": false, "createdAt": 1764547278000, "updatedAt": 1764547278000},
+  {"id": "kb2026_079", "date": "2026-10-16", "type": "in", "category": "연회비", "party": "", "desc": "공남주", "amount": 300000, "method": "계좌이체", "memo": "No.79 · 구분: 스마트폰 · 잔액: 11,500,673원 · 처리점/비고: 토곡 (P.6)", "sample": false, "createdAt": 1764547279000, "updatedAt": 1764547279000},
+  {"id": "kb2026_080", "date": "2026-10-16", "type": "in", "category": "연회비", "party": "", "desc": "박상섭", "amount": 300000, "method": "계좌이체", "memo": "No.80 · 구분: 오픈뱅킹 · 잔액: 11,800,673원 · 처리점/비고: 광화문 (P.6)", "sample": false, "createdAt": 1764547280000, "updatedAt": 1764547280000},
+  {"id": "kb2026_081", "date": "2026-10-16", "type": "in", "category": "연회비", "party": "", "desc": "류준영", "amount": 300000, "method": "계좌이체", "memo": "No.81 · 구분: 스마트폰 · 잔액: 12,100,673원 · 처리점/비고: 연산동 (P.6)", "sample": false, "createdAt": 1764547281000, "updatedAt": 1764547281000},
+  {"id": "kb2026_082", "date": "2026-10-17", "type": "in", "category": "연회비", "party": "", "desc": "문동율", "amount": 200000, "method": "계좌이체", "memo": "No.82 · 구분: 전자금융 · 잔액: 12,300,673원 · 처리점/비고: 기업은 (P.6)", "sample": false, "createdAt": 1764547282000, "updatedAt": 1764547282000},
+  {"id": "kb2026_083", "date": "2026-10-17", "type": "in", "category": "연회비", "party": "", "desc": "박향심", "amount": 200000, "method": "계좌이체", "memo": "No.83 · 구분: 전자금융 · 잔액: 12,500,673원 · 처리점/비고: 신한은 (P.6)", "sample": false, "createdAt": 1764547283000, "updatedAt": 1764547283000},
+  {"id": "kb2026_084", "date": "2026-10-17", "type": "in", "category": "연회비", "party": "", "desc": "김승주(화승삼성약국", "amount": 300000, "method": "계좌이체", "memo": "No.84 · 구분: 스마트폰 · 잔액: 12,800,673원 · 처리점/비고: 엄궁동 (P.6)", "sample": false, "createdAt": 1764547284000, "updatedAt": 1764547284000},
+  {"id": "kb2026_085", "date": "2026-10-19", "type": "in", "category": "연회비", "party": "", "desc": "서찬복", "amount": 200000, "method": "계좌이체", "memo": "No.85 · 구분: 전자금융 · 잔액: 13,000,673원 · 처리점/비고: 하나은 (P.6)", "sample": false, "createdAt": 1764547285000, "updatedAt": 1764547285000},
+  {"id": "kb2026_086", "date": "2026-10-20", "type": "in", "category": "연회비", "party": "", "desc": "신봉칠", "amount": 300000, "method": "계좌이체", "memo": "No.86 · 구분: 타행환 · 잔액: 13,300,673원 · 처리점/비고: 농협 (P.6)", "sample": false, "createdAt": 1764547286000, "updatedAt": 1764547286000},
+  {"id": "kb2026_087", "date": "2026-11-05", "type": "out", "category": "행사준비", "party": "", "desc": "군향우회합동등산대회", "amount": 1000000, "method": "계좌이체", "memo": "No.87 · 구분: 스마트폰 · 잔액: 12,300,673원 · 처리점/비고: 괴정역 (P.6)", "sample": false, "createdAt": 1764547287000, "updatedAt": 1764547287000},
+  {"id": "kb2026_088", "date": "2026-11-13", "type": "out", "category": "경조사", "party": "", "desc": "정중석·합동산", "amount": 60000, "method": "계좌이체", "memo": "No.88 · 구분: 스마트폰 · 잔액: 12,240,673원 · 처리점/비고: 괴정역 (P.6)", "sample": false, "createdAt": 1764547288000, "updatedAt": 1764547288000},
+  {"id": "kb2026_089", "date": "2026-11-13", "type": "out", "category": "행사준비", "party": "", "desc": "김현권·합동산행대회떡", "amount": 165000, "method": "계좌이체", "memo": "No.89 · 구분: 스마트폰 · 잔액: 12,075,673원 · 처리점/비고: 괴정역 (P.6)", "sample": false, "createdAt": 1764547289000, "updatedAt": 1764547289000},
+  {"id": "kb2026_090", "date": "2026-11-16", "type": "out", "category": "행사준비", "party": "", "desc": "등산대회간식비", "amount": 50000, "method": "계좌이체", "memo": "No.90 · 구분: 스마트폰 · 잔액: 12,025,673원 · 처리점/비고: 괴정역 (P.6)", "sample": false, "createdAt": 1764547290000, "updatedAt": 1764547290000},
+  {"id": "kb2026_091", "date": "2026-11-17", "type": "in", "category": "연회비", "party": "", "desc": "김소운", "amount": 100000, "method": "계좌이체", "memo": "No.91 · 구분: 전자금융 · 잔액: 12,125,673원 · 처리점/비고: 부산은 (P.6)", "sample": false, "createdAt": 1764547291000, "updatedAt": 1764547291000}
+];
+function kbSeedRows() {
+  return KB2026_ROWS.map(function (r) {
+    var o = {};
+    for (var k in r) { if (Object.prototype.hasOwnProperty.call(r, k)) o[k] = r[k]; }
+    return o;
+  });
+}
+function seedKb2026() {
+  var done = false;
+  try { done = localStorage.getItem(KB2026_SEED_KEY) === '1'; } catch (e) { done = true; }
+  if (done) return Promise.resolve(false);
+  return Promise.all([dbAll('entries'), dbAll('attachments')]).then(function (res) {
+    var samples = res[0].filter(function (e) { return e.sample; });
+    var ids = {};
+    samples.forEach(function (e) { ids[e.id] = 1; });
+    var jobs = samples.map(function (e) { return dbDel('entries', e.id); });
+    res[1].filter(function (a) { return ids[a.entryId]; }).forEach(function (a) {
+      jobs.push(dbDel('attachments', a.id)); forgetURL(a.id);
+    });
+    return Promise.all(jobs);
+  }).then(function () {
+    return dbPutMany('entries', kbSeedRows());
+  }).then(function () {
+    try { localStorage.setItem(KB2026_SEED_KEY, '1'); } catch (e) {}
+    /* 들어온 통장 내역이 바로 보이도록 기간을 ‘전체’로 맞춰 둡니다. */
+    S.period = 'all';
+    $$('#periodTabs button').forEach(function (x) {
+      x.classList.toggle('on', x.getAttribute('data-period') === 'all');
+    });
+    $('#customRange').hidden = true;
+    toast('통장 거래내역 91건을 넣었습니다');
+    return true;
+  }).catch(function (err) {
+    console.warn('통장 거래내역을 넣지 못했습니다', err);
+    return false;
+  });
+}
+
+/* 열었을 때 이번 달에 기록이 하나도 없으면, 쌓인 전체 기록이 보이도록 ‘전체’로 맞춥니다. */
+function applyStartupPeriod() {
+  if (S.period !== 'month' || !S.entries.length) return;
+  var r = monthRange(0);
+  var hasThisMonth = S.entries.some(function (e) { return e.date >= r[0] && e.date <= r[1]; });
+  if (hasThisMonth) return;
+  S.period = 'all';
+  $$('#periodTabs button').forEach(function (x) {
+    x.classList.toggle('on', x.getAttribute('data-period') === 'all');
+  });
+  $('#customRange').hidden = true;
+}
+
 /* ── 시작 ───────────────────────────────────────────── */
 function registerSW() {
   if (!('serviceWorker' in navigator)) return;
@@ -4049,7 +4211,13 @@ function init() {
   var ver = $('#appVersion');
   if (ver) ver.textContent = APP_NAME + ' v' + APP_VERSION;
   $('#f_date').value = todayISO();
-  loadData().then(function () {
+  seedKb2026().then(function (seeded) {
+    if (seeded && typeof CashDrive !== 'undefined' && CashDrive && CashDrive.isOn()) {
+      try { CashDrive.sync(true); } catch (e) {}
+    }
+    return loadData();
+  }).then(function () {
+    applyStartupPeriod();
     renderAll();
     var size = S.atts.reduce(function (n, a) { return n + (a.size || 0); }, 0);
     $('#storageLite').textContent = S.atts.length ? ('첨부 ' + S.atts.length + '개 · ' + fmtSize(size)) : '';
