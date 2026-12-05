@@ -1,5 +1,5 @@
 /* 재부설천면향우회 입출금관리 서비스 워커 — 인터넷이 없어도 앱이 열리도록 파일을 기기에 보관합니다. */
-var CACHE = 'seolcheon-cashbook-v1.3.0-r1';   // r1: ✨ 제미나이 · 드라이브 공통 모듈 탑재 — 캐시 갱신용
+var CACHE = 'seolcheon-cashbook-v1.3.0-r2';   // r1: ✨ 제미나이 · 드라이브 공통 모듈 탑재 — 캐시 갱신용
 var ASSETS = [
   './',
   './index.html',
