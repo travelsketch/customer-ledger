@@ -622,8 +622,11 @@ input[type=date],input[type=time]{color-scheme:light}
 .dly .add-btn:active{transform:translateY(1px)}
 .dly .add-btn.sm{min-height:46px;font-size:16px;padding:0 14px}
 .dly .ghost-btn{min-height:46px;padding:0 12px;border-radius:13px;font-size:15.5px;font-weight:800;color:var(--muted);background:#F6F2FF;border:1.5px solid var(--line)}
-.dly .inline-add{display:flex;gap:8px;margin-top:10px}
-.dly .inline-add input[type="text"]{flex:1 1 auto}
+.dly .inline-add{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.dly .inline-add input[type="text"]{flex:1 1 140px}
+/* 앱 공통 .add-btn 은 width:100% 라서, 한 줄에 입력창과 나란히 놓는 이 줄에서는
+   폭을 글자에 맞춥니다(입력창이 눌려 줄어들고 ‘취소’가 화면 밖으로 밀리던 문제). */
+.dly .inline-add .add-btn, .dly .inline-add .ghost-btn{width:auto;flex:none}
 .dly .manage{margin-top:10px;padding:11px;border-radius:14px;background:#FBF8FF;border:1.5px dashed var(--purple-line)}
 .dly .manage-list{display:grid;gap:7px}
 .dly .manage-item{display:flex;align-items:center;gap:9px;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:7px 8px}
@@ -1255,7 +1258,7 @@ input[type=date],input[type=time]{color-scheme:light}
    ═══════════════════════════════════════════════════════════════ */
 
 var APP_NAME = 'YW일정표2.0';
-var APP_VERSION = '2.0.1';
+var APP_VERSION = '2.0.2';
 var DB_NAME = 'yongwoo-schedule';
 var DB_VER = 1;
 var KEY_EV = 'yongwooSchedule.events.v1';
@@ -4983,7 +4986,7 @@ function importLegacyDailyDrive() {
   var S = {
     y: 0, m: 0, sel: '',
     routines: [], fixed: [], always: [], atts: [],
-    fixedOpen: false, started: false
+    fixedOpen: false, started: false, bound: false
   };
   var fxDays = [0, 1, 2, 3, 4, 5, 6];
   var undo = null, undoTimer = null;
@@ -4999,7 +5002,13 @@ function importLegacyDailyDrive() {
     return !!r && !r.hidden;
   }
 
+  /* init 은 화면을 처음 열 때 한 번만 돕니다.
+     예전에는 앱을 켤 때(일정표 초기화)와 화면이 다 그려진 뒤(DOMContentLoaded) 두 번 불려
+     눌림 처리가 두 벌 붙었습니다 — 그래서 ‘+ 루틴 추가’처럼 화면을 다시 그리지 않는 버튼은
+     열었다가 곧바로 닫혀 아무 일도 없는 것처럼 보였습니다. */
   function init() {
+    if (S.started) return;
+    S.started = true;
     rootEl();
     var t = todayDate();
     S.y = t.getFullYear();
@@ -5009,7 +5018,6 @@ function importLegacyDailyDrive() {
     bind();
     loadAtts().then(function () { renderAll(); });
     renderAll();
-    S.started = true;
   }
   /* 일정표에서 고른 날짜로 맞춰 열기 */
   function activate(ds) {
@@ -6343,6 +6351,8 @@ function importLegacyDailyDrive() {
 
   function bind() {
     var r = rootEl();
+    if (!r || S.bound) return;
+    S.bound = true;
     r.addEventListener('click', function (e) {
       var el = e.target.closest ? e.target.closest('[data-act]') : null;
       if (!el || !r.contains(el)) return;
