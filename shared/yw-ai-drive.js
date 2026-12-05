@@ -404,7 +404,7 @@
               '<div class="ywai-outhead"><span id="ywaiOutMeta">답변</span></div>' +
               '<pre class="ywai-pre" id="ywaiOutText"></pre>' +
               '<div class="ywai-actions">' +
-                '<button type="button" class="ywai-btn2 primary" id="ywaiApply">앱에 넣기</button>' +
+                '<button type="button" class="ywai-btn2 primary" id="ywaiApply">' + esc(C.applyLabel || '앱에 넣기') + '</button>' +
                 '<button type="button" class="ywai-btn2" id="ywaiCopy">📋 복사</button>' +
                 '<button type="button" class="ywai-btn2 ghost" id="ywaiAskMore">이어서 묻기</button>' +
               '</div>' +
@@ -423,7 +423,7 @@
               '<div class="ywai-outhead"><span id="ywaiDocName">문서</span></div>' +
               '<pre class="ywai-pre" id="ywaiDocText"></pre>' +
               '<div class="ywai-actions">' +
-                '<button type="button" class="ywai-btn2 primary" id="ywaiDocApply">앱에 넣기</button>' +
+                '<button type="button" class="ywai-btn2 primary" id="ywaiDocApply">' + esc(C.applyLabel || '앱에 넣기') + '</button>' +
                 '<button type="button" class="ywai-btn2" id="ywaiDocAsk">제미나이에게 묻기</button>' +
                 '<button type="button" class="ywai-btn2 ghost" id="ywaiDocCopy">📋 복사</button>' +
                 '<button type="button" class="ywai-btn2 ghost" id="ywaiDocExport">📤 다시 내보내기</button>' +
@@ -713,6 +713,7 @@
       $('#ywaiOutMeta').textContent = res.model + ' · ' + res.text.length.toLocaleString() + '자';
       $('#ywaiOutText').textContent = res.text;
       $('#ywaiOut').hidden = false;
+      try { $('#ywaiOut').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {}
     }).catch(function (e) {
       if (e && e.message === 'NO_KEY') { setStatus('err', 'API 열쇠가 없습니다.'); showTab('set'); return; }
       setStatus('err', (e && e.message) || '제미나이 호출에 실패했습니다.');
