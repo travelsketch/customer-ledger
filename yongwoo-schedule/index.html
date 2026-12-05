@@ -5308,7 +5308,7 @@ function importLegacyDailyDrive() {
     $('#dly-evTime').value = '';
     $('#dly-evText').value = '';
     $('#dly-todoText').value = '';
-    $('#dly-routineAdd').hidden = true;
+    setRoutinePanel(false);
     if (window.YW2) YW2.noteSelected(ds);
     renderAll();
     if (window.matchMedia('(max-width:859px)').matches) {
@@ -5399,6 +5399,18 @@ function importLegacyDailyDrive() {
     xEl.focus();
   }
 
+  /* 루틴 입력줄을 열고 닫습니다 — 버튼의 켜짐 표시(aria-expanded)도 함께 맞춥니다. */
+  function setRoutinePanel(open) {
+    var box = $('#dly-routineAdd');
+    var btn = $('[data-act="routine-open"]');
+    if (!box) return;
+    box.hidden = !open;
+    if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (!open) return;
+    var inp = $('#dly-routineInput');
+    if (inp) { try { inp.focus(); } catch (e) {} }
+  }
+
   function addRoutine() {
     var el = $('#dly-routineInput');
     var name = el.value.trim();
@@ -5406,7 +5418,7 @@ function importLegacyDailyDrive() {
     S.routines.push({ id: uid('r'), name: name, upd: now() });
     writeList(KEY_ROUTINES, S.routines);
     el.value = '';
-    $('#dly-routineAdd').hidden = true;
+    setRoutinePanel(false);
     renderAll();
     commit();
   }
@@ -6388,16 +6400,13 @@ function importLegacyDailyDrive() {
         case 'del-always': removeItem('always', id); break;
         case 'routine-open': {
           var box = $('#dly-routineAdd');
-          box.hidden = !box.hidden;
-          el.setAttribute('aria-expanded', box.hidden ? 'false' : 'true');
-          if (!box.hidden) $('#dly-routineInput').focus();
+          setRoutinePanel(box.hidden);
           break;
         }
         case 'routine-save': addRoutine(); break;
         case 'routine-cancel':
-          $('#dly-routineAdd').hidden = true;
+          setRoutinePanel(false);
           $('#dly-routineInput').value = '';
-          $('[data-act="routine-open"]').setAttribute('aria-expanded', 'false');
           break;
         case 'edit-event': openEdit('event', id); break;
         case 'edit-todo': openEdit('todo', id); break;
