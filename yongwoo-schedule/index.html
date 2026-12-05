@@ -524,14 +524,20 @@ input[type=date],input[type=time]{color-scheme:light}
   font-size:14px;font-weight:700;color:var(--faint);padding:12px;border-radius:12px;
   background:#FBF9FF;border:1.5px dashed var(--line);line-height:1.4;
 }
+/* 일정 한 줄 — 시각 | 내용(제목·태그·메모) | 수정·삭제. 내용이 가로로 넓게 읽히도록
+   시각은 고정 열, 버튼은 오른쪽 고정 열에 모읍니다. */
 .dly .ev{
-  display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:14px;
-  background:var(--purple-soft);border:1.5px solid var(--purple-line);
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:start;
+  column-gap:7px;row-gap:3px;padding:8px 5px 8px 10px;border-radius:14px;
+  background:var(--purple-soft);border:1.5px solid var(--purple-line);box-shadow:none;
 }
+.dly .ev:before{content:none}
+.dly .ev:active{background:var(--purple-soft)}
 .dly .ev.fixed{background:#FDF2F8;border-color:var(--pink-line)}
 .dly .ev .t{
-  flex:none;font-family:"JetBrains Mono",monospace;font-size:14.5px;font-weight:700;
-  background:#fff;color:var(--purple-d);border-radius:9px;padding:3px 7px;min-width:60px;text-align:center;
+  grid-column:1;align-self:start;
+  font-family:"JetBrains Mono",monospace;font-size:13.5px;font-weight:700;line-height:1.3;
+  background:#fff;color:var(--purple-d);border-radius:9px;padding:3px 5px;min-width:48px;text-align:center;
   box-shadow:inset 0 0 0 1px var(--purple-line);font-variant-numeric:tabular-nums;
 }
 .dly .ev.fixed .t{color:var(--pink-d);box-shadow:inset 0 0 0 1px var(--pink-line)}
@@ -542,13 +548,33 @@ input[type=date],input[type=time]{color-scheme:light}
 .dly .ev.gcal .t{color:#1D4ED8;box-shadow:inset 0 0 0 1px #CFE3FB;background:#fff}
 .dly .ev.gcal .t.none{color:#5B7DB1}
 .dly .ev .t.none{color:var(--faint);font-family:inherit;font-size:13px;font-weight:800}
-.dly .ev .tx{flex:1;min-width:0;font-size:17px;font-weight:800;line-height:1.35;word-break:break-word;letter-spacing:-.3px}
+.dly .ev .tx{
+  grid-column:2;min-width:0;font-size:16.5px;font-weight:800;line-height:1.38;
+  word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.4px;
+}
 .dly .tag{
-  flex:none;font-size:11px;font-weight:900;color:var(--pink-d);background:#fff;
+  display:inline-block;vertical-align:2px;margin-left:6px;
+  font-size:11px;font-weight:900;color:var(--pink-d);background:#fff;
   border:1px solid var(--pink-line);border-radius:7px;padding:1px 6px;letter-spacing:-.2px;
 }
 .dly .tag.gtag{color:#1D4ED8;border-color:#CFE3FB;background:#fff;font-size:10.5px;white-space:nowrap}
 .dly .tag.stag{color:#0B7A54;border-color:#C9EBD7;background:#fff;font-size:10.5px;white-space:nowrap}
+/* 수정·삭제 — 내용을 찌그러뜨리지 않도록 오른쪽 고정 열 */
+.dly .ev .acts{
+  grid-column:3;align-self:center;flex:none;
+  display:flex;flex-direction:row;gap:2px;
+}
+.dly .ev .acts button{
+  width:32px;height:32px;border-radius:9px;display:grid;place-items:center;line-height:1;
+}
+.dly .ev .acts .edit{font-size:14px;color:#B7A3D8}
+.dly .ev .acts .del{font-size:20px;font-weight:700;color:#C3B2DE}
+.dly .ev .acts .edit:active{background:#fff;color:var(--purple-d)}
+.dly .ev .acts .del:active{background:var(--pink-soft);color:var(--pink-d)}
+@media (min-width:600px){
+.dly .ev .acts{gap:4px}
+.dly .ev .acts button{width:36px;height:36px}
+}
 .dly .ev .del.gdel{color:#9DB9DC}
 .dly .ev .del.gdel:active{background:#E3EEFC;color:#1D4ED8}
 .dly .check-item{
@@ -703,7 +729,7 @@ input[type=date],input[type=time]{color-scheme:light}
   font-size:15px;line-height:1;color:#B7A3D8;
 }
 .dly .manage-item .edit:active{background:var(--purple-soft);color:var(--purple-d)}
-.dly .ev-memo{display:block;font-size:13.5px;font-weight:700;color:var(--muted);margin-top:2px;line-height:1.4;white-space:pre-wrap;word-break:break-word}
+.dly .ev-memo{display:block;font-size:13.5px;font-weight:700;color:var(--muted);margin-top:3px;line-height:1.42;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
 .dly .flag.dot{background:linear-gradient(135deg,#A855F7 0%,#EC4899 100%)}
 .dly .flag.att{background:#fff;color:var(--purple-d);box-shadow:inset 0 0 0 1.5px var(--purple-line);margin-left:4px}
 .dly .edit-box{max-height:92vh;overflow:auto}
@@ -822,20 +848,27 @@ input[type=date],input[type=time]{color-scheme:light}
 .dly .paper .pp-foot{margin-top:14px;padding-top:7px;border-top:1.5px dashed #E3D3FA;font-size:7.5pt;font-weight:700;color:#9A92AC;display:flex;justify-content:space-between;gap:10px}
 .dly .paper .pp-sec-title{font-size:9pt;font-weight:900;color:#6D28D9;margin:12px 0 2px}
 #dly-printRoot{display:none}
-
 /* ── YW일정표2.0 안에서 매일 화면 ─────────────────────── */
 #dlyView{min-height:calc(100vh - 8px);border-top:0}
 #dlyView .layout{padding-bottom:8px}
 #dlyView .foot{padding:6px 16px 18px}
 
-/* 인쇄 — 매일 화면에서 인쇄하면 이 화면의 종이만 나옵니다 */
+/* 인쇄 — 매일 화면에서 인쇄하면 이 화면의 종이만 나옵니다.
+   화면용 수정·삭제 버튼과 입력줄은 어떤 인쇄 경로에서도 종이에 나오지 않습니다. */
 @media print{
   html,body{background:#fff !important;padding:0 !important;margin:0 !important}
   body.dly-print > *{display:none !important}
-  body.dly-print > #dly-printRoot{display:block !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body.dly-print > #dly-printRoot{display:block !important;background:#fff;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   #dly-printRoot .paper{width:auto;padding:0;box-shadow:none;font-size:10.5pt}
   #dly-printRoot .pp-cal td{height:auto;min-height:74px}
   #dlyView{display:none !important}
+  .dly .ev .acts, .dly .ev .edit, .dly .ev .del,
+  .dly .check-item .edit, .dly .check-item .del,
+  .dly .add-row, .dly .inline-add, .dly .manage, .dly .mini-btn,
+  .dly .att-tools, .dly .sheet, .dly .viewer, .dly .toast,
+  .dly .print-modal, .dly .print-bar, .dly .print-scope, .dly .print-foot{
+    display:none !important;
+  }
   @page{size:A4;margin:12mm 11mm 13mm}
 }
 
@@ -1097,7 +1130,7 @@ input[type=date],input[type=time]{color-scheme:light}
   <button type="button" id="dly-toastUndo">되돌리기</button>
 </div>
 </section>
-<div id="dly-printRoot"></div>
+<div id="dly-printRoot" class="dly"></div>
 
 
 <!-- 편집기 -->
@@ -1222,7 +1255,7 @@ input[type=date],input[type=time]{color-scheme:light}
    ═══════════════════════════════════════════════════════════════ */
 
 var APP_NAME = 'YW일정표2.0';
-var APP_VERSION = '2.0.0';
+var APP_VERSION = '2.0.1';
 var DB_NAME = 'yongwoo-schedule';
 var DB_VER = 1;
 var KEY_EV = 'yongwooSchedule.events.v1';
@@ -4184,6 +4217,14 @@ function doPrint() {
   renderPrintPreview();
   setTimeout(function () { try { window.print(); } catch (e) { toast('이 브라우저에서는 인쇄 창을 열지 못했습니다'); } }, 120);
 }
+/* 브라우저 메뉴·공유의 '인쇄 · PDF로 저장'으로 바로 인쇄해도 지금 보는 뷰의 종이가 나오게 합니다.
+   (매일 화면에서 인쇄할 때는 daily.js 가 그 화면의 종이를 준비합니다) */
+window.addEventListener('beforeprint', function () {
+  if (document.body.classList.contains('dly-print')) return;
+  var dly = document.getElementById('dlyView');
+  if (dly && !dly.hidden) return;
+  renderPrintPreview();
+});
 
 /* ══════════════ 백업 ══════════════ */
 function safeName(s) { return String(s || 'file').replace(/[\\/:*?"<>|]+/g, '_').slice(0, 80); }
@@ -5109,8 +5150,7 @@ function importLegacyDailyDrive() {
       ? fx.map(function (f) {
         return '<li class="ev fixed">'
           + '<span class="t">' + esc(f.time || '--:--') + '</span>'
-          + '<span class="tx">' + esc(f.text) + '</span>'
-          + '<span class="tag">고정</span>'
+          + '<span class="tx">' + esc(f.text) + '<span class="tag">고정</span></span>'
           + '</li>';
       }).join('')
       : '<li class="empty">이 요일의 고정 일정이 없습니다. 위의 ‘고정 일정 관리’에서 추가할 수 있어요.</li>';
@@ -5130,11 +5170,12 @@ function importLegacyDailyDrive() {
         var tg = ev.gcalId ? '<span class="tag gtag">📅 구글</span>' : '';
         return '<li class="ev' + (ev.gcalId ? ' gcal' : '') + '">'
           + '<span class="t' + (row.time ? '' : ' none') + '">' + (row.time ? esc(row.time) : '종일') + '</span>'
-          + '<span class="tx">' + esc(row.text)
+          + '<span class="tx">' + esc(row.text) + tg
           + (ev.memo ? '<span class="ev-memo">' + esc(ev.memo) + '</span>' : '') + '</span>'
-          + tg
+          + '<span class="acts">'
           + '<button type="button" class="edit" data-act="edit-event" data-id="' + esc(ev.id) + '" aria-label="' + esc(ev.text) + ' 일정 수정">✏️</button>'
           + '<button type="button" class="del" data-act="del-event" data-id="' + esc(ev.id) + '" aria-label="' + esc(ev.text) + ' 일정 삭제">×</button>'
+          + '</span>'
           + '</li>';
       }).join('')
       : '<li class="empty">이날 따로 추가한 일정이 없습니다.</li>';
@@ -5833,9 +5874,9 @@ function importLegacyDailyDrive() {
       + t.getFullYear() + '년 ' + (t.getMonth() + 1) + '월 ' + t.getDate() + '일 '
       + pad(t.getHours()) + ':' + pad(t.getMinutes()) + '</span></div>';
   }
-  function ppRow(time, title, memo, tag, tagCls) {
+  function ppRow(time, title, memo, tag, tagCls, emptyLabel) {
     return '<div class="pp-row">'
-      + '<span class="t' + (time ? '' : ' none') + '">' + esc(time || '') + '</span>'
+      + '<span class="t' + (time ? '' : ' none') + '">' + esc(time || emptyLabel || '') + '</span>'
       + '<span class="x">' + esc(title) + (memo ? '<small>' + esc(memo) + '</small>' : '') + '</span>'
       + (tag ? '<span class="tag ' + (tagCls || '') + '">' + esc(tag) + '</span>' : '')
       + '</div>';
@@ -5874,7 +5915,7 @@ function importLegacyDailyDrive() {
     });
     out += '<div class="pp-card"><h4>' + num() + '이날의 일정<em>' + rows.length + '개</em></h4>'
       + (rows.length
-        ? rows.map(function (r) { return ppRow(r.time, r.text, r.memo, r.tag, r.cls); }).join('')
+        ? rows.map(function (r) { return ppRow(r.time, r.text, r.memo, r.tag, r.cls, '종일'); }).join('')
         : '<div class="pp-empty">이날 따로 잡힌 일정이 없습니다.</div>')
       + '</div>';
 
@@ -5972,7 +6013,7 @@ function importLegacyDailyDrive() {
         });
         out += '<div class="pp-card"><h4><i>' + dd.getDate() + '</i>'
           + (dd.getMonth() + 1) + '월 ' + dd.getDate() + '일 (' + WD[dd.getDay()] + ')<em>' + items.length + '개</em></h4>'
-          + items.map(function (it) { return ppRow(it.time, it.text, '', it.tag, it.cls); }).join('')
+          + items.map(function (it) { return ppRow(it.time, it.text, '', it.tag, it.cls, '종일'); }).join('')
           + '</div>';
       });
     }
@@ -6030,7 +6071,24 @@ function importLegacyDailyDrive() {
       try { window.print(); } catch (e) { showToast('이 브라우저에서는 인쇄 창을 열지 못했습니다'); }
     }, 120);
   }
-  window.addEventListener('afterprint', function () { document.body.classList.remove('dly-print'); });
+  var printAuto = false;   // 브라우저 인쇄로 바로 들어와 이 쪽이 종이를 준비했는지
+  window.addEventListener('afterprint', function () {
+    document.body.classList.remove('dly-print');
+    if (printAuto) {
+      printAuto = false;
+      var r = document.getElementById('dly-printRoot');
+      if (r) r.innerHTML = '';
+    }
+  });
+  /* 브라우저 메뉴·공유의 '인쇄'·'PDF로 저장'으로 바로 인쇄해도 앱 인쇄 버튼과 같은 종이가 나오도록 */
+  window.addEventListener('beforeprint', function () {
+    if (document.body.classList.contains('dly-print')) return;   // 이미 준비됨
+    var view = document.getElementById('dlyView');
+    if (!view || view.hidden) return;                             // 일간·주간·월간 화면은 그대로
+    renderPrintPreview();
+    document.body.classList.add('dly-print');
+    printAuto = true;
+  });
 
   /* ══════════════════════════════════════════════════════════════
      ☁️ 드라이브 동기화용 자료 (앱 전체가 store.js 의 한 파일로 맞춥니다)
