@@ -1,5 +1,5 @@
 /* YW웹앱기획 서비스 워커 — 인터넷이 없어도 앱이 열리도록 파일을 기기에 보관합니다. */
-var CACHE = 'yongwoo-planner-v1.0.0-r2';   // 앱 이름 변경(YW) — 캐시 갱신용
+var CACHE = 'yongwoo-planner-v1.0.1-r1';   // r1(v1.0.1): ✨ 제미나이 · 드라이브 공통 모듈 탑재 — 캐시 갱신용
 var ASSETS = [
   './',
   './index.html',
@@ -7,6 +7,8 @@ var ASSETS = [
   './icon.svg',
   './icon-192.png',
   './icon-512.png',
+  '../shared/yw-ai-drive.css',
+  '../shared/yw-ai-drive.js',
   './icon-512-maskable.png'
 ];
 

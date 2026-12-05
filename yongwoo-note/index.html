@@ -13,6 +13,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="stylesheet" href="../shared/yw-ai-drive.css">
 <style>
 :root{
   --brand:#7C3AED; --brand-d:#6D28D9; --brand-soft:#F4ECFF; --brand-line:#E3D3FA;
@@ -471,6 +472,9 @@ body.selecting .cn-sel{display:flex}
         <button type="button" id="btnMenu" aria-label="더보기">⋮ 더보기</button>
       </div>
     </section>
+    <div class="ywai-bar">
+      <button type="button" class="ywai-btn" data-ywai-launch aria-label="제미나이와 구글 드라이브 열기"><span class="ywai-spark" aria-hidden="true">✨</span> 제미나이 · 드라이브</button>
+    </div>
   </div>
 
   <div class="search-row" id="searchRow" hidden>
@@ -527,6 +531,7 @@ body.selecting .cn-sel{display:flex}
     <button class="ebtn" id="edPin" type="button" aria-label="맨 위 고정" title="맨 위 고정">📌</button>
     <button class="ebtn" id="edStar" type="button" aria-label="즐겨찾기" title="즐겨찾기">☆</button>
     <button class="ebtn" id="edMenu" type="button" aria-label="노트 메뉴">⋮</button>
+    <button class="ebtn" id="edAi" type="button" aria-label="제미나이" title="제미나이">✨</button>
     <button class="ebtn save" id="edSave" type="button">저장</button>
   </header>
 
@@ -3795,5 +3800,97 @@ else init();
   sync: function(){ if (window.NoteDrive) NoteDrive.sync(true); },
   backup: function(){ if (typeof exportJSON === 'function') exportJSON(); },
   restore: function(){ var b = document.getElementById('restorePick'); if (b) b.click(); }};</script>
+
+<script src="../shared/yw-ai-drive.js"></script>
+<script>
+/* ── YW AI 공통 모듈 연결: YW노트 ─────────────────────────────────── */
+(function () {
+  'use strict';
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function toHtml(text) {
+    return esc(text).replace(/\n/g, '<br>');
+  }
+  function plain(html) {
+    try { return htmlToText(html || ''); } catch (e) { return String(html || '').replace(/<[^>]+>/g, ' '); }
+  }
+  function activeNotes() {
+    var S = window.S;
+    if (!S || !S.notes) return [];
+    return S.notes.filter(function (n) { return !n.deletedAt; })
+      .sort(function (a, b) { return (b.updatedAt || 0) - (a.updatedAt || 0); });
+  }
+  function context() {
+    var out = [];
+    var edBody = document.getElementById('edBody');
+    var open = document.getElementById('editor');
+    if (edBody && open && !open.hidden) {
+      var t = document.getElementById('edTitle');
+      out.push('【지금 열어 둔 노트】 ' + ((t && t.value.trim()) || '(제목 없음)'));
+      out.push(plain(edBody.innerHTML).slice(0, 4000) || '(본문이 비어 있습니다)');
+      out.push('');
+    }
+    var list = activeNotes();
+    out.push('저장된 노트 ' + list.length + '건 · 최근 8건:');
+    list.slice(0, 8).forEach(function (n) {
+      out.push('- ' + (n.title || '(제목 없음)') + ' (' + String(new Date(n.updatedAt || Date.now())).slice(0, 10) + ')');
+      var b = plain(n.body).replace(/\s+/g, ' ').trim();
+      if (b) out.push('  · ' + b.slice(0, 220));
+    });
+    return out.join('\n');
+  }
+
+  function apply(text, meta) {
+    if (!text) return { ok: false, msg: '넣을 내용이 없습니다.' };
+    var open = document.getElementById('editor');
+    if (open && !open.hidden && window.S && S.ed) {
+      insertAtCaret(toHtml(text));
+      return { ok: true, msg: '지금 노트 본문에 넣었습니다. ‘저장’을 눌러 주세요.' };
+    }
+    newNote();
+    var title = '제미나이 초안';
+    if (meta && meta.name) title = String(meta.name).replace(/\.[^.]+$/, '').slice(0, 60);
+    var t = document.getElementById('edTitle');
+    var b = document.getElementById('edBody');
+    if (t) t.value = title;
+    if (b) b.innerHTML = toHtml(text);
+    markDirty();
+    return { ok: true, msg: '새 노트로 열었습니다. 확인하고 ‘저장’을 눌러 주세요.' };
+  }
+
+  function exportText() {
+    var list = activeNotes();
+    var out = ['【YW노트】 ' + new Date().toISOString().slice(0, 10) + ' · ' + list.length + '건'];
+    list.slice(0, 100).forEach(function (n) {
+      out.push('');
+      out.push('■ ' + (n.title || '(제목 없음)'));
+      out.push(plain(n.body).trim());
+    });
+    return out.join('\n');
+  }
+
+  YWAI.init({
+    app: 'note',
+    appName: 'YW노트',
+    system: '당신은 개인 노트 작성을 돕는 비서입니다. 한국어로 간결하게 쓰고, 노트에 그대로 붙여 넣어도 자연스러운 문장으로 답합니다. 없는 사실을 지어내지 않습니다.',
+    quick: [
+      { icon: '📝', label: '이 노트 요약', prompt: '지금 노트(없으면 최근 노트)의 핵심을 5줄로 요약해 줘.' },
+      { icon: '✅', label: '할 일 뽑기', prompt: '노트 내용에서 해야 할 일을 뽑아 체크리스트로 정리해 줘. 각 줄은 "- [ ] "로 시작하게 해 줘.' },
+      { icon: '✍️', label: '이어서 써 줘', prompt: '이 노트 내용에 자연스럽게 이어지는 다음 문단을 써 줘.' }
+    ],
+    context: context,
+    apply: apply,
+    exportName: function () { return 'YW노트 ' + new Date().toISOString().slice(0, 10); },
+    exportText: exportText,
+    exportFormats: ['doc', 'md', 'txt']
+  });
+
+  var aiBtn = document.getElementById('edAi');
+  if (aiBtn) aiBtn.addEventListener('click', function () { YWAI.open('ai'); });
+})();
+</script>
 </body>
 </html>

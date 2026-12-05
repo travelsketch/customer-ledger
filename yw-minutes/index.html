@@ -12,6 +12,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="stylesheet" href="../shared/yw-ai-drive.css">
 <title>YW회의록</title>
 <style>
 :root{
@@ -421,6 +422,9 @@ main{max-width:1240px;margin:0 auto;padding:14px 12px 0}
     <input type="file" id="camPick" accept="image/*" capture="environment" hidden>
     <input type="file" id="filePick" multiple hidden>
   </nav>
+  <div class="ywai-bar">
+    <button type="button" class="ywai-btn" data-ywai-launch aria-label="제미나이와 구글 드라이브 열기"><span class="ywai-spark" aria-hidden="true">✨</span> 제미나이 · 드라이브</button>
+  </div>
 
   <div class="layout">
     <!-- ══ 왼쪽: 목록 + 작성/수정 ══ -->
@@ -2266,6 +2270,110 @@ main{max-width:1240px;margin:0 auto;padding:14px 12px 0}
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
+})();
+</script>
+<script src="../shared/yw-ai-drive.js"></script>
+<script>
+/* ── YW AI 공통 모듈 연결: YW회의록 ───────────────────────────────── */
+(function () {
+  'use strict';
+  var K = 'ywm:records';
+  function records() {
+    try {
+      var a = JSON.parse(localStorage.getItem(K) || '[]');
+      return Array.isArray(a) ? a : [];
+    } catch (e) { return []; }
+  }
+  function val(s) { var el = document.querySelector(s); return el ? String(el.value || '').trim() : ''; }
+  function formEmpty() {
+    return ['#f_host', '#f_title', '#f_attendees', '#f_topic', '#f_content', '#f_etc'].every(function (s) { return !val(s); });
+  }
+  function context() {
+    var out = [];
+    if (!formEmpty()) {
+      out.push('【지금 작성 중인 회의록】');
+      if (val('#f_title')) out.push('회의명: ' + val('#f_title'));
+      if (val('#f_host')) out.push('주관: ' + val('#f_host'));
+      if (val('#f_attendees')) out.push('참석자: ' + val('#f_attendees'));
+      if (val('#f_topic')) out.push('주제: ' + val('#f_topic'));
+      if (val('#f_content')) out.push('내용:\n' + val('#f_content').slice(0, 3000));
+      if (val('#f_etc')) out.push('기타: ' + val('#f_etc').slice(0, 800));
+      out.push('');
+    }
+    var list = records().slice().sort(function (a, b) {
+      return String(b.date || '').localeCompare(String(a.date || ''));
+    });
+    out.push('보관한 회의록 ' + list.length + '건 · 최근 8건:');
+    list.slice(0, 8).forEach(function (r) {
+      out.push('- ' + (r.date || '날짜없음') + ' ' + (r.title || '(제목없음)') +
+        (r.host ? ' / ' + r.host : '') + (r.topic ? ' / 주제: ' + r.topic : ''));
+      if (r.content) out.push('  · ' + String(r.content).replace(/\s+/g, ' ').slice(0, 200));
+    });
+    return out.join('\n');
+  }
+
+  function setField(sel, v) {
+    var el = document.querySelector(sel);
+    if (!el) return;
+    el.value = v;
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
+  function apply(text) {
+    if (!text) return { ok: false, msg: '넣을 내용이 없습니다.' };
+    if (!formEmpty()) return { ok: false, msg: '지금 작성 중인 회의록이 있습니다. ‘➕ 새 회의록’을 누른 뒤 다시 시도해 주세요.' };
+    var map = { '회의명': 'title', '회의주제': 'topic', '주제': 'topic', '회의내용': 'content', '내용': 'content', '기타': 'etc', '후속조치': 'etc', '참석자': 'attendees', '회의참석자명': 'attendees', '주관': 'host', '회의주관': 'host' };
+    var rec = { title: '', topic: '', content: '', etc: '', attendees: '', host: '' };
+    var cur = 'content';
+    String(text).split(/\r?\n/).forEach(function (ln) {
+      var m = /^\s*[-•]?\s*(회의명|회의주제|주제|회의내용|내용|기타|후속조치|참석자|회의참석자명|주관|회의주관)\s*[:：]\s*(.*)$/.exec(ln);
+      if (m) {
+        cur = map[m[1]];
+        if (m[2]) rec[cur] = rec[cur] ? rec[cur] + '\n' + m[2] : m[2];
+      } else {
+        rec[cur] = rec[cur] ? rec[cur] + '\n' + ln : ln;
+      }
+    });
+    if (rec.title) setField('#f_title', rec.title.trim().slice(0, 120));
+    if (rec.host) setField('#f_host', rec.host.trim().slice(0, 80));
+    if (rec.attendees) setField('#f_attendees', rec.attendees.trim());
+    if (rec.topic) setField('#f_topic', rec.topic.trim().slice(0, 200));
+    if (rec.content) setField('#f_content', rec.content.replace(/^\n+/, '').trim());
+    if (rec.etc) setField('#f_etc', rec.etc.trim());
+    return { ok: true, msg: '회의록 작성 칸에 채웠습니다. 확인하고 ‘저장’을 눌러 주세요.' };
+  }
+
+  function exportText() {
+    var list = records().slice().sort(function (a, b) { return String(a.date || '').localeCompare(String(b.date || '')); });
+    var out = ['【YW회의록】 ' + new Date().toISOString().slice(0, 10) + ' · ' + list.length + '건'];
+    list.forEach(function (r) {
+      out.push('');
+      out.push('■ ' + (r.title || '(제목 없음)') + '  ' + (r.date || '') + (r.time ? ' ' + r.time : ''));
+      if (r.host) out.push('주관: ' + r.host);
+      if (r.attendees) out.push('참석자: ' + r.attendees + (r.count ? ' (' + r.count + '명)' : ''));
+      if (r.topic) out.push('주제: ' + r.topic);
+      if (r.content) out.push('내용:\n' + r.content);
+      if (r.etc) out.push('기타: ' + r.etc);
+    });
+    return out.join('\n');
+  }
+
+  YWAI.init({
+    app: 'minutes',
+    appName: 'YW회의록',
+    system: '당신은 회의록 작성을 돕는 비서입니다. 한국어 공식 문서 문체로 간결하게 씁니다. 결과는 “회의명:”, “회의주제:”, “회의내용:”, “기타:” 네 줄머리로 나누어 적습니다. 없는 사실을 지어내지 않습니다.',
+    quick: [
+      { icon: '🧾', label: '회의 내용 정리', prompt: '지금 작성 중인 회의 내용을 공식 회의록 문체로 정리해 줘. “회의명:”, “회의주제:”, “회의내용:”, “기타:” 로 나눠서 답해 줘.' },
+      { icon: '✅', label: '결정·후속조치 뽑기', prompt: '회의 내용에서 결정된 사항과 후속조치(담당·기한)를 뽑아 정리해 줘. “기타:” 줄머리 아래에 넣을 수 있게 적어 줘.' },
+      { icon: '📝', label: '회의록 초안 쓰기', fill: true, prompt: '아래 회의 메모를 공식 회의록 초안으로 정리해 줘.\n“회의명:”, “회의주제:”, “회의내용:”, “기타:” 네 줄머리로 나눠서 답해 줘.\n\n[회의 메모]\n' }
+    ],
+    context: context,
+    apply: apply,
+    exportName: function () { return 'YW회의록 ' + new Date().toISOString().slice(0, 10); },
+    exportText: exportText,
+    exportFormats: ['doc', 'txt']
+  });
 })();
 </script>
 </body>

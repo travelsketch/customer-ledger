@@ -14,6 +14,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="stylesheet" href="../shared/yw-ai-drive.css">
 <style>
 :root{
   --pp:#7C3AED; --pd:#5B21B6; --pl:#A78BFA; --pk:#DB2777; --pkd:#BE185D;
@@ -387,6 +388,10 @@ select.inp{appearance:none;-webkit-appearance:none;padding-right:42px;cursor:poi
     </button>
   </nav>
 </header>
+
+<div class="ywai-bar">
+  <button type="button" class="ywai-btn" data-ywai-launch aria-label="제미나이와 구글 드라이브 열기"><span class="ywai-spark" aria-hidden="true">✨</span> 제미나이 · 드라이브</button>
+</div>
 
 <main class="wrap" id="viewPlan" role="tabpanel" aria-labelledby="tabPlan">
 
@@ -1390,6 +1395,110 @@ if("serviceWorker" in navigator){
     navigator.serviceWorker.register("./sw.js").catch(function(){ /* 파일로 열었을 때 등록 실패는 무시 */ });
   });
 }
+})();
+</script>
+<script src="../shared/yw-ai-drive.js"></script>
+<script>
+/* ── YW AI 공통 모듈 연결: YW웹앱기획 ─────────────────────────────── */
+(function () {
+  'use strict';
+  var KEY = 'spec:';
+  function specs() {
+    var out = [];
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (!k || k.indexOf(KEY) !== 0) continue;
+        try {
+          var o = JSON.parse(localStorage.getItem(k) || 'null');
+          if (o && typeof o === 'object' && o.title) out.push(o);
+        } catch (e) {}
+      }
+    } catch (e) {}
+    out.sort(function (a, b) { return String(b.createdAt || '').localeCompare(String(a.createdAt || '')); });
+    return out;
+  }
+  function val(s) { var el = document.querySelector(s); return el ? String(el.value || '').trim() : ''; }
+  function setVal(s, v) {
+    var el = document.querySelector(s);
+    if (!el) return;
+    el.value = v;
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+  function context() {
+    var out = [];
+    if (val('#f-title') || val('#f-purpose') || val('#f-notes')) {
+      out.push('【지금 작성 중인 기획서】');
+      out.push('앱 이름: ' + (val('#f-title') || '(없음)'));
+      if (val('#f-purpose')) out.push('한 줄 목적: ' + val('#f-purpose'));
+      if (val('#f-notes')) out.push('세부 요구사항: ' + val('#f-notes').slice(0, 1500));
+      out.push('');
+    }
+    var list = specs();
+    out.push('저장된 기획서 ' + list.length + '건 · 최근 10건:');
+    list.slice(0, 10).forEach(function (s) {
+      out.push('- ' + (s.title || '') + ' (' + (s.status || '') + ') · 목적: ' + (s.purpose || '없음') +
+        (Array.isArray(s.features) && s.features.length ? ' · 기능: ' + s.features.join(', ') : '') +
+        (s.notes ? ' · 메모: ' + String(s.notes).replace(/\s+/g, ' ').slice(0, 160) : ''));
+    });
+    out.push('');
+    out.push('기본 원칙: 제작한 앱은 GitHub(travelsketch/customer-ledger)에 저장하고 GitHub Pages로 배포, 모든 앱은 PC·스마트폰 구글 드라이브 동기화와 반응형 화면.');
+    return out.join('\n');
+  }
+  function apply(text) {
+    if (!text) return { ok: false, msg: '넣을 내용이 없습니다.' };
+    var rec = { title: '', purpose: '', notes: '' };
+    var cur = 'notes';
+    String(text).split(/\r?\n/).forEach(function (ln) {
+      var m = /^\s*[-•]?\s*(앱\s*이름|앱명|제목|한\s*줄\s*목적|목적|세부\s*요구사항|요구사항|기능)\s*[:：]\s*(.*)$/.exec(ln);
+      if (m) {
+        var k = m[1].replace(/\s+/g, '');
+        cur = (k === '앱이름' || k === '앱명' || k === '제목') ? 'title' : (k === '한줄목적' || k === '목적') ? 'purpose' : 'notes';
+        if (m[2]) rec[cur] = rec[cur] ? rec[cur] + '\n' + m[2] : m[2];
+      } else {
+        rec[cur] = rec[cur] ? rec[cur] + '\n' + ln : ln;
+      }
+    });
+    var toggle = document.getElementById('composeToggle');
+    var compose = document.getElementById('compose');
+    if (compose && compose.classList.contains('collapsed') && toggle) toggle.click();
+    if (rec.title) setVal('#f-title', rec.title.trim().slice(0, 40));
+    if (rec.purpose) setVal('#f-purpose', rec.purpose.trim().slice(0, 90));
+    var notes = (rec.notes || '').trim() || (rec.title ? '' : String(text).trim());
+    if (notes) setVal('#f-notes', notes.slice(0, 1200));
+    var box = document.getElementById('f-title');
+    if (box && box.focus) box.focus();
+    return { ok: true, msg: '기획서 작성 칸에 채웠습니다. 확인하고 ‘기획서 저장’을 눌러 주세요.' };
+  }
+  function exportText() {
+    var list = specs();
+    var out = ['【YW웹앱기획】 ' + new Date().toISOString().slice(0, 10) + ' · ' + list.length + '건'];
+    list.forEach(function (s) {
+      out.push('');
+      out.push('■ ' + (s.title || '') + '  [' + (s.status || '') + ']');
+      if (s.purpose) out.push('목적: ' + s.purpose);
+      if (Array.isArray(s.features) && s.features.length) out.push('기능: ' + s.features.join(', '));
+      if (s.notes) out.push('요구사항: ' + s.notes);
+      if (s.deployUrl) out.push('주소: ' + s.deployUrl);
+    });
+    return out.join('\n');
+  }
+  YWAI.init({
+    app: 'planner',
+    appName: 'YW웹앱기획',
+    system: '당신은 웹앱 기획을 돕는 비서입니다. 한국어로 간결하게 씁니다. 결과는 “앱 이름:”, “한 줄 목적:”, “세부 요구사항:” 세 줄머리로 나누어 적습니다. 화면 구성은 모바일 우선으로 제안합니다.',
+    quick: [
+      { icon: '🛠️', label: '기획서 다듬기', prompt: '지금 작성 중인 기획서를 더 구체적으로 다듬어 줘. “앱 이름:”, “한 줄 목적:”, “세부 요구사항:” 으로 나눠서 답해 줘.' },
+      { icon: '🧩', label: '기능 목록 제안', prompt: '이 앱에 넣으면 좋을 기능을 중요도 순으로 8개 제안하고, 각 기능을 한 줄로 설명해 줘.' },
+      { icon: '🚀', label: '망고에게 보낼 요청문', prompt: '이 기획서를 피클(망고)에게 제작을 맡길 수 있게 요청문으로 정리해 줘. 항목·기능을 한 번에 지시하는 형태로 써 줘.' }
+    ],
+    context: context,
+    apply: apply,
+    exportName: function () { return 'YW웹앱기획 ' + new Date().toISOString().slice(0, 10); },
+    exportText: exportText,
+    exportFormats: ['doc', 'txt']
+  });
 })();
 </script>
 </body>

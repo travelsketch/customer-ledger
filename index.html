@@ -13,6 +13,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="stylesheet" href="./shared/yw-ai-drive.css">
 <style>
 /* ================= 기본 ================= */
 :root{
@@ -928,6 +929,10 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
       </div>
     </section>
 
+    <div class="ywai-bar">
+      <button type="button" class="ywai-btn" data-ywai-launch aria-label="제미나이와 구글 드라이브 열기"><span class="ywai-spark" aria-hidden="true">✨</span> 제미나이 · 드라이브</button>
+    </div>
+
     <div class="layout">
       <div class="col main-col">
         <!-- ① 검색 · 필터 -->
@@ -1585,7 +1590,8 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
     sort: 'name',
     selectMode: false,
     selected: {},
-    panelId: null          // PC 2단 오른쪽 '선택한 고객' 패널에 보여 줄 고객
+    panelId: null,         // PC 2단 오른쪽 '선택한 고객' 패널에 보여 줄 고객
+    detailId: null         // 휴대폰에서 상세 창으로 열어 둔 고객 (제미나이 결과 넣기)
   };
 
   var mqDesktop = (window.matchMedia ? window.matchMedia('(min-width: 860px)') : { matches: false });
@@ -2349,6 +2355,7 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
   function openDetail(id){
     var c = db.customers.filter(function(x){ return x.id === id; })[0];
     if(!c) return;
+    state.detailId = id;
     var age = ageOf(c.birth);
     var total = monthlyTotal(c);
     var ins = c.insurances || [];
@@ -2393,7 +2400,8 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
     openModal({
       title: c.name + ' 고객',
       body: body,
-      foot: '<button class="btn outline" id="dPrint">이 고객 인쇄</button>' +
+      foot: '<button class="btn outline" id="dAi">✨ AI</button>' +
+            '<button class="btn outline" id="dPrint">이 고객 인쇄</button>' +
             '<button class="btn danger" id="dDel">삭제</button>' +
             '<button class="btn primary" id="dEdit">수정</button>',
       onClose: function(){
@@ -2406,6 +2414,7 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
         $('#dDel').addEventListener('click', function(){ askDelete(c); });
         $('#dPrint').addEventListener('click', function(){ closeModal(); setTimeout(function(){ openPrint([c], c.name + ' 1명'); }, 60); });
         $('#dInsPrev').addEventListener('click', function(){ openInsPreview(c); });
+        $('#dAi').addEventListener('click', function(){ if(window.YWAI) YWAI.open('ai'); });
       }
     });
   }
@@ -5533,6 +5542,16 @@ function createDriveSync(opt) {
     setState: function(patch){ Object.assign(state, patch); render(); },
     listFiles: idbList,
     getFile: idbGet,
+    /* ✨ 제미나이 · 드라이브: 고른 고객의 비고에 AI 결과를 넣습니다. */
+    aiApply: function(text){
+      var c = customerById(state.panelId || state.detailId || '');
+      if(!c) return { ok:false, msg:'먼저 고객을 하나 골라 주세요. (결과는 📋 복사해서 쓰셔도 됩니다)' };
+      var add = String(text || '').trim();
+      if(!add) return { ok:false, msg:'넣을 내용이 없습니다.' };
+      c.memo = c.memo ? (c.memo + '\n' + add) : add;
+      save(); render();
+      return { ok:true, msg:(c.name || '고객') + ' 님의 비고에 넣었습니다.' };
+    },
     drive: DriveSync,
     save: save,
     driveBuild: driveBuild,
@@ -5600,5 +5619,59 @@ function createDriveSync(opt) {
   sync: function(){ if (window.__ledger && __ledger.menu) __ledger.menu.sync(); },
   backup: function(){ if (window.__ledger && __ledger.menu) __ledger.menu.backup(); },
   restore: function(){ if (window.__ledger && __ledger.menu) __ledger.menu.restore(); }};</script>
+
+<script src="./shared/yw-ai-drive.js"></script>
+<script>
+/* ✨ 제미나이 · 드라이브 — 고객·보험 현황을 AI 에 넘기고, 결과를 고객 비고에 넣습니다. */
+(function () {
+  'use strict';
+  function won(n) { return (Number(n) || 0).toLocaleString('ko-KR') + '원'; }
+  function insList(c) { return (c.insurances || []).filter(function (i) { return i.company || i.product || i.endDate || i.payDay; }); }
+
+  function context() {
+    var L = window.__ledger, db = L && L.db;
+    if (!db || !db.customers) return '';
+    var cs = db.customers, policies = 0, fee = 0, out = [];
+    cs.forEach(function (c) { insList(c).forEach(function (i) { policies++; fee += Number(i.monthlyFee) || 0; }); });
+    out.push('고객 ' + cs.length + '명 · 가입보험 ' + policies + '건 · 월 보험료 합계 ' + won(fee));
+    out.push('(전화번호·주민등록번호·주소는 빼고 보냅니다)');
+    cs.slice(0, 40).forEach(function (c) {
+      var ins = insList(c), f = 0, pays = [], ends = [];
+      ins.forEach(function (i) {
+        f += Number(i.monthlyFee) || 0;
+        if (i.payDay) pays.push('매월 ' + i.payDay + '일');
+        if (i.endDate) ends.push(i.endDate);
+      });
+      ends.sort();
+      var names = ins.map(function (i) { return ((i.company || '') + ' ' + (i.product || '')).trim(); }).filter(Boolean).join(', ');
+      out.push('- ' + (c.name || '(이름 없음)') + ' | 보험 ' + ins.length + '건' + (names ? ' (' + names + ')' : '') +
+        ' | 월 ' + won(f) + (pays.length ? ' | 납입 ' + pays.join(', ') : '') +
+        (ends.length ? ' | 만기 ' + ends[0] : '') + (c.memo ? ' | 메모: ' + String(c.memo).slice(0, 50) : ''));
+    });
+    if (cs.length > 40) out.push('…나머지 ' + (cs.length - 40) + '명은 생략');
+    return out.join('\n');
+  }
+
+  YWAI.init({
+    app: 'ledger',
+    appName: 'YW고객관리대장',
+    system: '당신은 보험 GA(법인대리점)에서 고객과 가입보험을 관리하는 실무 비서입니다. 한국어로 간결하게 답하고, 목록·표를 알맞게 섞습니다. 자료에 없는 내용은 추측하지 말고 “자료에 없음”이라고 적습니다. 고객 개인정보를 새로 지어내지 않습니다.',
+    quick: [
+      { icon: '📊', label: '고객·보험 현황 요약', prompt: '우리 고객과 가입보험 현황을 5줄로 요약하고, 이번 주에 챙겨야 할 일을 알려 줘.' },
+      { icon: '⏰', label: '납입·만기 임박 정리', prompt: '납입일과 만기가 가까운 고객을 날짜 순서로 정리하고, 고객에게 연락할 짧은 문구를 한 줄씩 붙여 줘.' },
+      { icon: '✉️', label: '보험료 납입 안내문', prompt: '고객에게 보낼 보험료 납입 안내 문자를 정중하고 짧게 써 줘. 이름은 ○○○으로 표시해 줘.' }
+    ],
+    context: context,
+    apply: function (text) {
+      var L = window.__ledger;
+      if (L && typeof L.aiApply === 'function') return L.aiApply(text);
+      return { ok: false, msg: '이 화면에서는 넣을 수 없습니다. 📋 복사해 주세요.' };
+    },
+    exportName: function () { return 'YW고객관리대장 ' + new Date().toISOString().slice(0, 10); },
+    exportText: function () { return '【YW고객관리대장】\n' + context(); },
+    exportFormats: ['doc', 'txt']
+  });
+})();
+</script>
 </body>
 </html>
