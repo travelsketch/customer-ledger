@@ -1,5 +1,5 @@
 /* YW고객관리대장 서비스 워커 — 오프라인에서도 앱이 열리도록 파일을 기기에 보관합니다. */
-var CACHE = 'customer-ledger-v1.6.0-r4';   // r2(v1.6.0): ✨ 제미나이 · 드라이브 공통 모듈(shared/yw-ai-drive) 탑재 — 캐시 갱신용
+var CACHE = 'customer-ledger-v1.6.0-r5';   // r2(v1.6.0): ✨ 제미나이 · 드라이브 공통 모듈(shared/yw-ai-drive) 탑재 — 캐시 갱신용
 var ASSETS = [
   './',
   './index.html',
