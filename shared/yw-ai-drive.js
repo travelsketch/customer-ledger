@@ -573,7 +573,7 @@
         loadDrive('');
       }).catch(function (e) {
         setDriveStatus('warn', '연결 실패');
-        setStatus('err', e.message || '구글 연결에 실패했습니다.');
+        setStatus('err', driveErrText(e));
       });
     });
     $('#ywaiDriveOff', root).addEventListener('click', function () {
@@ -646,7 +646,14 @@
     if (!msg) { s.hidden = true; return; }
     s.hidden = false;
     s.className = 'ywai-status' + (kind ? ' ' + kind : '');
-    s.innerHTML = esc(msg);
+    s.innerHTML = esc(msg).replace(/\n/g, '<br>');
+  }
+  function driveErrText(e) {
+    var m = (e && e.message) || '구글 드라이브 연결에 실패했습니다.';
+    if (/invalid_scope|access_denied|immediate_failed|not granted|scope/i.test(m)) {
+      m += '\n구글 클라우드의 OAuth 동의 화면에 “드라이브 읽기(drive.readonly)” 범위가 등록되어 있어야 합니다. 계속 안 되면 이 화면을 캡처해 알려 주세요.';
+    }
+    return m;
   }
   function setOutStatus(kind, msg) {
     var s = $('#ywaiOutStatus');
@@ -772,8 +779,8 @@
     driveList(q).then(function (files) {
       renderDriveList(files);
     }).catch(function (e) {
-      if (e && /구글 연결|권한|로그인/.test(e.message || '')) {
-        box.innerHTML = '<div class="ywai-empty">' + esc(e.message) + '<br><button type="button" class="ywai-btn2 primary" id="ywaiDriveGo2" style="margin-top:10px">다시 연결</button></div>';
+      if (e && /구글 연결|권한|로그인|scope/i.test(e.message || '')) {
+        box.innerHTML = '<div class="ywai-empty">' + esc(driveErrText(e)).replace(/\n/g, '<br>') + '<br><button type="button" class="ywai-btn2 primary" id="ywaiDriveGo2" style="margin-top:10px">다시 연결</button></div>';
         var b = $('#ywaiDriveGo2');
         if (b) b.addEventListener('click', function () { $('#ywaiDriveConnect').click(); });
       } else {
