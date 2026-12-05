@@ -6081,12 +6081,11 @@ function importLegacyDailyDrive() {
     } catch (e) {}
     localKeys.forEach(function (ds) {
       if (remoteDays[ds]) return;
-      result: {
-        var prev = readDayRaw(ds) || {};
-        var legacy = Array.isArray(prev.events) ? prev.events : [];
-        if (legacy.length) saveDay(ds, { checks: {}, todos: [] });
-        else { try { localStorage.removeItem(dayKey(ds)); } catch (e) {} }
-      }
+      var prev = readDayRaw(ds) || {};
+      var legacy = Array.isArray(prev.events) ? prev.events : [];
+      /* 예전 앱이 남긴 일정(events)은 지우지 않고, 체크·할 일만 비웁니다 */
+      if (legacy.length) saveDay(ds, { checks: {}, todos: [] });
+      else { try { localStorage.removeItem(dayKey(ds)); } catch (e) {} }
     });
     Object.keys(remoteDays).forEach(function (ds) {
       var d = remoteDays[ds] || {};
