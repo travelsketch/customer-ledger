@@ -6248,6 +6248,8 @@ function importLegacyDailyDrive() {
   /* 브라우저 메뉴·공유의 '인쇄'·'PDF로 저장'으로 바로 인쇄해도 앱 인쇄 버튼과 같은 종이가 나오도록 */
   window.addEventListener('beforeprint', function () {
     if (document.body.classList.contains('dly-print')) return;   // 이미 준비됨
+    var pm = document.getElementById('printModal');
+    if (pm && !pm.hidden) return;                                 // 일정표 인쇄 창(오늘·일간·주간·월간·연간)이 직접 준비함
     var view = document.getElementById('dlyView');
     if (!view || view.hidden) return;                             // 일간·주간·월간 화면은 그대로
     renderPrintPreview();
