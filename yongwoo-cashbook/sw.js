@@ -1,5 +1,5 @@
 /* YW입출금관리대장 서비스 워커 — 인터넷이 없어도 앱이 열리도록 파일을 기기에 보관합니다. */
-var CACHE = 'yongwoo-cashbook-v1.4.0-r2';   // r1: ✨ 제미나이 · 드라이브 공통 모듈 탑재 — 캐시 갱신용
+var CACHE = 'yongwoo-cashbook-v1.4.0-r3';   // r1: ✨ 제미나이 · 드라이브 공통 모듈 탑재 — 캐시 갱신용
 var ASSETS = [
   './',
   './index.html',

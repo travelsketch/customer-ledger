@@ -173,7 +173,11 @@
 @media(max-width:520px){
   #ywaiRoot{align-items:flex-end}
   #ywaiRoot .ywai-sheet{width:100%;max-width:none;max-height:94vh;border-radius:22px 22px 0 0;border-bottom:0}
-  #ywaiRoot .ywai-pre{max-height:40vh}
+  #ywaiRoot .ywai-pre{max-height:38vh}
+  #ywaiRoot textarea{min-height:76px}
+  #ywaiRoot .ywai-quick{display:flex;overflow-x:auto;gap:6px;padding-bottom:2px;-webkit-overflow-scrolling:touch}
+  #ywaiRoot .ywai-q{flex:none;min-height:42px;padding:7px 13px;border-radius:999px;font-size:13px;gap:6px;white-space:nowrap}
+  #ywaiRoot .ywai-q span.e{font-size:15px}
   #ywaiRoot .ywai-go{margin-left:0;width:100%}
   #ywaiRoot .ywai-row .ywai-check{order:2}
 }
