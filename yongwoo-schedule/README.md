@@ -112,7 +112,7 @@ src/app.css app.html core.js google.js store.js dedup.js gcal.js render.js edito
 src/daily.css daily.html daily.js   ← 예전 YW매일일정표 화면(이름 충돌을 피해 .dly 안에 넣음)
 src/bridge.js           매일 화면 ↔ 통합 일정 저장소 · 예전 자료 이전
 test/ui-test.py         화면·동작 자동 검증(모바일·PC·드라이브 모의 서버·백업)
-test/unify-test.py      통합 검증(예전 두 앱 자료 이전·매일 화면·인쇄·백업·구글 캘린더 양방향·PWA)
+test/unify-test.py      통합 검증(예전 두 앱 자료 이전·매일 화면·인쇄·통합/예전 백업 복원·구글 캘린더 양방향·PWA)
 test/calendar-test.py   구글 캘린더 양방향(모의 서버)
 test/dedup-test.py      중복 일정 통합
 test/check-lunar.py     음력·공휴일 대조
@@ -137,5 +137,5 @@ LD_LIBRARY_PATH=/workspace/scratch/chromedeps/root/usr/lib/x86_64-linux-gnu \
 bash deploy/yongwoo-schedule-deploy.sh "메시지"      # main·gh-pages 두 브랜치에 배포
 ```
 
-2026-12-05 통합 때 검증 결과: `ui-test` 89/89 · `unify-test` 82/82 · `calendar-test` 43/43 · `dedup-test` 44/44,
+2026-12-05 통합 때 검증 결과: `ui-test` 89/89 · `unify-test` 84/84 · `calendar-test` 43/43 · `dedup-test` 44/44,
 콘솔 오류 0건, 모바일 390×844·PC 1280×800 가로 넘침 없음.
