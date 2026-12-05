@@ -117,6 +117,7 @@ test/calendar-test.py   구글 캘린더 양방향(모의 서버)
 test/dedup-test.py      중복 일정 통합
 test/routine-test.py    매일 화면 ‘+ 루틴 추가’·체크·수정·삭제(모바일·PC)
 test/print-test.py      인쇄·PDF 범위(오늘·일간·주간·월간·연간) 선택·세부 일정·실제 PDF
+test/live-print-test.py 실서버에서 같은 인쇄·PDF 범위 점검(스크린샷은 artifacts/)
 test/check-lunar.py     음력·공휴일 대조
 test/live-test.py       실서버 점검 / test/live-shots.py  화면 캡처
 preview-*.png           화면 예시(가상의 예시 일정만)
@@ -144,7 +145,8 @@ bash deploy/yongwoo-schedule-deploy.sh "메시지"      # main·gh-pages 두 브
 ```
 
 2026-12-05 v2.0.3 검증 결과: `ui-test` 89/89 · `unify-test` 84/84 · `calendar-test` 43/43 · `dedup-test` 44/44 ·
-`routine-test` 66/66 · `print-test` 56/56, 콘솔 오류 0건, 모바일 390×844·PC 1280×800 가로 넘침 없음.
+`routine-test` 66/66 · `print-test` 62/62, 실서버 `live-print-test` 28/28,
+콘솔 오류 0건, 모바일 390×844·PC 1280×800 가로 넘침 없음, PDF 오른쪽 잘림 없음.
 
 ## 바뀐 것 (v2.0.3, 2026-12-05)
 
