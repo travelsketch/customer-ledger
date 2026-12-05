@@ -306,10 +306,19 @@ input[type=date],input[type=time]{color-scheme:light}
 .print-head{display:flex;align-items:center;gap:8px;background:#fff;padding:8px 12px;border-bottom:1px solid var(--line)}
 .print-head b{flex:1;font-size:16px}
 .print-head button{width:42px;height:42px;border-radius:10px;font-size:16px;color:var(--muted)}
-.print-opts{display:flex;gap:14px;background:#fff;padding:8px 14px;font-size:13.5px;font-weight:700;color:#33414d;border-bottom:1px solid var(--line);flex-wrap:wrap}
-.print-opts label{display:flex;align-items:center;gap:6px}
-.print-opts input{width:18px;height:18px}
-.preview-wrap{flex:1;overflow:auto;padding:12px;display:flex;justify-content:center}
+.pr-scope{font-size:12px;font-weight:800;color:#5c6a77;white-space:nowrap;margin-right:2px}
+.print-head .pr-zoom{width:auto;min-width:52px;padding:0 10px;font-size:13px;font-weight:800;color:var(--brand);background:#f2ecfe;border-radius:10px}
+.print-opts{display:block;background:#fff;padding:8px 14px 10px;border-bottom:1px solid var(--line)}
+.pr-ranges{display:flex;gap:6px}
+.pr-btn{flex:1;min-width:0;min-height:42px;border:1.5px solid var(--line);border-radius:11px;background:#fff;color:#33414d;font-size:14.5px;font-weight:800;letter-spacing:-.3px}
+.pr-btn.on{background:var(--brand);border-color:var(--brand);color:#fff;box-shadow:0 3px 10px rgba(124,58,237,.28)}
+.pr-btn:active{transform:scale(.97)}
+.pr-checks{display:flex;gap:14px;margin-top:8px;font-size:13.5px;font-weight:700;color:#33414d;flex-wrap:wrap;align-items:center}
+.pr-checks label{display:flex;align-items:center;gap:6px}
+.pr-checks input{width:18px;height:18px}
+.pr-hint{margin-left:auto;font-size:11.5px;color:#78868f;font-weight:700}
+.preview-wrap{flex:1;overflow:auto;padding:12px;display:flex;justify-content:center;align-items:flex-start}
+.preview-wrap.zoomed{justify-content:flex-start}
 .print-foot{background:#fff;padding:8px 12px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;justify-content:flex-end;border-top:1px solid var(--line)}
 .print-foot .btn{min-height:48px;padding:0 22px}
 
@@ -322,11 +331,39 @@ input[type=date],input[type=time]{color-scheme:light}
 .paper-print .pev{border-bottom:1px solid #e3e3e3;padding:7px 0;page-break-inside:avoid}
 .paper-print .pev .ptime{font-size:8.5pt;color:#333;font-weight:800}
 .paper-print .pev .ptitle{font-size:11pt;font-weight:800;margin-top:1px}
-.paper-print .pev .pmemo{font-size:9.5pt;color:#333;white-space:pre-wrap;margin-top:2px}
-.paper-print .pev .plun{font-size:8pt;color:#666}
+.paper-print .pmemo{font-size:9.5pt;color:#333;white-space:pre-wrap;margin-top:2px}
+.paper-print .plun{font-size:8pt;color:#666}
+.paper-print .pnone{font-size:9pt;color:#666;margin:4px 0}
 .paper-print .photos{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:5px}
 .paper-print .photos img{width:100%;max-height:82mm;object-fit:contain;border:1px solid #ddd;border-radius:3px;background:#fff}
 .paper-print .pfile{font-size:8pt;color:#444}
+
+/* 세부 일정 표 (일간·주간·월간·연간) */
+.paper-print .ptbl{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:4px}
+.paper-print .ptbl col.c-time{width:16%}
+.paper-print .ptbl col.c-title{width:27%}
+.paper-print .ptbl col.c-memo{width:45%}
+.paper-print .ptbl col.c-tag{width:12%}
+.paper-print .ptbl th{font-size:8pt;font-weight:800;color:#333;text-align:left;background:#f1f1f4;border-top:1.6px solid #222;border-bottom:1px solid #9a9aa2;padding:3px 4px}
+.paper-print .ptbl td{border-bottom:1px solid #e2e2e6;padding:3px 4px;font-size:9pt;vertical-align:top;word-break:keep-all;overflow-wrap:anywhere}
+.paper-print .ptbl tr.pevr{page-break-inside:avoid}
+.paper-print .ptbl .pband td{background:#f4f2fb;border-top:1px solid #bdb6d8;border-bottom:1px solid #d8d2ea;padding:4px 5px;font-size:9pt}
+.paper-print .ptbl .pband b{font-size:9.5pt;color:#111}
+.paper-print .ptbl .pband span{font-size:7.5pt;color:#666;margin-left:6px}
+.paper-print .ptbl .pband i{float:right;font-style:normal;font-size:7.5pt;color:#555}
+.paper-print .ptbl .pcol-time{font-size:8.5pt;font-weight:800;color:#222;white-space:nowrap}
+.paper-print .ptbl .pcont{display:block;font-size:7pt;color:#777;font-weight:400;white-space:normal}
+.paper-print .ptbl .pcol-title b{font-size:9.5pt;font-weight:850;color:#111}
+.paper-print .ptbl .pcol-memo{font-size:8.5pt;color:#333;white-space:pre-wrap}
+.paper-print .ptbl .pcol-tag{font-size:7.5pt;color:#444;white-space:nowrap}
+.paper-print .ptbl .pdot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:3px;vertical-align:middle}
+.paper-print .ptbl .pgcal{display:block;font-size:7pt;color:#666;margin-top:1px}
+.paper-print .ptbl .ppics td{padding:2px 4px 6px;border-bottom:1px solid #e2e2e6}
+.paper-print .ptbl .ppics .photos{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-top:0}
+.paper-print .ptbl .ppics .photos img{max-height:46mm}
+.paper-print .pmonth{margin-top:10px;page-break-inside:auto}
+.paper-print .pmt{font-size:11pt;font-weight:850;margin:0 0 2px;padding-bottom:2px;border-bottom:1.4px solid #555;page-break-after:avoid}
+.paper-print .pmt span{font-size:8pt;font-weight:700;color:#666;margin-left:8px}
 .paper-print .pcal{width:100%;border-collapse:collapse;table-layout:fixed}
 .paper-print .pcal th{font-size:8pt;color:#333;border:1px solid #bbb;padding:3px;background:#f2f2f2}
 .paper-print .pcal td{border:1px solid #bbb;vertical-align:top;height:88px;padding:2px 3px;font-size:8pt}
@@ -361,6 +398,12 @@ input[type=date],input[type=time]{color-scheme:light}
   .appbar,.viewbar,.navrow,main,.fab,#toast,.modal,.drive-wrap,#editor{display:none !important}
   #printRoot{display:block !important}
   .paper-print{width:auto;box-shadow:none;padding:0}
+  .paper-print .ptbl{font-size:8pt}
+  .paper-print .ptbl thead{display:table-header-group}
+  .paper-print .ptbl tr{page-break-inside:avoid}
+  .paper-print .ptbl .pband td{page-break-after:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .paper-print .ptbl th{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .paper-print .pmt{page-break-after:avoid}
   @page{size:A4;margin:12mm 11mm 13mm}
 }
 
@@ -894,6 +937,7 @@ input[type=date],input[type=time]{color-scheme:light}
         <h1>YW일정표2.0</h1>
         <span class="sub" id="barSub">오늘 ·</span>
       </div>
+      <button class="ibtn" id="btnPrint" type="button" aria-label="인쇄 · PDF 저장" title="인쇄 · PDF">🖨</button>
       <button class="ibtn" id="btnSearch" type="button" aria-label="일정 검색" title="검색">🔍</button>
       <button class="ibtn" id="btnMenu" type="button" aria-label="더보기" title="더보기">⋮</button>
     </div>
@@ -1215,16 +1259,28 @@ input[type=date],input[type=time]{color-scheme:light}
   <div class="print-card">
     <div class="print-head">
       <b>인쇄 미리보기</b>
+      <span class="pr-scope" id="prScope"></span>
+      <button id="printZoom" class="pr-zoom" type="button" aria-pressed="false" title="미리보기 확대">확대</button>
       <button id="printClose" type="button" aria-label="닫기">✕</button>
     </div>
     <div class="print-opts">
-      <label><input type="checkbox" id="optPhotos" checked> 사진 포함</label>
-      <label><input type="checkbox" id="optMemo" checked> 메모 포함</label>
+      <div class="pr-ranges" id="printRangeBtns" role="group" aria-label="출력 범위">
+        <button type="button" class="pr-btn" data-range="today">오늘</button>
+        <button type="button" class="pr-btn" data-range="day">일간</button>
+        <button type="button" class="pr-btn" data-range="week">주간</button>
+        <button type="button" class="pr-btn" data-range="month">월간</button>
+        <button type="button" class="pr-btn" data-range="year">연간</button>
+      </div>
+      <div class="pr-checks">
+        <label><input type="checkbox" id="optPhotos" checked> 사진 포함</label>
+        <label><input type="checkbox" id="optMemo" checked> 메모 포함</label>
+        <span class="pr-hint">골라서 A4 인쇄 · PDF 저장</span>
+      </div>
     </div>
     <div class="preview-wrap"><div id="printPreview"></div></div>
     <div class="print-foot">
       <button class="btn" id="printCancel" type="button">닫기</button>
-      <button class="btn primary" id="printGo" type="button">🖨 인쇄하기</button>
+      <button class="btn primary" id="printGo" type="button">🖨 인쇄 · PDF 저장</button>
     </div>
   </div>
 </div>
@@ -1258,7 +1314,7 @@ input[type=date],input[type=time]{color-scheme:light}
    ═══════════════════════════════════════════════════════════════ */
 
 var APP_NAME = 'YW일정표2.0';
-var APP_VERSION = '2.0.2';
+var APP_VERSION = '2.0.3';
 var DB_NAME = 'yongwoo-schedule';
 var DB_VER = 1;
 var KEY_EV = 'yongwooSchedule.events.v1';
@@ -3857,7 +3913,7 @@ function openMainMenu() {
   var size = S.atts.reduce(function (n, a) { return n + (a.size || 0); }, 0);
   var h = '<button type="button" class="sheet-row" data-act="driveSheet"><span class="sr-l"><span class="sr-ico">☁️</span><span class="sr-tx">구글 연동<small>드라이브·캘린더 자동 동기화</small></span></span><span class="sr-v" id="menuDriveState">' + esc(googleLabel()) + '</span></button>' +
     (ScheduleDrive.isOn() ? '<button type="button" class="sheet-row" data-act="syncNow"><span class="sr-l"><span class="sr-ico">🔄</span><span class="sr-tx">지금 동기화<small>드라이브·캘린더를 바로 맞추기</small></span></span><span class="sr-v">양방향</span></button>' : '') +
-    (S.view === 'daily' ? '' : '<button type="button" class="sheet-row" data-act="printCurrent"><span class="sr-l"><span class="sr-ico">🖨</span><span class="sr-tx">인쇄 미리보기<small>지금 보는 ' + ({ day: '일간', week: '주간', month: '월간', year: '연간' }[S.view]) + ' 일정표</small></span></span><span class="sr-v">A4</span></button>') +
+    '<button type="button" class="sheet-row" data-act="printCurrent"><span class="sr-l"><span class="sr-ico">🖨</span><span class="sr-tx">인쇄 · PDF 저장<small>오늘·일간·주간·월간·연간 골라서 출력</small></span></span><span class="sr-v">A4</span></button>' +
     '<button type="button" class="sheet-row" data-act="exportJSON"><span class="sr-l"><span class="sr-ico">💾</span><span class="sr-tx">전체 백업<small>일정·사진·파일을 파일 하나로</small></span></span><span class="sr-v">JSON</span></button>' +
     '<button type="button" class="sheet-row" data-act="restoreJSON"><span class="sr-l"><span class="sr-ico">📥</span><span class="sr-tx">백업 복원<small>백업 파일 불러오기</small></span></span></button>' +
     '<button type="button" class="sheet-row" data-act="dataStatus"><span class="sr-l"><span class="sr-ico">📊</span><span class="sr-tx">자료 현황<small>일정·매일 체크·첨부가 모두 있는지 확인</small></span></span><span class="sr-v">보기</span></button>' +
@@ -4111,116 +4167,196 @@ function paintDrive() {
   var s4 = $('#menuDriveState'); if (s4) s4.textContent = googleLabel();
 }
 
-/* ══════════════ 인쇄 ══════════════ */
+/* ══════════════ 인쇄 · PDF (일간·주간·월간·연간 선택) ══════════════
+   인쇄 창에서 출력 범위를 오늘·일간·주간·월간·연간 중에 골라
+   그 기간의 세부 일정(날짜·시각·제목·메모·구분)을 표로 모두 인쇄하고 PDF로 저장합니다. */
+var PRINT_RANGE = '';
+var PRINT_ZOOM = false;
+var PRINT_RANGE_LABEL = { today: '오늘', day: '일간', week: '주간', month: '월간', year: '연간' };
+
 function printOpts() {
   return { photos: $('#optPhotos').checked, memo: $('#optMemo').checked };
 }
-function printEventHTML(e, o) {
-  var pics = o.photos ? attsOf(e.id).filter(isImageAtt) : [];
-  var files = attsOf(e.id).filter(function (a) { return !isImageAtt(a); });
-  var h = '<div class="pev">' +
-    '<div class="ptime">' + esc(eventTimeText(e)) + (e.endDate ? ' · ' + esc(fmtMD(e.date) + '~' + fmtMD(e.endDate)) : '') + '</div>' +
-    '<div class="ptitle">' + esc(e.title || '(제목 없음)') + '</div>' +
-    (o.memo && e.memo ? '<div class="pmemo">' + esc(e.memo) + '</div>' : '') +
-    (pics.length ? '<div class="photos">' + pics.map(function (a) { return '<img src="' + attURL(a) + '" alt="">'; }).join('') + '</div>' : '') +
-    (files.length ? files.map(function (a) { return '<div class="pfile">📎 ' + esc(a.name) + '</div>'; }).join('') : '') +
-  '</div>';
-  return h;
+function defaultPrintRange() {
+  return ({ daily: 'day', day: 'day', week: 'week', month: 'month', year: 'year' })[S.view] || 'month';
 }
-function buildPrintDoc() {
-  var o = printOpts();
-  var head = '<div class="pd-head"><span class="pd-name">YW일정표2.0</span><span class="pd-date">' + esc(fmtLongDate(todayYMD())) + ' 출력</span></div>';
-  var body = '';
-  if (S.view === 'day') {
-    var d = parseYMD(S.sel), evs = eventsOn(S.sel), h = holidayOf(S.sel);
-    body = head + '<h3 class="pt">' + esc(fmtLongDate(S.sel) + ' (' + WEEK_KO[d.getDay()] + ')') + '</h3>' +
-      '<div class="pmeta">' + esc(lunarText(S.sel)) + (h ? ' · ' + esc(h) : '') + ' · 일정 ' + evs.length + '개</div>' +
-      (evs.length ? evs.map(function (e) { return printEventHTML(e, o); }).join('') : '<p style="font-size:10pt;color:#555">일정이 없습니다.</p>');
-  } else if (S.view === 'week') {
-    var ws = startOfWeek(S.sel);
-    body = head + '<h3 class="pt">' + esc(fmtLongDate(ws) + ' ~ ' + fmtLongDate(addDays(ws, 6))) + ' (주간)</h3>';
-    for (var i = 0; i < 7; i++) {
-      var ds = addDays(ws, i), dd = parseYMD(ds), evs2 = eventsOn(ds), hh = holidayOf(ds);
-      body += '<div style="margin-top:9px"><div class="ptime" style="font-size:10pt;font-weight:800">' +
-        (dd.getMonth() + 1) + '/' + dd.getDate() + ' (' + WEEK_KO[dd.getDay()] + ') <span class="plun">' + esc(lunarText(ds)) + (hh ? ' · ' + esc(hh) : '') + '</span></div>' +
-        (evs2.length ? evs2.map(function (e) { return printEventHTML(e, o); }).join('') : '<div class="pmemo" style="color:#888">— 일정 없음 —</div>') +
-        '</div>';
-    }
-  } else if (S.view === 'month') {
-    var m = parseYMD(S.sel);
-    var first = ymd(new Date(m.getFullYear(), m.getMonth(), 1));
-    var gs = startOfWeek(first);
-    body = head + '<h3 class="pt">' + m.getFullYear() + '년 ' + (m.getMonth() + 1) + '월</h3>' +
-      '<div class="pmeta">음력·공휴일 표시 · 일정은 날짜 칸에 적었습니다</div>' +
-      '<table class="pcal"><thead><tr>';
-    for (var k = 0; k < 7; k++) body += '<th>' + WEEK_KO[k] + '</th>';
-    body += '</tr></thead><tbody>';
-    var daysInMonth = parseYMD(ymd(new Date(m.getFullYear(), m.getMonth() + 1, 0))).getDate();
-    var rowsN = Math.ceil((wdOf(first) + daysInMonth) / 7);
-    for (var r = 0; r < rowsN; r++) {
-      body += '<tr>';
-      for (var c = 0; c < 7; c++) {
-        var ds2 = addDays(gs, r * 7 + c), d2 = parseYMD(ds2);
-        var inM = d2.getMonth() === m.getMonth();
-        var evs3 = eventsOn(ds2), hol = holidayOf(ds2);
-        body += '<td class="' + (inM ? '' : 'out') + (c === 0 ? ' sun' : '') + (c === 6 ? ' sat' : '') + '"><div class="cd">' + d2.getDate() + '</div>' +
-          '<div class="cl">' + esc(lunarText(ds2)) + (hol ? ' · ' + esc(hol) : '') + '</div>' +
-          evs3.map(function (e) { return '<div class="ce">• ' + esc(e.title || '일정') + '</div>'; }).join('') + '</td>';
-      }
-      body += '</tr>';
-    }
-    body += '</tbody></table>';
-  } else {
-    var y = parseYMD(S.sel).getFullYear();
-    var counts = countBetween(y + '-01-01', y + '-12-31');
-    body = head + '<h3 class="pt">' + y + '년 연간일정표</h3><div class="pmeta">음력·공휴일 · 굵은 날은 일정이 있는 날</div><div class="pgrid">';
-    for (var mo = 0; mo < 12; mo++) {
-      var f = ymd(new Date(y, mo, 1));
-      var g2 = startOfWeek(f);
-      body += '<div class="pmini"><h4>' + (mo + 1) + '월</h4><table><tr>';
-      for (var w = 0; w < 7; w++) body += '<td style="color:' + (w === 0 ? '#c00' : (w === 6 ? '#1b5fae' : '#333')) + '">' + WEEK_KO[w] + '</td>';
-      body += '</tr>';
-      for (var rr = 0; rr < 6; rr++) {
-        body += '<tr>';
-        for (var cc = 0; cc < 7; cc++) {
-          var ds3 = addDays(g2, rr * 7 + cc), d3 = parseYMD(ds3);
-          var inM2 = d3.getMonth() === mo;
-          var hol2 = holidayOf(ds3), has = counts[ds3] > 0;
-          var cls = (!inM2 ? 'out' : '') + (hol2 ? ' hol' : '') + (ds3 === todayYMD() ? ' today' : '') + (has ? ' has' : '');
-          body += '<td class="' + cls + '">' + (inM2 ? d3.getDate() : '') + '</td>';
+function curPrintRange() {
+  return PRINT_RANGE_LABEL[PRINT_RANGE] ? PRINT_RANGE : defaultPrintRange();
+}
+function daysBetween(a, b) {
+  var out = [], n = clamp(dayDiff(a, b), 0, 366), i;
+  for (i = 0; i <= n; i++) out.push(addDays(a, i));
+  return out;
+}
+/* 출력 범위의 날짜 목록과 제목 */
+function printScope(r) {
+  var sel = parseYMD(S.sel) ? S.sel : todayYMD();
+  if (r === 'today') {
+    var td = todayYMD();
+    return { key: 'today', single: true, days: [td], title: fmtLongDate(td) + ' (' + WEEK_KO[wdOf(td)] + ') · 오늘' };
+  }
+  if (r === 'day') {
+    return { key: 'day', single: true, days: [sel], title: fmtLongDate(sel) + ' (' + WEEK_KO[wdOf(sel)] + ')' };
+  }
+  if (r === 'week') {
+    var ws = startOfWeek(sel), we = addDays(ws, 6);
+    return { key: 'week', days: daysBetween(ws, we), title: fmtLongDate(ws) + ' ~ ' + fmtLongDate(we) + ' (주간)' };
+  }
+  if (r === 'year') {
+    var y = parseYMD(sel).getFullYear();
+    return { key: 'year', days: daysBetween(y + '-01-01', y + '-12-31'), title: y + '년 (연간)' };
+  }
+  var m = parseYMD(sel);
+  var first = ymd(new Date(m.getFullYear(), m.getMonth(), 1));
+  var last = ymd(new Date(m.getFullYear(), m.getMonth() + 1, 0));
+  return { key: 'month', days: daysBetween(first, last), title: m.getFullYear() + '년 ' + (m.getMonth() + 1) + '월 (월간)' };
+}
+/* 기간 안의 일정 수 — 여러 날 일정은 한 번만 셉니다 */
+function printEventCount(days) {
+  if (!days || !days.length) return 0;
+  var a = days[0], b = days[days.length - 1], n = 0;
+  S.events.forEach(function (e) {
+    if (e.deletedAt) return;
+    if (datesOf(e).some(function (ds) { return ds >= a && ds <= b; })) n++;
+  });
+  return n;
+}
+function printColorOf(e) {
+  for (var i = 0; i < COLORS.length; i++) if (COLORS[i].id === e.color) return COLORS[i];
+  return COLORS[0];
+}
+/* 표 한 줄 — 시각 | 일정 | 메모 | 구분 */
+function printRowHTML(e, ds, o) {
+  var files = attsOf(e.id).filter(function (a) { return !isImageAtt(a); });
+  var multi = e.endDate && e.endDate !== e.date;
+  var cont = multi && ds && ds > e.date;
+  var c = printColorOf(e);
+  return '<tr class="pevr">' +
+    '<td class="pcol-time">' + esc(cont ? '계속' : eventTimeText(e)) +
+      (multi ? '<span class="pcont">' + esc(fmtMD(e.date) + '~' + fmtMD(e.endDate)) + '</span>' : '') + '</td>' +
+    '<td class="pcol-title"><b>' + esc(e.title || '(제목 없음)') + '</b></td>' +
+    '<td class="pcol-memo">' + (o.memo && e.memo ? esc(e.memo) : '') +
+      (files.length ? '<div class="pfile">📎 ' + files.map(function (a) { return esc(a.name); }).join(', ') + '</div>' : '') + '</td>' +
+    '<td class="pcol-tag"><span class="pdot" style="background:' + c.c + '"></span>' + esc(c.name) +
+      (e.gcalId ? '<span class="pgcal">구글</span>' : '') + '</td>' +
+  '</tr>';
+}
+function printBandHTML(ds, n) {
+  var d = parseYMD(ds), lun = lunarText(ds), hol = holidayOf(ds);
+  var lab = (d.getMonth() + 1) + '/' + d.getDate() + ' (' + WEEK_KO[d.getDay()] + ')';  return '<tr class="pband"><td colspan="4"><b>' + esc(lab) + '</b>' +
+    '<span>' + esc(lun) + (hol ? ' · ' + esc(hol) : '') + '</span>' +
+    '<i>' + (n ? '일정 ' + n + '개' : '일정 없음') + '</i></td></tr>';
+}
+/* 날짜별 세부 일정 표 */
+function printTableHTML(days, o, opt) {
+  opt = opt || {};
+  var body = '', count = 0;
+  days.forEach(function (ds) {
+    var evs = eventsOn(ds);
+    if (!evs.length && !opt.emptyDays) return;
+    count += evs.length;
+    if (opt.band) body += printBandHTML(ds, evs.length);
+    if (evs.length) {
+      body += evs.map(function (e) {
+        var row = printRowHTML(e, ds, o);
+        var pics = o.photos ? attsOf(e.id).filter(isImageAtt) : [];
+        if (pics.length) {
+          row += '<tr class="ppics"><td></td><td colspan="3"><div class="photos">' +
+            pics.map(function (a) { return '<img src="' + attURL(a) + '" alt="">'; }).join('') + '</div></td></tr>';
         }
-        body += '</tr>';
-      }
-      body += '</table></div>';
+        return row;
+      }).join('');
     }
-    body += '</div>';
+  });
+  if (!body) return '<p class="pnone">이 기간에는 일정이 없습니다.</p>';
+  return '<table class="ptbl"><colgroup><col class="c-time"><col class="c-title"><col class="c-memo"><col class="c-tag"></colgroup>' +
+    '<thead><tr><th>시각</th><th>일정</th><th>메모</th><th>구분</th></tr></thead><tbody>' +
+    body + '</tbody></table>';
+}
+function buildPrintDoc(range) {
+  var r = range || curPrintRange();
+  var o = printOpts();
+  var sc = printScope(r);
+  var head = '<div class="pd-head"><span class="pd-name">YW일정표2.0</span>' +
+    '<span class="pd-date">' + esc(PRINT_RANGE_LABEL[sc.key]) + ' · ' + esc(fmtLongDate(todayYMD())) + ' 출력</span></div>';
+  var body = head;
+  if (sc.single) {
+    var ds = sc.days[0], evs = eventsOn(ds), h = holidayOf(ds);
+    body += '<h3 class="pt">' + esc(sc.title) + '</h3>' +
+      '<div class="pmeta">' + esc(lunarText(ds)) + (h ? ' · ' + esc(h) : '') + ' · 일정 ' + evs.length + '개</div>' +
+      (evs.length ? printTableHTML(sc.days, o, { band: false }) : '<p class="pnone">이 날은 일정이 없습니다.</p>');
+  } else if (sc.key === 'year') {
+    var y = parseYMD(sc.days[0]).getFullYear();
+    body += '<h3 class="pt">' + esc(sc.title) + '</h3><div class="pmeta">음력·공휴일 표시 · 일정 ' + printEventCount(sc.days) + '건</div>';
+    for (var mo = 0; mo < 12; mo++) {
+      var f = ymd(new Date(y, mo, 1)), l = ymd(new Date(y, mo + 1, 0));
+      var mdays = daysBetween(f, l);
+      var n = printEventCount(mdays);
+      body += '<div class="pmonth"><h4 class="pmt">' + (mo + 1) + '월<span>' + (n ? '일정 ' + n + '건' : '일정 없음') + '</span></h4>' +
+        (n ? printTableHTML(mdays, o, { band: true }) : '') + '</div>';
+    }
+  } else {
+    body += '<h3 class="pt">' + esc(sc.title) + '</h3>' +
+      '<div class="pmeta">음력·공휴일 표시 · 일정 ' + printEventCount(sc.days) + '건</div>' +
+      printTableHTML(sc.days, o, { band: true, emptyDays: sc.key === 'week' });
   }
   return body;
 }
+function printDayLabel(ds) {
+  var d = parseYMD(ds);
+  return d ? (d.getMonth() + 1) + '/' + d.getDate() : '';
+}
+function renderPrintScopeText() {
+  var el = $('#prScope');
+  if (!el) return;
+  var sc = printScope(curPrintRange());
+  var n = printEventCount(sc.days);
+  el.textContent = (sc.single ? printDayLabel(sc.days[0]) : printDayLabel(sc.days[0]) + '~' + printDayLabel(sc.days[sc.days.length - 1])) + ' · ' + n + '건';
+}
 function renderPrintPreview() {
   var html = buildPrintDoc();
+  $$('#printRangeBtns .pr-btn').forEach(function (b) {
+    b.classList.toggle('on', b.getAttribute('data-range') === curPrintRange());
+  });
+  renderPrintScopeText();
   $('#printPreview').innerHTML = '<div class="paper-print">' + html + '</div>';
   $('#printRoot').innerHTML = html;
   var paper = $('#printPreview .paper-print');
   if (paper) {
     var box = $('#printPreview').parentNode;
-    var scale = Math.min(1, (box.clientWidth - 24) / 794);
+    var scale = PRINT_ZOOM ? 1 : Math.min(1, (box.clientWidth - 24) / 794);
     paper.style.transformOrigin = 'top center';
-    paper.style.transform = 'scale(' + scale + ')';
-    paper.style.marginBottom = (-(paper.offsetHeight * (1 - scale))) + 'px';
+    paper.style.transform = scale === 1 ? 'none' : 'scale(' + scale + ')';
+    paper.style.marginBottom = scale === 1 ? '0' : (-(paper.offsetHeight * (1 - scale))) + 'px';
+    box.classList.toggle('zoomed', PRINT_ZOOM);
+    if (!PRINT_ZOOM) box.scrollLeft = 0;
+  }
+  var zb = $('#printZoom');
+  if (zb) {
+    zb.textContent = PRINT_ZOOM ? '맞춤' : '확대';
+    zb.setAttribute('aria-pressed', PRINT_ZOOM ? 'true' : 'false');
   }
 }
-function openPrint() {
+function openPrint(range) {
   if (S.searching) S.searching = false;
+  PRINT_RANGE = PRINT_RANGE_LABEL[range] ? range : defaultPrintRange();
+  PRINT_ZOOM = false;
   $('#printModal').hidden = false;
   renderPrintPreview();
   pushStateSafe();
+}
+function setPrintRange(r) {
+  if (!PRINT_RANGE_LABEL[r]) return;
+  PRINT_RANGE = r;
+  renderPrintPreview();
+  var box = $('#printPreview');
+  if (box) box.parentNode.scrollTop = 0;
 }
 function doPrint() {
   renderPrintPreview();
   setTimeout(function () { try { window.print(); } catch (e) { toast('이 브라우저에서는 인쇄 창을 열지 못했습니다'); } }, 120);
 }
-/* 브라우저 메뉴·공유의 '인쇄 · PDF로 저장'으로 바로 인쇄해도 지금 보는 뷰의 종이가 나오게 합니다.
+/* 브라우저 메뉴·공유의 '인쇄 · PDF로 저장'으로 바로 인쇄해도 지금 고른 범위의 종이가 나오게 합니다.
    (매일 화면에서 인쇄할 때는 daily.js 가 그 화면의 종이를 준비합니다) */
 window.addEventListener('beforeprint', function () {
   if (document.body.classList.contains('dly-print')) return;
@@ -4509,9 +4645,18 @@ function bindEvents() {
   });
 
   $('#viewerClose').addEventListener('click', function () { $('#viewerModal').hidden = true; });
+  $('#btnPrint').addEventListener('click', function () { openPrint(); });
+  $('#printRangeBtns').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-range]');
+    if (b) setPrintRange(b.getAttribute('data-range'));
+  });
   $('#printClose').addEventListener('click', function () { $('#printModal').hidden = true; });
   $('#printCancel').addEventListener('click', function () { $('#printModal').hidden = true; });
   $('#printGo').addEventListener('click', doPrint);
+  $('#printZoom').addEventListener('click', function () {
+    PRINT_ZOOM = !PRINT_ZOOM;
+    renderPrintPreview();
+  });
   $('#optPhotos').addEventListener('change', renderPrintPreview);
   $('#optMemo').addEventListener('change', renderPrintPreview);
   $('#confirmNo').addEventListener('click', function () { answerConfirm(false); });

@@ -1,5 +1,5 @@
 /* YW일정표2.0 서비스 워커 — 인터넷이 없어도 앱이 열리도록 파일을 기기에 보관합니다. */
-var CACHE = 'yongwoo-schedule-v2.0.2';   // YW일정표2.0 (매일 화면 통합) — 캐시 갱신용
+var CACHE = 'yongwoo-schedule-v2.0.3';   // YW일정표2.0 (매일 화면 통합) — 캐시 갱신용
 var ASSETS = [
   './',
   './index.html',
