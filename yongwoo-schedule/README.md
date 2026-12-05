@@ -3,7 +3,7 @@
 **매일 일정·업로드 루틴·상시 체크리스트**(예전 `YW매일일정표`)와
 **일간·주간·월간·연간 일정표**(예전 `YW일정표`)를 **하나로 합친** 웹앱(PWA)입니다.
 음력·한국 공휴일을 표시하고, 메모·사진·파일을 붙이고, A4로 인쇄·PDF 저장하고,
-구글 드라이브로 PC·폰을 맞추며, **구글 캘린더와 양방향**으로 동기화합니다. (v2.0.1)
+구글 드라이브로 PC·폰을 맞추며, **구글 캘린더와 양방향**으로 동기화합니다. (v2.0.2)
 
 - 주소: <https://travelsketch.github.io/customer-ledger/yongwoo-schedule/>
 - 예전 주소 <https://travelsketch.github.io/customer-ledger/yongwoo-daily/> 는 이 앱으로 안내합니다.
@@ -96,7 +96,7 @@
 - 안드로이드 크롬에서 주소를 열고 `⋮ → 홈 화면에 추가`(또는 ‘앱 설치’)를 누르면 **YW일정표2.0** 아이콘이 생깁니다.
 - `manifest.webmanifest`: `name`·`short_name` = `YW일정표2.0`, `display` = `standalone`, 보라·핑크 아이콘
   `icon.svg` `icon-192.png` `icon-512.png` `icon-512-maskable.png`, 바로가기 `?view=daily`·`?view=month`.
-- `sw.js` 가 화면·아이콘을 기기에 보관하므로 인터넷이 없어도 열립니다(캐시 버전 `v2.0.1`).
+- `sw.js` 가 화면·아이콘을 기기에 보관하므로 인터넷이 없어도 열립니다(캐시 버전 `v2.0.2`).
 - 아이콘 이름·그림이 예전과 달라 홈 화면에 바로 안 바뀌면, 기존 아이콘을 지우고 다시 추가하면 됩니다.
 
 ## 파일
@@ -115,6 +115,7 @@ test/ui-test.py         화면·동작 자동 검증(모바일·PC·드라이브
 test/unify-test.py      통합 검증(예전 두 앱 자료 이전·매일 화면·인쇄·통합/예전 백업 복원·구글 캘린더 양방향·PWA)
 test/calendar-test.py   구글 캘린더 양방향(모의 서버)
 test/dedup-test.py      중복 일정 통합
+test/routine-test.py    매일 화면 ‘+ 루틴 추가’·체크·수정·삭제(모바일·PC)
 test/check-lunar.py     음력·공휴일 대조
 test/live-test.py       실서버 점검 / test/live-shots.py  화면 캡처
 preview-*.png           화면 예시(가상의 예시 일정만)
@@ -134,8 +135,19 @@ LD_LIBRARY_PATH=/workspace/scratch/chromedeps/root/usr/lib/x86_64-linux-gnu \
   python3 apps/yongwoo-schedule/test/calendar-test.py # 구글 캘린더 양방향
 LD_LIBRARY_PATH=/workspace/scratch/chromedeps/root/usr/lib/x86_64-linux-gnu \
   python3 apps/yongwoo-schedule/test/dedup-test.py    # 중복 일정 통합
+LD_LIBRARY_PATH=/workspace/scratch/chromedeps/root/usr/lib/x86_64-linux-gnu \
+  python3 apps/yongwoo-schedule/test/routine-test.py  # 매일 화면 루틴 추가·수정·삭제
 bash deploy/yongwoo-schedule-deploy.sh "메시지"      # main·gh-pages 두 브랜치에 배포
 ```
 
-2026-12-05 통합 때 검증 결과: `ui-test` 89/89 · `unify-test` 84/84 · `calendar-test` 43/43 · `dedup-test` 44/44,
+2026-12-05 통합 때 검증 결과: `ui-test` 89/89 · `unify-test` 84/84 · `calendar-test` 43/43 · `dedup-test` 44/44 · `routine-test` 58/58,
 콘솔 오류 0건, 모바일 390×844·PC 1280×800 가로 넘침 없음.
+
+## 바뀐 것 (v2.0.2, 2026-12-05)
+
+- **‘+ 루틴 추가’가 눌러지지 않던 문제** — 앱을 켤 때 화면 초기화가 두 번 불려 눌림 처리가 두 벌 붙어 있었습니다.
+  루틴 추가 버튼은 열자마자 두 번째 처리가 다시 닫아 버려 아무 반응이 없었고, 화면을 다시 그리지 않는
+  다른 버튼(‘고정 일정 관리’, 이전/다음 달, 수정·삭제 등)도 같은 이유로 두 번씩 실행되고 있었습니다.
+  초기화를 한 번만 하도록 고쳤습니다(일정·할 일이 두 건씩 들어가던 위험도 함께 없어짐).
+- 루틴 입력줄에서 ‘추가’·‘취소’ 버튼이 화면 밖으로 밀리고 입력창이 눌리던 배치를 바로 세웠습니다
+  (휴대폰 가로 넘침 없음).
