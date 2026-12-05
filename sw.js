@@ -1,12 +1,14 @@
 /* YW고객관리대장 서비스 워커 — 오프라인에서도 앱이 열리도록 파일을 기기에 보관합니다. */
-var CACHE = 'customer-ledger-v1.6.0-r1';   // r1(v1.6.0): 생년월일→주민등록번호(옛 자료 호환) · 생일 양/음력(음력→양력 변환) · 구글 캘린더 생일 자동 등록·.ics · 휴대전화 통신사 선택 · 가입보험현황 전용 A4 미리보기/PDF (캐시 갱신용)
+var CACHE = 'customer-ledger-v1.6.0-r2';   // r2(v1.6.0): ✨ 제미나이 · 드라이브 공통 모듈(shared/yw-ai-drive) 탑재 — 캐시 갱신용
 var ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
   './icon.svg',
   './icon-192.png',
-  './icon-512.png'
+  './icon-512.png',
+  './shared/yw-ai-drive.css',
+  './shared/yw-ai-drive.js'
 ];
 
 self.addEventListener('install', function (event) {

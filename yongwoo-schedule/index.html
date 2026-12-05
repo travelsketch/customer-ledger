@@ -13,6 +13,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="stylesheet" href="../shared/yw-ai-drive.css">
 <style>
 :root{
   --brand:#7C3AED; --brand-d:#6D28D9; --brand-soft:#F4ECFF; --brand-line:#E3D3FA;
@@ -949,6 +950,9 @@ input[type=date],input[type=time]{color-scheme:light}
       <span class="drive-txt" id="driveText">구글 연동</span>
       <span class="drive-hint" id="driveHint">드라이브·캘린더</span>
     </button>
+    <div class="ywai-bar" style="margin-top:8px;padding:0">
+      <button type="button" class="ywai-btn" data-ywai-launch aria-label="제미나이와 구글 드라이브 열기"><span class="ywai-spark" aria-hidden="true">✨</span> 제미나이 · 드라이브</button>
+    </div>
   </div>
 
   <div class="viewbar">
@@ -1186,6 +1190,7 @@ input[type=date],input[type=time]{color-scheme:light}
     <button class="ebtn" id="edCancel" type="button">취소</button>
     <div class="ed-title" id="edBarTitle">새 일정</div>
     <button class="ebtn del" id="edDelete" type="button" hidden>삭제</button>
+    <button class="ebtn" id="edAiS" type="button" aria-label="제미나이" title="제미나이">✨</button>
     <button class="ebtn save" id="edSave" type="button">저장</button>
   </header>
   <div class="ed-scroll">
@@ -6666,6 +6671,95 @@ function importLegacyDailyDrive() {
   };
 })();
 
+</script>
+<script src="../shared/yw-ai-drive.js"></script>
+<script>
+/* ── YW AI 공통 모듈 연결: YW일정표2.0 ────────────────────────────── */
+(function () {
+  'use strict';
+  function pad2(n) { n = Number(n) || 0; return (n < 10 ? '0' : '') + n; }
+  function iso(d) { d = d || new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function events() {
+    var S = window.S;
+    if (!S || !S.events) return [];
+    return S.events.slice().sort(function (a, b) {
+      var ka = (a.date || '') + ' ' + (a.start || '');
+      var kb = (b.date || '') + ' ' + (b.start || '');
+      return ka.localeCompare(kb);
+    });
+  }
+  function line(e) {
+    return '- ' + (e.date || '') + (e.allDay ? ' (종일)' : (e.start ? ' ' + e.start + (e.end ? '~' + e.end : '') : '')) +
+      ' · ' + (e.title || '(제목 없음)') + (e.memo ? ' / ' + String(e.memo).replace(/\s+/g, ' ').slice(0, 120) : '');
+  }
+  function context() {
+    var list = events();
+    if (!list.length) return '저장된 일정이 아직 없습니다.';
+    var today = iso(), soon = list.filter(function (e) { return (e.date || '') >= today; });
+    var out = ['오늘 ' + today + ' · 전체 일정 ' + list.length + '건 · 앞으로 ' + soon.length + '건'];
+    out.push('앞으로의 일정 (가까운 순):');
+    soon.slice(0, 30).forEach(function (e) { out.push(line(e)); });
+    if (soon.length > 30) out.push('…나머지 ' + (soon.length - 30) + '건 생략');
+    return out.join('\n');
+  }
+  function csv() {
+    var rows = [['날짜', '시작', '끝', '종일', '일정', '메모']];
+    events().forEach(function (e) {
+      rows.push([e.date || '', e.start || '', e.end || '', e.allDay ? '예' : '아니오', e.title || '', String(e.memo || '').replace(/\n/g, ' ')]);
+    });
+    return rows.map(function (r) {
+      return r.map(function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }).join(',');
+    }).join('\n');
+  }
+  function parseJSON(text) {
+    var s = String(text || '').trim().replace(/^```(?:json)?/i, '').replace(/```\s*$/, '').trim();
+    var a = s.search(/[\[{]/), b = Math.max(s.lastIndexOf(']'), s.lastIndexOf('}'));
+    if (a < 0 || b <= a) return null;
+    try { return JSON.parse(s.slice(a, b + 1)); } catch (e) { return null; }
+  }
+  function apply(text) {
+    var data = parseJSON(text);
+    if (!data) return { ok: false, msg: 'AI 결과가 일정 형식(JSON)이 아니어서 넣지 못했습니다. 📋 복사해서 쓰셔도 됩니다.' };
+    var arr = Array.isArray(data) ? data : (Array.isArray(data.events) ? data.events : [data]);
+    var t = arr[0];
+    if (!t || typeof t !== 'object' || !(t.title || t.memo)) return { ok: false, msg: '일정으로 읽을 수 있는 제목이 없습니다.' };
+    if (typeof openEditor !== 'function') return { ok: false, msg: '이 화면에서는 일정 편집기를 열 수 없습니다.' };
+    openEditor(null, true);
+    var d = /^\d{4}-\d{2}-\d{2}/.test(String(t.date || '')) ? String(t.date).slice(0, 10) : iso();
+    var allDay = !t.start;
+    var dEl = document.getElementById('edDate');
+    var alEl = document.getElementById('edAllDay');
+    if (dEl) dEl.value = d;
+    if (alEl) { alEl.checked = allDay; var tr = document.getElementById('edTimeRow'); if (tr) tr.hidden = allDay; }
+    var st = document.getElementById('edStart'), en = document.getElementById('edEndTime');
+    if (st) st.value = String(t.start || '09:00').slice(0, 5);
+    if (en) en.value = String(t.end || '').slice(0, 5);
+    var ti = document.getElementById('edTitle'), me = document.getElementById('edMemo');
+    if (ti) ti.value = String(t.title || '').slice(0, 120);
+    if (me) me.value = String(t.memo || '');
+    if (typeof updateEdDateInfo === 'function') updateEdDateInfo();
+    return { ok: true, msg: '일정 편집기에 채웠습니다. 확인하고 ‘저장’을 눌러 주세요.' + (arr.length > 1 ? ' (' + arr.length + '건 중 1건)' : '') };
+  }
+
+  YWAI.init({
+    app: 'schedule',
+    appName: 'YW일정표2.0',
+    system: '당신은 일정 관리를 돕는 비서입니다. 한국어로 간결하게 답하고, 날짜는 YYYY-MM-DD 형식으로 씁니다. 자료에 없는 일정을 지어내지 않습니다.',
+    quick: [
+      { icon: '📅', label: '이번 주 일정 정리', prompt: '이번 주 일정을 요일별로 정리하고, 준비할 것을 한 줄씩 알려 줘.' },
+      { icon: '➕', label: '일정 추가 도와줘', fill: true, prompt: '아래에 적은 내용을 일정으로 정리해 줘.\n결과는 설명 없이 JSON 배열만 답해 줘.\n형식: [{"date":"YYYY-MM-DD","start":"HH:MM 또는 빈칸이면 종일","end":"HH:MM","title":"일정 제목","memo":"메모"}]\n\n[내용]\n' },
+      { icon: '🗓️', label: '다음 달 계획 제안', prompt: '앞으로의 일정 흐름을 보고 다음 달에 미리 챙기면 좋을 일을 제안해 줘.' }
+    ],
+    context: context,
+    apply: apply,
+    exportName: function () { return 'YW일정표 ' + new Date().toISOString().slice(0, 10); },
+    exportTextFor: function (fmt) { return fmt === 'csv' ? csv() : ('【YW일정표2.0】\n' + context()); },
+    exportFormats: ['doc', 'csv', 'txt']
+  });
+
+  var aiBtn = document.getElementById('edAiS');
+  if (aiBtn) aiBtn.addEventListener('click', function () { YWAI.open('ai'); });
+})();
 </script>
 </body>
 </html>

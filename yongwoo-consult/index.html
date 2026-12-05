@@ -13,6 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../shared/yw-ai-drive.css">
 <style>
 :root{
   --brand:#7C3AED; --brand-d:#6D28D9; --brand-soft:#F3ECFF; --brand-line:#DFCFFB;
@@ -270,6 +271,10 @@ textarea.memo:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(236,72,
     <button type="button" class="tab" role="tab" data-tab="3" aria-selected="false" aria-controls="p3"><span class="tn">③</span>연령별 질환</button>
     <button type="button" class="tab" role="tab" data-tab="4" aria-selected="false" aria-controls="p4"><span class="tn">④</span>상담 요약</button>
   </nav>
+</div>
+
+<div class="ywai-bar">
+  <button type="button" class="ywai-btn" data-ywai-launch aria-label="제미나이와 구글 드라이브 열기"><span class="ywai-spark" aria-hidden="true">✨</span> 제미나이 · 드라이브</button>
 </div>
 
 <main>
@@ -1165,6 +1170,54 @@ textarea.memo:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(236,72,
     });
   }
 
+})();
+</script>
+<script src="../shared/yw-ai-drive.js"></script>
+<script>
+/* ── YW AI 공통 모듈 연결: 보험 상담 도우미 ────────────────────────── */
+(function () {
+  'use strict';
+  function txt(s) { var el = document.querySelector(s); return el ? String(el.innerText || el.textContent || '').trim() : ''; }
+  function val(s) { var el = document.querySelector(s); return el ? String(el.value || '').trim() : ''; }
+  function context() {
+    var out = [];
+    var sum = txt('#sumPreview');
+    out.push('【상담 요약】');
+    out.push(sum || '(아직 요약이 만들어지지 않았습니다. 고지사항·보장 공백을 먼저 확인해 주세요.)');
+    var age = txt('#sumAge'), needs = txt('#sumNeeds');
+    if (age && age !== '미선택') out.push('고객 연령대: ' + age);
+    if (needs) out.push('핵심 니즈: ' + needs.replace(/\s+/g, ' ').slice(0, 600));
+    if (val('#memoInput')) out.push('상담 메모: ' + val('#memoInput').slice(0, 1200));
+    return out.join('\n');
+  }
+  function apply(text) {
+    if (!text) return { ok: false, msg: '넣을 내용이 없습니다.' };
+    var el = document.getElementById('memoInput');
+    if (!el) return { ok: false, msg: '상담 메모 칸을 찾지 못했습니다.' };
+    var cur = String(el.value || '').replace(/\s+$/, '');
+    el.value = (cur ? cur + '\n\n' : '') + String(text).trim();
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+    el.scrollTop = el.scrollHeight;
+    return { ok: true, msg: '상담 메모에 넣었습니다. 필요하면 고쳐 쓰세요.' };
+  }
+  function exportText() {
+    return '【보험 상담 도우미】 ' + new Date().toISOString().slice(0, 10) + '\n\n' + context();
+  }
+  YWAI.init({
+    app: 'consult',
+    appName: '보험 상담 도우미',
+    system: '당신은 보험 설계사를 돕는 상담 보조입니다. 한국어로 쉽고 정중하게 씁니다. 보장·심사에 대해 단정하지 않고, 확인이 필요한 부분을 밝힙니다. 고객에게 그대로 보낼 수 있는 문장은 짧게 씁니다.',
+    quick: [
+      { icon: '🧾', label: '상담 요약 정리', prompt: '지금 상담 요약을 고객에게 설명할 수 있게 5줄로 정리하고, 마지막에 다음에 확인할 서류를 적어 줘.' },
+      { icon: '🛡️', label: '보장 공백 설명', prompt: '현재 확인된 보장 공백과 추천 담보를 고객 눈높이로 쉬운 말로 설명해 줘. 단정하지 말고 확인이 필요한 부분을 표시해 줘.' },
+      { icon: '✉️', label: '고객 안내문', prompt: '상담 내용을 바탕으로 고객에게 보낼 정중한 안내 문자를 써 줘. 200자 안팎으로 짧게, 개인정보는 넣지 말고 ○○○으로 표시해 줘.' }
+    ],
+    context: context,
+    apply: apply,
+    exportName: function () { return '보험상담 ' + new Date().toISOString().slice(0, 10); },
+    exportText: exportText,
+    exportFormats: ['doc', 'txt']
+  });
 })();
 </script>
 </body>

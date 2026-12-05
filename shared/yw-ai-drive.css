@@ -1,0 +1,182 @@
+/* ══════════════════════════════════════════════════════════════
+   YW AI·드라이브 공통 모듈 — 스타일 (v1.1.0)
+   보라·핑크 테마. 앱의 CSS 변수와 무관하게 혼자 동작합니다.
+   ══════════════════════════════════════════════════════════════ */
+
+/* ── 실행 버튼 ─────────────────────────────────────────── */
+.ywai-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-height:44px;padding:8px 12px;border-radius:12px;border:1.5px solid transparent;
+  font-weight:900;font-size:13.5px;letter-spacing:-.3px;line-height:1.2;white-space:nowrap;
+  background:linear-gradient(135deg,#7C3AED 0%,#A855F7 55%,#EC4899 100%) !important;
+  color:#fff !important;box-shadow:0 4px 14px rgba(124,58,237,.26);
+  cursor:pointer;-webkit-tap-highlight-color:transparent;
+}
+.ywai-btn:hover{filter:brightness(1.04)}
+.ywai-btn:active{transform:translateY(1px)}
+.ywai-btn .ywai-spark{font-size:15px;line-height:1}
+.ywai-bar{
+  max-width:1080px;margin:10px auto 0;padding:0 12px;
+  display:flex;gap:8px;align-items:center;flex-wrap:wrap;
+}
+.tonight .ywai-bar,.dly .ywai-bar{max-width:1240px}
+
+/* ── 공통 ─────────────────────────────────────────────── */
+#ywaiRoot,#ywaiRoot *{box-sizing:border-box}
+#ywaiRoot{
+  position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;
+  font-family:-apple-system,BlinkMacSystemFont,"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR",Roboto,"Helvetica Neue",Arial,sans-serif;
+  font-size:15px;line-height:1.5;color:#251B36;word-break:keep-all;overflow-wrap:anywhere;
+}
+#ywaiRoot[hidden]{display:none !important}
+#ywaiRoot .ywai-bg{position:absolute;inset:0;background:rgba(31,18,53,.55);backdrop-filter:blur(2px)}
+#ywaiRoot .ywai-sheet{
+  position:relative;z-index:1;display:flex;flex-direction:column;
+  width:min(720px,calc(100% - 24px));max-height:min(92vh,900px);
+  background:#FCFAFF;border-radius:22px;overflow:hidden;
+  box-shadow:0 24px 70px rgba(31,18,53,.45);border:1.5px solid #E7D8FB;
+}
+#ywaiRoot .ywai-head{
+  display:flex;align-items:center;gap:10px;padding:14px 16px 12px;
+  background:linear-gradient(120deg,#6D28D9 0%,#7C3AED 48%,#DB2777 100%);color:#fff;
+}
+#ywaiRoot .ywai-head .ywai-logo{
+  width:38px;height:38px;flex:none;border-radius:12px;display:grid;place-items:center;
+  background:rgba(255,255,255,.18);font-size:19px;
+}
+#ywaiRoot .ywai-head h2{margin:0;font-size:17px;font-weight:900;letter-spacing:-.4px;line-height:1.25}
+#ywaiRoot .ywai-head p{margin:2px 0 0;font-size:12.5px;font-weight:800;color:rgba(255,255,255,.86)}
+#ywaiRoot .ywai-head .ywai-x{
+  margin-left:auto;flex:none;width:40px;height:40px;border-radius:12px;border:0;background:rgba(255,255,255,.16);
+  color:#fff;font-size:18px;font-weight:900;cursor:pointer;line-height:1;
+}
+#ywaiRoot .ywai-x:active{background:rgba(255,255,255,.3)}
+#ywaiRoot .ywai-snack{
+  position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:5;
+  background:#1F1235;color:#fff;font-size:13.5px;font-weight:800;letter-spacing:-.2px;line-height:1.45;
+  padding:11px 14px;border-radius:13px;box-shadow:0 10px 26px rgba(31,18,53,.32);text-align:center;
+  opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .18s,transform .18s;
+}
+#ywaiRoot .ywai-snack.show{opacity:1;transform:translateY(0)}
+#ywaiRoot .ywai-tabs{
+  display:flex;gap:6px;padding:9px 12px;background:#F5EEFF;border-bottom:1.5px solid #EBDDFB;overflow-x:auto;
+}
+#ywaiRoot .ywai-tab{
+  flex:none;min-height:40px;padding:0 12px;border-radius:11px;border:1.5px solid #E2D0FA;background:#fff;
+  color:#6D28D9;font-size:13.5px;font-weight:900;letter-spacing:-.3px;cursor:pointer;white-space:nowrap;
+}
+@media(max-width:420px){
+  #ywaiRoot .ywai-tabs{gap:4px;padding:8px 8px}
+  #ywaiRoot .ywai-tab{padding:0 7px;font-size:12.5px;flex:1;text-align:center}
+}
+#ywaiRoot .ywai-tab[aria-selected="true"]{
+  background:linear-gradient(135deg,#7C3AED,#DB2777);color:#fff;border-color:transparent;
+  box-shadow:0 4px 12px rgba(124,58,237,.24);
+}
+#ywaiRoot .ywai-body{flex:1;min-height:0;overflow-y:auto;padding:14px 14px calc(18px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+#ywaiRoot .ywai-pane[hidden]{display:none !important}
+
+/* ── 입력·버튼 ─────────────────────────────────────────── */
+#ywaiRoot .ywai-label{display:block;font-size:12.5px;font-weight:900;color:#6B6280;margin:12px 2px 6px;letter-spacing:-.2px}
+#ywaiRoot .ywai-label:first-child{margin-top:0}
+#ywaiRoot textarea,#ywaiRoot input[type="text"],#ywaiRoot input[type="password"],#ywaiRoot select{
+  width:100%;font-family:inherit;font-size:15.5px;font-weight:700;color:#251B36;
+  border:1.6px solid #E2D0FA;border-radius:13px;background:#fff;padding:11px 12px;outline:none;
+}
+#ywaiRoot textarea{min-height:92px;resize:vertical;line-height:1.55}
+#ywaiRoot textarea:focus,#ywaiRoot input:focus,#ywaiRoot select:focus{border-color:#A855F7;box-shadow:0 0 0 3px rgba(168,85,247,.16)}
+#ywaiRoot .ywai-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:9px}
+#ywaiRoot .ywai-check{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:800;color:#4A3C63}
+#ywaiRoot .ywai-check input{width:18px;height:18px;accent-color:#7C3AED}
+#ywaiRoot .ywai-go{
+  margin-left:auto;min-height:46px;padding:0 18px;border-radius:13px;border:0;cursor:pointer;
+  background:linear-gradient(135deg,#7C3AED 0%,#A855F7 60%,#EC4899 100%);color:#fff;
+  font-size:15px;font-weight:900;letter-spacing:-.3px;box-shadow:0 6px 18px rgba(124,58,237,.28);
+}
+#ywaiRoot .ywai-go[disabled]{opacity:.55;box-shadow:none;cursor:default}
+#ywaiRoot .ywai-btn2{
+  min-height:42px;padding:0 13px;border-radius:12px;border:1.5px solid #E2D0FA;background:#fff;color:#5B21B6;
+  font-size:13.5px;font-weight:900;letter-spacing:-.3px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;
+}
+#ywaiRoot .ywai-btn2:active{background:#F4ECFF}
+#ywaiRoot .ywai-btn2.primary{background:linear-gradient(135deg,#7C3AED,#DB2777);color:#fff;border-color:transparent}
+#ywaiRoot .ywai-btn2.ghost{background:#F7F2FF;border-color:#E7D8FB;color:#6D28D9}
+#ywaiRoot .ywai-btn2[disabled]{opacity:.45;cursor:default}
+
+/* ── 빠른 실행 ─────────────────────────────────────────── */
+#ywaiRoot .ywai-quick{display:grid;grid-template-columns:1fr;gap:7px}
+@media(min-width:520px){#ywaiRoot .ywai-quick{grid-template-columns:1fr 1fr}}
+#ywaiRoot .ywai-q{
+  text-align:left;min-height:52px;padding:10px 12px;border-radius:14px;border:1.5px solid #E7D8FB;
+  background:linear-gradient(135deg,#F8F3FF 0%,#FDF1F7 100%);color:#4C1D95;cursor:pointer;
+  font-size:14px;font-weight:900;letter-spacing:-.3px;line-height:1.35;display:flex;align-items:center;gap:8px;
+}
+#ywaiRoot .ywai-q:hover{border-color:#C9A8F5}
+#ywaiRoot .ywai-q span.e{font-size:17px;flex:none}
+
+/* ── 상태·결과 ─────────────────────────────────────────── */
+#ywaiRoot .ywai-status{
+  margin-top:11px;padding:10px 12px;border-radius:12px;font-size:13.5px;font-weight:800;line-height:1.5;
+  background:#F4ECFF;color:#5B21B6;border:1.5px solid #E7D8FB;
+}
+#ywaiRoot .ywai-status.err{background:#FDEBF4;border-color:#FBD0E4;color:#9D174D}
+#ywaiRoot .ywai-status.ok{background:#EFFAF4;border-color:#BEE6D3;color:#0B7A54}
+#ywaiRoot .ywai-status[hidden]{display:none !important}
+#ywaiRoot .ywai-out{margin-top:12px;border:1.5px solid #E7D8FB;border-radius:16px;background:#fff;overflow:hidden}
+#ywaiRoot .ywai-out[hidden]{display:none !important}
+#ywaiRoot .ywai-outhead{
+  display:flex;align-items:center;gap:8px;padding:9px 12px;background:#F7F2FF;border-bottom:1.5px solid #EFE4FC;
+  font-size:12px;font-weight:900;color:#6D28D9;letter-spacing:-.2px;
+}
+#ywaiRoot .ywai-pre{
+  margin:0;padding:13px;white-space:pre-wrap;word-break:break-word;
+  font-family:inherit;font-size:14.5px;font-weight:600;line-height:1.65;color:#251B36;
+  max-height:46vh;overflow:auto;
+}
+#ywaiRoot .ywai-actions{display:flex;gap:7px;flex-wrap:wrap;padding:10px 11px;border-top:1.5px solid #F1E8FD;background:#FDFBFF}
+
+/* ── 드라이브 목록 ─────────────────────────────────────── */
+#ywaiRoot .ywai-crumb{display:flex;align-items:center;gap:7px;margin:10px 0 8px;font-size:12.5px;font-weight:900;color:#6B6280}
+#ywaiRoot .ywai-list{display:flex;flex-direction:column;gap:6px;margin-top:9px}
+#ywaiRoot .ywai-item{
+  display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:10px 11px;border-radius:13px;
+  border:1.5px solid #EDE4FA;background:#fff;cursor:pointer;min-height:54px;
+}
+#ywaiRoot .ywai-item:hover{border-color:#D6BDF6;background:#FDFBFF}
+#ywaiRoot .ywai-item .ic{font-size:19px;flex:none;line-height:1}
+#ywaiRoot .ywai-item .tx{min-width:0;flex:1}
+#ywaiRoot .ywai-item .tx b{display:block;font-size:14px;font-weight:900;letter-spacing:-.3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ywaiRoot .ywai-item .tx small{display:block;font-size:11.5px;font-weight:800;color:#8B80A3;margin-top:2px}
+#ywaiRoot .ywai-item .go{flex:none;color:#A855F7;font-weight:900;font-size:16px}
+#ywaiRoot .ywai-empty{padding:22px 8px;text-align:center;font-size:13.5px;font-weight:800;color:#8B80A3;line-height:1.6}
+
+/* ── 설정 ─────────────────────────────────────────────── */
+#ywaiRoot .ywai-card{border:1.5px solid #EDE4FA;border-radius:16px;background:#fff;padding:12px;margin-bottom:10px}
+#ywaiRoot .ywai-card h3{margin:0 0 6px;font-size:14px;font-weight:900;letter-spacing:-.3px;color:#4C1D95}
+#ywaiRoot .ywai-card p{margin:0;font-size:12.5px;font-weight:700;color:#6B6280;line-height:1.55}
+#ywaiRoot .ywai-card .st{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:900;padding:4px 9px;border-radius:9px;background:#F4ECFF;color:#6D28D9;border:1.5px solid #E7D8FB}
+#ywaiRoot .ywai-card .st.ok{background:#EFFAF4;color:#0B7A54;border-color:#BEE6D3}
+#ywaiRoot .ywai-card .st.warn{background:#FDEBF4;color:#9D174D;border-color:#FBD0E4}
+#ywaiRoot .ywai-hint{font-size:12px;font-weight:700;color:#8B80A3;margin-top:7px;line-height:1.5}
+#ywaiRoot code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;background:#F4ECFF;padding:1px 5px;border-radius:6px;color:#5B21B6}
+
+/* ── 토스트 ───────────────────────────────────────────── */
+.ywai-toast{
+  position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,12px);
+  z-index:2147483001;max-width:calc(100vw - 32px);
+  background:#1F1235;color:#fff;font-size:14px;font-weight:800;letter-spacing:-.2px;
+  padding:12px 16px;border-radius:14px;box-shadow:0 14px 34px rgba(31,18,53,.36);
+  opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;text-align:center;line-height:1.45;
+}
+.ywai-toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media(max-width:520px){
+  #ywaiRoot{align-items:flex-end}
+  #ywaiRoot .ywai-sheet{width:100%;max-width:none;max-height:94vh;border-radius:22px 22px 0 0;border-bottom:0}
+  #ywaiRoot .ywai-pre{max-height:40vh}
+  #ywaiRoot .ywai-go{margin-left:0;width:100%}
+  #ywaiRoot .ywai-row .ywai-check{order:2}
+}
+@media print{
+  #ywaiRoot,.ywai-toast,.ywai-bar,.ywai-btn{display:none !important}
+}
