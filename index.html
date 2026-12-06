@@ -14,6 +14,7 @@
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="stylesheet" href="./shared/yw-ai-drive.css">
+<link rel="stylesheet" href="./shared/yw-voice-input.css">
 <style>
 /* ================= 기본 ================= */
 :root{
@@ -5621,6 +5622,8 @@ function createDriveSync(opt) {
   restore: function(){ if (window.__ledger && __ledger.menu) __ledger.menu.restore(); }};</script>
 
 <script src="./shared/yw-ai-drive.js"></script>
+<!-- 🎤 음성 입력 공통 모듈: 모든 입력칸에 말로 넣기 -->
+<script src="./shared/yw-voice-input.js"></script>
 <script>
 /* ✨ 제미나이 · 드라이브 — 고객·보험 현황을 AI 에 넘기고, 결과를 고객 비고에 넣습니다. */
 (function () {

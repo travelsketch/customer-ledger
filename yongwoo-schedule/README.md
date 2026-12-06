@@ -8,6 +8,13 @@
 - 주소: <https://travelsketch.github.io/customer-ledger/yongwoo-schedule/>
 - 예전 주소 <https://travelsketch.github.io/customer-ledger/yongwoo-daily/> 는 이 앱으로 안내합니다.
 
+## 🎤 음성 입력 (2026-12-07)
+
+모든 입력칸 오른쪽(금액처럼 오른쪽 정렬인 칸은 왼쪽)에 **🎤** 단추가 붙습니다. 눌러서 말하면
+듣는 말이 화면 아래 막대에 보이고, 말이 끝나면 칸에 글이 들어가 앱의 저장·미리보기·달력 맞추기가
+바로 따라 움직입니다. 날짜·시간 칸에는 붙지 않고, 숫자 칸에는 숫자만 들어갑니다.
+`shared/yw-voice-input.js` · `.css` 공통 모듈을 씁니다(다른 YW 앱도 같음).
+
 ## 화면 — 위쪽 탭 다섯 개
 
 | 탭 | 내용 |

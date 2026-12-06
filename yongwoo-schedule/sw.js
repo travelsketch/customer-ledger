@@ -1,5 +1,5 @@
 /* YW일정표2.0 서비스 워커 — 인터넷이 없어도 앱이 열리도록 파일을 기기에 보관합니다. */
-var CACHE = 'yongwoo-schedule-v2.0.4-r4';   // r1(v2.0.4): ✨ 제미나이 · 드라이브 공통 모듈 탑재 — 캐시 갱신용
+var CACHE = 'yongwoo-schedule-v2.0.4-r5';   // 음성 입력 공통 모듈(shared/yw-voice-input) 탑재 — 캐시 갱신용
 var ASSETS = [
   './',
   './index.html',
@@ -9,6 +9,8 @@ var ASSETS = [
   './icon-512.png',
   '../shared/yw-ai-drive.css',
   '../shared/yw-ai-drive.js',
+  '../shared/yw-voice-input.css',
+  '../shared/yw-voice-input.js',
   './icon-512-maskable.png'
 ];
 

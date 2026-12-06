@@ -417,6 +417,7 @@ select.inp{height:48px;font-weight:700}
   .menu-tools > button,.menu-tools > .gpschip,.menu-tools > .wakechip{padding:0 16px;min-height:44px}
 }
 </style>
+<link rel="stylesheet" href="../shared/yw-voice-input.css">
 </head>
 <body>
 <div id="appView">
@@ -2086,5 +2087,7 @@ init();
   sync: function(){ if (window.DiseaseDrive) DiseaseDrive.sync(true); },
   backup: function(){ if (typeof exportJSON === 'function') exportJSON(); },
   restore: function(){ var b = document.getElementById('restorePick'); if (b) b.click(); }};</script>
+<!-- 🎤 음성 입력 공통 모듈: 모든 입력칸에 말로 넣기 -->
+<script src="../shared/yw-voice-input.js"></script>
 </body>
 </html>
