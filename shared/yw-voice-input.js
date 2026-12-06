@@ -524,7 +524,7 @@
     st.barLive.textContent = t || '듣고 있어요';
     st.barSub.textContent = t
       ? '‘' + fieldName(st.target) + '’ 칸에 들어갑니다'
-      : '‘' + fieldName(st.target) + '’ 칸에 말씀하세요 · 멈추면 그대로 적힙니다';
+      : '‘' + fieldName(st.target) + '’ 칸에 말씀하세요';
   }
 
   function makeRec() {
