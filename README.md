@@ -148,4 +148,4 @@ pip install playwright openpyxl pillow && playwright install chromium
 python3 test/job-field-test.py
 ```
 
-최근 결과: `job-field-test.py` 39/39, `voice-input-test.py` 160/160 통과 (콘솔 오류 0).
+최근 결과: `job-field-test.py` 40/40, `voice-input-test.py` 160/160 통과 (콘솔 오류 0).

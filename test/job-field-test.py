@@ -315,6 +315,18 @@ def mobile_flow(browser, shots):
     items = backup.get("customers") or backup.get("items") or []
     bj = next((c for c in items if c.get("name") == "한상철"), None)
     check("JSON 백업: 직업·직무 저장", bj and bj.get("job") == "세무사" and bj.get("jobDuty") == "법인 세무 자문", bj)
+
+    # JSON 복원 — 같은 백업 파일을 다시 불러와 직업·직무가 살아나는지
+    import shutil
+    restore_path = "/tmp/ledger-restore-job.json"
+    shutil.copy(dl3.value.path(), restore_path)
+    pg.set_input_files("#importFile", restore_path)
+    pg.wait_for_timeout(700)
+    pg.click("#confirmActions button:has-text('전부 바꾸기')")
+    pg.wait_for_timeout(1000)
+    restored = find_customer(pg, "한상철")
+    check("JSON 복원: 직업·직무 유지", restored and restored["job"] == "세무사" and restored["jobDuty"] == "법인 세무 자문",
+          restored)
     pg.evaluate("() => { var b = document.getElementById('modalClose'); if (b) b.click(); }")
     pg.wait_for_timeout(300)
 
