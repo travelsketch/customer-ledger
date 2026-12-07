@@ -14,6 +14,7 @@
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="stylesheet" href="../shared/yw-ai-drive.css">
 <link rel="stylesheet" href="../shared/yw-voice-input.css">
+<link rel="stylesheet" href="../shared/yw-attachment-search.css">
 <style>
 :root{
   --brand:#7C3AED; --brand-dark:#6D28D9; --brand-soft:#F4ECFF;
@@ -661,6 +662,7 @@ textarea{min-height:76px;resize:vertical;line-height:1.45}
         <button type="button" data-type="out">출금</button>
       </div>
       <button type="button" class="btn ghost" id="btnSelect">☑ 선택</button>
+      <button type="button" class="btn ghost" id="btnAttachSearch" aria-label="첨부파일 검색">📎 첨부</button>
       <button type="button" class="btn ghost" id="btnPreview" aria-label="전체 미리보기">👁️ 전체</button>
       <button type="button" class="btn ghost" id="btnPrint">🖨 인쇄</button>
       <button type="button" class="btn ghost" id="btnExport">⬇ 내보내기</button>
@@ -750,14 +752,14 @@ textarea{min-height:76px;resize:vertical;line-height:1.45}
           <textarea id="f_memo" placeholder="기억할 내용을 적어 두세요"></textarea>
         </div>
         <div class="field">
-          <span class="label">사진·PDF 첨부 <span class="hint">(영수증, 계약서 등 여러 개 가능)</span></span>
+          <span class="label">파일 첨부 <span class="hint">(사진·PDF·한글·엑셀 등 여러 개 가능)</span></span>
           <div class="file-drop">
-            <button type="button" class="btn" id="btnPickFiles">🖼 사진 · PDF 고르기</button>
+            <button type="button" class="btn" id="btnPickFiles">📎 파일 고르기</button>
             <button type="button" class="btn" id="btnCamera">📷 카메라 촬영</button>
           </div>
-          <input type="file" id="f_files" accept="image/*,application/pdf" multiple hidden>
+          <input type="file" id="f_files" multiple hidden>
           <input type="file" id="f_camera" accept="image/*" capture="environment" hidden>
-          <p class="file-note">사진은 저장할 때 긴 변 1600px·JPEG 품질 80%로 저절로 줄여 보관합니다(원본이 작으면 그대로). PDF는 그대로 보관됩니다. 사진과 PDF는 이 기기(브라우저 저장소)에만 보관됩니다.</p>
+          <p class="file-note">사진은 저장할 때 긴 변 1600px·JPEG 품질 80%로 저절로 줄여 보관합니다(원본이 작으면 그대로). PDF·한글·엑셀 등 다른 파일은 그대로 보관됩니다. 첨부 파일은 이 기기(브라우저 저장소)에만 보관됩니다.</p>
           <div class="file-list" id="formFiles"></div>
         </div>
       </form>
@@ -948,7 +950,7 @@ textarea{min-height:76px;resize:vertical;line-height:1.45}
 
       <p class="section-title">위험한 작업</p>
       <button type="button" class="btn danger" id="btnClearAll" style="width:100%;min-height:50px">모든 기록 지우기 (백업 먼저!)</button>
-      <p class="file-note" style="margin-top:10px" id="appVersion">재부설천면향우회 입출금관리 v1.2.0</p>
+      <p class="file-note" style="margin-top:10px" id="appVersion">재부설천면향우회 입출금관리 v1.4.0</p>
     </div>
   </div>
 </div>
@@ -1061,7 +1063,7 @@ textarea{min-height:76px;resize:vertical;line-height:1.45}
 var $ = function (sel, root) { return (root || document).querySelector(sel); };
 var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
 var APP_NAME = '재부설천면향우회 입출금관리';
-var APP_VERSION = '1.3.0';
+var APP_VERSION = '1.4.0';
 var DB_NAME = 'seolcheon-cashbook';
 var DB_VER = 1;
 /* 분류 항목 — 입금·출금별로 나뉩니다 (수입 4개 · 지출 7개) */
@@ -1227,6 +1229,33 @@ function attsOf(entryId) { return S.atts.filter(function (a) { return a.entryId 
 function findEntry(id) { return S.entries.filter(function (e) { return e.id === id; })[0] || null; }
 function isImage(a) { return a && (/^image\//.test(a.type || '') || /\.(jpe?g|png|gif|webp|heic|heif|bmp)$/i.test(a.name || '')); }
 function isPdf(a) { return a && ((a.type || '') === 'application/pdf' || /\.pdf$/i.test(a.name || '')); }
+/* ── 첨부 파일 종류 · 날짜 이름표 (모든 파일 형식) ── */
+function fileExtOf(name) {
+  var m = /\.([A-Za-z0-9]{1,8})$/.exec(String(name || ''));
+  return m ? m[1].toLowerCase() : '';
+}
+function attKind(a) {
+  if (!a) return { label: '파일', badge: 'FILE' };
+  var x = fileExtOf(a.name), t = String(a.type || '').toLowerCase();
+  if (isImage(a)) return { label: '사진', badge: 'IMG' };
+  if (isPdf(a)) return { label: 'PDF', badge: 'PDF' };
+  if (/^hwpx?$/.test(x)) return { label: '한글', badge: 'HWP' };
+  if (/^(xlsx?|xlsm|csv|tsv|ods)$/.test(x) || /spreadsheet|excel|csv/.test(t)) return { label: '엑셀', badge: (x || 'XLS').toUpperCase().slice(0, 4) };
+  if (/^(docx?|rtf|odt|txt|md)$/.test(x) || /word|text\//.test(t)) return { label: x === 'txt' ? '텍스트' : '문서', badge: (x || 'DOC').toUpperCase().slice(0, 4) };
+  if (/^(pptx?|odp)$/.test(x)) return { label: '프레젠테이션', badge: (x || 'PPT').toUpperCase().slice(0, 4) };
+  if (/^(zip|7z|rar|alz|egg|tar|gz)$/.test(x)) return { label: '압축', badge: 'ZIP' };
+  if (/^(mp4|mov|m4v|webm|avi|mkv|3gp)$/.test(x)) return { label: '영상', badge: (x || 'VID').toUpperCase().slice(0, 4) };
+  if (/^(mp3|wav|m4a|amr|ogg|flac|aac)$/.test(x)) return { label: '음성', badge: (x || 'AUD').toUpperCase().slice(0, 4) };
+  return { label: x ? x.toUpperCase() : '파일', badge: (x || 'FILE').toUpperCase().slice(0, 4) };
+}
+function attDateText(v) {
+  var s = String(v == null ? '' : v);
+  var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s);
+  if (m) return m[1] + '.' + m[2] + '.' + m[3];
+  var n = Number(v);
+  if (n > 0) { var d = new Date(n < 1e12 ? n * 1000 : n); if (!isNaN(d.getTime())) return d.getFullYear() + '.' + pad2(d.getMonth() + 1) + '.' + pad2(d.getDate()); }
+  return '';
+}
 
 /* ── 데이터 불러오기 ──────────────────────────────────── */
 function loadData() {
@@ -1279,7 +1308,9 @@ function inPeriod(e) {
 }
 function entryHay(e) {
   return [e.date, e.category, e.party, e.desc, e.memo, e.method,
-    e.type === 'in' ? '입금' : '출금', String(e.amount), fmtNum(e.amount)].join(' ').toLowerCase();
+    e.type === 'in' ? '입금' : '출금', String(e.amount), fmtNum(e.amount),
+    S.atts.filter(function (a) { return a.entryId === e.id; }).map(function (a) { return a.name; }).join(' ')
+  ].join(' ').toLowerCase();
 }
 function visibleEntries() {
   var words = S.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
@@ -1687,7 +1718,7 @@ function openForm(id) {
   $('#f_files').value = '';
   if (e) {
     attsOf(e.id).forEach(function (a) {
-      S.pending.push({ id: a.id, name: a.name, type: a.type, size: a.size, blob: a.blob, existing: true });
+      S.pending.push({ id: a.id, name: a.name, type: a.type, size: a.size, blob: a.blob, existing: true, addedAt: a.addedAt || a.createdAt || 0 });
     });
   }
   renderFormFiles();
@@ -1710,10 +1741,10 @@ function renderFormFiles() {
   box.innerHTML = S.pending.map(function (p, i) {
     var thumb = isImage(p)
       ? '<img src="' + attURL(p) + '" alt="">'
-      : '<div class="pdf-ico">PDF</div>';
+      : '<div class="pdf-ico">' + esc(attKind(p).badge) + '</div>';
     return '<div class="file-item" data-i="' + i + '">' + thumb +
       '<div class="fi-main"><div class="fi-name">' + esc(p.name) + '</div>' +
-      '<div class="fi-size">' + fmtSize(p.size) +
+      '<div class="fi-size">' + esc(attKind(p).label) + ' · ' + fmtSize(p.size) +
         (p.compressed ? ' · 압축 ' + fmtSize(p.origSize) + '→' + fmtSize(p.size) + (p.width ? ' (' + p.width + '×' + p.height + ')' : '') : '') +
         (p.existing ? ' · 저장됨' : (p.compressed ? '' : ' · 새 파일')) + '</div></div>' +
       '<button type="button" class="fi-del" data-del="' + i + '" aria-label="이 파일 빼기">✕</button></div>';
@@ -1780,7 +1811,8 @@ function addFiles(fileList) {
         S.pending.push({
           id: uid(), name: r.name || f.name || ('첨부-' + (S.pending.length + 1)),
           type: r.blob.type || guessType(f), size: r.blob.size, blob: r.blob, existing: false,
-          compressed: !!r.changed, origSize: r.origSize || f.size, width: r.width, height: r.height
+          compressed: !!r.changed, origSize: r.origSize || f.size, width: r.width, height: r.height,
+          addedAt: Date.now()
         });
         added++;
         renderFormFiles();
@@ -1831,7 +1863,7 @@ function saveEntry() {
     newAtts.forEach(function (p) {
       jobs.push(dbPut('attachments', {
         id: p.id, entryId: entry.id, name: p.name, type: p.type, size: p.size,
-        blob: p.blob, createdAt: Date.now()
+        blob: p.blob, createdAt: Date.now(), addedAt: p.addedAt || Date.now()
       }));
     });
     return Promise.all(jobs);
@@ -1883,8 +1915,9 @@ function openDetail(id) {
           '<div class="cap">' + esc(a.name) + '</div></div>';
       } else {
         html += '<div class="att-tile"><a href="' + attURL(a) + '" target="_blank" rel="noopener" download="' + esc(a.name) + '" style="display:block;text-decoration:none">' +
-          '<div class="pdf-tile"><span style="font-size:22px">📄</span><span>PDF 열기</span></div></a>' +
-          '<div class="cap">' + esc(a.name) + ' · ' + fmtSize(a.size) + '</div></div>';
+          '<div class="pdf-tile"><span style="font-size:22px">📄</span><span>' + esc(attKind(a).label) + ' 내려받기</span></div></a>' +
+          '<div class="cap">' + esc(a.name) + ' · ' + fmtSize(a.size) +
+          (attDateText(a.addedAt || a.createdAt) ? ' · ' + attDateText(a.addedAt || a.createdAt) : '') + '</div></div>';
       }
     });
     html += '</div>';
@@ -3338,6 +3371,48 @@ function bindEvents() {
   });
 
   var searchTimer = null;
+  /* ── 📎 첨부파일 검색 (이름 · 유형 · 첨부 날짜) ── */
+  function saveAttFile(a) {
+    if (!a || !a.blob) { toast('이 기기에 파일이 남아 있지 않습니다'); return; }
+    var url = attURL(a);
+    var el = document.createElement('a');
+    el.href = url; el.download = a.name || '첨부파일';
+    document.body.appendChild(el); el.click(); el.remove();
+    toast('파일을 내려받았습니다');
+  }
+  function attachmentSearchItems() {
+    return Promise.resolve(S.atts.map(function (a) {
+      var e = findEntry(a.entryId);
+      return {
+        id: a.id, name: a.name || '첨부파일', type: a.type || '', size: a.size || 0,
+        addedAt: a.addedAt || a.createdAt || '',
+        date: (e && e.date) || '',
+        owner: e ? (fmtDateKr(e.date) + ' · ' + (e.desc || e.party || '내역')) : '(내역 없음)',
+        ownerSub: '거래',
+        ref: { entryId: a.entryId }
+      };
+    }));
+  }
+  function openAttachmentSearch() {
+    if (!window.YWAttach) { toast('첨부 검색을 불러오지 못했습니다. 새로고침해 주세요'); return; }
+    window.YWAttach.open({
+      app: APP_NAME,
+      load: attachmentSearchItems,
+      onOpen: function (it) {
+        var a = S.atts.filter(function (x) { return x.id === it.id; })[0];
+        if (!a) return;
+        if (isImage(a)) openPhoto(a.id); else saveAttFile(a);
+      },
+      onSave: function (it) {
+        saveAttFile(S.atts.filter(function (x) { return x.id === it.id; })[0]);
+      },
+      onGo: function (it) {
+        if (it.ref && it.ref.entryId) openDetail(it.ref.entryId);
+      }
+    });
+  }
+  $('#btnAttachSearch').onclick = openAttachmentSearch;
+
   $('#searchInput').addEventListener('input', function () {
     var v = this.value;
     clearTimeout(searchTimer);
@@ -4278,6 +4353,8 @@ else init();
   sum: function(){ var b = document.getElementById('btnSumView'); if (b) b.click(); }};</script>
 
 <script src="../shared/yw-ai-drive.js"></script>
+<!-- 📎 첨부파일 검색 공통 모듈 (이름·유형·첨부 날짜) -->
+<script src="../shared/yw-attachment-search.js"></script>
 <!-- 🎤 음성 입력 공통 모듈: 모든 입력칸에 말로 넣기 -->
 <script src="../shared/yw-voice-input.js"></script>
 <script>

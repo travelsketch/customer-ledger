@@ -15,6 +15,7 @@
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="stylesheet" href="../shared/yw-ai-drive.css">
 <link rel="stylesheet" href="../shared/yw-voice-input.css">
+<link rel="stylesheet" href="../shared/yw-attachment-search.css">
 <style>
 :root{
   --brand:#7C3AED; --brand-d:#6D28D9; --brand-soft:#F4ECFF; --brand-line:#E3D3FA;
@@ -469,6 +470,7 @@ body.selecting .cn-sel{display:flex}
         <button type="button" data-menu="backup">📤 백업</button>
         <button type="button" data-menu="restore">📥 복원</button>
         <button type="button" id="btnSearch" aria-label="검색">🔍 검색</button>
+        <button type="button" id="btnAttachSearch" aria-label="첨부파일 검색">📎 첨부</button>
         <button type="button" id="btnView" aria-label="보기 전환" title="카드·목록 보기">☰ 보기</button>
         <button type="button" id="btnMenu" aria-label="더보기">⋮ 더보기</button>
       </div>
@@ -639,7 +641,7 @@ body.selecting .cn-sel{display:flex}
 
 <div id="toast" hidden></div>
 <div id="printRoot" class="paper-print"></div>
-<input type="file" id="filePick" hidden accept="image/*,application/pdf">
+<input type="file" id="filePick" hidden>
 <input type="file" id="camPick" hidden accept="image/*" capture="environment">
 
 <script>
@@ -651,7 +653,7 @@ body.selecting .cn-sel{display:flex}
    ═══════════════════════════════════════════════════════════════ */
 
 var APP_NAME = 'YW노트';
-var APP_VERSION = '1.2.1';
+var APP_VERSION = '1.3.0';
 var DB_NAME = 'yongwoo-note';
 var DB_VER = 1;
 var MAX_ONE = 8 * 1024 * 1024;
@@ -1725,7 +1727,7 @@ function addFiles(fileList) {
           id: uid(), noteId: noteId, name: r.name || f.name || '첨부파일',
           type: type, size: r.blob.size, blob: r.blob,
           kind: /^image\//.test(type) ? 'photo' : (type === 'application/pdf' ? 'pdf' : 'file'),
-          createdAt: Date.now()
+          createdAt: Date.now(), addedAt: Date.now()
         };
         added.push(att);
       }).catch(function () { skipped++; });
@@ -1779,9 +1781,9 @@ function openViewer(attId) {
     foot.innerHTML = '<a class="btn primary" href="' + url + '" download="' + esc(a.name) + '" style="text-decoration:none">⬇ 내려받기</a>';
   } else if (isImageAtt(a)) {
     body.innerHTML = '<img src="' + url + '" alt="">';
-    foot.innerHTML = '<button type="button" class="main" id="viewerInsert">본문에 넣기</button>' +
+    foot.innerHTML = (S.ed ? '<button type="button" class="main" id="viewerInsert">본문에 넣기</button>' : '') +
       '<a class="btn" href="' + url + '" download="' + esc(a.name) + '" style="text-decoration:none;background:rgba(255,255,255,.15);color:#fff">⬇ 저장</a>' +
-      '<button type="button" id="viewerDelete">삭제</button>';
+      (S.ed ? '<button type="button" id="viewerDelete">삭제</button>' : '');
   } else {
     body.innerHTML = '<p style="color:#fff;font-size:14px;text-align:center">' + esc(a.name) + '<br>' + fmtSize(a.size) + '</p>';
     foot.innerHTML = '<a class="btn main" href="' + url + '" download="' + esc(a.name) + '" style="text-decoration:none">⬇ 내려받기</a>';
@@ -3515,10 +3517,48 @@ function onSheetClick(e) {
   }
 }
 
+/* ══════════════ 📎 첨부파일 검색 (이름 · 유형 · 첨부 날짜) ══════════════ */
+function attachmentSearchItems() {
+  var byId = {};
+  S.notes.forEach(function (n) { byId[n.id] = n; });
+  return Promise.resolve(S.atts.map(function (a) {
+    var n = byId[a.noteId];
+    return {
+      id: a.id, name: a.name || '첨부파일', type: a.type || '', size: a.size || 0,
+      addedAt: a.addedAt || a.createdAt || '',
+      date: (n && (n.createdAt || n.updatedAt)) || '',
+      owner: n ? (n.title || '(제목 없음)') : '(노트 없음)',
+      ownerSub: '노트',
+      ref: { noteId: a.noteId }
+    };
+  }));
+}
+function openAttachmentSearch() {
+  if (!window.YWAttach) { toast('첨부 검색을 불러오지 못했습니다. 새로고침해 주세요'); return; }
+  window.YWAttach.open({
+    app: 'YW노트',
+    load: attachmentSearchItems,
+    onOpen: function (it) { openViewer(it.id); },
+    onSave: function (it) {
+      var a = attOf(it.id);
+      if (!a || !a.blob) { toast('파일을 찾지 못했습니다'); return; }
+      var el = document.createElement('a');
+      el.href = attURL(a); el.download = a.name || '첨부파일';
+      document.body.appendChild(el); el.click(); el.remove();
+    },
+    onGo: function (it) {
+      if (!it.ref || !it.ref.noteId) return;
+      var n = S.notes.filter(function (x) { return x.id === it.ref.noteId && !x.deletedAt; })[0];
+      if (n) openEditor(n, false);
+    }
+  });
+}
+
 /* ══════════════ 이벤트 묶기 ══════════════ */
 function bindEvents() {
   /* 목록 */
   $('#btnSearch').onclick = function () { toggleSearch(); };
+  $('#btnAttachSearch').onclick = openAttachmentSearch;
   $('#q').addEventListener('input', function () { S.q = this.value; renderList(); });
   $('#qClear').onclick = function () { $('#q').value = ''; S.q = ''; renderList(); $('#q').focus(); };
   $('#btnView').onclick = function () {
@@ -3803,6 +3843,8 @@ else init();
   restore: function(){ var b = document.getElementById('restorePick'); if (b) b.click(); }};</script>
 
 <script src="../shared/yw-ai-drive.js"></script>
+<!-- 📎 첨부파일 검색 공통 모듈 (이름·유형·첨부 날짜) -->
+<script src="../shared/yw-attachment-search.js"></script>
 <!-- 🎤 음성 입력 공통 모듈: 모든 입력칸에 말로 넣기 -->
 <script src="../shared/yw-voice-input.js"></script>
 <script>

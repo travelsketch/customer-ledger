@@ -1,0 +1,178 @@
+/* ══════════════════════════════════════════════════════════════════════
+   YW 첨부파일 검색 공통 모듈 — 화면 꾸밈  v1.0.0
+   앱의 색을 건드리지 않도록 ywa- 이름만 씁니다.
+   ══════════════════════════════════════════════════════════════════════ */
+.ywa-back{
+  position:fixed; inset:0; z-index:130; background:rgba(15,23,42,.55);
+  display:flex; align-items:flex-end; justify-content:center;
+  -webkit-backdrop-filter:blur(2px); backdrop-filter:blur(2px);
+}
+.ywa-back[hidden]{display:none}
+.ywa-panel{
+  width:100%; max-width:760px; max-height:94vh; background:#fff;
+  border-radius:20px 20px 0 0; display:flex; flex-direction:column;
+  box-shadow:0 -8px 32px rgba(16,32,52,.28); overflow:hidden;
+}
+.ywa-head{
+  display:flex; align-items:center; gap:9px; padding:13px 14px 11px;
+  border-bottom:1px solid #eaf0f6;
+  padding-top:calc(13px + env(safe-area-inset-top));
+}
+.ywa-head h2{flex:1; min-width:0; margin:0; font-size:17.5px; font-weight:900; color:#1c2a3a; letter-spacing:-.4px}
+.ywa-app{
+  font-size:11.5px; font-weight:800; color:#7c3aed; background:#f3e8ff;
+  padding:3px 8px; border-radius:999px; white-space:nowrap; max-width:38%;
+  overflow:hidden; text-overflow:ellipsis;
+}
+.ywa-x{
+  flex:0 0 40px; width:40px; height:40px; border:0; border-radius:12px;
+  background:#f1f5f9; color:#334155; font-size:17px; font-weight:800;
+  display:flex; align-items:center; justify-content:center;
+}
+.ywa-x:active{background:#e2e8f0}
+.ywa-body{flex:1; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:11px 12px 18px}
+.ywa-search{
+  display:flex; align-items:center; gap:6px; min-height:48px; padding:0 8px 0 11px;
+  border:1.5px solid #d7e1ec; border-radius:13px; background:#fbfdff;
+}
+.ywa-search:focus-within{border-color:#a855f7; background:#fff; box-shadow:0 0 0 3px #f3e8ff}
+.ywa-mag{font-size:16px; opacity:.7}
+.ywa-search input{
+  flex:1; min-width:0; border:0; background:transparent; outline:0;
+  font-size:15.5px; font-weight:600; color:#12263a; padding:12px 2px;
+  font-family:inherit;
+}
+/* 앱마다 다른 검색칸 꾸밈이 안쪽에 겹치지 않게 id로 한 번 더 잡습니다. */
+#ywaQ{
+  border:0 !important; border-radius:0 !important; background:transparent !important;
+  box-shadow:none !important; height:auto !important; min-height:46px !important;
+  margin:0 !important; -webkit-appearance:none; appearance:none;
+}
+#ywaQ::-webkit-search-cancel-button,
+#ywaQ::-webkit-search-decoration{-webkit-appearance:none; appearance:none; display:none}
+.ywa-search input::placeholder{color:#93a4b7; font-weight:600}
+.ywa-qclear{
+  flex:0 0 32px; width:32px; height:32px; border:0; border-radius:9px;
+  background:#eef2f7; color:#5b6b7b; font-size:14px; font-weight:800; margin-left:2px;
+}
+.ywa-qclear[hidden]{display:none}
+.ywa-chips{display:flex; gap:6px; flex-wrap:wrap; margin-top:10px}
+.ywa-chip{
+  display:inline-flex; align-items:center; gap:4px;
+  min-height:38px; padding:0 11px; border-radius:999px;
+  border:1.5px solid #dde6f0; background:#fff; color:#3a4c60;
+  font-size:13.5px; font-weight:800; font-family:inherit;
+}
+.ywa-chip small{font-size:11px; font-weight:800; color:#7c8ea1; background:#f1f5f9; border-radius:999px; padding:1px 5px}
+.ywa-chip[aria-pressed="true"]{background:#7c3aed; border-color:#7c3aed; color:#fff}
+.ywa-chip[aria-pressed="true"] small{background:rgba(255,255,255,.24); color:#fff}
+.ywa-chip.off{opacity:.55}
+.ywa-dates{
+  display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:10px;
+  padding:9px 10px; border-radius:12px; background:#f7fafd; border:1px solid #e8eef6;
+}
+.ywa-dlabel{font-size:12.5px; font-weight:800; color:#43566b; white-space:nowrap}
+.ywa-dates input[type="date"]{
+  flex:1 1 118px; min-width:0; min-height:38px; border:1px solid #d7e1ec; border-radius:10px;
+  background:#fff; padding:0 7px; font-size:13px; font-weight:700; color:#22364a; font-family:inherit;
+}
+.ywa-tilde{font-weight:800; color:#8c9bae; font-size:13px}
+.ywa-mini{
+  min-height:36px; padding:0 10px; border-radius:10px; border:1px solid #dde6f0;
+  background:#fff; color:#5b6b7b; font-size:12.5px; font-weight:800; font-family:inherit;
+}
+.ywa-quick{display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-top:9px}
+.ywa-quick button{
+  min-height:34px; padding:0 10px; border-radius:999px; border:1px solid #e2e9f2;
+  background:#fbfdff; color:#4a5d72; font-size:12.5px; font-weight:800; font-family:inherit;
+}
+.ywa-quick button:active{background:#f1f5f9}
+.ywa-quick select{
+  margin-left:auto; min-height:36px; border:1px solid #dde6f0; border-radius:10px;
+  background:#fff; font-size:13px; font-weight:800; color:#33475c; padding:0 6px; font-family:inherit;
+}
+.ywa-count{
+  margin:11px 1px 7px; font-size:12.5px; font-weight:800; color:#5b6b7b;
+  font-variant-numeric:tabular-nums;
+}
+.ywa-list{display:flex; flex-direction:column; gap:7px}
+.ywa-row{
+  display:flex; align-items:center; gap:9px; padding:9px 9px 9px 8px;
+  border:1px solid #e6edf5; border-radius:13px; background:#fff;
+}
+.ywa-row:active{background:#fafcff}
+.ywa-ico{
+  flex:0 0 42px; width:42px; height:42px; border-radius:11px;
+  display:flex; align-items:center; justify-content:center; font-size:19px;
+  background:#eef2f8;
+}
+.ywa-ico.k-image{background:#e8f7ee}
+.ywa-ico.k-pdf{background:#fdeaea}
+.ywa-ico.k-sheet{background:#e7f3ea}
+.ywa-ico.k-doc{background:#eaf0fd}
+.ywa-ico.k-media{background:#fdf0e6}
+.ywa-ico.k-zip{background:#f2eefb}
+.ywa-ico.k-etc{background:#f0f3f7}
+.ywa-main{flex:1; min-width:0; display:flex; flex-direction:column; gap:2px}
+.ywa-nm{
+  font-size:14.5px; font-weight:800; color:#16283b; line-height:1.3;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.ywa-nm mark{background:#ffe7a3; color:inherit; border-radius:3px; padding:0 1px}
+.ywa-meta{
+  font-size:12px; font-weight:700; color:#65788c; display:flex; align-items:center;
+  gap:4px; flex-wrap:wrap; font-variant-numeric:tabular-nums;
+}
+.ywa-badge{
+  font-style:normal; font-size:10.5px; font-weight:900; letter-spacing:.2px;
+  padding:1px 5px; border-radius:5px; background:#eef2f8; color:#4c6178;
+}
+.ywa-badge.k-pdf{background:#fdeaea; color:#b3261e}
+.ywa-badge.k-sheet{background:#e7f3ea; color:#1d6b35}
+.ywa-badge.k-doc{background:#eaf0fd; color:#1d4ed8}
+.ywa-badge.k-image{background:#e8f7ee; color:#0b6b3a}
+.ywa-badge.k-media{background:#fdf0e6; color:#9a4d0b}
+.ywa-owner{
+  font-size:12px; font-weight:800; color:#7c3aed;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.ywa-owner mark{background:#ffe7a3; color:inherit}
+.ywa-acts{flex:0 0 auto; display:flex; flex-direction:row; gap:4px; align-items:center}
+.ywa-acts button{
+  min-height:34px; min-width:44px; padding:0 7px; border-radius:9px;
+  border:1px solid #d9e2ed; background:#fff; color:#3d5169;
+  font-size:11.5px; font-weight:800; font-family:inherit; white-space:nowrap;
+}
+.ywa-acts button[data-act="open"]{background:#f3e8ff; border-color:#e4d3fb; color:#6d28d9}
+.ywa-acts button:active{background:#eef2f7}
+.ywa-empty{
+  padding:26px 14px; text-align:center; font-size:14px; line-height:1.6;
+  color:#65788c; font-weight:700;
+}
+.ywa-empty b{display:block; font-size:15.5px; font-weight:900; color:#33475c; margin-bottom:4px}
+.ywa-empty small{color:#8c9bae; font-weight:600; word-break:break-all}
+.ywa-toast{
+  position:fixed; left:50%; bottom:26px; transform:translateX(-50%) translateY(10px);
+  z-index:140; max-width:88vw; padding:11px 16px; border-radius:12px;
+  background:rgba(20,30,44,.94); color:#fff; font-size:13.5px; font-weight:700;
+  opacity:0; pointer-events:none; transition:opacity .18s, transform .18s;
+  text-align:center; line-height:1.45;
+}
+.ywa-toast.on{opacity:1; transform:translateX(-50%) translateY(0)}
+body.ywa-lock{overflow:hidden}
+
+@media (min-width:760px){
+  .ywa-back{align-items:center; padding:20px}
+  .ywa-panel{border-radius:20px; max-height:88vh}
+  .ywa-acts button{font-size:12px; min-width:48px}
+}
+@media (max-width:400px){
+  .ywa-panel{max-height:96vh}
+  .ywa-head h2{font-size:16.5px}
+  .ywa-chip{min-height:36px; padding:0 9px; font-size:13px}
+  .ywa-nm{font-size:14px}
+  .ywa-acts button{min-width:40px; padding:0 5px; font-size:11px}
+  .ywa-ico{flex:0 0 38px; width:38px; height:38px; font-size:17px}
+  .ywa-row{gap:7px; padding:8px 7px}
+}
+@media print{.ywa-back{display:none !important}}

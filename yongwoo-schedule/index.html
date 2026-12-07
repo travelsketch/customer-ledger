@@ -15,6 +15,7 @@
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="stylesheet" href="../shared/yw-ai-drive.css">
 <link rel="stylesheet" href="../shared/yw-voice-input.css">
+<link rel="stylesheet" href="../shared/yw-attachment-search.css">
 <style>
 :root{
   --brand:#7C3AED; --brand-d:#6D28D9; --brand-soft:#F4ECFF; --brand-line:#E3D3FA;
@@ -939,6 +940,7 @@ input[type=date],input[type=time]{color-scheme:light}
         <h1>YW일정표2.0</h1>
         <span class="sub" id="barSub">오늘 ·</span>
       </div>
+      <button class="ibtn" id="btnAttach" type="button" aria-label="첨부파일 검색" title="첨부파일 검색">📎</button>
       <button class="ibtn" id="btnPrint" type="button" aria-label="인쇄 · PDF 저장" title="인쇄 · PDF">🖨</button>
       <button class="ibtn" id="btnSearch" type="button" aria-label="일정 검색" title="검색">🔍</button>
       <button class="ibtn" id="btnMenu" type="button" aria-label="더보기" title="더보기">⋮</button>
@@ -1320,7 +1322,7 @@ input[type=date],input[type=time]{color-scheme:light}
    ═══════════════════════════════════════════════════════════════ */
 
 var APP_NAME = 'YW일정표2.0';
-var APP_VERSION = '2.0.3';
+var APP_VERSION = '2.0.5';
 var DB_NAME = 'yongwoo-schedule';
 var DB_VER = 1;
 var KEY_EV = 'yongwooSchedule.events.v1';
@@ -3495,6 +3497,83 @@ function renderYear() {
 }
 
 /* ── 검색 ─────────────────────────────────────────────── */
+/* ── 📎 첨부파일 검색 (이름 · 유형 · 첨부 날짜) ───────────── */
+function attachmentSearchItems() {
+  var out = [];
+  S.atts.forEach(function (a) {
+    var ev = a.eventId ? eventById(a.eventId) : null;
+    if (ev && ev.deletedAt) ev = null;
+    out.push({
+      id: a.id,
+      name: a.name || '첨부파일',
+      type: a.type || '',
+      size: a.size || 0,
+      addedAt: a.createdAt || a.addedAt || '',
+      date: a.date || (ev && ev.date) || '',
+      owner: ev ? (ev.title || '(제목 없음)') : (a.date ? '매일 ' + a.date : '일정'),
+      ownerSub: ev ? '일정' : (a.date ? '매일 체크' : ''),
+      ref: { eventId: a.eventId || '', date: a.date || '' }
+    });
+  });
+  /* 매일 화면의 첨부는 다른 저장소(yongwooDailyFiles)에 있어 따로 더합니다. */
+  var dailyP = (window.DlyView && window.DlyView.loadAtts)
+    ? window.DlyView.loadAtts().catch(function () { return []; })
+    : Promise.resolve([]);
+  return dailyP.then(function (daily) {
+    (daily || []).forEach(function (a) {
+      out.push({
+        id: a.id,
+        name: a.name || '첨부파일',
+        type: a.type || '',
+        size: a.size || 0,
+        addedAt: a.createdAt || a.addedAt || '',
+        date: a.date || '',
+        owner: a.date ? ('매일 ' + a.date) : '매일 체크',
+        ownerSub: '매일 체크',
+        ref: { dailyId: a.id, date: a.date || '' }
+      });
+    });
+    return out;
+  });
+}
+
+function goToAttachment(item) {
+  var r = (item && item.ref) || {};
+  if (r.eventId) {
+    var ev = eventById(r.eventId);
+    if (ev && !ev.deletedAt) {
+      S.searching = false;
+      S.view = 'day';
+      S.sel = ev.date;
+      renderAll();
+      window.scrollTo(0, 0);
+      openEditor(ev, false);
+      return;
+    }
+  }
+  if (r.date) {
+    S.searching = false;
+    S.view = 'daily';
+    setPrefs({ view: 'daily' });
+    S.sel = r.date;
+    renderAll();
+    window.scrollTo(0, 0);
+  }
+}
+
+function openAttachmentSearch() {
+  if (!window.YWAttach) { toast('첨부 검색을 불러오지 못했습니다. 새로고침해 주세요'); return; }
+  window.YWAttach.open({
+    app: 'YW일정표2.0',
+    load: attachmentSearchItems,
+    onOpen: function (it) {
+      if (it.ref && it.ref.dailyId && window.DlyView && window.DlyView.openAtt) { window.DlyView.openAtt(it.ref.dailyId); return; }
+      openViewer(it.id);
+    },
+    onGo: goToAttachment
+  });
+}
+
 function renderSearch() {
   var q = S.q.trim().toLowerCase();
   var rows = [];
@@ -4612,6 +4691,7 @@ function bindEvents() {
     S.q = '';
     renderAll();
   });
+  $('#btnAttach').addEventListener('click', openAttachmentSearch);
   $('#btnMenu').addEventListener('click', openMainMenu);
   $('#driveBarBtn').addEventListener('click', openDriveSheet);
   $('#viewRoot').addEventListener('click', onViewClick);
@@ -6668,12 +6748,16 @@ function importLegacyDailyDrive() {
     legacySyncFile: DLY_LEGACY_SYNC_FILE,
     addFiles: addAttFiles,
     loadAtts: loadAtts,
+    atts: function () { return S.atts.slice(); },
+    openAtt: openAtt,
     toast: showToast
   };
 })();
 
 </script>
 <script src="../shared/yw-ai-drive.js"></script>
+<!-- 📎 첨부파일 검색 공통 모듈 (이름·유형·첨부 날짜) -->
+<script src="../shared/yw-attachment-search.js"></script>
 <!-- 🎤 음성 입력 공통 모듈: 모든 입력칸에 말로 넣기 -->
 <script src="../shared/yw-voice-input.js"></script>
 <script>

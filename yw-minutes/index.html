@@ -14,6 +14,7 @@
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="stylesheet" href="../shared/yw-ai-drive.css">
 <link rel="stylesheet" href="../shared/yw-voice-input.css">
+<link rel="stylesheet" href="../shared/yw-attachment-search.css">
 <title>YW회의록</title>
 <style>
 :root{
@@ -418,6 +419,7 @@ main{max-width:1240px;margin:0 auto;padding:14px 12px 0}
     <button type="button" class="pill" id="syncNowBtn" disabled title="구글 드라이브와 지금 맞추기">🔄 동기화</button>
     <button type="button" class="pill" id="backupBtn">📤 JSON 백업</button>
     <button type="button" class="pill" id="restoreBtn">📥 JSON 복원</button>
+    <button type="button" class="pill" id="attachBtn">📎 첨부파일</button>
     <button type="button" class="pill" id="printBtn">🖨️ 인쇄</button>
     <input type="file" id="restoreFile" accept="application/json,.json" hidden>
     <input type="file" id="camPick" accept="image/*" capture="environment" hidden>
@@ -852,7 +854,8 @@ main{max-width:1240px;margin:0 auto;padding:14px 12px 0}
   }
   function matches(rec, q) {
     if (!q) return true;
-    var hay = [rec.title, rec.host, rec.attendees, rec.topic, rec.content, rec.etc, rec.author, rec.date].join(' ').toLowerCase();
+    var hay = [rec.title, rec.host, rec.attendees, rec.topic, rec.content, rec.etc, rec.author, rec.date,
+      attsOf(rec.id).map(function (a) { return a.name; }).join(' ')].join(' ').toLowerCase();
     var words = q.toLowerCase().split(/\s+/).filter(Boolean);
     for (var i = 0; i < words.length; i++) if (hay.indexOf(words[i]) < 0) return false;
     return true;
@@ -1016,7 +1019,7 @@ main{max-width:1240px;margin:0 auto;padding:14px 12px 0}
             name: r.name || f.name || '첨부파일',
             type: type, size: blob.size, blob: blob,
             kind: /^image\//.test(type) ? 'photo' : (type === 'application/pdf' ? 'pdf' : 'file'),
-            createdAt: now()
+            createdAt: now(), addedAt: now()
           });
         }).catch(function () { skipped++; });
       });
@@ -2038,6 +2041,37 @@ main{max-width:1240px;margin:0 auto;padding:14px 12px 0}
     /* 목록 */
     $('#newBtn').addEventListener('click', startNew);
     $('#searchInput').addEventListener('input', function () { S.q = this.value; renderList(); });
+
+    /* 📎 첨부파일 검색 (이름 · 유형 · 첨부 날짜) */
+    function attachmentSearchItems() {
+      var byId = {};
+      S.records.forEach(function (r) { byId[r.id] = r; });
+      return Promise.resolve(S.atts.map(function (a) {
+        var r = byId[a.minutesId];
+        return {
+          id: a.id, name: a.name || '첨부파일', type: a.type || '', size: a.size || 0,
+          addedAt: a.addedAt || a.createdAt || '',
+          date: (r && r.date) || '',
+          owner: r ? (r.title || '(회의명 없음)') : '(회의록 없음)',
+          ownerSub: '회의록',
+          ref: { minutesId: a.minutesId }
+        };
+      }));
+    }
+    function openAttachmentSearch() {
+      if (!window.YWAttach) { toast('첨부 검색을 불러오지 못했습니다. 새로고침해 주세요'); return; }
+      window.YWAttach.open({
+        app: 'YW회의록',
+        load: attachmentSearchItems,
+        onOpen: function (it) { openAtt(attById(it.id)); },
+        onSave: function (it) { downloadAtt(attById(it.id)); },
+        onGo: function (it) {
+          if (!it.ref || !it.ref.minutesId) return;
+          if (byId(it.ref.minutesId)) { loadForm(it.ref.minutesId); toPreview(); }
+        }
+      });
+    }
+    $('#attachBtn').addEventListener('click', openAttachmentSearch);
     $('#searchClear').addEventListener('click', function () {
       $('#searchInput').value = ''; S.q = ''; renderList(); $('#searchInput').focus();
     });
@@ -2274,6 +2308,8 @@ main{max-width:1240px;margin:0 auto;padding:14px 12px 0}
 })();
 </script>
 <script src="../shared/yw-ai-drive.js"></script>
+<!-- 📎 첨부파일 검색 공통 모듈 (이름·유형·첨부 날짜) -->
+<script src="../shared/yw-attachment-search.js"></script>
 <!-- 🎤 음성 입력 공통 모듈: 모든 입력칸에 말로 넣기 -->
 <script src="../shared/yw-voice-input.js"></script>
 <script>

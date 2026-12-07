@@ -1,5 +1,5 @@
 /* YW노트 서비스 워커 — 인터넷이 없어도 앱이 열리도록 파일을 기기에 보관합니다. */
-var CACHE = 'yongwoo-note-v1.2.2-r6';   // 한글 입력 힌트(lang·inputmode) 반영 — 캐시 갱신용
+var CACHE = 'yongwoo-note-v1.3.0-r1';   // 모든 파일 첨부 + 첨부파일 검색(이름·유형·날짜) — 캐시 갱신용
 var ASSETS = [
   './',
   './index.html',
@@ -11,6 +11,8 @@ var ASSETS = [
   '../shared/yw-ai-drive.js',
   '../shared/yw-voice-input.css',
   '../shared/yw-voice-input.js',
+  '../shared/yw-attachment-search.css',
+  '../shared/yw-attachment-search.js',
   './icon-512-maskable.png'
 ];
 

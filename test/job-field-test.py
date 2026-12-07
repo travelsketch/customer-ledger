@@ -142,7 +142,7 @@ def mobile_flow(browser, shots):
     ctx, pg, errs = new_page(browser)
     pg.goto(BASE + "/", wait_until="load")
     pg.wait_for_timeout(1500)
-    check("앱 버전 v1.7.1", pg.evaluate("() => window.__ledger.version") == "1.7.1",
+    check("앱 버전 v1.8.0", pg.evaluate("() => window.__ledger.version") == "1.8.0",
           pg.evaluate("() => window.__ledger.version"))
 
     # ── 고객 추가 폼: '직업' 묶음 + 세부 '직업'/'직무' ────────────────
@@ -394,7 +394,7 @@ def mobile_flow(browser, shots):
     pg.reload(wait_until="load")
     pg.wait_for_timeout(1200)
     caches = pg.evaluate("async () => await caches.keys()")
-    check("서비스 워커: v1.7.1 새 캐시", any("v1.7.1" in c for c in caches), caches)
+    check("서비스 워커: v1.8.0 새 캐시", any("v1.8.0" in c for c in caches), caches)
 
     new_errs = [e for e in errs if "favicon" not in e]
     check("모바일: 콘솔·페이지 오류 0건", len(new_errs) == 0, new_errs[:3])
