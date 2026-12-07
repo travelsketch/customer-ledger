@@ -1,5 +1,5 @@
 /* YW고객관리대장 서비스 워커 — 오프라인에서도 앱이 열리도록 파일을 기기에 보관합니다. */
-var CACHE = 'customer-ledger-v1.6.0-r7';   // 한글 입력 힌트(lang·inputmode) 반영 — 캐시 갱신용
+var CACHE = 'customer-ledger-v1.7.0-r1';   // 직업·직무 항목 추가 — 캐시 갱신용
 var ASSETS = [
   './',
   './index.html',

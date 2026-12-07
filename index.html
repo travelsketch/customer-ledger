@@ -945,7 +945,7 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
           <div class="search-wrap">
             <span class="search-ico" aria-hidden="true">🔍</span>
             <input id="search" type="search" inputmode="search" autocomplete="off" enterkeyhint="search"
-                   placeholder="이름 · 전화 · 주소 · 보험 검색" aria-label="고객 검색">
+                   placeholder="이름 · 전화 · 주소 · 직업 · 보험 검색" aria-label="고객 검색">
             <button class="clear-btn" id="btnClearSearch" aria-label="검색어 지우기" hidden>✕</button>
           </div>
           <div class="chips" id="chips" role="group" aria-label="보조 필터">
@@ -1187,7 +1187,7 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
      저장소
      ========================================================= */
   var STORE_KEY = 'customerLedger.v1';
-  var APP_VERSION = '1.6.0';
+  var APP_VERSION = '1.7.0';
   var DAY = 86400000;
 
   var db = { version: 1, customers: [], rev: 0, deleted: {}, fileIds: {} };
@@ -1670,6 +1670,8 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
       zipCode: String(c.zipCode || '').replace(/[^0-9]/g, '').slice(0, 5),   // 우편번호
       address: String(c.address || '').trim(),                              // 도로명 주소 (옛 자료는 그대로)
       addressDetail: String(c.addressDetail || '').trim(),                  // 상세 주소
+      job: String(c.job || '').trim(),                                      // 직업 (큰 분류)
+      jobDuty: String(c.jobDuty || '').trim(),                              // 직무 (맡고 있는 일)
       carNumber: String(c.carNumber || '').trim(),
       memo: String(c.memo || '').trim(),
       files: (Array.isArray(c.files) ? c.files : []).map(function(f){
@@ -1710,7 +1712,7 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
      필터 / 정렬
      ========================================================= */
   function haystack(c){
-    var parts = [c.name, c.phone, digits(c.phone), c.carrier, c.address, c.addressDetail, c.zipCode, c.carNumber, digits(c.carNumber), c.memo, c.birth, c.rrn, c.birthday, birthdayLabel(c)];
+    var parts = [c.name, c.phone, digits(c.phone), c.carrier, c.address, c.addressDetail, c.zipCode, c.job, c.jobDuty, c.carNumber, digits(c.carNumber), c.memo, c.birth, c.rrn, c.birthday, birthdayLabel(c)];
     (c.insurances || []).forEach(function(i){
       parts.push(i.company, i.product, i.policyNo, i.startDate, i.endDate, i.contractor, i.insured, i.status, i.callCenter, i.memo, i.payDay);
       (i.customFields || []).forEach(function(f){ parts.push(f.label, f.value); });
@@ -1804,6 +1806,7 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
       html += '    <div class="cline"><span class="k">통신사</span><span class="v">' + esc(carrierOf(c)) + '</span></div>';
     }
     if(c.address) html += '    <div class="cline"><span class="k">주소</span><span class="v">' + esc(c.address) + '</span></div>';
+    if(c.job || c.jobDuty) html += '    <div class="cline"><span class="k">직업</span><span class="v">' + esc([c.job, c.jobDuty].filter(Boolean).join(' · ')) + '</span></div>';
     if(c.carNumber) html += '    <div class="cline"><span class="k">차량</span><span class="v">' + esc(c.carNumber) + '</span></div>';
     if(c.memo) html += '    <div class="cline"><span class="k">비고</span><span class="v">' + esc(c.memo) + '</span></div>';
     html += '    <div class="badges">' + badges.join('') + '</div>';
@@ -1963,6 +1966,8 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
     if(bl) rows.push(['생일', bl]);
     if(c.zipCode) rows.push(['우편번호', c.zipCode]);
     if(addrText(c)) rows.push(['주소', addrText(c)]);
+    if(c.job) rows.push(['직업', c.job]);
+    if(c.jobDuty) rows.push(['직무', c.jobDuty]);
     if((c.files || []).length) rows.push(['첨부', c.files.length + '개']);
     if(rows.length){
       h += '<div class="sel-rows">' + rows.map(function(r){
@@ -2378,6 +2383,8 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
     if(carrierOf(c)) body += infoRow('통신사', carrierOf(c));
     if(c.zipCode) body += infoRow('우편번호', c.zipCode);
     body += infoRow('주소', addrText(c));
+    if(c.job) body += infoRow('직업', c.job);
+    if(c.jobDuty) body += infoRow('직무', c.jobDuty);
     body += '</div>';
     body += '<div class="d-summary"><span>가입보험현황 ' + ins.length + '건' +
             (offCount ? ' (해지 ' + offCount + '건)' : '') +
@@ -2544,6 +2551,18 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
             '<input id="f_address_detail" value="' + esc(draft.addressDetail || '') + '" placeholder="예) 101동 1004호"></label>' +
             '<span class="hint" style="display:block;margin-top:6px">‘📮 우편번호 / 도로명 검색’을 누르면 지번·도로명으로 찾아 우편번호와 도로명 주소를 채워 드립니다. 검색이 안 되면 직접 적으셔도 됩니다.</span>' +
             '</div>';
+
+    // 직업 · 직무 — 직업은 큰 분류, 직무는 그 안에서 맡고 있는 일을 나누어 적습니다.
+    body += '<div class="section-head"><h3>직업</h3></div>';
+    body += '<div class="card-block">';
+    body += '<div class="field-row">' +
+            '<label class="field"><span class="label">직업</span>' +
+            '<input id="f_job" lang="ko" inputmode="text" value="' + esc(draft.job || '') + '" placeholder="예) 세무사"></label>' +
+            '<label class="field"><span class="label">직무</span>' +
+            '<input id="f_job_duty" lang="ko" inputmode="text" value="' + esc(draft.jobDuty || '') + '" placeholder="예) 세무 상담"></label>' +
+            '</div>';
+    body += '<span class="hint" style="display:block;margin-top:6px">직업은 큰 분류, 직무는 그 안에서 맡고 있는 일을 적습니다. 둘 다 비워 두어도 저장됩니다.</span>';
+    body += '</div>';
 
     body += '<div class="section-head"><h3>가입보험현황</h3>' +
             '<div class="sh-actions">' +
@@ -2977,6 +2996,8 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
             zipCode: $('#f_zip').value.replace(/[^0-9]/g, '').slice(0, 5),
             address: $('#f_address').value.trim(),
             addressDetail: $('#f_address_detail').value.trim(),
+            job: $('#f_job').value.trim(),
+            jobDuty: $('#f_job_duty').value.trim(),
             carNumber: $('#f_car').value.trim(),
             memo: $('#f_memo').value.trim(),
             sample: editing ? !!c.sample : false,
@@ -3254,6 +3275,8 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
       h += '  </div>';
       h += '  <div class="p-info">';
       if(addrText(c)) h += '<span><b>주소</b>' + esc(addrLine(c)) + '</span>';
+      if(c.job) h += '<span><b>직업</b>' + esc(c.job) + '</span>';
+      if(c.jobDuty) h += '<span><b>직무</b>' + esc(c.jobDuty) + '</span>';
       if(c.carNumber) h += '<span><b>차량</b>' + esc(c.carNumber) + '</span>';
       if(c.memo) h += '<span><b>비고</b>' + esc(c.memo) + '</span>';
       var cFiles = c.files || [];
@@ -3963,11 +3986,11 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
 
   // CSV 한 줄 = 보험 한 건 (보험 없는 고객은 빈 칸으로 한 줄)
   function csvRows(){
-    var cols = ['고객이름','주민등록번호','생일','생일구분','휴대전화','통신사','우편번호','주소','상세주소','차량번호','고객비고','원수사명','상품명','증권번호','계약일자','만기일자','계약자','피보험자','보험료','납입일','유지상태','고객센터','보험비고','추가항목'];
+    var cols = ['고객이름','주민등록번호','생일','생일구분','휴대전화','통신사','우편번호','주소','상세주소','직업','직무','차량번호','고객비고','원수사명','상품명','증권번호','계약일자','만기일자','계약자','피보험자','보험료','납입일','유지상태','고객센터','보험비고','추가항목'];
     var rows = [cols];
     db.customers.forEach(function(c){
       var md = birthdayOf(c);
-      var base = [c.name, idText(c), md ? pad2(md.m) + '-' + pad2(md.d) : '', md ? (birthdayTypeOf(c) === 'lunar' ? '음력' : '양력') : '', formatPhone(c.phone), carrierOf(c), c.zipCode || '', c.address, c.addressDetail || '', c.carNumber, c.memo];
+      var base = [c.name, idText(c), md ? pad2(md.m) + '-' + pad2(md.d) : '', md ? (birthdayTypeOf(c) === 'lunar' ? '음력' : '양력') : '', formatPhone(c.phone), carrierOf(c), c.zipCode || '', c.address, c.addressDetail || '', c.job || '', c.jobDuty || '', c.carNumber, c.memo];
       var ins = (c.insurances || []);
       if(!ins.length){
         rows.push(base.concat(['','','','','','','','','','','','','']));
@@ -4120,7 +4143,7 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
 
   function xlsxSheets(){
     var sorted = db.customers.slice().sort(function(a, b){ return String(a.name).localeCompare(String(b.name), 'ko'); });
-    var cust = [['번호','고객이름','주민등록번호','생일','생일구분','나이','휴대전화','통신사','우편번호','주소','상세주소','차량번호','비고','가입보험(건)','월보험료 합계(원)','첨부파일(개)']];
+    var cust = [['번호','고객이름','주민등록번호','생일','생일구분','나이','휴대전화','통신사','우편번호','주소','상세주소','직업','직무','차량번호','비고','가입보험(건)','월보험료 합계(원)','첨부파일(개)']];
     var insr = [['번호','고객이름','휴대전화','원수사명','상품명','증권번호','계약일자','만기일자','계약자','피보험자','보험료(원)','납입일','유지상태','고객센터','비고','추가항목']];
     var n = 0;
     sorted.forEach(function(c, k){
@@ -4130,7 +4153,7 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
         k + 1, c.name, idText(c), bmd ? pad2(bmd.m) + '-' + pad2(bmd.d) : '',
         bmd ? (birthdayTypeOf(c) === 'lunar' ? '음력' : '양력') : '',
         (age !== null && age >= 0) ? age : '',
-        formatPhone(c.phone), carrierOf(c), c.zipCode || '', c.address, c.addressDetail || '', c.carNumber, c.memo,
+        formatPhone(c.phone), carrierOf(c), c.zipCode || '', c.address, c.addressDetail || '', c.job || '', c.jobDuty || '', c.carNumber, c.memo,
         (c.insurances || []).length, { v: monthlyTotal(c), m: 1 }, (c.files || []).length
       ]);
       (c.insurances || []).forEach(function(i){
@@ -4211,7 +4234,7 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
       { name: 'xl/workbook.xml', data: WB },
       { name: 'xl/_rels/workbook.xml.rels', data: WBRELS },
       { name: 'xl/styles.xml', data: STYLES },
-      { name: 'xl/worksheets/sheet1.xml', data: worksheetXML(s.customers, [5, 12, 16, 8, 6, 6, 15, 12, 9, 26, 18, 12, 24, 10, 15, 10]) },
+      { name: 'xl/worksheets/sheet1.xml', data: worksheetXML(s.customers, [5, 12, 16, 8, 6, 6, 15, 12, 9, 26, 18, 12, 22, 12, 24, 10, 15, 10]) },
       { name: 'xl/worksheets/sheet2.xml', data: worksheetXML(s.insurances, [5, 12, 15, 14, 26, 16, 12, 12, 12, 12, 12, 12, 9, 14, 22, 24]) }
     ];
     return new Blob(zipStore(entries), { type: XLSX_MIME });
@@ -4296,7 +4319,7 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
     return [
       {
         name: '김영수', birth: '1958-02-14', phone: '010-1234-5678', carrier: 'SKT',
-        address: '부산 사하구 당리동 123-4', carNumber: '45나 1234',
+        address: '부산 사하구 당리동 123-4', job: '자영업', jobDuty: '식당 운영', carNumber: '45나 1234',
         memo: '보험료 카드결재 매월 25일', sample: true,
         insurances: [
           {
@@ -4308,7 +4331,7 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
       },
       {
         name: '이정숙', birth: '1956-09-07', phone: '010-2345-6789', carrier: 'KT',
-        address: '부산 부산진구 전포대로 275', carNumber: '12가 3456',
+        address: '부산 부산진구 전포대로 275', job: '간병인', jobDuty: '재가 요양 보호', carNumber: '12가 3456',
         memo: '지인 소개 · 오후에 연락이 편함', sample: true,
         insurances: [
           {
@@ -4325,7 +4348,7 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
       },
       {
         name: '박명자', birth: '1971-11-02', phone: '010-3456-7890', carrier: 'LG U+',
-        address: '부산 해운대구 좌동 1450', carNumber: '07다 8899',
+        address: '부산 해운대구 좌동 1450', job: '회사원', jobDuty: '총무·경리', carNumber: '07다 8899',
         memo: '남편 보험도 같이 상담', sample: true,
         insurances: [
           {
@@ -4342,7 +4365,7 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
       },
       {
         name: '최동수', birth: '1965-04-21', phone: '010-4567-8901', carrier: 'SKT 알뜰폰',
-        address: '부산 북구 화명동 2100', carNumber: '',
+        address: '부산 북구 화명동 2100', job: '건설업', jobDuty: '현장 관리(반장)', carNumber: '',
         memo: '만기 3개월 전에 다시 연락', sample: true,
         insurances: [
           {
@@ -5647,7 +5670,9 @@ function createDriveSync(opt) {
       });
       ends.sort();
       var names = ins.map(function (i) { return ((i.company || '') + ' ' + (i.product || '')).trim(); }).filter(Boolean).join(', ');
-      out.push('- ' + (c.name || '(이름 없음)') + ' | 보험 ' + ins.length + '건' + (names ? ' (' + names + ')' : '') +
+      out.push('- ' + (c.name || '(이름 없음)') +
+        (c.job || c.jobDuty ? ' | 직업: ' + [c.job, c.jobDuty].filter(Boolean).join(' · ') : '') +
+        ' | 보험 ' + ins.length + '건' + (names ? ' (' + names + ')' : '') +
         ' | 월 ' + won(f) + (pays.length ? ' | 납입 ' + pays.join(', ') : '') +
         (ends.length ? ' | 만기 ' + ends[0] : '') + (c.memo ? ' | 메모: ' + String(c.memo).slice(0, 50) : ''));
     });
