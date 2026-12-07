@@ -108,6 +108,27 @@
     return !excluded(node);
   }
 
+  /* ── 한글 기본 입력 힌트 ──────────────────────────────────
+     글자를 넣는 보통 칸(글자·검색)에 lang="ko"·inputmode="text" 를 붙여
+     브라우저와 기기 키보드에 '한글 칸'임을 알립니다.
+     숫자·전화·메일·주소·날짜·시간 등 전용 칸과 data-lang="en" 칸은 건드리지 않습니다. */
+  function koreanField(node) {
+    if (!node || node.nodeType !== 1) return false;
+    if (node.tagName !== 'INPUT' && node.tagName !== 'TEXTAREA') return false;
+    if (node.getAttribute('data-lang') === 'en') return false;
+    if (node.tagName === 'INPUT') {
+      var t = (node.getAttribute('type') || 'text').toLowerCase();
+      if (t !== 'text' && t !== 'search') return false;
+    }
+    return true;
+  }
+
+  function koreanHint(node) {
+    if (!koreanField(node)) return;
+    if (!node.getAttribute('lang')) node.setAttribute('lang', 'ko');
+    if (!node.getAttribute('inputmode')) node.setAttribute('inputmode', 'text');
+  }
+
   function meta(node) {
     if (!node) return { el: null, textarea: false, editable: false, number: false, search: false };
     var type = (node.getAttribute && (node.getAttribute('type') || 'text') || 'text').toLowerCase();
@@ -211,6 +232,7 @@
     var nodes = document.querySelectorAll('input, textarea, [contenteditable]');
     for (var i = 0; i < nodes.length; i++) {
       var n = nodes[i];
+      koreanHint(n);
       if (!eligible(n)) continue;
       chipFor(n);
     }
@@ -527,12 +549,24 @@
       : '‘' + fieldName(st.target) + '’ 칸에 말씀하세요';
   }
 
+  function speechLang(node) {
+    var l = '';
+    try {
+      l = node ? (node.getAttribute('data-voice-lang') || node.getAttribute('data-lang') || node.getAttribute('lang') || '') : '';
+    } catch (e) {}
+    l = String(l).trim();
+    if (!l) return LANG;
+    if (/^ko(-|$)/i.test(l)) return 'ko-KR';
+    if (/^en(-|$)/i.test(l)) return 'en-US';
+    return l;
+  }
+
   function makeRec() {
     var Ctor = srCtor();
     if (!Ctor) { finish(); toast(unsupportedMsg(), 5200); return null; }
     var rec = new Ctor();
     var node = st.target;
-    rec.lang = (node && (node.getAttribute('data-voice-lang') || node.getAttribute('lang'))) || LANG;
+    rec.lang = speechLang(node);
     rec.continuous = true;
     rec.interimResults = true;
     rec.maxAlternatives = 1;

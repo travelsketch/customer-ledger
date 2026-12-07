@@ -213,6 +213,21 @@ def common_checks(browser, path, name, label):
     if info["chips"]:
         check(f"{label}: 버튼 스타일 적용", "50%" in info["css"] or "14px" in info["css"], info["css"])
 
+    # 한글 기본 입력 힌트 — <html lang="ko"> · 글자 칸 lang="ko" · inputmode="text"
+    lang_info = pg.evaluate("""() => {
+        const root = document.documentElement.lang;
+        const isKo = (e) => e.tagName === 'TEXTAREA' ||
+            ['text', 'search', ''].includes((e.getAttribute('type') || 'text').toLowerCase());
+        const flds = [...document.querySelectorAll('input,textarea')].filter(isKo)
+                       .filter(e => e.getAttribute('data-lang') !== 'en');
+        const notKo = flds.filter(e => e.getAttribute('lang') !== 'ko');
+        const noIm = flds.filter(e => e.getAttribute('inputmode') !== 'text');
+        return { root, n: flds.length, notKo: notKo.map(e => e.id || e.getAttribute('placeholder')),
+                 noIm: noIm.map(e => e.id || e.getAttribute('placeholder')) };
+    }""")
+    check(f"{label}: <html lang=\"ko\">", lang_info["root"] == "ko", lang_info["root"])
+    check(f"{label}: 글자 칸 lang=\"ko\"", not lang_info["notKo"], lang_info)
+
     # 뺄 칸(날짜·시간·파일·체크박스)에는 붙지 않음
     bad = pg.evaluate("""() => {
         const skip = ['date','time','month','week','file','checkbox','radio','password','color','range','hidden','datetime-local'];
@@ -221,6 +236,18 @@ def common_checks(browser, path, name, label):
                  .map(i => i.id + ':' + i.type);
     }""")
     check(f"{label}: 날짜·시간·파일·체크박스 제외", len(bad) == 0, bad)
+
+    # 전용 칸(숫자·전화)의 키패드 속성은 그대로
+    keep = pg.evaluate("""() => {
+        const out = {};
+        for (const id of ['f_phone', 'f_zip', 'f_count', 'f_date', 'searchInput', 'q']) {
+            const e = document.getElementById(id);
+            if (e) out[id] = [e.getAttribute('type'), e.getAttribute('inputmode'), e.getAttribute('lang')];
+        }
+        return out;
+    }""")
+    bad_keep = {k: v for k, v in keep.items() if v[0] in ('number', 'date', 'time') and v[2] == 'ko'}
+    check(f"{label}: 숫자·날짜 칸은 건드리지 않음", not bad_keep, keep)
 
     # 인쇄에는 버튼이 나오지 않음
     pg.emulate_media(media="print")
@@ -519,6 +546,9 @@ def test_route(browser, shots):
         pg.wait_for_timeout(700)
         box = pg.evaluate(JS_CHIP_FOR, sel)
         check("YW트랭글: 설정 입력칸에 🎤 표시", isinstance(box, dict) and "x" in box, box)
+        hint = pg.evaluate("""() => { const e = document.getElementById('setVKey');
+            return [e.getAttribute('lang'), e.getAttribute('inputmode')]; }""")
+        check("YW트랭글: 설정 칸에 한글 힌트", hint == ["ko", "text"], hint)
         # 설정 시트가 휴대폰 화면보다 넓게 그려지는 앱(기존 배치)이라 화면 밖 좌표는
         # 시험 환경에서 누를 수 없다. 같은 동작을 공개 API 로 확인한다.
         ok = pg.evaluate("() => { const el = document.getElementById('setVKey'); window.__rec.text = '설정 확인'; window.__rec.started = 0; return window.YWVoice.start(el); }")
@@ -549,6 +579,9 @@ def test_transfer(browser, shots):
     pg.wait_for_timeout(600)
     box = pg.evaluate(JS_CHIP_FOR, "#ywvTestField")
     check("YW 전송함: 나중에 생긴 칸에도 🎤 자동 표시", isinstance(box, dict) and "x" in box, box)
+    hint = pg.evaluate("""() => { const e = document.getElementById('ywvTestField');
+        return [e.getAttribute('lang'), e.getAttribute('inputmode')]; }""")
+    check("YW 전송함: 나중에 생긴 칸에 한글 힌트(lang·inputmode)", hint == ["ko", "text"], hint)
     if isinstance(box, dict) and "x" in box:
         pg.evaluate("() => { window.__rec.started = 0; window.__rec.text = '새 전송함 칸'; }")
         pg.mouse.click(box["x"], box["y"])
@@ -589,6 +622,17 @@ def test_options(browser, shots):
     check("옵션: data-voice=\"off\" 칸은 제외", not off["off"], off)
     check("옵션: 상자에 data-voice=\"off\"면 안쪽도 제외", not off["off2"], off)
     check("옵션: 숫자 칸에도 🎤 표시", off["num"], off)
+
+    # data-lang="en" 칸은 한글 힌트 제외
+    pg.evaluate("""() => {
+        const d = document.createElement('div');
+        d.innerHTML = '<input id="enField" type="text" data-lang="en" style="width:300px;height:44px;margin:8px">';
+        document.body.insertBefore(d, document.body.firstChild);
+    }""")
+    pg.wait_for_timeout(600)
+    en = pg.evaluate("""() => { const e = document.getElementById('enField');
+        return {lang: e.getAttribute('lang'), im: e.getAttribute('inputmode')}; }""")
+    check("옵션: data-lang=\"en\" 칸은 한글 힌트 제외", en["lang"] is None and en["im"] is None, en)
 
     # 숫자 말 → 숫자만
     pg.evaluate("document.getElementById('numberField').scrollIntoView({block:'center'})")
