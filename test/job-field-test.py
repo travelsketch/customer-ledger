@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""YW고객관리대장 v1.7.0 — '직업'(직업·직무) 항목 검증
+"""YW고객관리대장 v1.7.1 — '직업'(직업·직무) 항목 검증
 
     python3 test/job-field-test.py [--root <저장소 경로>] [--shots <사진 폴더>]
 
@@ -142,7 +142,7 @@ def mobile_flow(browser, shots):
     ctx, pg, errs = new_page(browser)
     pg.goto(BASE + "/", wait_until="load")
     pg.wait_for_timeout(1500)
-    check("앱 버전 v1.7.0", pg.evaluate("() => window.__ledger.version") == "1.7.0",
+    check("앱 버전 v1.7.1", pg.evaluate("() => window.__ledger.version") == "1.7.1",
           pg.evaluate("() => window.__ledger.version"))
 
     # ── 고객 추가 폼: '직업' 묶음 + 세부 '직업'/'직무' ────────────────
@@ -218,11 +218,19 @@ def mobile_flow(browser, shots):
         card_el.screenshot(path=f"{shots}/mobile-card-job.png")
     pg.screenshot(path=f"{shots}/mobile-list-job.png")
 
-    # ── 상세 보기 ───────────────────────────────────────────────
+    # ── 카드를 누르면 상세가 아니라 수정 화면이 먼저 (v1.7.1) ─────
     pg.evaluate("""() => {
         [...document.querySelectorAll('.card')].find(c => c.textContent.includes('한상철')).click();
     }""")
-    pg.wait_for_timeout(600)
+    pg.wait_for_timeout(700)
+    check("카드 클릭: 수정 화면이 먼저 열림", pg.inner_text("#modalTitle") == "고객 수정", pg.inner_text("#modalTitle"))
+    check("수정: 직업 값 유지", pg.input_value("#f_job") == "세무사", pg.input_value("#f_job"))
+    check("수정: 직무 값 유지", pg.input_value("#f_job_duty") == "개인사업자 세무 상담", pg.input_value("#f_job_duty"))
+    pg.screenshot(path=f"{shots}/mobile-edit-job.png")
+
+    # ── 수정 화면에서 ‘상세’로 읽기 전용 상세 ─────────────────
+    pg.click("#fDetail")
+    pg.wait_for_timeout(700)
     detail = pg.inner_text("#modalBody")
     check("상세: 직업 줄", "직업" in detail and "세무사" in detail, detail[:300])
     check("상세: 직무 줄", "직무" in detail and "개인사업자 세무 상담" in detail, detail[:300])
@@ -238,6 +246,13 @@ def mobile_flow(browser, shots):
     pg.wait_for_timeout(900)
     saved2 = find_customer(pg, "한상철")
     check("수정 저장: 직무 변경 반영", saved2 and saved2["jobDuty"] == "법인 세무 자문", saved2)
+    check("수정 저장: 저장 뒤 수정 화면 닫힘", pg.evaluate("() => document.getElementById('modal').hidden"), "")
+    pg.evaluate("""() => {
+        [...document.querySelectorAll('.card')].find(c => c.textContent.includes('한상철')).click();
+    }""")
+    pg.wait_for_timeout(600)
+    pg.click("#fDetail")
+    pg.wait_for_timeout(600)
     detail2 = pg.inner_text("#modalBody")
     check("상세: 수정한 직무 표시", "법인 세무 자문" in detail2, detail2[:200])
     pg.click("#modalClose") if pg.evaluate("() => !!document.getElementById('modalClose')") else pg.keyboard.press("Escape")
@@ -352,7 +367,11 @@ def mobile_flow(browser, shots):
     }""")
     check("옛 자료: 목록에 빈 직업 줄 없음", "직업" not in old_card, old_card)
     pg.evaluate("""() => { [...document.querySelectorAll('.card')].find(c => c.textContent.includes('옛고객')).click(); }""")
-    pg.wait_for_timeout(500)
+    pg.wait_for_timeout(600)
+    check("옛 자료: 카드 클릭 시 수정 화면", pg.inner_text("#modalTitle") == "고객 수정", pg.inner_text("#modalTitle"))
+    check("옛 자료: 수정 폼 직업 빈 칸", pg.input_value("#f_job") == "" and pg.input_value("#f_job_duty") == "", "")
+    pg.click("#fDetail")
+    pg.wait_for_timeout(600)
     old_detail = pg.inner_text("#modalBody")
     check("옛 자료: 상세에 빈 직업 줄 없음", "직업" not in old_detail, old_detail[:200])
     pg.click("#dEdit")
@@ -375,7 +394,7 @@ def mobile_flow(browser, shots):
     pg.reload(wait_until="load")
     pg.wait_for_timeout(1200)
     caches = pg.evaluate("async () => await caches.keys()")
-    check("서비스 워커: v1.7.0 새 캐시", any("v1.7.0" in c for c in caches), caches)
+    check("서비스 워커: v1.7.1 새 캐시", any("v1.7.1" in c for c in caches), caches)
 
     new_errs = [e for e in errs if "favicon" not in e]
     check("모바일: 콘솔·페이지 오류 0건", len(new_errs) == 0, new_errs[:3])

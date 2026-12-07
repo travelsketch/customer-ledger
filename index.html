@@ -887,6 +887,17 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
 
 /* 목록 안내 문구 */
 .list-hint{font-size:12.5px;font-weight:700;color:var(--faint);margin-top:10px;line-height:1.5}
+/* 선택 인쇄 모드 안내 띠 */
+.select-banner{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  margin:0 0 10px;padding:10px 12px;border-radius:12px;
+  background:#FAF5FF;border:1.5px solid #D8B4FE;color:var(--primary-dark,#5B21B6);
+  font-size:13.5px;font-weight:800;line-height:1.4;
+}
+.select-banner button{
+  flex:none;border:1.5px solid #C4B5FD;background:#fff;color:#6D28D9;
+  border-radius:999px;padding:6px 14px;font-size:13px;font-weight:800;
+}
 </style>
 </head>
 <body>
@@ -974,13 +985,13 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
             <h2 id="listTitle"><span class="num">2</span> 고객 목록</h2>
             <span class="badge-mini" id="listCount">0명</span>
             <div class="pc-actions">
-              <button class="btn outline" id="btnSelectTop">선택</button>
+              <button class="btn outline" id="btnSelectTop">선택 인쇄</button>
               <button class="btn primary" id="btnAddTop">＋ 고객 추가</button>
               <button class="btn outline" id="btnPrintTop">🖨️ 전체 인쇄</button>
             </div>
           </div>
           <div class="list" id="list" aria-label="고객 목록"></div>
-          <p class="list-hint">고객을 누르면 계약·메모·첨부 상세가 열리고, 그 안에서 수정·인쇄할 수 있습니다.</p>
+          <p class="list-hint">고객을 누르면 수정 화면이 바로 열립니다. 인쇄는 ‘선택 인쇄’나 ‘전체 인쇄’를 눌렀을 때만 시작됩니다.</p>
         </section>
       </div>
 
@@ -1035,7 +1046,7 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
   </main>
 
   <nav class="bottombar" id="bottombar">
-    <button class="btn outline" id="btnSelectMode">선택</button>
+    <button class="btn outline" id="btnSelectMode">선택 인쇄</button>
     <button class="btn primary" id="btnAdd">＋ 고객 추가</button>
     <button class="btn outline" id="btnPrintAll">전체 인쇄</button>
   </nav>
@@ -1187,7 +1198,7 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
      저장소
      ========================================================= */
   var STORE_KEY = 'customerLedger.v1';
-  var APP_VERSION = '1.7.0';
+  var APP_VERSION = '1.7.1';
   var DAY = 86400000;
 
   var db = { version: 1, customers: [], rev: 0, deleted: {}, fileIds: {} };
@@ -1592,7 +1603,7 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
     selectMode: false,
     selected: {},
     panelId: null,         // PC 2단 오른쪽 '선택한 고객' 패널에 보여 줄 고객
-    detailId: null         // 휴대폰에서 상세 창으로 열어 둔 고객 (제미나이 결과 넣기)
+    detailId: null         // 마지막으로 열어 둔 고객 (제미나이 결과 넣기)
   };
 
   var mqDesktop = (window.matchMedia ? window.matchMedia('(min-width: 860px)') : { matches: false });
@@ -1791,7 +1802,7 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
     var sel = !!state.selected[c.id];
     var act = isDesktop() && state.panelId === c.id;
     var html = '';
-    html += '<article class="card' + (sel ? ' selected' : '') + (act ? ' active' : '') + '" data-id="' + esc(c.id) + '" tabindex="0" role="button" aria-label="' + esc(c.name) + ' 고객 상세 보기">';
+    html += '<article class="card' + (sel ? ' selected' : '') + (act ? ' active' : '') + '" data-id="' + esc(c.id) + '" tabindex="0" role="button" aria-label="' + esc(c.name) + ' 고객 수정 열기">';
     html += '  <label class="card-check" aria-label="' + esc(c.name) + ' 선택">';
     html += '    <input type="checkbox" ' + (sel ? 'checked' : '') + ' tabindex="-1">';
     html += '  </label>';
@@ -1845,6 +1856,10 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
     var items = customerList(state.query, state.filter, state.sort);
     var html = '';
 
+    if(state.selectMode){
+      html += '<div class="select-banner" role="status"><span>🖨️ 선택 인쇄 모드 — 인쇄할 고객을 눌러 주세요.</span>' +
+              '<button type="button" id="btnBannerCancel">취소</button></div>';
+    }
     if(db.customers.some(function(c){ return c.sample; })){
       html += '<div class="sample-note">연습용 샘플 고객이 포함되어 있습니다. <button type="button" id="btnRemoveSamples">샘플만 지우기</button></div>';
     }
@@ -2152,6 +2167,7 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
   list.addEventListener('click', function(e){
     var reset = e.target.closest('#btnResetFilter');
     if(reset){ state.query = ''; state.filter = 'all'; $('#search').value = ''; $('#btnClearSearch').hidden = true; render(); return; }
+    if(e.target.closest('#btnBannerCancel')){ exitSelect(); return; }
     if(e.target.closest('#btnEmptyAdd')){ openEditor(null); return; }
     if(e.target.closest('#btnEmptySample')){ addSamples(); return; }
     if(e.target.closest('#btnRemoveSamples')){ removeSamples(); return; }
@@ -2167,9 +2183,9 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
       render();
       return;
     }
-    // PC 넓은 화면: 오른쪽 '선택한 고객' 패널에 계약·메모를 바로 보여 줍니다.
-    if(isDesktop()){ state.panelId = id; render(); return; }
-    openDetail(id);
+    // 고객을 누르면 읽기 전용 상세가 아니라 ‘수정 화면’이 먼저 열립니다.
+    // (인쇄는 ‘선택 인쇄’·‘전체 인쇄’를 따로 눌렀을 때만 시작됩니다.)
+    openCustomer(id);
   });
 
   list.addEventListener('keydown', function(e){
@@ -2182,11 +2198,8 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
       state.selected[id] = !state.selected[id];
       if(!state.selected[id]) delete state.selected[id];
       render();
-    }else if(isDesktop()){
-      state.panelId = id;
-      render();
     }else{
-      openDetail(id);
+      openCustomer(id);
     }
   });
 
@@ -2238,14 +2251,18 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
     state.selectMode = true;
     state.selected = {};
     render();
-    toast('인쇄할 고객을 눌러 선택하세요.');
+    toast('인쇄할 고객을 눌러 선택하세요. 그만두려면 오른쪽 ‘취소’를 누르세요.');
+    var lp = $('.list-panel');
+    if(lp && lp.scrollIntoView) lp.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
-  $('#btnSelectMode').addEventListener('click', enterSelect);
-  $('#btnCancelSelect').addEventListener('click', function(){
+  function exitSelect(){
+    if(!state.selectMode && !Object.keys(state.selected).length) return;
     state.selectMode = false;
     state.selected = {};
     render();
-  });
+  }
+  $('#btnSelectMode').addEventListener('click', enterSelect);
+  $('#btnCancelSelect').addEventListener('click', exitSelect);
   $('#btnSelectAll').addEventListener('click', function(){
     var items = customerList(state.query, state.filter, state.sort);
     var allSelected = items.length && items.every(function(c){ return state.selected[c.id]; });
@@ -2259,6 +2276,9 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
     var ordered = customerList(state.query, state.filter, state.sort).filter(function(c){ return state.selected[c.id]; });
     var rest = db.customers.filter(function(c){ return state.selected[c.id] && ordered.indexOf(c) === -1; });
     ordered = ordered.concat(rest);
+    // 인쇄를 시작하면 선택 모드를 끝냅니다 — 미리보기를 닫은 뒤 고객을 눌렀을 때
+    // 다시 선택이 되지 않고 수정 화면이 열리도록 합니다.
+    exitSelect();
     openPrint(ordered, '선택 ' + ordered.length + '명');
   });
 
@@ -2279,7 +2299,28 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
   var topPrint = $('#btnPrintTop');
   if(topPrint) topPrint.addEventListener('click', printAll);
   var menuPrint = $('#btnMenuPrint');
-  if(menuPrint) menuPrint.addEventListener('click', printAll);
+  if(menuPrint) menuPrint.addEventListener('click', openPrintMenu);
+
+  /* 인쇄는 메뉴에서 한 번 더 고릅니다 — 목록 인쇄 / 고객 골라서 인쇄.
+     고객을 누르는 것(수정 화면)과 인쇄가 섞이지 않게요. */
+  function openPrintMenu(){
+    var items = customerList(state.query, state.filter, state.sort);
+    var isFiltered = !!state.query.trim() || state.filter !== 'all';
+    if(!items.length){ toast('인쇄할 고객이 없습니다.'); return; }
+    ask({
+      title: '🖨️ 인쇄',
+      message: (isFiltered ? '지금 목록 ' + items.length + '명' : '전체 ' + items.length + '명') +
+               '을 인쇄하거나, 인쇄할 고객만 골라서 인쇄할 수 있습니다.',
+      buttons: [
+        { label: '🖨️ 고객 골라서 인쇄', value: 'pick', cls: 'primary' },
+        { label: (isFiltered ? '목록 인쇄 ' : '전체 인쇄 ') + items.length + '명', value: 'all', cls: 'outline' },
+        { label: '닫기', value: 'close', cls: 'outline' }
+      ]
+    }).then(function(v){
+      if(v === 'all') printAll();
+      else if(v === 'pick') enterSelect();
+    });
+  }
 
   /* 오른쪽 패널: 선택한 고객 상세·인쇄, 임박 알림에서 바로 열기 */
   var sideCol = $('#sideCol');
@@ -2309,6 +2350,18 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
         if(lp && lp.scrollIntoView) lp.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
     });
+  }
+
+  /* =========================================================
+     고객 열기 — 고객을 고르면 수정 화면이 먼저 열립니다.
+     인쇄는 ‘선택 인쇄’·‘전체 인쇄’(또는 상세의 ‘이 고객 인쇄’)로 따로 합니다.
+     ========================================================= */
+  function openCustomer(id){
+    var c = customerById(id);
+    if(!c) return;
+    closeModal();
+    if(isDesktop()){ state.panelId = id; render(); }
+    openEditor(id);
   }
 
   /* =========================================================
@@ -2506,6 +2559,7 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
   function openEditor(id){
     var c = id ? db.customers.filter(function(x){ return x.id === id; })[0] : null;
     var editing = !!c;
+    state.detailId = editing ? c.id : null;   // 제미나이 결과를 이 고객 비고에 넣을 수 있게
     var draft = c ? JSON.parse(JSON.stringify(c)) : {
       name: '', birth: '', phone: '', address: '', carNumber: '', memo: '',
       insurances: [{ id: uid() }], files: []
@@ -2595,7 +2649,8 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
     openModal({
       title: editing ? '고객 수정' : '고객 추가',
       body: body,
-      foot: '<button class="btn outline" id="fCancel">취소</button>' +
+      foot: (editing ? '<button class="btn outline" id="fDetail">👁️ 상세</button>' : '') +
+            '<button class="btn outline" id="fCancel">취소</button>' +
             '<button class="btn primary" id="fSave">' + (editing ? '수정 저장' : '저장') + '</button>',
       onClose: function(){
         attEditorUrls.forEach(function(u){ try{ URL.revokeObjectURL(u); }catch(e){} });
@@ -3021,7 +3076,6 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
             render();
             toast(editing ? '수정했습니다.' : '고객을 추가했습니다.');
             afterCustomerSaved(payload);
-            if(editing) setTimeout(function(){ openDetail(payload.id); }, 180);
           }
 
           var saveBtn = $('#fSave');
@@ -3047,6 +3101,33 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
 
         $('#fSave').addEventListener('click', doSave);
         $('#fCancel').addEventListener('click', closeModal);
+
+        /* ‘상세’ — 저장하지 않고 읽기용 상세(전화·가입보험현황 미리보기·인쇄)로 갈 때.
+           입력하던 내용이 있으면 먼저 물어봅니다. */
+        function formValues(){
+          var out = [];
+          Array.prototype.forEach.call(document.querySelectorAll('#custForm input, #custForm select, #custForm textarea'), function(el){
+            if(el.type === 'file') return;
+            out.push((el.id || el.getAttribute('data-f') || el.getAttribute('data-cf') || '') + '=' + el.value);
+          });
+          return out.join('|');
+        }
+        var formValues0 = formValues();
+        var detailBtn = $('#fDetail');
+        if(detailBtn){
+          detailBtn.addEventListener('click', function(){
+            function goDetail(){ closeModal(); setTimeout(function(){ openDetail(id); }, 60); }
+            if(formValues() === formValues0){ goDetail(); return; }
+            ask({
+              title: '수정을 그만두고 상세로 갈까요?',
+              message: '아직 저장하지 않은 입력이 있습니다. 저장하지 않고 상세 보기를 열면 그 내용은 사라집니다.',
+              buttons: [
+                { label: '계속 수정', value: false, cls: 'outline' },
+                { label: '저장하지 않고 상세 보기', value: true, cls: 'danger' }
+              ]
+            }).then(function(ok){ if(ok) goDetail(); });
+          });
+        }
         $('#custForm').addEventListener('submit', function(e){ e.preventDefault(); doSave(); });
       }
     });

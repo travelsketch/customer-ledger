@@ -320,9 +320,19 @@
           cx = left ? (Math.max(r.left, 0) + 15) : (Math.min(r.right, vx2 - 4) - 15);
           cy = r.top + Math.min(Math.max(h / 2, 13), 22);
           if (!narrow || focused) {
-            if (narrow) cx = left ? (Math.max(r.left, 0) + 11) : (Math.min(r.right, vx2 - 4) - 11);
-            var hitX = left ? Math.max(cx, Math.max(r.left, 0) + 4) : Math.min(cx, Math.min(r.right, vx2 - 4) - 4);
-            if (onTop(en.el, hitX, cy)) { show = true; side = left ? 'left' : 'right'; }
+            /* 오른쪽 끝에 지우기(✕) 버튼 같은 것이 겹쳐 있으면 그 자리를 피해 왼쪽으로 옮깁니다.
+               (예: 검색창에 글자가 있어 ✕ 가 보일 때도 🎤 를 누를 수 있게) */
+            var edgeL = Math.max(r.left, 0), edgeR = Math.min(r.right, vx2 - 4);
+            var cands;
+            if (narrow) cands = [left ? edgeL + 11 : edgeR - 11];
+            else if (left) cands = [edgeL + 15, edgeL + 50, edgeL + 85, edgeL + 120];
+            else cands = [edgeR - 15, edgeR - 50, edgeR - 85, edgeR - 120];
+            if (!narrow) cx = cands[0];
+            for (var ci = 0; ci < cands.length; ci++) {
+              var hitX = Math.max(edgeL + 4, Math.min(edgeR - 4, cands[ci]));
+              if (hitX <= edgeL + 2 || hitX >= edgeR - 2) continue;
+              if (onTop(en.el, hitX, cy)) { show = true; side = left ? 'left' : 'right'; cx = hitX; break; }
+            }
           }
         }
         plan.push({ chip: chip, node: en.el, show: show, x: cx, y: cy, narrow: narrow, focused: focused, r: r, side: side || 'right' });

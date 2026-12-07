@@ -354,6 +354,8 @@ def test_ledger(browser, shots):
     ctx, pg, errs = common_checks(browser, "/", "ledger", "YW고객관리대장")
     # 검색 칸 (type=search → 새 말로 바꿔 넣기)
     pg.fill("#search", "전에 찾던 말")
+    # 지우기(✕) 버튼이 나타나면 🎤 가 그 왼쪽으로 자리를 옮깁니다 — 자리가 잡힌 뒤 누릅니다.
+    pg.wait_for_timeout(300)
     dictation(pg, "#search", "김 사장")
     check("고객관리대장: 검색 칸에 말이 들어감", pg.input_value("#search") == "김 사장", pg.input_value("#search"))
     stop_listening(pg)
