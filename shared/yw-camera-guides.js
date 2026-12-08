@@ -71,7 +71,12 @@
   function hookGesture() {
     if (gestureHooked) return;
     gestureHooked = true;
-    var ask = function () { request(); };
+    var ask = function () {
+      /* 수평계를 모두 꺼 둔 사람에게는 묻지 않습니다. */
+      var wanted = false;
+      for (var i = 0; i < list.length; i++) { if (list[i].state().level) { wanted = true; break; } }
+      if (wanted) request();
+    };
     global.addEventListener('pointerdown', ask, { passive: true });
     global.addEventListener('touchstart', ask, { passive: true });
     global.addEventListener('click', ask, { passive: true });
@@ -110,17 +115,19 @@
       paint: function () {
         var ok = seen && Math.abs(roll) <= tol;
         if (root) {
-          root.setAttribute('data-grid', grid ? '1' : '0');
-          root.setAttribute('data-lvl', level ? '1' : '0');
-          root.classList.toggle('ok', ok);
+          var gv = grid ? '1' : '0', lv = level ? '1' : '0';
+          if (root.getAttribute('data-grid') !== gv) root.setAttribute('data-grid', gv);
+          if (root.getAttribute('data-lvl') !== lv) root.setAttribute('data-lvl', lv);
+          if (root.classList.contains('ok') !== ok) root.classList.toggle('ok', ok);
           /* 기울기와 반대 방향으로 돌려야 화면 속 선이 실제 수평과 나란해집니다. */
           root.style.setProperty('--ywg-roll', (seen ? -roll : 0).toFixed(2) + 'deg');
         }
         if (readout) {
-          readout.textContent = !seen
+          var txt = !seen
             ? '수직·수평 기준선'
             : (ok ? '수평 · 수직 맞춤' : '수평 ' + (roll > 0 ? '+' : '') + roll.toFixed(1) + '°');
-          readout.classList.toggle('ok', ok);
+          if (readout.textContent !== txt) readout.textContent = txt;
+          if (readout.classList.contains('ok') !== ok) readout.classList.toggle('ok', ok);
         }
         if (typeof opts.onChange === 'function') opts.onChange(api.state());
         return api;
