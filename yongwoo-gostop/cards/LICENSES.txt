@@ -1,0 +1,63 @@
+화투 그림 출처 (Source of the card artwork)
+====================================================
+
+이 폴더의 화투 그림 48장은 Wikimedia Commons 'Category:SVG Hwatu'의 SVG 파일을
+2:3 비율 WebP(300x450)로 변환한 것입니다.
+
+Original: https://commons.wikimedia.org/wiki/Category:SVG_Hwatu
+Artists : Marcus Richert (based on Louie Mantia, Jr.'s Hanafuda graphics), Spenĉjo
+License : CC BY-SA 4.0 — https://creativecommons.org/licenses/by-sa/4.0/
+
+Changes: SVG -> WebP raster conversion (300x450), no other edits.
+변경 사항: SVG를 WebP(300x450)로 변환한 것 외의 편집 없음.
+
+파일 대응표 (file -> Wikimedia Commons file)
+----------------------------------------------------
+m1-0.webp  <-  File:Hwatu January Hikari.svg
+m1-1.webp  <-  File:Hwatu January Tanzaku.svg
+m1-2.webp  <-  File:Hwatu January Kasu 1.svg
+m1-3.webp  <-  File:Hwatu January Kasu 2.svg
+m2-0.webp  <-  File:Hwatu February Tane.svg
+m2-1.webp  <-  File:Hwatu February Tanzaku.svg
+m2-2.webp  <-  File:Hwatu February Kasu 1.svg
+m2-3.webp  <-  File:Hwatu February Kasu 2.svg
+m3-0.webp  <-  File:Hwatu March Hikari.svg
+m3-1.webp  <-  File:Hwatu March Tanzaku.svg
+m3-2.webp  <-  File:Hwatu March Kasu 1.svg
+m3-3.webp  <-  File:Hwatu March Kasu 2.svg
+m4-0.webp  <-  File:Hwatu April Tane.svg
+m4-1.webp  <-  File:Hwatu April Tanzaku.svg
+m4-2.webp  <-  File:Hwatu April Kasu 1.svg
+m4-3.webp  <-  File:Hwatu April Kasu 2.svg
+m5-0.webp  <-  File:Hwatu May Tane.svg
+m5-1.webp  <-  File:Hwatu May Tanzaku.svg
+m5-2.webp  <-  File:Hwatu May Kasu 1.svg
+m5-3.webp  <-  File:Hwatu May Kasu 2.svg
+m6-0.webp  <-  File:Hwatu June Tane.svg
+m6-1.webp  <-  File:Hwatu June Tanzaku.svg
+m6-2.webp  <-  File:Hwatu June Kasu 1.svg
+m6-3.webp  <-  File:Hwatu June Kasu 2.svg
+m7-0.webp  <-  File:Hwatu July Tane.svg
+m7-1.webp  <-  File:Hwatu July Tanzaku.svg
+m7-2.webp  <-  File:Hwatu July Kasu 1.svg
+m7-3.webp  <-  File:Hwatu July Kasu 2.svg
+m8-0.webp  <-  File:Hwatu August Hikari.svg
+m8-1.webp  <-  File:Hwatu August Tane.svg
+m8-2.webp  <-  File:Hwatu August Kasu 1.svg
+m8-3.webp  <-  File:Hwatu August Kasu 2.svg
+m9-0.webp  <-  File:Hwatu September Tane.svg
+m9-1.webp  <-  File:Hwatu September Tanzaku.svg
+m9-2.webp  <-  File:Hwatu September Kasu 1.svg
+m9-3.webp  <-  File:Hwatu September Kasu 2.svg
+m10-0.webp  <-  File:Hwatu October Tane.svg
+m10-1.webp  <-  File:Hwatu October Tanzaku.svg
+m10-2.webp  <-  File:Hwatu October Kasu 1.svg
+m10-3.webp  <-  File:Hwatu October Kasu 2.svg
+m11-0.webp  <-  File:Hwatu November Hikari.svg
+m11-1.webp  <-  File:Hwatu November Kasu 2.svg
+m11-2.webp  <-  File:Hwatu November Kasu 1.svg
+m11-3.webp  <-  File:Hwatu November Kasu 3.svg
+m12-0.webp  <-  File:Hwatu December Hikari.svg
+m12-1.webp  <-  File:Hwatu December Tane.svg
+m12-2.webp  <-  File:Hwatu December Tanzaku.svg
+m12-3.webp  <-  File:Hwatu December Kasu.svg
