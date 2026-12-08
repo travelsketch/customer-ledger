@@ -1,0 +1,22 @@
+{
+  "id": "./",
+  "name": "YW프롬프트카메라",
+  "short_name": "YW프롬프트",
+  "description": "사진을 찍으면 프롬프트대로 배경이 그림으로 바뀝니다 — 상상 스케치북 전환·수채화 엽서·수묵화·시티팝 등 8종 프리셋, Gemini AI 변환과 오프라인 로컬 스케치.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "fullscreen", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#0d0f14",
+  "theme_color": "#0d0f14",
+  "categories": ["photo", "graphics", "utilities"],
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<title>YW프롬프트카메라</title>
+<meta name="description" content="사진을 찍으면 프롬프트대로 배경이 그림으로 바뀝니다 — 상상 스케치북 전환, 수채화 엽서, 수묵화, 시티팝 등 8종 프리셋. AI 정밀 변환과 오프라인 로컬 스케치를 함께 제공합니다.">
+<meta name="theme-color" content="#0d0f14">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="YW프롬프트카메라">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="color-scheme" content="dark">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="stylesheet" href="../shared/yw-korean-input.css">
+<link rel="stylesheet" href="./promptcam.css">
+</head>
+<body>
+<div class="app">
+
+  <!-- ── 상단 ─────────────────────────────────────────── -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">YW</span>
+      <span class="brand-tx"><b>YW프롬프트카메라</b><i>PROMPT CAMERA</i></span>
+    </div>
+    <div class="top-actions">
+      <button class="tbtn" id="btnLib" aria-label="보관함 열기">
+        <span class="tb-ic" aria-hidden="true">🖼</span><span class="tb-tx">보관함</span><b class="badge" id="libCount">0</b>
+      </button>
+      <button class="tbtn icon" id="btnSettings" aria-label="설정">
+        <span class="tb-ic" aria-hidden="true">⚙</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="stage">
+
+    <!-- ── 카메라 ─────────────────────────────────────── -->
+    <section class="camera" aria-label="카메라">
+      <div class="vf" id="vf">
+        <div class="vf-frame" id="vfFrame">
+          <video id="video" playsinline autoplay muted></video>
+          <div class="vf-grid" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+          <div class="vf-hud">
+            <span class="hud-chip" id="hudPreset">상상 스케치북 전환</span>
+            <span class="hud-chip mode" id="hudMode">✨ AI</span>
+          </div>
+
+          <div class="vf-msg show" id="vfMsg">
+            <div class="vfm-in">
+              <b id="vfMsgTitle">카메라를 준비하고 있어요</b>
+              <p id="vfMsgText">후면 고화질 카메라를 열면 바로 찍을 수 있어요. 사진 불러오기로 시작해도 됩니다.</p>
+              <button class="btn primary" id="btnStart">📷 카메라 켜기</button>
+            </div>
+          </div>
+          <div class="vf-flash" id="vfFlash" aria-hidden="true"></div>
+        </div>
+
+        <div class="deck">
+          <button class="deck-btn" id="btnGallery" aria-label="사진 불러오기">
+            <span class="di" aria-hidden="true">📁</span><small>사진 불러오기</small>
+          </button>
+
+          <button class="shutter" id="btnShutter" aria-label="셔터 — 찍고 그림 만들기">
+            <span class="sh-ring" aria-hidden="true"></span>
+            <span class="sh-core" aria-hidden="true"></span>
+          </button>
+
+          <button class="deck-btn" id="btnSwap" aria-label="전면·후면 카메라 바꾸기">
+            <span class="di" aria-hidden="true">🔄</span><small id="lensLabel">후면</small>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── 프롬프트 ───────────────────────────────────── -->
+    <aside class="panel" aria-label="프롬프트 설정">
+
+      <div class="ai-note" id="aiNote" hidden>
+        <span class="an-ic" aria-hidden="true">✨</span>
+        <span class="an-tx">AI 정밀 변환을 쓰려면 설정에서 Gemini 키를 확인하세요</span>
+        <button class="an-btn" id="btnKeyFromNote">키 넣기</button>
+      </div>
+
+      <section class="card prompt-card">
+        <div class="pc-head">
+          <h2>프롬프트</h2>
+          <span class="pc-sub" id="presetSub">Reality → Sketch</span>
+        </div>
+
+        <div class="presets" id="presetStrip" role="tablist" aria-label="프리셋"></div>
+
+        <label class="pbx">
+          <textarea id="promptInput" rows="2" maxlength="600" placeholder="어떤 그림으로 바꿀까요? (예: 파도가 종이로 넘어오는 상상)"></textarea>
+          <button class="pbx-x" id="btnClearPrompt" aria-label="입력 지우기" hidden>✕</button>
+        </label>
+
+        <div class="tags" id="tagStrip" aria-label="빠른 태그"></div>
+
+        <div class="phrase" id="phraseRow" hidden>
+          <input id="phraseInput" type="text" maxlength="40" placeholder="종이에 적을 짧은 문구 (예: 파도 소리가 종이에 닿는 순간)">
+        </div>
+
+        <p class="pc-hint" id="pcHint">사진을 찍으면 이 프롬프트대로 결과물을 만들어요.</p>
+      </section>
+    </aside>
+  </main>
+</div>
+
+<!-- ── 보관함 ─────────────────────────────────────────── -->
+<div class="sheet" id="sheetLib" hidden>
+  <div class="sheet-bd" data-close></div>
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="libTitle">
+    <div class="sheet-head">
+      <h2 id="libTitle">보관함 <span class="cnt" id="libCountSheet">0</span></h2>
+      <button class="x" data-close aria-label="닫기">✕</button>
+    </div>
+    <div class="sheet-body">
+      <div class="lib-grid" id="libGrid"></div>
+      <div class="empty" id="libEmpty">
+        <b>아직 담긴 그림이 없어요</b>
+        <p>사진을 찍으면 원본과 프롬프트로 만든 그림이 이곳에 함께 저장됩니다.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── 설정 ───────────────────────────────────────────── -->
+<div class="sheet" id="sheetSettings" hidden>
+  <div class="sheet-bd" data-close></div>
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+    <div class="sheet-head">
+      <h2 id="setTitle">설정</h2>
+      <button class="x" data-close aria-label="닫기">✕</button>
+    </div>
+    <div class="sheet-body set">
+
+      <section class="set-grp">
+        <h3>Gemini API 키 <small id="keyState">확인 중</small></h3>
+        <div class="key-row">
+          <input type="password" id="keyInput" autocomplete="off" spellcheck="false" data-lang="en" placeholder="AIza… 로 시작하는 키">
+          <button class="btn primary sm" id="btnKeySave">저장</button>
+        </div>
+        <div class="key-foot">
+          <button class="lnk" id="btnKeyClear">키 지우기</button>
+          <a class="lnk" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio에서 키 받기 ↗</a>
+        </div>
+        <p class="note">키는 이 브라우저에만(<code>ywGeminiApiKey.v1</code>) 저장되고 같은 주소의 YW 앱들이 함께 씁니다. 주소 끝에 <code>#gemini=키</code>를 붙여 열어도 자동 저장됩니다.</p>
+      </section>
+
+      <section class="set-grp">
+        <h3>결과물 만드는 방식</h3>
+        <div class="seg" id="segMode">
+          <button data-mode="auto">✨ AI 우선</button>
+          <button data-mode="local">🖌 로컬 스케치</button>
+        </div>
+        <p class="note" id="modeNote">키가 있으면 Gemini로 사진 배경을 정밀하게 변환하고, 없거나 실패하면 기기 안에서 스케치로 만듭니다.</p>
+        <p class="note warn">AI 변환을 쓰면 <b>사진 한 장과 프롬프트</b>가 Google Gemini로 전송됩니다. 로컬 스케치 모드에서는 아무것도 전송되지 않습니다.</p>
+      </section>
+
+      <section class="set-grp">
+        <h3>보관함</h3>
+        <p class="note" id="storageNote">사용량 확인 중…</p>
+        <button class="btn ghost danger" id="btnClearLib">보관함 비우기</button>
+      </section>
+
+      <p class="note small" id="aboutNote">YW프롬프트카메라 v1.0.0 · 사진과 결과물은 이 기기의 브라우저(IndexedDB)에만 저장됩니다. PC 동기화는 없습니다.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ── 다시 변환 ──────────────────────────────────────── -->
+<div class="sheet" id="sheetAgain" hidden>
+  <div class="sheet-bd" data-close></div>
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="againTitle">
+    <div class="sheet-head">
+      <h2 id="againTitle">다시 변환</h2>
+      <button class="x" data-close aria-label="닫기">✕</button>
+    </div>
+    <div class="sheet-body">
+      <p class="note">원본 사진은 그대로 두고, 프롬프트를 바꿔 결과물만 다시 만듭니다.</p>
+      <div class="presets" id="againPresets" role="tablist" aria-label="프리셋"></div>
+      <textarea id="againPrompt" rows="4" maxlength="700" placeholder="프롬프트"></textarea>
+      <div class="again-actions">
+        <button class="btn ghost" data-close>취소</button>
+        <button class="btn primary" id="btnAgainGo">🔁 다시 만들기</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── 확인 ───────────────────────────────────────────── -->
+<div class="confirm" id="confirmBox" hidden>
+  <div class="confirm-bd"></div>
+  <div class="confirm-panel" role="alertdialog" aria-modal="true" aria-labelledby="cfTitle">
+    <b id="cfTitle">확인</b>
+    <p id="cfText"></p>
+    <div class="cf-actions">
+      <button class="btn ghost" id="cfNo">취소</button>
+      <button class="btn primary danger" id="cfYes">확인</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── 결과 보기 ──────────────────────────────────────── -->
+<div class="viewer" id="viewer" hidden>
+  <div class="vw-bar">
+    <button class="x" id="vwClose" aria-label="닫기">✕</button>
+    <div class="vw-title"><b id="vwTitle">결과</b><span id="vwSub"></span></div>
+    <span class="vw-sp"></span>
+  </div>
+
+  <div class="vw-stage" id="vwStage">
+    <img id="vwResult" alt="프롬프트로 만든 그림">
+    <img id="vwOrig" class="vw-orig" alt="원본 사진" hidden>
+    <span class="vw-tag" id="vwTag" hidden>원본</span>
+    <div class="vw-busy" id="vwBusy" hidden><span class="spin" aria-hidden="true"></span><b id="vwBusyText">다시 만드는 중…</b></div>
+  </div>
+
+  <p class="vw-compare" id="vwCompareHint">화면을 누르고 있으면 원본이 보여요</p>
+
+  <div class="vw-info">
+    <div class="vw-chips" id="vwChips"></div>
+    <details class="vw-prompt">
+      <summary>사용한 프롬프트</summary>
+      <p id="vwPrompt"></p>
+    </details>
+  </div>
+
+  <div class="vw-actions">
+    <button id="vwSave"><span aria-hidden="true">⬇️</span>저장</button>
+    <button id="vwShare"><span aria-hidden="true">📤</span>공유</button>
+    <button id="vwAgain"><span aria-hidden="true">🔁</span>다시 변환</button>
+    <button id="vwDelete"><span aria-hidden="true">🗑</span>삭제</button>
+  </div>
+</div>
+
+<!-- ── 진행 표시 ──────────────────────────────────────── -->
+<div class="busy" id="busy" hidden>
+  <div class="busy-in">
+    <div class="pencil" aria-hidden="true"><span></span></div>
+    <b id="busyTitle">그림을 만들고 있어요</b>
+    <p id="busyText">사진 한 장과 프롬프트를 Google Gemini로 보내는 중입니다.</p>
+    <div class="busy-foot"><span class="busy-time" id="busyTime">0초</span><button class="btn ghost sm" id="busyCancel" hidden>취소</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="fileInput" accept="image/*" hidden>
+
+<script src="../shared/yw-korean-input.js"></script>
+<script src="./promptcam-presets.js"></script>
+<script src="./promptcam-engine.js"></script>
+<script src="./promptcam-ai.js"></script>
+<script src="./promptcam-app.js"></script>
+</body>
+</html>

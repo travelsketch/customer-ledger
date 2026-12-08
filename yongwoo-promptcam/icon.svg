@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="YW프롬프트카메라">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1d2532"/>
+      <stop offset="1" stop-color="#0a0d12"/>
+    </linearGradient>
+    <linearGradient id="amber" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f9e2a8"/>
+      <stop offset="1" stop-color="#dfa63c"/>
+    </linearGradient>
+    <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fdf8ec"/>
+      <stop offset="1" stop-color="#ece0c8"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="round">
+      <rect width="512" height="512" rx="116"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#round)">
+    <rect width="512" height="512" fill="url(#bg)"/>
+    <circle cx="256" cy="210" r="210" fill="url(#glow)" opacity=".5"/>
+
+    <!-- 종이 (아래 40%) -->
+    <path d="M0 340 Q 48 322 96 334 T 192 328 T 288 336 T 384 326 T 512 334 L512 512 L0 512 Z" fill="url(#paper)"/>
+    <path d="M0 340 Q 48 322 96 334 T 192 328 T 288 336 T 384 326 T 512 334" fill="none" stroke="#b9a887" stroke-width="5" stroke-opacity=".55"/>
+
+    <!-- 종이 위 펜선 -->
+    <g fill="none" stroke="#3a352c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".78">
+      <path d="M54 392 q 12 -14 24 0 t 24 0 t 24 0"/>
+      <path d="M60 436 q 10 -10 20 0 t 20 0"/>
+      <path d="M300 404 c 22 -22 58 -22 74 0 c -18 18 -56 18 -74 0 z"/>
+      <path d="M300 404 l -16 -12 l 2 24 z"/>
+      <path d="M356 398 a 3 3 0 1 0 .1 0"/>
+      <path d="M388 452 q 14 -12 28 0 t 28 0"/>
+      <path d="M120 428 q 16 -14 32 0 t 32 0"/>
+      <path d="M196 470 q 12 -10 24 0 t 24 0"/>
+    </g>
+
+    <!-- 카메라 -->
+    <g>
+      <rect x="140" y="62" width="118" height="42" rx="18" fill="#f5efe3" stroke="#0b0e13" stroke-width="12"/>
+      <rect x="92" y="96" width="328" height="196" rx="40" fill="#f5efe3" stroke="#0b0e13" stroke-width="14"/>
+      <circle cx="256" cy="194" r="72" fill="#0b0e13"/>
+      <circle cx="256" cy="194" r="58" fill="url(#amber)"/>
+      <circle cx="256" cy="194" r="37" fill="#111722"/>
+      <circle cx="256" cy="194" r="22" fill="#2f3d55"/>
+      <circle cx="240" cy="178" r="9" fill="#ffffff" opacity=".82"/>
+      <circle cx="360" cy="142" r="14" fill="#e0a93f" stroke="#0b0e13" stroke-width="7"/>
+      <rect x="124" y="138" width="32" height="15" rx="7" fill="#0b0e13"/>
+    </g>
+  </g>
+</svg>
