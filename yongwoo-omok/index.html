@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>YW오목</title>
+<meta name="description" content="13×13 오목 — 삼삼 금수, 초급·중급·상급 AI, 2인 대전, 무르기·힌트·전적. 기록은 이 기기에만 저장됩니다.">
+<meta name="theme-color" content="#0F766E">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="YW오목">
+<meta name="color-scheme" content="light">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<style>
+:root{
+  --brand:#0F766E; --brand-d:#0B5F58; --brand-soft:#E7F6F3; --brand-line:#BFE3DD;
+  --accent:#C2410C; --gold:#F59E0B;
+  --ink:#172725; --muted:#5B6C6A; --line:#DBE8E6; --bg:#F5FAF9; --card:#fff;
+  --wood1:#F7E2BA; --wood2:#E9C793; --wood3:#DCB173; --grid:#6E4A1C;
+  --radius:16px; --shadow:0 1px 2px rgba(15,118,110,.06),0 8px 20px rgba(15,118,110,.08);
+  --tap:46px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","맑은 고딕","Noto Sans KR","Noto Sans CJK KR",system-ui,-apple-system,sans-serif;
+  font-size:16px; line-height:1.45; -webkit-font-smoothing:antialiased;
+  overscroll-behavior-y:contain;
+}
+button{font-family:inherit;font-size:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,h4,p,ul{margin:0}
+[hidden]{display:none !important}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* ── 상단 바 (콤팩트) ───────────────────────── */
+.appbar{position:sticky;top:0;z-index:40;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 2px 8px rgba(15,118,110,.05)}
+.bar-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:7px;padding:5px 9px;min-height:48px}
+.logo{width:34px;height:34px;border-radius:10px;overflow:hidden;flex:none;box-shadow:0 2px 8px rgba(15,118,110,.28);background:var(--brand)}
+.logo img{width:100%;height:100%;display:block}
+.brand-tx{flex:1;min-width:0}
+.brand-tx h1{font-size:19px;font-weight:900;letter-spacing:-.5px;line-height:1.1}
+.brand-tx .sub{font-size:11.5px;color:var(--muted);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
+.ibtn{min-width:42px;min-height:42px;border-radius:11px;font-size:19px;display:flex;align-items:center;justify-content:center;line-height:1}
+.ibtn:active{background:#EAF5F3}
+.ibtn.off{opacity:.45}
+
+/* ── 본문 ─────────────────────────────────── */
+.wrap{max-width:1180px;margin:0 auto;padding:6px 6px calc(10px + env(safe-area-inset-bottom));display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.play{min-width:0;display:flex;flex-direction:column;gap:6px;align-items:stretch;justify-content:center}
+.board-col{width:100%;min-width:0;display:flex;flex-direction:column;gap:6px}
+
+/* 상태 줄 */
+.status{background:var(--card);border:1.5px solid var(--line);border-radius:13px;box-shadow:var(--shadow);padding:5px 10px;display:flex;align-items:center;gap:8px}
+.turn{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
+.tdot{width:24px;height:24px;border-radius:50%;flex:none;background:radial-gradient(circle at 33% 30%,#5d5d5d,#050505);box-shadow:0 2px 4px rgba(0,0,0,.3)}
+.tdot.w{background:radial-gradient(circle at 33% 30%,#fff,#d2d2d2);box-shadow:0 2px 4px rgba(0,0,0,.22),inset 0 0 0 1px #bdbdbd}
+.tdot.none{background:#cbd8d6}
+.turn-tx{display:flex;flex-direction:column;min-width:0;line-height:1.2}
+.turn-tx b{font-size:16.5px;font-weight:900;letter-spacing:-.3px}
+.turn-tx small{font-size:11.5px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.caps{font-size:13px;font-weight:800;color:#3d5552;white-space:nowrap;text-align:right}
+.caps b{font-size:15px}
+
+/* 판 */
+.board-wrap{
+  position:relative;margin:0 auto;width:100%;
+  border-radius:14px;box-shadow:0 6px 18px rgba(120,80,20,.18),0 0 0 2px #d7b27c inset;
+  background:var(--wood2);overflow:hidden;line-height:0;
+  touch-action:manipulation;
+}
+#board{display:block;width:100%;height:auto;aspect-ratio:1/1;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.board-foot{margin:0;font-size:11.5px;font-weight:700;color:var(--muted);text-align:center;line-height:1.35}
+.board-foot b{color:var(--accent)}
+
+/* 확인 착수 바 */
+.confirm-bar{display:flex;align-items:center;gap:6px;background:#fff;border:2px solid var(--brand-line);border-radius:13px;box-shadow:0 6px 18px rgba(15,118,110,.16);padding:6px 8px}
+.cb-tx{flex:1;min-width:0;font-size:13.5px;font-weight:800;color:#2c4643;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.confirm-bar .btn{min-height:38px;font-size:14px;padding:0 12px}
+
+/* ── 오른쪽 패널 ───────────────────────────── */
+.panel{min-width:0;display:flex;flex-direction:column;gap:8px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.btn{
+  min-height:var(--tap);border-radius:12px;background:#fff;border:1.5px solid var(--line);
+  font-size:15px;font-weight:900;color:#243937;display:flex;align-items:center;justify-content:center;gap:5px;
+  padding:7px 6px;box-shadow:0 1px 2px rgba(15,118,110,.05);letter-spacing:-.2px;text-align:center;line-height:1.15;
+}
+.btn:active{transform:scale(.985);background:#f2faf8}
+.btn[disabled]{opacity:.42;cursor:default}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff;box-shadow:0 4px 12px rgba(15,118,110,.28)}
+.btn.primary:active{background:var(--brand-d)}
+.btn.wide{grid-column:span 2}
+.btn.danger{color:#a3221b;border-color:#f2cfcb}
+
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:13px;box-shadow:var(--shadow);padding:8px 11px}
+.rec-top{display:flex;align-items:center;justify-content:space-between;font-size:12.5px;font-weight:900;color:var(--muted)}
+.mini{font-size:11.5px;font-weight:800;color:var(--brand);border:1px solid var(--brand-line);border-radius:8px;padding:2px 8px;min-height:24px}
+.rec-row{display:flex;align-items:baseline;gap:6px;margin-top:3px}
+.rec-row .k{font-size:12.5px;font-weight:800;color:var(--muted)}
+.rec-row b{font-size:19px;font-weight:900;margin-right:6px;letter-spacing:-.5px}
+.rec-row b.win{color:var(--brand)}
+.rec-row b.lose{color:var(--accent)}
+.note{margin:0;font-size:11.5px;color:var(--muted);font-weight:700;line-height:1.5}
+.mode-line{font-size:12.5px;font-weight:800;color:#33514e;background:var(--brand-soft);border:1.5px solid var(--brand-line);border-radius:11px;padding:6px 10px;display:flex;align-items:center;gap:6px;justify-content:space-between}
+.mode-line span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mode-line button{font-size:12px;font-weight:900;color:var(--brand);text-decoration:underline;flex:none}
+
+/* 결과 카드 */
+.result{border-color:#F2C879;background:#FFFBF0;box-shadow:0 6px 18px rgba(160,110,10,.15)}
+.res-title{font-size:20px;font-weight:900;letter-spacing:-.4px;color:#8a5307}
+.res-sub{font-size:12.5px;font-weight:800;color:#8a6a35;margin-top:1px}
+.res-btns{display:flex;gap:7px;margin-top:7px}
+.res-btns .btn{flex:1;min-height:40px;font-size:14px}
+
+/* ── 시트(설정·규칙) ───────────────────────── */
+.modal{position:fixed;inset:0;z-index:80;background:rgba(16,32,30,.5);display:flex;align-items:flex-end;justify-content:center}
+@media (min-width:640px){.modal{align-items:center;padding:20px}}
+.sheet{width:100%;max-width:520px;max-height:92vh;overflow:auto;background:#fff;border-radius:20px 20px 0 0;padding:14px 15px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -8px 34px rgba(0,0,0,.24)}
+@media (min-width:640px){.sheet{border-radius:18px;padding-bottom:16px}}
+.sheet h2{font-size:19px;font-weight:900;letter-spacing:-.4px;margin:0 0 2px;display:flex;align-items:center;gap:7px}
+.sheet .lead{font-size:12.5px;font-weight:700;color:var(--muted);margin:0 0 10px}
+.field{margin-bottom:10px}
+.field>.lab{display:block;font-size:13px;font-weight:900;color:#33514e;margin-bottom:5px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:42px;padding:0 12px;border-radius:11px;border:1.5px solid var(--line);background:#fff;font-size:14px;font-weight:800;color:#2c4643;display:inline-flex;align-items:center;gap:4px}
+.seg button.on{background:var(--brand);border-color:var(--brand);color:#fff;box-shadow:0 3px 9px rgba(15,118,110,.25)}
+.seg button:active{transform:scale(.98)}
+.seg.cols2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.seg.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.modal-btns{display:flex;gap:7px;margin-top:12px}
+.modal-btns .btn{flex:1}
+.rules h3{font-size:14.5px;font-weight:900;margin:11px 0 3px;color:#20403d}
+.rules p,.rules li{font-size:13.5px;font-weight:600;color:#33413f;line-height:1.6}
+.rules ul{margin:3px 0;padding-left:19px}
+.rules b{color:#10201e}
+.badge{display:inline-block;font-size:11.5px;font-weight:900;color:#0b5f58;background:var(--brand-soft);border:1px solid var(--brand-line);border-radius:7px;padding:1px 6px;margin-left:4px;vertical-align:middle}
+
+/* ── 토스트 ───────────────────────────────── */
+.toast{
+  position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(12px);
+  background:#14211f;color:#fff;font-size:14.5px;font-weight:800;padding:10px 16px;border-radius:12px;
+  box-shadow:0 8px 24px rgba(0,0,0,.26);z-index:90;max-width:calc(100vw - 28px);opacity:0;pointer-events:none;
+  transition:opacity .16s,transform .16s;text-align:center;line-height:1.35
+}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.bad{background:#8f1d17}
+.toast.top{bottom:auto;top:calc(56px + env(safe-area-inset-top));transform:translateX(-50%) translateY(-10px)}
+.toast.top.on{transform:translateX(-50%) translateY(0)}
+
+/* ── PC: 큰 판 + 오른쪽 패널 ──────────────── */
+@media (min-width:960px){
+  .wrap{display:flex;justify-content:center;align-items:flex-start;gap:16px;padding:10px 16px 16px;max-width:1260px}
+  .play{flex:0 1 auto;justify-content:flex-start;align-items:center}
+  .board-col{width:min(100%, 730px, calc(100dvh - 162px))}
+  .panel{width:312px;flex:none;position:sticky;top:60px}
+  .status{padding:7px 13px}
+  .turn-tx b{font-size:18px}
+  .note{font-size:12px}
+  .bar-in{padding:6px 14px}
+  .brand-tx h1{font-size:21px}
+}
+</style>
+</head>
+<body>
+
+<header class="appbar">
+  <div class="bar-in">
+    <div class="logo"><img src="icon.svg" alt=""></div>
+    <div class="brand-tx">
+      <h1>YW오목</h1>
+      <p class="sub" id="barSub">13×13 · 삼삼 금수 · AI 대전</p>
+    </div>
+    <button class="ibtn" id="btnSound" aria-label="효과음 끄기" title="효과음">🔊</button>
+    <button class="ibtn" id="btnHelp" aria-label="규칙 안내" title="규칙">📖</button>
+    <button class="ibtn" id="btnSettings" aria-label="설정" title="설정">⚙️</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="play">
+    <div class="board-col">
+      <div class="status">
+        <div class="turn">
+          <span class="tdot" id="turnDot"></span>
+          <div class="turn-tx">
+            <b id="turnTx">흑 차례</b>
+            <small id="turnSub">AI 중급 · 내 돌 흑</small>
+          </div>
+        </div>
+        <div class="caps"><b id="moveNo">0</b>수</div>
+      </div>
+
+      <div class="board-wrap" id="boardWrap">
+        <canvas id="board" width="780" height="780" aria-label="13×13 오목판"></canvas>
+      </div>
+
+      <div class="confirm-bar" id="confirmBar" hidden>
+        <span class="cb-tx" id="cbTx">여기에 두시겠습니까?</span>
+        <button class="btn primary" id="btnConfirmPlace">착수</button>
+        <button class="btn" id="btnCancelPlace">취소</button>
+      </div>
+
+      <p class="board-foot" id="boardFoot">✕ 는 삼삼 금수 자리입니다 · 4-3은 허용</p>
+    </div>
+  </section>
+
+  <aside class="panel">
+    <div class="mode-line">
+      <span id="modeTx">🤖 AI 대전 · 중급 · 내 돌 흑</span>
+      <button id="btnModeChange">바꾸기</button>
+    </div>
+
+    <div class="card result" id="resultCard" hidden>
+      <div class="res-title" id="resTitle">흑 승</div>
+      <div class="res-sub" id="resSub">5목 완성</div>
+      <div class="res-btns">
+        <button class="btn primary" id="btnAgain">한 판 더</button>
+        <button class="btn" id="btnCloseResult">닫기</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <button class="btn primary wide" id="btnNew">＋ 새 게임</button>
+      <button class="btn" id="btnUndo">↩ 무르기</button>
+      <button class="btn" id="btnHint">💡 힌트</button>
+    </div>
+
+    <div class="card">
+      <div class="rec-top"><span>전적 (AI 대전)</span><button class="mini" id="btnRecReset">초기화</button></div>
+      <div class="rec-row">
+        <span class="k">승</span><b class="win" id="recWin">0</b>
+        <span class="k">패</span><b class="lose" id="recLose">0</b>
+        <span class="k">무</span><b id="recDraw">0</b>
+      </div>
+    </div>
+
+    <p class="note">돌은 13×13 교차점에 놓입니다. 삼삼 금수는 <b>흑·백 모두</b> 기본 적용되고, 5목이 완성되는 수는 금수보다 앞서 승리로 인정합니다.</p>
+  </aside>
+</main>
+
+<!-- 새 게임 / 설정 -->
+<div class="modal" id="sheetModal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <h2 id="sheetTitle">🎮 새 게임 / 설정</h2>
+    <p class="lead">고른 뒤 <b>새로 시작</b>을 누르면 판이 새로 깔립니다.</p>
+
+    <div class="field">
+      <span class="lab">대전 상대</span>
+      <div class="seg cols2" data-group="mode">
+        <button data-value="ai">🤖 AI 대전</button>
+        <button data-value="pp">👥 2인 대전</button>
+      </div>
+    </div>
+
+    <div class="field" id="fieldLevel">
+      <span class="lab">AI 난이도</span>
+      <div class="seg cols3" data-group="level">
+        <button data-value="easy">초급</button>
+        <button data-value="mid">중급</button>
+        <button data-value="hard">상급</button>
+      </div>
+    </div>
+
+    <div class="field" id="fieldColor">
+      <span class="lab">내 돌</span>
+      <div class="seg cols2" data-group="myColor">
+        <button data-value="black">⚫ 흑 (선공)</button>
+        <button data-value="white">⚪ 백 (후공)</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <span class="lab">삼삼 금수</span>
+      <div class="seg cols2" data-group="forbidMode">
+        <button data-value="black">흑만 금수</button>
+        <button data-value="both">흑·백 모두 금수</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <span class="lab">착수 방식</span>
+      <div class="seg cols2" data-group="confirm">
+        <button data-value="off">바로 착수</button>
+        <button data-value="on">확인 착수</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <span class="lab">효과음</span>
+      <div class="seg cols2" data-group="sound">
+        <button data-value="on">🔊 켜기</button>
+        <button data-value="off">🔇 끄기</button>
+      </div>
+    </div>
+
+    <div class="modal-btns">
+      <button class="btn primary" id="btnStartGame">새로 시작</button>
+      <button class="btn" id="btnCloseSheet">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 규칙 -->
+<div class="modal" id="helpModal" hidden>
+  <div class="sheet rules" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <h2 id="helpTitle">📖 YW오목 규칙</h2>
+    <p class="lead">13×13 교차점, 먼저 5개를 나란히 놓은 쪽이 이깁니다.</p>
+
+    <h3>기본</h3>
+    <ul>
+      <li>흑이 먼저 둡니다. 가로·세로·대각선 어느 쪽이든 <b>5개 이상</b> 이어지면 승리입니다.</li>
+      <li>13×13 판이라 화점은 가운데(천원)와 네 귀의 3-3 지점, 모두 다섯 곳입니다.</li>
+    </ul>
+
+    <h3>삼삼(3-3) 금수 <span class="badge">기본: 흑·백 모두</span></h3>
+    <ul>
+      <li>한 수로 <b>활삼(열린 3)</b>이 두 방향에 동시에 생기는 자리에는 둘 수 없습니다.</li>
+      <li>활삼은 다음 수에 <b>양 끝이 모두 빈 사(4)</b>를 만들 수 있는 3입니다.
+        <b>● ● ●</b> 뿐 아니라 한 칸 띈 <b>● ●●</b>, <b>●● ●</b> 도 해당합니다.</li>
+      <li>한쪽이 벽이나 상대 돌에 막힌 3은 활삼이 아니며, <b>4-3(사삼)은 허용</b>됩니다.</li>
+      <li>금수 자리는 판 위에 은은한 <b>✕</b> 로 미리 표시되고, 눌러도 착수되지 않습니다.</li>
+      <li>그래도 <b>5목이 완성되는 수</b>는 금수보다 앞서 승리로 인정합니다.</li>
+      <li>설정에서 <b>흑만 금수</b>로 바꿀 수 있습니다.</li>
+    </ul>
+
+    <h3>도움 기능</h3>
+    <ul>
+      <li><b>무르기</b> — AI 대전에서는 내 수와 AI 수를 함께 무릅니다.</li>
+      <li><b>힌트</b> — 상급 AI가 추천하는 자리를 표시합니다.</li>
+      <li><b>확인 착수</b> — 첫 탭에 미리보기가 뜨고, 같은 자리를 다시 누르거나 <b>착수</b>를 눌러야 놓입니다.</li>
+      <li><b>전적</b> — AI 대전 승·패·무를 이 기기에 저장합니다.</li>
+    </ul>
+
+    <div class="modal-btns">
+      <button class="btn primary" id="btnCloseHelp">닫기</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="./omok-rules.js"></script>
+<script src="./omok-ai.js"></script>
+<script src="./omok-app.js"></script>
+</body>
+</html>
