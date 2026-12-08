@@ -104,12 +104,34 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;col
   width:100%;height:100%;object-fit:cover;display:block;background:#05070a;
 }
 #video.mirror{transform:scaleX(-1)}
-.vf-grid{position:absolute;inset:0;pointer-events:none}
-.vf-grid i{position:absolute;background:rgba(255,255,255,.10)}
-.vf-grid i:nth-child(1){left:33.33%;top:0;bottom:0;width:1px}
-.vf-grid i:nth-child(2){left:66.66%;top:0;bottom:0;width:1px}
-.vf-grid i:nth-child(3){top:33.33%;left:0;right:0;height:1px}
-.vf-grid i:nth-child(4){top:66.66%;left:0;right:0;height:1px}
+/* 촬영 가이드 — 3×3 격자 · 수직·수평선(전자 수평계)
+   선 모양은 shared/yw-camera-guides.css, 색만 이 앱에 맞춥니다. */
+.vf-frame .ywg{
+  --ywg-line:rgba(255,255,255,.64);
+  --ywg-grid:rgba(255,255,255,.30);
+  --ywg-ok:var(--ok);
+  --ywg-rd-bg:rgba(8,10,15,.6);
+}
+
+/* 뷰파인더 안 가이드 토글 (레이아웃을 밀지 않게 오른쪽 아래에 작게) */
+.vf-guides{
+  position:absolute;right:8px;bottom:8px;z-index:6;
+  display:flex;gap:6px;
+}
+.vg-btn{
+  width:34px;height:34px;padding:0;border-radius:12px;
+  display:grid;place-items:center;
+  border:1px solid rgba(255,255,255,.18);
+  background:rgba(8,10,15,.52);color:rgba(255,255,255,.62);
+  font-size:15px;line-height:1;cursor:pointer;
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  transition:color .15s,border-color .15s,background .15s;
+}
+.vg-btn:active{transform:scale(.95)}
+.vg-btn[aria-pressed="true"]{
+  color:#ffe7bb;border-color:rgba(240,198,116,.55);
+  background:rgba(240,198,116,.16);
+}
 
 .vf-hud{
   position:absolute;top:9px;left:9px;right:9px;

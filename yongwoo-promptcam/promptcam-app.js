@@ -6,9 +6,10 @@
 (function (global) {
   'use strict';
 
-  var VERSION = '1.0.0';
+  var VERSION = '1.1.0';
   var K_MODE = 'ywPromptCam.mode.v1';
   var K_PRESET = 'ywPromptCam.preset.v1';
+  var K_GUIDES = 'ywPromptCam.guides.v1';
 
   var els = {};
   var S = {
@@ -18,6 +19,8 @@
     phrase: '',
     mode: 'auto',
     facing: 'environment',
+    grid: true,            // 3×3 격자
+    level: true,           // 수직·수평선(전자 수평계)
     busy: false
   };
 
@@ -27,6 +30,7 @@
   var libUrls = [];
   var currentAbort = null;
   var compareLock = false;
+  var guides = null;
 
   /* ── 작은 도구 ─────────────────────────────────────── */
   function $(id) { return document.getElementById(id); }
@@ -41,7 +45,8 @@
       'confirmBox', 'cfTitle', 'cfText', 'cfNo', 'cfYes', 'viewer', 'vwTitle', 'vwSub',
       'vwClose', 'vwStage', 'vwResult', 'vwOrig', 'vwTag', 'vwBusy', 'vwBusyText',
       'vwCompareHint', 'vwChips', 'vwPrompt', 'vwSave', 'vwShare', 'vwAgain', 'vwDelete',
-      'busy', 'busyTitle', 'busyText', 'busyTime', 'busyCancel', 'toast', 'fileInput'
+      'busy', 'busyTitle', 'busyText', 'busyTime', 'busyCancel', 'toast', 'fileInput',
+      'ywg', 'ywReadout', 'btnGrid', 'btnLevel', 'segGuides'
     ].forEach(function (id) { els[id] = $(id); });
   }
 
@@ -70,6 +75,33 @@
   }
   function lsGet(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+  /* ── 촬영 가이드 (3×3 격자 · 수직수평선) ─────────────── */
+  function loadGuides() {
+    try {
+      var o = JSON.parse(lsGet(K_GUIDES) || '{}');
+      if (o && typeof o.grid === 'boolean') S.grid = o.grid;
+      if (o && typeof o.level === 'boolean') S.level = o.level;
+    } catch (e) { /* 저장값이 깨져도 기본은 켜짐 */ }
+  }
+  function saveGuides() {
+    lsSet(K_GUIDES, JSON.stringify({ grid: !!S.grid, level: !!S.level }));
+  }
+  function updateGuides() {
+    if (els.btnGrid) els.btnGrid.setAttribute('aria-pressed', S.grid ? 'true' : 'false');
+    if (els.btnLevel) els.btnLevel.setAttribute('aria-pressed', S.level ? 'true' : 'false');
+    if (els.segGuides) {
+      [].forEach.call(els.segGuides.querySelectorAll('button'), function (b) {
+        b.classList.toggle('on', !!S[b.dataset.guide]);
+      });
+    }
+    if (guides) { guides.setGrid(!!S.grid); guides.setLevel(!!S.level); }
+  }
+  function toggleGuide(which) {
+    S[which] = !S[which];
+    saveGuides();
+    updateGuides();
+  }
 
   /* ── 프리셋 · 태그 그리기 ──────────────────────────── */
   function presetChip(p, small) {
@@ -905,11 +937,24 @@
 
   /* ── 이벤트 ────────────────────────────────────────── */
   function bind() {
-    els.btnStart.addEventListener('click', function () { startCamera(); });
+    els.btnStart.addEventListener('click', function () {
+      if (window.YWGuides) window.YWGuides.request();   // iOS: 수평계 센서 허용을 이 손길에 묻습니다
+      startCamera();
+    });
     els.busyCancel.addEventListener('click', function () {
       if (currentAbort) { try { currentAbort.abort(); } catch (e) {} }
     });
-    els.btnShutter.addEventListener('click', shoot);
+    els.btnShutter.addEventListener('click', function () {
+      if (window.YWGuides) window.YWGuides.request();
+      shoot();
+    });
+    els.btnGrid.addEventListener('click', function () { toggleGuide('grid'); });
+    els.btnLevel.addEventListener('click', function () { toggleGuide('level'); });
+    if (els.segGuides) {
+      [].forEach.call(els.segGuides.querySelectorAll('button'), function (b) {
+        b.addEventListener('click', function () { toggleGuide(b.dataset.guide); });
+      });
+    }
     els.btnSwap.addEventListener('click', swapCamera);
     els.btnGallery.addEventListener('click', function () { els.fileInput.click(); });
     els.fileInput.addEventListener('change', function (e) {
@@ -1028,6 +1073,11 @@
     S.mode = lsGet(K_MODE) === 'local' ? 'local' : 'auto';
     S.preset = lsGet(K_PRESET) || 'sketchbook';
     if (!global.YWPC.presetById(S.preset)) S.preset = 'sketchbook';
+    loadGuides();
+    if (window.YWGuides) {
+      guides = window.YWGuides.attach({ root: els.ywg, readout: els.ywReadout, tolerance: 1.2 });
+    }
+    updateGuides();
     buildPresets();
     buildTags();
     setMode(S.mode, false);
@@ -1050,6 +1100,8 @@
   global.YWPC_APP = {
     version: VERSION,
     state: S,
+    guides: function () { return guides; },
+    toggleGuide: toggleGuide,
     selectPreset: selectPreset,
     toggleTag: toggleTag,
     setMode: setMode,

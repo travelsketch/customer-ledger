@@ -1,6 +1,6 @@
 /* YW풍경카메라 서비스 워커 — 인터넷이 없어도 앱이 열리도록 파일을 기기에 보관합니다.
    범위는 /customer-ledger/yongwoo-landcam/ 안으로만 한정되어 다른 YW 앱에 영향을 주지 않습니다. */
-var CACHE = 'yongwoo-landcam-v1.0.0-r1';
+var CACHE = 'yongwoo-landcam-v1.1.0-r1';
 var ASSETS = [
   './',
   './index.html',
@@ -13,7 +13,9 @@ var ASSETS = [
   './icon-512.png',
   './icon-512-maskable.png',
   '../shared/yw-korean-input.css',
-  '../shared/yw-korean-input.js'
+  '../shared/yw-korean-input.js',
+  '../shared/yw-camera-guides.css',
+  '../shared/yw-camera-guides.js'
 ];
 
 self.addEventListener('install', function (event) {

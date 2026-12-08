@@ -47,13 +47,20 @@
 4. 결과 화면: **누르고 있으면 원본**과 비교, `저장`(갤러리 다운로드), `공유`(Web Share), `다시 변환`(프롬프트 수정 후 재생성), `삭제`.
 5. `🖼 보관함`에서 지난 결과를 다시 열 수 있습니다. 원본·결과·사용한 프롬프트가 함께 저장됩니다.
 
+## 촬영 가이드 (3×3 격자 · 수직·수평선)
+
+- 뷰파인더 오른쪽 아래 `▦` · `⌖` 버튼으로 **3×3 격자**와 **수직·수평선(전자 수평계)** 을 각각 켜고 끕니다(기본 켜짐, 설정 시트의 `촬영 가이드`에서도 바꿀 수 있습니다).
+- 수평계는 `DeviceOrientationEvent`의 기울기를 읽어 수평선·수직선을 회전시키고, ±1.2° 안이면 초록으로 바뀌며 `수평 · 수직 맞춤`을 표시합니다.
+- 센서가 없어도 중앙 십자 기준선은 보이며, 두 가이드 모두 오버레이라 **사진에는 찍히지 않습니다**.
+- 선 모양은 다른 YW 카메라와 같은 `../shared/yw-camera-guides.css` · `.js`를 씁니다.
+
 ## 파일
 
 - `index.html` · `promptcam.css` — 화면
 - `promptcam-presets.js` — 프리셋 8종·태그·문구
 - `promptcam-engine.js` — 로컬 스케치 엔진(캔버스)
 - `promptcam-ai.js` — Gemini 이미지 변환
-- `promptcam-app.js` — 카메라·IndexedDB·결과 보기·설정
+- `promptcam-app.js` — 카메라·IndexedDB·결과 보기·설정·촬영 가이드 토글
 - `manifest.webmanifest` · `sw.js` · `icon.svg` · `icon-192.png` · `icon-512.png` · `icon-512-maskable.png`
 - `test/` — Playwright 검증 스크립트와 아이콘 생성 스크립트
 

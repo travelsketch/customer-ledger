@@ -15,6 +15,7 @@
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="stylesheet" href="../shared/yw-korean-input.css">
+<link rel="stylesheet" href="../shared/yw-camera-guides.css">
 <link rel="stylesheet" href="./promptcam.css">
 </head>
 <body>
@@ -43,11 +44,23 @@
       <div class="vf" id="vf">
         <div class="vf-frame" id="vfFrame">
           <video id="video" playsinline autoplay muted></video>
-          <div class="vf-grid" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+          <!-- 촬영 가이드 : 3×3 격자 · 수직·수평선(전자 수평계) — 사진에는 찍히지 않습니다 -->
+          <div class="ywg" id="ywg" data-grid="1" data-lvl="1" aria-hidden="true">
+            <div class="ywg-grid"><i></i><i></i><i></i><i></i></div>
+            <div class="ywg-lvl"><span class="ywg-h"></span><span class="ywg-v"></span></div>
+            <div class="ywg-cross"><span></span><span></span></div>
+            <b class="ywg-rd" id="ywReadout">수직·수평 기준선</b>
+          </div>
 
           <div class="vf-hud">
             <span class="hud-chip" id="hudPreset">상상 스케치북 전환</span>
             <span class="hud-chip mode" id="hudMode">✨ AI</span>
+          </div>
+
+          <div class="vf-guides" role="group" aria-label="촬영 가이드">
+            <button class="vg-btn" id="btnGrid" type="button" aria-pressed="true" aria-label="3×3 격자"><span aria-hidden="true">▦</span></button>
+            <button class="vg-btn" id="btnLevel" type="button" aria-pressed="true" aria-label="수직·수평선(수평계)"><span aria-hidden="true">⌖</span></button>
           </div>
 
           <div class="vf-msg show" id="vfMsg">
@@ -163,12 +176,21 @@
       </section>
 
       <section class="set-grp">
+        <h3>촬영 가이드</h3>
+        <div class="seg" id="segGuides">
+          <button type="button" data-guide="grid">▦ 3×3 격자</button>
+          <button type="button" data-guide="level">⌖ 수직·수평선</button>
+        </div>
+        <p class="note">뷰파인더에만 보이는 안내선입니다. 사진에는 찍히지 않습니다.</p>
+      </section>
+
+      <section class="set-grp">
         <h3>보관함</h3>
         <p class="note" id="storageNote">사용량 확인 중…</p>
         <button class="btn ghost danger" id="btnClearLib">보관함 비우기</button>
       </section>
 
-      <p class="note small" id="aboutNote">YW프롬프트카메라 v1.0.0 · 사진과 결과물은 이 기기의 브라우저(IndexedDB)에만 저장됩니다. PC 동기화는 없습니다.</p>
+      <p class="note small" id="aboutNote">YW프롬프트카메라 v1.1.0 · 사진과 결과물은 이 기기의 브라우저(IndexedDB)에만 저장됩니다. PC 동기화는 없습니다.</p>
     </div>
   </div>
 </div>
@@ -253,6 +275,7 @@
 <input type="file" id="fileInput" accept="image/*" hidden>
 
 <script src="../shared/yw-korean-input.js"></script>
+<script src="../shared/yw-camera-guides.js"></script>
 <script src="./promptcam-presets.js"></script>
 <script src="./promptcam-engine.js"></script>
 <script src="./promptcam-ai.js"></script>

@@ -15,6 +15,7 @@
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="stylesheet" href="../shared/yw-korean-input.css">
+<link rel="stylesheet" href="../shared/yw-camera-guides.css">
 <link rel="stylesheet" href="./landcam.css">
 </head>
 <body data-ready="0">
@@ -65,10 +66,10 @@
               <line x1="100" y1="0" x2="0" y2="100"></line>
             </svg>
 
-            <div class="level" id="level" aria-hidden="true">
-              <span class="lv-line"></span>
-              <span class="lv-wing l"></span><span class="lv-wing r"></span>
-              <em id="lvTx">수평 0.0°</em>
+            <div class="level ywg" id="level" data-grid="0" data-lvl="1" aria-hidden="true">
+              <div class="ywg-lvl"><span class="ywg-h"></span><span class="ywg-v"></span></div>
+              <div class="ywg-cross"><span></span><span></span></div>
+              <b class="ywg-rd" id="lvTx">수직·수평 기준선</b>
             </div>
 
             <div class="af" id="af" aria-hidden="true"><b></b><b></b><b></b><b></b></div>
@@ -114,7 +115,7 @@
         <button class="pbtn" id="pbtnFocus" data-pro="focus"><span class="pb-k">초점</span><b class="pb-v" id="vFocus">AF</b></button>
         <button class="pbtn" id="pbtnZoom" data-pro="zoom"><span class="pb-k">줌</span><b class="pb-v" id="vZoom">1.0×</b></button>
         <button class="pbtn toggle" id="pbtnPeak" aria-pressed="false"><span class="pb-ic" aria-hidden="true">◈</span><b class="pb-v">피킹</b></button>
-        <button class="pbtn toggle" id="pbtnLevel" aria-pressed="true"><span class="pb-ic" aria-hidden="true">─</span><b class="pb-v">수평계</b></button>
+        <button class="pbtn toggle" id="pbtnLevel" aria-pressed="true" aria-label="수직·수평선(수평계)"><span class="pb-ic" aria-hidden="true">⌖</span><b class="pb-v">수평계</b></button>
         <button class="pbtn toggle" id="pbtnHist" aria-pressed="true"><span class="pb-ic" aria-hidden="true">▥</span><b class="pb-v">히스토그램</b></button>
         <button class="pbtn" id="pbtnGrid" data-pro="grid"><span class="pb-ic" aria-hidden="true">▦</span><b class="pb-v" id="vGrid">3분할</b></button>
         <button class="pbtn" id="pbtnAspect" data-pro="aspect"><span class="pb-ic" aria-hidden="true">▭</span><b class="pb-v" id="vAspect">3:2</b></button>
@@ -321,7 +322,7 @@
         <div><b>보관함 비우기</b><p>이 기기에 담긴 사진을 모두 지웁니다</p></div>
         <button class="btn danger-ghost small" id="setClear">비우기</button>
       </div>
-      <p class="set-note">YW풍경카메라 v<span id="setVer">1.0.0</span> · 사진은 이 기기의 브라우저(IndexedDB)에만 저장되며 어디로도 전송되지 않습니다. PC 동기화·구글 드라이브 연동은 쓰지 않습니다.</p>
+      <p class="set-note">YW풍경카메라 v<span id="setVer">1.1.0</span> · 사진은 이 기기의 브라우저(IndexedDB)에만 저장되며 어디로도 전송되지 않습니다. PC 동기화·구글 드라이브 연동은 쓰지 않습니다.</p>
     </div>
   </div>
 </div>
@@ -330,6 +331,7 @@
 <div class="busy" id="busy" hidden><span class="bspin" aria-hidden="true"></span><b id="busyText">현상 중…</b></div>
 
 <script src="../shared/yw-korean-input.js"></script>
+<script src="../shared/yw-camera-guides.js"></script>
 <script src="./landcam-filters.js"></script>
 <script src="./landcam-app.js"></script>
 </body>

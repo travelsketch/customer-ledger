@@ -132,29 +132,13 @@ a{color:var(--amber)}
 .diag{width:100%;height:100%}
 .diag line{stroke:rgba(255,255,255,.3);stroke-width:1;vector-effect:non-scaling-stroke}
 
-/* 전자 수평계 */
-.level{position:absolute;left:0;right:0;top:50%;height:0;opacity:0;transition:opacity .16s}
-.level.show{opacity:1}
-.lv-line{
-  position:absolute;left:6%;right:6%;top:0;height:2px;
-  background:rgba(255,255,255,.62);
-  transform:rotate(var(--roll,0deg));
-  box-shadow:0 0 6px rgba(0,0,0,.5);
+/* 전자 수평계 — 수직·수평선 (모양은 shared/yw-camera-guides.css) */
+.ov .ywg{
+  --ywg-line:rgba(232,240,255,.72);
+  --ywg-grid:rgba(255,255,255,.38);
+  --ywg-ok:var(--green);
+  --ywg-rd-bg:rgba(8,13,24,.6);
 }
-.lv-line::before,.lv-line::after{
-  content:"";position:absolute;top:-5px;width:2px;height:12px;background:inherit;
-}
-.lv-line::before{left:0}
-.lv-line::after{right:0}
-.level.ok .lv-line{background:var(--green);box-shadow:0 0 10px rgba(52,211,153,.7)}
-.lv-wing{display:none}
-.level em{display:none}
-  position:absolute;left:50%;top:9px;transform:translateX(-50%);
-  font-style:normal;font-size:10px;letter-spacing:.06em;
-  color:rgba(232,240,255,.9);background:rgba(8,13,24,.55);
-  padding:1px 7px;border-radius:6px;white-space:nowrap;
-}
-.level.ok em{color:#B8F5DA}
 
 /* AF 박스 (네 귀퉁이 브래킷) */
 .af{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px 0 0 -31px;opacity:.9}

@@ -179,14 +179,14 @@ h1, h2, h3, p { margin: 0; }
   background: #000;
 }
 
-/* 격자 */
-.grid { position: absolute; inset: 0; pointer-events: none; opacity: .0; transition: opacity .15s; }
-.grid.on { opacity: 1; }
-.grid i { position: absolute; background: rgba(255, 255, 255, .30); box-shadow: 0 0 1px rgba(0, 0, 0, .6); }
-.grid i:nth-child(1) { left: 0; right: 0; top: 33.333%; height: 1px; }
-.grid i:nth-child(2) { left: 0; right: 0; top: 66.666%; height: 1px; }
-.grid i:nth-child(3) { top: 0; bottom: 0; left: 33.333%; width: 1px; }
-.grid i:nth-child(4) { top: 0; bottom: 0; left: 66.666%; width: 1px; }
+/* 촬영 가이드 — 3×3 격자 · 수직·수평선(전자 수평계)
+   선 모양은 shared/yw-camera-guides.css, 색만 이 카메라(흑백·앰버)에 맞춥니다. */
+.vf-frame .ywg {
+  --ywg-line: rgba(255, 255, 255, .70);
+  --ywg-grid: rgba(255, 255, 255, .38);
+  --ywg-ok: var(--ok);
+  --ywg-rd-bg: rgba(10, 10, 12, .62);
+}
 
 /* 스플릿 프리즘 */
 .prism {

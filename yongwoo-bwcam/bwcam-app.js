@@ -8,7 +8,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '1.1.0';
+  var VERSION = '1.2.0';
   var FILMS = window.YWBW_FILMS;
   var filmById = window.YWBW_FILM_BY_ID;
   var LS_KEY = 'ywMonoCamera.v1';
@@ -20,6 +20,7 @@
     film: 'trix400',
     aspect: 1.5,
     grid: true,
+    level: true,               // 수직·수평선(전자 수평계)
     prism: false,
     stamp: false,
     timer: 0,
@@ -60,6 +61,7 @@
   var viewer = { id: null, files: null, urls: [], showOrig: false, delArmed: false };
   var devSrc = null, devSourceName = '';
   var busy = false;
+  var guides = null;           // 3×3 격자 · 수직수평선(공통 가이드 모듈)
   var previewScale = 1;
   var frameTimes = [];
   var SC = {};                   // 시트 열림 상태
@@ -1821,6 +1823,7 @@
 
   function paintQuick() {
     setPressed(els.qGrid, !!S.grid);
+    setPressed(els.qLevel, !!S.level);
     setPressed(els.qPrism, !!S.prism);
     setPressed(els.qStamp, !!S.stamp);
     setPressed(els.qTimer, S.timer > 0);
@@ -1828,7 +1831,7 @@
     setPressed(els.qFlash, !!S.flash);
     els.qTimerTx.textContent = S.timer ? '타이머 ' + S.timer + '초' : '타이머 끔';
     els.qAspectTx.textContent = aspectText(S.aspect);
-    els.grid.classList.toggle('on', !!S.grid);
+    if (guides) { guides.setGrid(!!S.grid); guides.setLevel(!!S.level); }
     els.prism.classList.toggle('on', !!S.prism);
     els.qFlash.classList.toggle('on', !!S.flash);
     // 설정 시트
@@ -1837,6 +1840,7 @@
     if (els.swSound) els.swSound.checked = !!S.sound;
     if (els.swMirror) els.swMirror.checked = !!S.mirror;
     if (els.swGrid) els.swGrid.checked = !!S.grid;
+    if (els.swLevel) els.swLevel.checked = !!S.level;
     if (els.swPrism) els.swPrism.checked = !!S.prism;
     if (els.swStamp) els.swStamp.checked = !!S.stamp;
   }
@@ -2108,19 +2112,19 @@
      초기화
      ══════════════════════════════════════════════════════ */
   function bindEls() {
-    ['app', 'brand', 'topbar', 'vf', 'vfFrame', 'video', 'previewCanvas', 'overlay', 'grid', 'prism',
+    ['app', 'brand', 'topbar', 'vf', 'vfFrame', 'video', 'previewCanvas', 'overlay', 'ywg', 'ywGrid', 'ywLevel', 'ywReadout', 'prism',
       'vfStage', 'countdown', 'vfFlash', 'vfMsg', 'vfMsgTitle', 'vfMsgText', 'btnStart', 'hudFilm', 'hudIso',
       'hudShutter', 'hudF', 'hudWb', 'hudLens', 'hudZoomTx', 'hudExp', 'hudLeft',
       'dkIso', 'dkWb', 'dkZoom', 'dkIsoTx', 'dkWbTx', 'dkZoomTx', 'dkOpt', 'dkIsoOpt', 'dkWbOpt',
       'dkZoomOpt', 'dkZoomSlide', 'dkNote', 'rngZoom', 'outZoom',
       'fiName', 'fiMeta', 'fiDesc', 'fiContrast',
-      'fiGrain', 'fiBest', 'filmstrip', 'filmstripDev', 'qGrid', 'qPrism', 'qStamp', 'qTimer', 'qTimerTx',
+      'fiGrain', 'fiBest', 'filmstrip', 'filmstripDev', 'qGrid', 'qLevel', 'qPrism', 'qStamp', 'qTimer', 'qTimerTx',
       'qAspect', 'qAspectTx', 'qFlash', 'rollThumb', 'rollThumbPh', 'btnRollThumb', 'btnShutter', 'btnSwap',
       'lensLabel', 'deckMeta', 'deckSize', 'btnDevelop', 'btnRoll', 'btnSettings', 'rollCount',
       'libSheet', 'libDesktop', 'sheetFilm', 'sheetRoll', 'sheetSettings', 'sheetDevelop', 'rollGrid',
       'rollEmpty', 'rollCountSheet', 'rollCountAside', 'rollDesktop', 'rollEmptyAside',
       'lensList', 'segAspect', 'segTimer', 'rngEv', 'outEv', 'evNote', 'rngBright', 'outBright',
-      'rngContrast', 'outContrast', 'swSound', 'swMirror', 'swGrid', 'swPrism', 'swStamp',
+      'rngContrast', 'outContrast', 'swSound', 'swMirror', 'swGrid', 'swLevel', 'swPrism', 'swStamp',
       'storageNote', 'btnResetRoll', 'devStage', 'devCanvas', 'devEmpty', 'devPick', 'devApply',
       'devAgain', 'devStamp', 'devBright', 'devOutBright', 'fileInput', 'viewer', 'vwClose', 'vwTitle',
       'vwStage', 'vwImg', 'vwOrig', 'vwTag', 'vwMeta', 'vwSave', 'vwShare', 'vwCompare', 'vwDelete',
@@ -2132,6 +2136,7 @@
   function wire() {
     els.btnStart.addEventListener('click', function () {
       audioCtx();
+      if (window.YWGuides) window.YWGuides.request();   // iOS: 수평계 센서 허용을 이 손길에 묻습니다
       startCamera({ toast: false });
     });
     els.btnShutter.addEventListener('click', function () { audioCtx(); capture(); });
@@ -2150,6 +2155,7 @@
       if (f) loadDevFile(f);
     });
     els.qGrid.addEventListener('click', function () { S.grid = !S.grid; saveSettings(); paintQuick(); });
+    els.qLevel.addEventListener('click', function () { S.level = !S.level; saveSettings(); paintQuick(); });
     els.qPrism.addEventListener('click', function () { S.prism = !S.prism; saveSettings(); paintQuick(); });
     els.qStamp.addEventListener('click', function () { S.stamp = !S.stamp; saveSettings(); paintQuick(); });
     els.qFlash.addEventListener('click', toggleFlash);
@@ -2180,6 +2186,7 @@
       if (b) setTimer(Number(b.dataset.timer));
     });
     els.swGrid.addEventListener('change', function () { S.grid = els.swGrid.checked; saveSettings(); paintQuick(); });
+    els.swLevel.addEventListener('change', function () { S.level = els.swLevel.checked; saveSettings(); paintQuick(); });
     els.swPrism.addEventListener('change', function () { S.prism = els.swPrism.checked; saveSettings(); paintQuick(); });
     els.swStamp.addEventListener('change', function () { S.stamp = els.swStamp.checked; saveSettings(); paintQuick(); });
     els.swSound.addEventListener('change', function () { S.sound = els.swSound.checked; saveSettings(); paintQuick(); if (S.sound) beep(880, .06); });
@@ -2261,8 +2268,12 @@
 
   async function init() {
     bindEls();
+    loadSettings();
     els.vfFrame.style.setProperty('--ar', S.aspect);
     if (els.swMirror) els.swMirror.checked = !!S.mirror;
+    if (window.YWGuides) {
+      guides = window.YWGuides.attach({ root: els.ywg, readout: els.ywReadout, tolerance: 1.2 });
+    }
     buildCamDock();
     renderFilms();
     paintFilm();
@@ -2311,6 +2322,7 @@
     setAspect: setAspect,
     setTimer: setTimer,
     startCamera: startCamera,
+    guides: function () { return guides; },
     switchLens: switchLens,
     switchFacing: switchFacing,
     setIso: setIso,

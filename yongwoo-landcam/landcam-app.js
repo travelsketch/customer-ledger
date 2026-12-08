@@ -8,7 +8,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '1.0.0';
+  var VERSION = '1.1.0';
   var FILTERS = window.YWLC_FILTERS;
   var byId = window.YWLC_FILTER_BY_ID;
   var E = window.YWLC_ENGINE;
@@ -66,7 +66,6 @@
   var previewScale = 1, frameTimes = [], lastPaint = 0, loopOn = false;
   var lastFrameMean = 128;
   var filterSnaps = [];
-  var levelRoll = 0, levelSeen = false;
   var zoomBadgeTimer = 0;
 
   /* ── 작은 도구 ───────────────────────────────────────── */
@@ -708,41 +707,29 @@
   }
 
   /* ══════════════════════════════════════════════════════
-     전자 수평계
+     전자 수평계 — 수직·수평선
+     센서·회전 처리는 shared/yw-camera-guides.js 가 맡고,
+     이 앱은 켜고 끄기와 HUD 문구만 붙입니다.
      ══════════════════════════════════════════════════════ */
-  var orientBound = false;
+  var guides = null;
   function initOrientation() {
-    if (orientBound) return;
-    var handler = function (e) {
-      var ang = 0;
-      try { ang = screen.orientation ? screen.orientation.angle : (window.orientation || 0); } catch (x) { ang = 0; }
-      var roll = (ang === 90 || ang === -90 || ang === 270) ? (e.beta || 0) : (e.gamma || 0);
-      levelRoll = clamp(roll, -45, 45);
-      levelSeen = true;
-      paintLevel();
-    };
-    try {
-      if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
-        DeviceOrientationEvent.requestPermission().then(function (r) {
-          if (r === 'granted') { window.addEventListener('deviceorientation', handler); orientBound = true; }
-          else paintLevel();
-        }).catch(function () { paintLevel(); });
-      } else if (typeof DeviceOrientationEvent !== 'undefined') {
-        window.addEventListener('deviceorientation', handler);
-        orientBound = true;
-      }
-    } catch (e) { /* 센서가 없어도 기준선은 보여 줍니다 */ }
-    setTimeout(paintLevel, 1200);
+    if (guides || !window.YWGuides) return;
+    guides = window.YWGuides.attach({
+      root: els.level,
+      readout: els.lvTx,
+      tolerance: 1.2,
+      grid: false,                  /* 격자는 이 앱의 3분할/황금비율/대각선 설정을 그대로 씁니다 */
+      level: !!S.level,
+      onChange: function () { paintLevel(); }
+    });
+    paintLevel();
   }
   function paintLevel() {
-    var el = els.level;
-    if (!S.level) { el.classList.remove('show'); return; }
-    el.classList.add('show');
-    var ok = levelSeen && Math.abs(levelRoll) <= 1.2;
-    el.classList.toggle('ok', ok);
-    el.style.setProperty('--roll', (levelSeen ? levelRoll : 0) + 'deg');
-    els.lvTx.textContent = levelSeen ? '수평 ' + levelRoll.toFixed(1) + '°' : '수평 기준선 · 센서 없음';
-    els.hudLevel.textContent = levelSeen ? '기울기 ' + levelRoll.toFixed(1) + '°' : '수평 기준선';
+    if (!guides) return;
+    guides.setLevel(!!S.level);
+    var st = guides.state();
+    els.hudLevel.textContent = !st.seen ? '수직·수평 기준선'
+      : (st.ok ? '수평 · 수직 맞춤' : '기울기 ' + st.roll.toFixed(1) + '°');
   }
 
   /* ══════════════════════════════════════════════════════
@@ -1818,6 +1805,7 @@
     buildDevFilters();
     fitFrame();
     updateProUI();
+    initOrientation();   /* 카메라를 켜지 않아도 중앙 기준선·수평계가 보입니다 */
     try { await openDB(); } catch (e) { toast('사진 보관함을 열지 못했어요'); }
     try { await refreshGalleryUI(false); } catch (e) {}
     if ('serviceWorker' in navigator) {
