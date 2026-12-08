@@ -1,5 +1,5 @@
 /* YW고객관리대장 서비스 워커 — 오프라인에서도 앱이 열리도록 파일을 기기에 보관합니다. */
-var CACHE = 'customer-ledger-v1.8.0-r1';   // 모든 파일 첨부 + 첨부파일 검색(이름·유형·날짜) — 캐시 갱신용
+var CACHE = 'customer-ledger-v1.8.0-r2';   // 음성 입력 제거 · 한글 입력 힌트 유지 — 캐시 갱신용
 var ASSETS = [
   './',
   './index.html',
@@ -9,10 +9,10 @@ var ASSETS = [
   './icon-512.png',
   './shared/yw-ai-drive.css',
   './shared/yw-ai-drive.js',
-  './shared/yw-voice-input.css',
-  './shared/yw-voice-input.js',
   './shared/yw-attachment-search.css',
-  './shared/yw-attachment-search.js'
+  './shared/yw-attachment-search.js',
+  './shared/yw-korean-input.css',
+  './shared/yw-korean-input.js'
 ];
 
 self.addEventListener('install', function (event) {

@@ -5,7 +5,8 @@
     python3 test/job-field-test.py [--root <저장소 경로>] [--shots <사진 폴더>]
 
 - 고객 추가/수정 폼의 '직업' 묶음과 세부 입력칸 '직업'·'직무' 표시
-- 🎤 음성 입력 → 저장 → 목록 카드 → 상세 보기 → 수정(값 유지) → 검색(직업/직무)
+- 직업·직무 입력 → 저장 → 목록 카드 → 상세 보기 → 수정(값 유지) → 검색(직업/직무)
+- 음성 입력(🎤)이 없고 한글 입력 힌트(lang·inputmode)만 남았는지
 - 인쇄 미리보기, CSV, .xlsx, JSON 백업, 구글 드라이브 동기화 자료에 반영
 - '직업' 칸이 없는 옛 자료(localStorage)도 오류 없이 열림
 - 모바일 390px · PC 1280px 스크린샷 저장
@@ -44,49 +45,6 @@ def check(name, ok, detail=""):
     print(line, flush=True)
 
 
-MOCK = r"""
-window.__rec = { started: 0, stopped: 0, text: '' };
-window.SpeechRecognition = window.webkitSpeechRecognition = function () {
-  var rec = this;
-  rec.lang = ''; rec.continuous = false; rec.interimResults = false; rec.maxAlternatives = 1;
-  rec.start = function () {
-    window.__rec.started++;
-    var text = window.__rec.text;
-    setTimeout(function () { if (rec.onstart) rec.onstart(); }, 0);
-    setTimeout(function () {
-      if (rec.onresult) rec.onresult({ resultIndex: 0, results: [{ 0: { transcript: text }, isFinal: true, length: 1 }] });
-    }, 90);
-  };
-  rec.stop = function () {
-    window.__rec.stopped++;
-    setTimeout(function () { if (rec.onend) rec.onend(); }, 10);
-  };
-  rec.abort = rec.stop;
-};
-"""
-
-JS_CHIP_FOR = """
-(sel) => {
-  const el = document.querySelector(sel);
-  if (!el) return { err: 'no-field' };
-  const r = el.getBoundingClientRect();
-  const cy = r.top + Math.min(Math.max(r.height / 2, 13), 22);
-  const chips = [...document.querySelectorAll('.ywv-chip')].filter(c => !c.hidden);
-  let best = null, bd = 1e9;
-  chips.forEach(c => {
-    const q = c.getBoundingClientRect();
-    const cx = q.x + q.width / 2, yc = q.y + q.height / 2;
-    const insideX = cx > r.left + 4 && cx < Math.min(r.right, innerWidth) + 2;
-    const d = Math.abs(yc - cy) + (insideX ? 0 : 900);
-    if (d < bd) { bd = d; best = c; }
-  });
-  if (!best || bd > 16) return { err: 'no-chip', chips: chips.length };
-  const q = best.getBoundingClientRect();
-  return { x: q.x + q.width / 2, y: q.y + q.height / 2, w: q.width, dist: bd };
-}
-"""
-
-
 class Quiet(SimpleHTTPRequestHandler):
     def log_message(self, *a):
         pass
@@ -106,7 +64,6 @@ def serve(root):
 def new_page(browser, w=390, h=844):
     ctx = browser.new_context(viewport={"width": w, "height": h}, is_mobile=(w < 600), has_touch=(w < 600),
                               locale="ko-KR", device_scale_factor=2, accept_downloads=True)
-    ctx.add_init_script(MOCK)
     pg = ctx.new_page()
     errs = []
     pg.on("pageerror", lambda e: errs.append("pageerror:" + str(e)))
@@ -116,19 +73,6 @@ def new_page(browser, w=390, h=844):
 
 def errkey(e):
     return e.split("\n")[0][:160]
-
-
-def dictation(pg, selector, text):
-    pg.evaluate("(t) => { window.__rec.started = 0; window.__rec.stopped = 0; window.__rec.text = t; }", text)
-    box = pg.evaluate(JS_CHIP_FOR, selector)
-    if not isinstance(box, dict) or "x" not in box:
-        return {"ok": False, "reason": box}
-    pg.mouse.click(box["x"], box["y"])
-    pg.wait_for_timeout(320)
-    if pg.evaluate("() => { var b = document.getElementById('ywvBar'); return b && !b.hidden; }"):
-        pg.click("#ywvBar .ywv-stop")
-        pg.wait_for_timeout(200)
-    return {"ok": True}
 
 
 def find_customer(pg, name):
@@ -171,29 +115,23 @@ def mobile_flow(browser, shots):
 
     pg.evaluate("document.getElementById('f_job').scrollIntoView({block:'center'})")
     pg.wait_for_timeout(500)
-    chips = pg.evaluate("""() => {
-        const near = (id) => {
-          const el = document.getElementById(id); const r = el.getBoundingClientRect();
-          const cy = r.top + Math.min(Math.max(r.height / 2, 13), 22);
-          return [...document.querySelectorAll('.ywv-chip')].filter(c => !c.hidden).some(c => {
-            const q = c.getBoundingClientRect();
-            const cx = q.x + q.width / 2, yc = q.y + q.height / 2;
-            return Math.abs(yc - cy) < 16 && cx > r.left + 4 && cx < Math.min(r.right, innerWidth) + 2;
-          });
-        };
-        return { job: near('f_job'), duty: near('f_job_duty') };
-    }""")
-    check("폼: 직업 칸에 🎤 버튼", chips["job"], chips)
-    check("폼: 직무 칸에 🎤 버튼", chips["duty"], chips)
+    voice = pg.evaluate("""() => ({
+        chips: document.querySelectorAll('.ywv-chip, #ywvLayer, #ywvBar, #ywvToast').length,
+        mic: [...document.querySelectorAll('button, span, div')].filter(n => (n.textContent || '').trim() === '🎤').length,
+        voiceApi: !!window.YWVoice,
+        koreanApi: !!(window.YWKoreanInput && window.YWKoreanInput.version)
+    })""")
+    check("폼: 🎤 음성 입력 단추 없음", voice["chips"] == 0 and voice["mic"] == 0, voice)
+    check("폼: 음성 입력 API 없음 · 한글 입력 힌트 모듈 있음",
+          voice["voiceApi"] is False and voice["koreanApi"] is True, voice)
     pg.screenshot(path=f"{shots}/mobile-form-job.png")
 
-    r1 = dictation(pg, "#f_job", "세무사")
-    r2 = dictation(pg, "#f_job_duty", "개인사업자 세무 상담")
-    check("폼: 🎤로 직업 입력", r1.get("ok") and pg.input_value("#f_job") == "세무사",
-          (r1, pg.input_value("#f_job")))
-    check("폼: 🎤로 직무 입력", r2.get("ok") and pg.input_value("#f_job_duty") == "개인사업자 세무 상담",
-          (r2, pg.input_value("#f_job_duty")))
-    pg.screenshot(path=f"{shots}/mobile-form-job-voice.png")
+    pg.fill("#f_job", "세무사")
+    pg.fill("#f_job_duty", "개인사업자 세무 상담")
+    check("폼: 직업 입력", pg.input_value("#f_job") == "세무사", pg.input_value("#f_job"))
+    check("폼: 직무 입력", pg.input_value("#f_job_duty") == "개인사업자 세무 상담",
+          pg.input_value("#f_job_duty"))
+    pg.screenshot(path=f"{shots}/mobile-form-job-filled.png")
 
     # 나머지 필수 값 + 저장
     pg.fill("#f_name", "한상철")

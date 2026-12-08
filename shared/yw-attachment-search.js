@@ -456,7 +456,6 @@
     back.hidden = false;
     document.body.classList.add('ywa-lock');
     try { $('#ywaClose').focus(); } catch (e) {}
-    if (global.YWVoice && global.YWVoice.refresh) setTimeout(function () { global.YWVoice.refresh(); }, 120);
 
     var load = S.opts.load;
     Promise.resolve()
@@ -478,10 +477,6 @@
     var back = $('#ywaBack');
     if (back) back.hidden = true;
     document.body.classList.remove('ywa-lock');
-    if (global.YWVoice && global.YWVoice.stop) {
-      /* 말로 입력하던 중이면 멈춥니다 (다른 화면에서 계속 듣지 않도록) */
-      try { global.YWVoice.stop(); } catch (e) {}
-    }
   }
 
   global.YWAttach = {

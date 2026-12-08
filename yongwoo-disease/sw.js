@@ -1,5 +1,5 @@
 /* 예외질환 검색기 서비스 워커 — 인터넷이 없어도 앱이 열리도록 파일을 기기에 보관합니다. */
-var CACHE = 'yongwoo-disease-v1.0.0-r6';   // 한글 입력 힌트(lang·inputmode) 반영 — 캐시 갱신용
+var CACHE = 'yongwoo-disease-v1.0.0-r7';   // 음성 입력 제거 · 한글 입력 힌트 유지 — 캐시 갱신용
 var ASSETS = [
   './',
   './index.html',
@@ -8,9 +8,9 @@ var ASSETS = [
   './icon.svg',
   './icon-192.png',
   './icon-512.png',
-  '../shared/yw-voice-input.css',
-  '../shared/yw-voice-input.js',
-  './icon-512-maskable.png'
+  './icon-512-maskable.png',
+  '../shared/yw-korean-input.css',
+  '../shared/yw-korean-input.js'
 ];
 
 self.addEventListener('install', function (event) {

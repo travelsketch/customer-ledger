@@ -1,6 +1,6 @@
 /* YW회의록 서비스 워커 — 인터넷이 없어도 앱이 열리도록 파일을 기기에 보관합니다.
    구글 로그인(GIS)·드라이브 API 요청은 캐시하지 않고 그대로 네트워크로 보냅니다. */
-var CACHE = 'yw-minutes-v1.2.0-r1';   // 첨부파일 검색(이름·유형·날짜) 추가 — 캐시 갱신용
+var CACHE = 'yw-minutes-v1.2.0-r2';   // 음성 입력 제거 · 한글 입력 힌트 유지 — 캐시 갱신용
 var ASSETS = [
   './',
   './index.html',
@@ -10,10 +10,10 @@ var ASSETS = [
   './icon-512.png',
   '../shared/yw-ai-drive.css',
   '../shared/yw-ai-drive.js',
-  '../shared/yw-voice-input.css',
-  '../shared/yw-voice-input.js',
   '../shared/yw-attachment-search.css',
   '../shared/yw-attachment-search.js',
+  '../shared/yw-korean-input.css',
+  '../shared/yw-korean-input.js',
   './icon-512-maskable.png'
 ];
 

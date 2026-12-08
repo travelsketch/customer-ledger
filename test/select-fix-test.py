@@ -6,7 +6,7 @@
 
 - 고객찾기(검색) 후 카드 클릭 → 선택인쇄가 아니라 고객 수정 화면이 바로 열림
 - 수정 화면에서 값 수정 · 보험 추가 → 저장 반영, 저장 뒤 화면 닫힘
-- 검색어 · 스크롤 위치 · 직업/직무 값 유지, 🎤 음성 입력 동작
+- 검색어 · 스크롤 위치 · 직업/직무 값 유지, 🎤 음성 입력 단추가 없음
 - ‘선택 인쇄’는 그 버튼(또는 메뉴 인쇄)을 눌렀을 때만 켜짐, 인쇄 뒤 자동 해제
 - PC 1280px: 카드 클릭 → 수정 화면 + 오른쪽 패널, ‘상세’ 버튼으로 읽기용 상세
 - 콘솔·페이지 오류 0건, 서비스 워커 v1.7.1 캐시
@@ -39,48 +39,6 @@ def check(name, ok, detail=""):
         line += "  → " + str(detail)[:400]
     print(line, flush=True)
 
-
-MOCK = r"""
-window.__rec = { started: 0, stopped: 0, text: '' };
-window.SpeechRecognition = window.webkitSpeechRecognition = function () {
-  var rec = this;
-  rec.lang = ''; rec.continuous = false; rec.interimResults = false; rec.maxAlternatives = 1;
-  rec.start = function () {
-    window.__rec.started++;
-    var text = window.__rec.text;
-    setTimeout(function () { if (rec.onstart) rec.onstart(); }, 0);
-    setTimeout(function () {
-      if (rec.onresult) rec.onresult({ resultIndex: 0, results: [{ 0: { transcript: text }, isFinal: true, length: 1 }] });
-    }, 90);
-  };
-  rec.stop = function () {
-    window.__rec.stopped++;
-    setTimeout(function () { if (rec.onend) rec.onend(); }, 10);
-  };
-  rec.abort = rec.stop;
-};
-"""
-
-JS_CHIP_FOR = """
-(sel) => {
-  const el = document.querySelector(sel);
-  if (!el) return { err: 'no-field' };
-  const r = el.getBoundingClientRect();
-  const cy = r.top + Math.min(Math.max(r.height / 2, 13), 22);
-  const chips = [...document.querySelectorAll('.ywv-chip')].filter(c => !c.hidden);
-  let best = null, bd = 1e9;
-  chips.forEach(c => {
-    const q = c.getBoundingClientRect();
-    const cx = q.x + q.width / 2, yc = q.y + q.height / 2;
-    const insideX = cx > r.left + 4 && cx < Math.min(r.right, innerWidth) + 2;
-    const d = Math.abs(yc - cy) + (insideX ? 0 : 900);
-    if (d < bd) { bd = d; best = c; }
-  });
-  if (!best || bd > 16) return { err: 'no-chip', chips: chips.length };
-  const q = best.getBoundingClientRect();
-  return { x: q.x + q.width / 2, y: q.y + q.height / 2, w: q.width, dist: bd };
-}
-"""
 
 SEED = """() => {
   localStorage.setItem('customerLedger.v1', JSON.stringify({version:1, rev:1, deleted:{}, fileIds:{},
@@ -115,7 +73,6 @@ def serve(root):
 def new_page(browser, w=390, h=844):
     ctx = browser.new_context(viewport={"width": w, "height": h}, is_mobile=(w < 600), has_touch=(w < 600),
                               locale="ko-KR", device_scale_factor=2)
-    ctx.add_init_script(MOCK)
     pg = ctx.new_page()
     errs = []
     pg.on("pageerror", lambda e: errs.append("pageerror:" + str(e)))
@@ -125,19 +82,6 @@ def new_page(browser, w=390, h=844):
 
 def errkey(e):
     return e.split("\n")[0][:160]
-
-
-def dictation(pg, selector, text):
-    pg.evaluate("(t) => { window.__rec.started = 0; window.__rec.stopped = 0; window.__rec.text = t; }", text)
-    box = pg.evaluate(JS_CHIP_FOR, selector)
-    if not isinstance(box, dict) or "x" not in box:
-        return {"ok": False, "reason": box}
-    pg.mouse.click(box["x"], box["y"])
-    pg.wait_for_timeout(320)
-    if pg.evaluate("() => { var b = document.getElementById('ywvBar'); return b && !b.hidden; }"):
-        pg.click("#ywvBar .ywv-stop")
-        pg.wait_for_timeout(200)
-    return {"ok": True}
 
 
 def card_for(pg, name, scroll=False):
@@ -214,21 +158,30 @@ def main():
         nb.query_selector('[data-f="payDay"]').fill("25")
         pg.screenshot(path=f"{shots}/mobile-2-edit-insurance.png")
 
-        # --- 🎤 음성 입력: 직무 칸 ---
+        # --- 🎤 음성 입력 단추가 없고 직무 칸은 직접 입력 ---
         pg.fill("#f_job_duty", "")
         pg.eval_on_selector("#f_job_duty", "e => e.scrollIntoView({block: 'center'})")
         pg.wait_for_timeout(300)
-        r = dictation(pg, "#f_job_duty", "법인 세무 자문")
-        pg.wait_for_timeout(400)
-        check("🎤 음성 입력: 직무 칸 반영", r.get("ok") and pg.input_value("#f_job_duty") == "법인 세무 자문",
-              str(r) + " / " + pg.input_value("#f_job_duty"))
+        voice = pg.evaluate("""() => ({
+            chips: document.querySelectorAll('.ywv-chip, #ywvLayer, #ywvBar').length,
+            voiceApi: !!window.YWVoice,
+            lang: document.getElementById('f_job_duty').getAttribute('lang'),
+            im: document.getElementById('f_job_duty').getAttribute('inputmode')
+        })""")
+        check("🎤 음성 입력 단추 없음 · 한글 입력 힌트 유지",
+              voice["chips"] == 0 and voice["voiceApi"] is False and voice["lang"] == "ko" and voice["im"] == "text",
+              voice)
+        pg.fill("#f_job_duty", "법인 세무 자문")
+        pg.wait_for_timeout(300)
+        check("직무 칸 입력 반영", pg.input_value("#f_job_duty") == "법인 세무 자문",
+              pg.input_value("#f_job_duty"))
 
         pg.click("#fSave")
         pg.wait_for_timeout(1000)
         check("저장: 수정 화면 닫힘", pg.evaluate("() => document.getElementById('modal').hidden"), "")
         saved = cust(pg, "홍길동")
         check("저장: 전화번호 반영", saved and saved["phone"] == "010-9999-8888", saved)
-        check("저장: 직무(음성 입력) 반영", saved and saved["jobDuty"] == "법인 세무 자문", saved)
+        check("저장: 직무 값 반영", saved and saved["jobDuty"] == "법인 세무 자문", saved)
         check("저장: 보험 2건 · 새 보험 반영",
               saved and len(saved["ins"]) == 2 and any(i["company"] == "삼성화재" for i in saved["ins"]), saved)
         card_txt = pg.evaluate("""() => {
@@ -375,7 +328,7 @@ def main():
         pg2.reload(wait_until="load")
         pg2.wait_for_timeout(1200)
         caches = pg2.evaluate("async () => await caches.keys()")
-        check("서비스 워커: v1.8.0 새 캐시", any("v1.8.0" in c for c in caches), caches)
+        check("서비스 워커: v1.8.0 새 캐시(-r2)", any("v1.8.0" in c for c in caches), caches)
         ctx2.close()
         browser.close()
 

@@ -1,0 +1,5 @@
+/* YW 한글 기본 입력 힌트 공통 모듈 — 스타일
+   글자 칸에 lang="ko" 를 붙였을 때 브라우저·기기에 한글 칸임을 알려 줍니다.
+   ime-mode 는 옛 표준이라 무시하는 브라우저도 있지만 해가 되지 않습니다.
+   화면 모양을 바꾸는 규칙은 없습니다. */
+input[lang="ko"], textarea[lang="ko"], [contenteditable="true"][lang="ko"]{ ime-mode: active; }
