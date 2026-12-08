@@ -1571,7 +1571,8 @@
       }
       return { w: cv.width, h: cv.height, mean: sum / n, min: min, max: max, paintMs: paintMs, scale: previewScale, film: S.film };
     },
-    ready: function () { return !!track; }
+    ready: function () { return !!track; },
+    dropImageCapture: function () { imageCapture = null; return true; }
   };
 
   document.addEventListener('DOMContentLoaded', init);

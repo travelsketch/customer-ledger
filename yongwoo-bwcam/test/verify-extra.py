@@ -89,6 +89,24 @@ with sync_playwright() as p:
     REPORT["checks"]["timer3"] = {"elapsed": round(time.time() - t0, 2), "roll": len(pg.evaluate("YWBW.getRoll()"))}
     pg.evaluate("YWBW.setTimer(0)")
 
+    # ImageCapture 미지원 폴백
+    pg.evaluate("YWBW.dropImageCapture()")
+    n1 = len(pg.evaluate("YWBW.getRoll()"))
+    pg.click("#btnShutter")
+    pg.wait_for_function(f"window.YWBW.getRoll().length >= {n1+1}", timeout=25000)
+    pg.wait_for_timeout(600)
+    fb = pg.evaluate("YWBW.getRoll()[0]")
+    REPORT["checks"]["fallbackCapture"] = {"from": fb["from"], "w": fb["w"], "h": fb["h"]}
+
+    # 소프트웨어 밝기
+    before = pg.evaluate("YWBW.stats().mean")
+    pg.eval_on_selector("#rngBright", "el=>{el.value=35; el.dispatchEvent(new Event('input'));}")
+    pg.wait_for_timeout(400)
+    after = pg.evaluate("YWBW.stats().mean")
+    pg.eval_on_selector("#rngBright", "el=>{el.value=0; el.dispatchEvent(new Event('input'));}")
+    pg.wait_for_timeout(300)
+    REPORT["checks"]["brightness"] = {"before": round(before, 1), "after": round(after, 1)}
+
     # 토치 미지원 안내
     REPORT["checks"]["torch"] = {"disabled": pg.evaluate("document.getElementById('qFlash').disabled"),
                                  "aria": pg.evaluate("document.getElementById('qFlash').getAttribute('aria-disabled')")}
