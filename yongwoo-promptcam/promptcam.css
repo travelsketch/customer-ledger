@@ -468,8 +468,8 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;col
   .sheet{align-items:center;padding:24px}
   .sheet-panel{border-radius:22px;border-bottom:1px solid var(--line);max-height:86vh}
   .viewer{padding:10px 0 12px}
-  .vw-stage{max-width:1100px;margin:0 auto;width:100%}
-  .vw-bar,.vw-compare,.vw-info,.vw-actions{width:100%;max-width:820px;margin-left:auto;margin-right:auto}
+  .vw-stage{max-width:860px;margin:0 auto;width:100%}
+  .vw-bar,.vw-compare,.vw-info,.vw-actions{width:100%;max-width:860px;margin-left:auto;margin-right:auto}
   .vw-info{max-height:24vh}
   .vw-actions{grid-template-columns:repeat(4,minmax(0,1fr))}
   .toast{bottom:30px}
