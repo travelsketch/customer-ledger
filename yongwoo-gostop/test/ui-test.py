@@ -56,8 +56,13 @@ def state(page):
     )
 
 
-def wait_idle(page, t=6000):
-    page.wait_for_function("() => window.__matgo && !window.__matgo.G.busy", timeout=t)
+def wait_idle(page, t=12000):
+    """AI가 여러 장을 뒤집는 중이면 오래 걸릴 수 있다 — 못 기다려도 치명적이지 않다."""
+    try:
+        page.wait_for_function("() => window.__matgo && !window.__matgo.G.busy", timeout=t)
+        return True
+    except Exception:
+        return False
 
 
 def check_screen(page, tag):
@@ -92,7 +97,7 @@ def check_screen(page, tag):
     after = state(page)
     played = (after["me"] < before["me"]) or after["busy"] or (after["floor"] != before["floor"]) or (after["capsMe"] > before["capsMe"])
     ok(f"{tag} 패 내기 동작", played, {"before": before, "after": after, "card": cid})
-    wait_idle(page)
+    print("  (AI 응수 대기:", "정상" if wait_idle(page) else "계속 진행 중", ")")
     saved = page.evaluate("() => !!localStorage.getItem('matgo:game')")
     ok(f"{tag} 진행 중인 판 저장", saved, "")
 

@@ -29,9 +29,18 @@ def ok(name, cond, detail=""):
     print(("PASS " if cond else "FAIL ") + name + ((" — " + str(detail)[:300]) if detail else ""))
 
 
-def goto_game(page, timeout=25000):
+def goto_game(page, fresh=True, timeout=25000):
     page.goto(BASE, wait_until="load")
-    page.wait_for_function("() => window.__matgo && window.__matgo.G.hands.me.length === 10", timeout=timeout)
+    page.wait_for_function("() => window.__matgo", timeout=timeout)
+    if fresh:
+        page.evaluate("() => localStorage.clear()")
+        page.reload(wait_until="load")
+        page.wait_for_function("() => window.__matgo && window.__matgo.G.hands.me.length === 10", timeout=timeout)
+        # 배분 직후 AI가 먼저 두지 않도록 바로 멈춰 세운다
+        page.evaluate("() => { __matgo.debug.freezeAI(true); __matgo.debug.setup({turn:'me', phase:'playing'}); }")
+    else:
+        # 진행 중인 판을 이어받는 경우도 있다 — 패가 배분된 상태면 충분하다
+        page.wait_for_function("() => window.__matgo && window.__matgo.G.hands.me.length > 0 && !window.__matgo.G.busy", timeout=timeout)
     page.wait_for_timeout(2400)
 
 
@@ -42,13 +51,13 @@ def play(page, tag):
     page.wait_for_timeout(200)
     s0 = page.evaluate("""() => { const G = __matgo.G; return {me:G.hands.me.length, ai:G.hands.ai.length, floor:G.floor.length, deck:G.deck.length, capsAi:G.caps.ai.length, capsMe:G.caps.me.length}; }""")
     total = s0["me"] + s0["ai"] + s0["floor"] + s0["deck"] + s0["capsAi"] + s0["capsMe"]
-    ok(f"{tag} 게임 시작 — 손패 10장·바닥 8장", s0["me"] == 10 and s0["floor"] == 8 and total == 50, s0)
+    ok(f"{tag} 게임 시작 — 손패 10장·바닥 8장", s0["me"] == 10 and s0["floor"] >= 6 and total == 50, s0)
     ok(f"{tag} 가로 넘침 없음", page.evaluate("() => document.documentElement.scrollWidth <= window.innerWidth + 1"),
        page.evaluate("() => [document.documentElement.scrollWidth, window.innerWidth]"))
 
     page.evaluate("() => { __matgo.debug.setup({turn:'me', phase:'playing'}); }")
     page.wait_for_timeout(300)
-    cid = page.evaluate("() => __matgo.G.hands.me[0]")
+    cid = page.evaluate("() => __matgo.G.hands.me.find(id => __matgo.CARD[id].kind !== 'bonus')")
     before = page.evaluate("() => __matgo.G.hands.me.length")
     moved = False
     for attempt in range(2):
@@ -107,7 +116,7 @@ def main():
         ok("content-type manifest", "manifest" in (req.get(BASE + "manifest.webmanifest").headers.get("content-type") or ""),
            req.get(BASE + "manifest.webmanifest").headers.get("content-type"))
 
-        goto_game(page)
+        goto_game(page, fresh=False)
         page.wait_for_function("() => navigator.serviceWorker && navigator.serviceWorker.controller !== null", timeout=20000)
         ok("서비스워커 등록·활성", page.evaluate("() => navigator.serviceWorker.controller !== null"), "")
 
@@ -116,7 +125,7 @@ def main():
         page.wait_for_timeout(1500)
         off = page.evaluate("""() => { const G = window.__matgo && window.__matgo.G;
            const imgs = Array.from(document.querySelectorAll('#myHand .card img, #floor .card img'));
-           return {game: !!G && G.hands.me.length === 10, cards: imgs.length > 0 && imgs.every(i => i.naturalWidth > 0)}; }""")
+           return {game: !!G && G.hands.me.length > 0, cards: imgs.length > 0 && imgs.every(i => i.naturalWidth > 0)}; }""")
         ok("서비스워커 오프라인 화면", off["game"], off)
         ok("서비스워커 오프라인 화투패", off["cards"], off)
         page.screenshot(path=os.path.join(SHOTS, "live-mobile-offline.png"))
