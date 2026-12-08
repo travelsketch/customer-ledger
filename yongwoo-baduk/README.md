@@ -36,7 +36,7 @@
 | `baduk-ai.js` | 바둑 AI 엔진(순수 JS, Worker/화면 공용) |
 | `ai-worker.js` | AI를 별도 스레드에서 돌리는 워커 |
 | `manifest.webmanifest`, `sw.js`, `icon*.png`, `icon.svg` | PWA 설치·오프라인 |
-| `test/ui-test.py` | Playwright 검증(모바일 390×844 · PC 1280×800, 44항목) |
+| `test/ui-test.py` | Playwright 검증(모바일 390×844 · PC 1280×800, 46항목) |
 | `test/live-test.py` | 실서버(GitHub Pages) 확인(13항목) |
 | `test/ai-bench.py` | AI 난이도별 사고 시간과 9×9 자체 대국 측정 |
 | `test/make-icons.py` | 아이콘 PNG 생성 |
@@ -60,7 +60,7 @@
 ## 검증
 
 ```
-python3 yongwoo-baduk/test/ui-test.py     # 44/44 통과 (모바일·PC, 규칙·계가·접바둑·기권·SGF·오프라인)
+python3 yongwoo-baduk/test/ui-test.py     # 46/46 통과 (모바일·PC, 규칙·계가·접바둑·기권·SGF·오프라인)
 python3 yongwoo-baduk/test/live-test.py   # 실서버 13/13 통과
 python3 yongwoo-baduk/test/ai-bench.py    # AI 시간 측정 + 9×9 자체 대국
 ```

@@ -165,6 +165,16 @@ def main():
         page.wait_for_timeout(200)
         page.screenshot(path=os.path.join(SHOTS, 'mobile-board.png'))
 
+        # ── 새로고침 후 이어두기 ─────────────────────
+        before_reload = state(page)
+        page.reload(wait_until='load')
+        page.wait_for_function('()=>window.__YWBaduk && window.__YWBaduk.S.board')
+        page.wait_for_timeout(400)
+        st = state(page)
+        check('새로고침해도 이어 두기(자동 저장)', st['moves'] == before_reload['moves']
+              and st['stones'] == before_reload['stones'], (before_reload['moves'], st['moves']))
+        check('이어두기 안내 표시', page.is_visible('#resumeBar'))
+
         # ── 따내기(사석) ─────────────────────────────────────
         page.evaluate("""()=>{
             const B=window.__YWBaduk, S=B.S, n=9;
