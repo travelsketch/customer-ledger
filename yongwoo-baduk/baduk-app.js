@@ -38,12 +38,20 @@
   var toastTimer = 0;
   function toast(msg, bad) {
     var t = $('toast');
+    var modalOpen = !!document.querySelector('.modal:not([hidden])');
     t.textContent = msg;
-    t.className = 'toast on' + (bad ? ' bad' : '');
+    t.className = 'toast on' + (bad ? ' bad' : '') + (modalOpen ? ' top' : '');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { t.className = 'toast' + (bad ? ' bad' : ''); }, bad ? 2600 : 1900);
+    toastTimer = setTimeout(function () {
+      t.className = 'toast' + (bad ? ' bad' : '') + (modalOpen ? ' top' : '');
+    }, bad ? 2600 : 1900);
   }
-  function openModal(id) { var m = $(id); if (m) m.hidden = false; }
+  function openModal(id) {
+    var m = $(id);
+    if (m) m.hidden = false;
+    var t = $('toast');
+    if (t && t.classList.contains('on')) t.classList.add('top');
+  }
   function closeModal(id) { var m = $(id); if (m) m.hidden = true; }
   function closeAll() {
     ['mNew', 'mSet', 'mRules', 'mSgf', 'mEst', 'mResult', 'mConfirm'].forEach(closeModal);

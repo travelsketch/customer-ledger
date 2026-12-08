@@ -141,6 +141,8 @@ h1,h2,h3,p{margin:0}
 }
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 .toast.bad{background:#8f1d17}
+.toast.top{bottom:auto;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%) translateY(-12px)}
+.toast.top.on{transform:translateX(-50%) translateY(0)}
 
 /* ── 모달 ──────────────────────────────── */
 .modal{position:fixed;inset:0;z-index:80;background:rgba(28,20,44,.5);display:flex;align-items:flex-end;justify-content:center;padding:0}

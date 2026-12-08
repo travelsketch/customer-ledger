@@ -1,5 +1,5 @@
 /* YW바둑 서비스 워커 — 인터넷이 없어도 앱이 열리도록 파일을 기기에 보관합니다. */
-var CACHE = 'yongwoo-baduk-v1.0.0-r1';
+var CACHE = 'yongwoo-baduk-v1.0.0-r2';   // 화면 다듬기(토스트 위치) — 캐시 갱신용
 var ASSETS = [
   './',
   './index.html',
