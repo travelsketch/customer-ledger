@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<title>YW모노카메라</title>
+<meta name="description" content="캐논 스타일 80~90년대 흑백 필름 카메라 — 필름 13종(인물 전용 3종), 고화질 촬영, 현상실, 필름 롤. 사진은 이 기기에만 저장됩니다.">
+<meta name="theme-color" content="#17171a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="YW모노카메라">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="color-scheme" content="dark">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="stylesheet" href="../shared/yw-korean-input.css">
+<link rel="stylesheet" href="./bwcam.css">
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- ── 상단 : 카메라 상판 ───────────────────────────── -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">YW</span>
+      <span class="brand-tx"><b>YW모노카메라</b><i>MONO CAMERA · 35mm</i></span>
+    </div>
+    <div class="top-actions">
+      <button class="tbtn" id="btnDevelop" aria-label="현상실 — 사진 불러오기"><span class="tb-ic" aria-hidden="true">📁</span><span class="tb-tx">현상실</span></button>
+      <button class="tbtn" id="btnRoll" aria-label="필름 롤"><span class="tb-ic" aria-hidden="true">🎞</span><span class="tb-tx">필름롤</span><b class="badge" id="rollCount">0</b></button>
+      <button class="tbtn" id="btnSettings" aria-label="설정"><span class="tb-ic" aria-hidden="true">⚙</span><span class="tb-tx">설정</span></button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <section class="camera" aria-label="카메라">
+
+      <!-- 뷰파인더 -->
+      <div class="vf" id="vf">
+        <div class="vf-stage" id="vfStage">
+          <div class="vf-frame" id="vfFrame" style="--ar:1.5">
+            <video id="video" playsinline autoplay muted></video>
+            <canvas id="previewCanvas" width="720" height="480" aria-label="흑백 미리보기"></canvas>
+
+            <div class="ov" id="overlay">
+              <div class="grid" id="grid" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+              <div class="prism" id="prism" aria-hidden="true">
+                <span class="p-ring"></span><span class="p-split"></span><span class="p-tex"></span>
+              </div>
+              <div class="af" aria-hidden="true"><i></i></div>
+              <div class="hud hud-tl"><b id="hudFilm">Tri-X 400</b><span id="hudIso">ISO 400</span></div>
+              <div class="hud hud-tr"><b id="hudShutter">1/125</b><span id="hudF">F2.0</span></div>
+              <div class="hud hud-bl"><b id="hudExp">EXP 01</b><span id="hudLeft">36 EXP</span></div>
+              <div class="hud hud-br" id="hudRes">4096×3072</div>
+            </div>
+
+            <div class="countdown" id="countdown" hidden>3</div>
+            <div class="vf-flash" id="vfFlash" aria-hidden="true"></div>
+          </div>
+        </div>
+
+        <div class="vf-msg" id="vfMsg">
+          <div class="vfm-in">
+            <b id="vfMsgTitle">카메라를 준비하고 있어요</b>
+            <p id="vfMsgText">후면 고화질 카메라 권한을 허용하면 바로 촬영할 수 있습니다.</p>
+            <button class="btn primary" id="btnStart">📷 카메라 켜기</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 선택한 필름 설명 -->
+      <div class="film-info" id="filmInfo">
+        <div class="fi-head"><b id="fiName">Tri-X 400</b><span id="fiMeta">1980s · 코닥 · 보도 클래식</span></div>
+        <p id="fiDesc">80년대 보도 사진의 클래식. 굵은 그레인과 단단한 콘트라스트로 현장의 공기를 거칠게 담습니다.</p>
+        <div class="fi-traits">
+          <span><em>대비</em><b id="fiContrast">높음</b></span>
+          <span><em>입자</em><b id="fiGrain">굵음</b></span>
+          <span><em>추천</em><b id="fiBest">거리·보도·인물</b></span>
+        </div>
+      </div>
+
+      <!-- 필름 스트립 -->
+      <div class="filmstrip" id="filmstrip" role="tablist" aria-label="필름 선택"></div>
+
+      <!-- 빠른 설정 -->
+      <div class="quick" id="quick">
+        <button class="chip" id="qGrid" aria-pressed="true"><span class="ch-ic" aria-hidden="true">▦</span><span>격자</span></button>
+        <button class="chip" id="qPrism" aria-pressed="false"><span class="ch-ic" aria-hidden="true">◎</span><span>프리즘</span></button>
+        <button class="chip" id="qStamp" aria-pressed="false"><span class="ch-ic" aria-hidden="true">’26</span><span>날짜</span></button>
+        <button class="chip" id="qTimer" aria-pressed="false"><span class="ch-ic" aria-hidden="true">⏲</span><span id="qTimerTx">타이머 끔</span></button>
+        <button class="chip" id="qAspect" aria-pressed="true"><span class="ch-ic" aria-hidden="true">▭</span><span id="qAspectTx">3:2</span></button>
+        <button class="chip" id="qFlash" aria-pressed="false"><span class="ch-ic" aria-hidden="true">⚡</span><span>플래시</span></button>
+      </div>
+
+      <!-- 하단 조작부 -->
+      <div class="deck">
+        <div class="deck-row">
+          <button class="deck-btn rollbtn" id="btnRollThumb" aria-label="필름 롤 열기">
+            <img id="rollThumb" alt="" hidden>
+            <span class="rb-ph" id="rollThumbPh" aria-hidden="true">🎞</span>
+            <small>필름 롤</small>
+          </button>
+
+          <button class="shutter" id="btnShutter" aria-label="셔터 — 촬영">
+            <span class="sh-ring" aria-hidden="true"></span>
+            <span class="sh-core" aria-hidden="true"></span>
+          </button>
+
+          <button class="deck-btn" id="btnSwap" aria-label="렌즈 전환">
+            <span class="rb-ph" aria-hidden="true">🔄</span>
+            <small id="lensLabel">후면 카메라</small>
+          </button>
+        </div>
+        <div class="deck-meta"><span id="deckMeta">ISO 400 · 1/125 · F2.0</span><span class="dot" aria-hidden="true">·</span><span id="deckSize">최고 화질</span></div>
+      </div>
+    </section>
+
+    <!-- PC 보조 패널 (폰에서는 숨김) -->
+    <aside class="aside" aria-label="필름 라이브러리와 필름 롤">
+      <section class="panel">
+        <h2>필름 라이브러리 <small>13종</small></h2>
+        <div class="lib" id="libDesktop"></div>
+      </section>
+      <section class="panel">
+        <h2>필름 롤 <small id="rollCountAside">0장</small></h2>
+        <div class="roll-strip" id="rollDesktop"></div>
+        <p class="empty" id="rollEmptyAside">촬영하거나 현상한 사진이 여기에 쌓입니다.</p>
+      </section>
+      <p class="aside-note">사진은 이 기기의 브라우저에만 저장됩니다. PC 동기화는 하지 않습니다.</p>
+    </aside>
+  </main>
+</div>
+
+<!-- ── 필름 라이브러리 시트 ───────────────────────────── -->
+<div class="sheet" id="sheetFilm" hidden>
+  <div class="sheet-bd" data-close></div>
+  <div class="sheet-panel">
+    <div class="sheet-head"><h2>필름 라이브러리</h2><button class="x" data-close aria-label="닫기">✕</button></div>
+    <div class="sheet-body lib" id="libSheet"></div>
+  </div>
+</div>
+
+<!-- ── 필름 롤 시트 ───────────────────────────────────── -->
+<div class="sheet" id="sheetRoll" hidden>
+  <div class="sheet-bd" data-close></div>
+  <div class="sheet-panel">
+    <div class="sheet-head"><h2>필름 롤 <span class="cnt" id="rollCountSheet">0</span></h2><button class="x" data-close aria-label="닫기">✕</button></div>
+    <div class="sheet-body">
+      <div class="roll-grid" id="rollGrid"></div>
+      <div class="roll-empty" id="rollEmpty">
+        <b>아직 담긴 사진이 없어요</b>
+        <p>셔터를 누르거나 현상실에서 사진을 불러오면 이곳에 쌓입니다.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── 설정 시트 ──────────────────────────────────────── -->
+<div class="sheet" id="sheetSettings" hidden>
+  <div class="sheet-bd" data-close></div>
+  <div class="sheet-panel">
+    <div class="sheet-head"><h2>설정</h2><button class="x" data-close aria-label="닫기">✕</button></div>
+    <div class="sheet-body set">
+
+      <section class="set-grp">
+        <h3>렌즈</h3>
+        <div class="lens-list" id="lensList"></div>
+      </section>
+
+      <section class="set-grp">
+        <h3>화면비</h3>
+        <div class="seg" id="segAspect">
+          <button data-aspect="1.5">3:2</button>
+          <button data-aspect="1.33333">4:3</button>
+          <button data-aspect="1">1:1</button>
+          <button data-aspect="1.77778">16:9</button>
+        </div>
+      </section>
+
+      <section class="set-grp">
+        <h3>타이머</h3>
+        <div class="seg" id="segTimer">
+          <button data-timer="0">끔</button>
+          <button data-timer="3">3초</button>
+          <button data-timer="10">10초</button>
+        </div>
+      </section>
+
+      <section class="set-grp">
+        <h3>노출 보정 <small id="evNote">기기 지원 시</small></h3>
+        <label class="rng"><span>EV</span><input type="range" id="rngEv" min="-2" max="2" step="0.5" value="0"><output id="outEv">0.0</output></label>
+      </section>
+
+      <section class="set-grp">
+        <h3>소프트웨어 밝기·대비</h3>
+        <label class="rng"><span>밝기</span><input type="range" id="rngBright" min="-40" max="40" step="1" value="0"><output id="outBright">0</output></label>
+        <label class="rng"><span>대비</span><input type="range" id="rngContrast" min="-40" max="40" step="1" value="0"><output id="outContrast">0</output></label>
+      </section>
+
+      <section class="set-grp switches">
+        <label class="sw"><input type="checkbox" id="swSound" checked><span>셔터 사운드</span></label>
+        <label class="sw"><input type="checkbox" id="swMirror"><span>셀카 좌우 반전</span></label>
+        <label class="sw"><input type="checkbox" id="swGrid" checked><span>3분할 격자</span></label>
+        <label class="sw"><input type="checkbox" id="swPrism"><span>스플릿 프리즘</span></label>
+        <label class="sw"><input type="checkbox" id="swStamp"><span>데이트 스탬프</span></label>
+      </section>
+
+      <section class="set-grp">
+        <h3>저장</h3>
+        <p class="note" id="storageNote">사용량 확인 중…</p>
+        <button class="btn ghost danger" id="btnResetRoll">필름 롤 비우기</button>
+      </section>
+
+      <p class="note small">YW모노카메라 v1.0.0 · 사진은 이 기기의 브라우저(IndexedDB)에만 저장되며 어디로도 전송되지 않습니다. PC 동기화는 없습니다.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ── 현상실 시트 ────────────────────────────────────── -->
+<div class="sheet dev" id="sheetDevelop" hidden>
+  <div class="sheet-bd" data-close></div>
+  <div class="sheet-panel">
+    <div class="sheet-head"><h2>현상실</h2><span class="dev-hint">사진을 골라 13종 필름으로</span><button class="x" data-close aria-label="닫기">✕</button></div>
+    <div class="sheet-body dev-body">
+      <div class="dev-stage" id="devStage">
+        <canvas id="devCanvas"></canvas>
+        <div class="dev-empty" id="devEmpty">
+          <b>📁 사진 불러오기</b>
+          <p>갤럭시 기본 카메라로 찍어둔 고화질 사진도 흑백 필름 13종으로 현상할 수 있어요.</p>
+          <button class="btn primary" id="devPick">사진 선택</button>
+        </div>
+      </div>
+      <div class="filmstrip" id="filmstripDev" role="tablist" aria-label="현상 필름 선택"></div>
+      <div class="dev-opts">
+        <label class="sw"><input type="checkbox" id="devStamp"><span>데이트 스탬프</span></label>
+        <label class="rng"><span>밝기</span><input type="range" id="devBright" min="-40" max="40" value="0"><output id="devOutBright">0</output></label>
+      </div>
+      <div class="dev-actions">
+        <button class="btn primary" id="devApply" disabled>현상하기</button>
+        <button class="btn ghost" id="devAgain" hidden>다른 사진</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── 필름 롤 큰 보기 ────────────────────────────────── -->
+<div class="viewer" id="viewer" hidden>
+  <div class="vw-bar">
+    <button class="x" id="vwClose" aria-label="닫기">✕</button>
+    <div class="vw-title" id="vwTitle">사진</div>
+    <span class="vw-sp"></span>
+  </div>
+  <div class="vw-stage" id="vwStage">
+    <img id="vwImg" alt="현상된 사진">
+    <img id="vwOrig" alt="원본 사진" hidden>
+    <span class="vw-tag" id="vwTag" hidden>원본</span>
+  </div>
+  <div class="vw-meta" id="vwMeta"></div>
+  <div class="vw-actions">
+    <button id="vwSave"><span aria-hidden="true">⬇️</span>저장</button>
+    <button id="vwShare"><span aria-hidden="true">📤</span>공유</button>
+    <button id="vwCompare"><span aria-hidden="true">🔍</span>원본 비교</button>
+    <button id="vwDelete"><span aria-hidden="true">🗑</span>삭제</button>
+  </div>
+</div>
+
+<div class="busy" id="busy" hidden><div class="busy-in"><span class="spin" aria-hidden="true"></span><b id="busyText">현상 중…</b></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="fileInput" accept="image/*" hidden>
+
+<script src="../shared/yw-korean-input.js"></script>
+<script src="./bwcam-films.js"></script>
+<script src="./bwcam-app.js"></script>
+</body>
+</html>
