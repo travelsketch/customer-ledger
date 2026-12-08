@@ -1,0 +1,26 @@
+{
+  "id": "./",
+  "name": "YW풍경카메라",
+  "short_name": "YW풍경",
+  "description": "풍경 촬영 전문 Pro 카메라 — ISO·셔터·EV·화이트밸런스·수동초점·줌 수동 제어, 실시간 히스토그램·전자 수평계, 풍경 필터 10종, 현상실, 사진 보관함. 사진은 이 기기에만 저장됩니다.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "fullscreen", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#080D18",
+  "theme_color": "#0B1220",
+  "categories": ["photo", "utilities", "lifestyle"],
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "현상실", "short_name": "현상실", "url": "./index.html?view=develop" },
+    { "name": "사진 보관함", "short_name": "보관함", "url": "./index.html?view=gallery" }
+  ]
+}

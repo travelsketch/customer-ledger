@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<title>YW풍경카메라</title>
+<meta name="description" content="풍경 촬영 전문 Pro 카메라 — ISO·셔터·EV·화이트밸런스·수동초점·줌 수동 제어, 실시간 히스토그램·전자 수평계, 풍경 필터 10종, 현상실, 사진 보관함. 사진은 이 기기에만 저장됩니다.">
+<meta name="theme-color" content="#0B1220">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="YW풍경카메라">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="color-scheme" content="dark">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="stylesheet" href="../shared/yw-korean-input.css">
+<link rel="stylesheet" href="./landcam.css">
+</head>
+<body data-ready="0">
+<div class="app">
+
+  <!-- ── 상단 ─────────────────────────────────────────── -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 40 40" width="34" height="34" role="img" aria-label="YW풍경카메라">
+          <defs>
+            <linearGradient id="bmSky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#1D4ED8"/><stop offset=".55" stop-color="#0EA5E9"/><stop offset="1" stop-color="#FBBF24"/>
+            </linearGradient>
+          </defs>
+          <rect x="1.5" y="1.5" width="37" height="37" rx="11" fill="#0E1728" stroke="#2C3E5C" stroke-width="1.4"/>
+          <rect x="5" y="8" width="30" height="24" rx="6" fill="url(#bmSky)"/>
+          <path d="M5 26l8-9 6 6.5 5-5 11 9.5v1.5a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z" fill="#0B3B2E"/>
+          <circle cx="26" cy="14" r="3.1" fill="#FFE9A8"/>
+          <circle cx="20" cy="24.5" r="6.4" fill="#0B1220" opacity=".55"/>
+          <circle cx="20" cy="24.5" r="6.4" fill="none" stroke="#E8F4FF" stroke-width="1.5"/>
+        </svg>
+      </span>
+      <span class="brand-tx"><b>YW풍경카메라</b><i>LANDSCAPE PRO · 35mm</i></span>
+    </div>
+    <div class="top-actions">
+      <button class="tbtn" id="btnDevelop" aria-label="현상실 — 사진 불러오기"><span class="tb-ic" aria-hidden="true">📁</span><span class="tb-tx">현상실</span></button>
+      <button class="tbtn" id="btnGallery" aria-label="사진 보관함"><span class="tb-ic" aria-hidden="true">🖼</span><span class="tb-tx">보관함</span><b class="badge" id="galCount">0</b></button>
+      <button class="tbtn icon" id="btnSettings" aria-label="설정"><span class="tb-ic" aria-hidden="true">⚙</span></button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <section class="camera" aria-label="풍경 카메라">
+
+      <!-- 뷰파인더 -->
+      <div class="vf" id="vf">
+        <div class="vf-frame" id="vfFrame" style="--ar:1.5">
+          <video id="video" playsinline autoplay muted></video>
+          <canvas id="previewCanvas" aria-label="필터 미리보기"></canvas>
+          <canvas id="peakCanvas" class="peak" hidden></canvas>
+
+          <div class="ov" id="overlay">
+            <div class="grid grid-third" id="grid" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+            <div class="golden" id="golden" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+            <svg class="diag" id="diag" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              <line x1="0" y1="0" x2="100" y2="100"></line>
+              <line x1="100" y1="0" x2="0" y2="100"></line>
+            </svg>
+
+            <div class="level" id="level" aria-hidden="true">
+              <span class="lv-line"></span>
+              <span class="lv-wing l"></span><span class="lv-wing r"></span>
+              <em id="lvTx">수평 0.0°</em>
+            </div>
+
+            <div class="af" id="af" aria-hidden="true"><b></b><b></b><b></b><b></b></div>
+
+            <div class="hud hud-tl">
+              <b id="hudFilter">원본 내추럴</b>
+              <span id="hudAspect">3:2 · 4096×2731</span>
+            </div>
+            <div class="hud hud-tr" id="hudPro">
+              <b id="hudIso">ISO AUTO</b>
+              <span id="hudShutter">S AUTO</span>
+              <span id="hudEv">EV 0.0 · AWB</span>
+            </div>
+            <div class="hud hud-bl"><b id="hudMode">MF · 광각</b><span id="hudLevel">LV —</span></div>
+            <div class="hud hud-br"><b id="hudZoom">1.0×</b><span id="hudSrc">후면 카메라</span></div>
+
+            <div class="hist" id="histWrap" hidden>
+              <canvas id="hist" width="164" height="66"></canvas>
+              <span class="hist-tag">HISTOGRAM</span>
+            </div>
+          </div>
+
+          <div class="countdown" id="countdown" hidden aria-live="polite">3</div>
+          <div class="vf-flash" id="vfFlash" aria-hidden="true"></div>
+          <div class="zoom-badge" id="zoomBadge" hidden>1.0×</div>
+        </div>
+
+        <div class="vf-msg show" id="vfMsg">
+          <div class="vfm-in">
+            <b id="vfMsgTitle">풍경을 담을 준비</b>
+            <p id="vfMsgText">후면 고화질 카메라를 켜면 바로 촬영할 수 있어요.<br>사진은 이 기기에만 저장됩니다.</p>
+            <button class="btn primary" id="btnStart">📷 카메라 켜기</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pro 수동 제어 -->
+      <div class="probar" id="probar" role="toolbar" aria-label="Pro 수동 설정">
+        <button class="pbtn" id="pbtnIso" data-pro="iso"><span class="pb-k">ISO</span><b class="pb-v" id="vIso">AUTO</b></button>
+        <button class="pbtn" id="pbtnShutter" data-pro="shutter"><span class="pb-k">셔터</span><b class="pb-v" id="vShutter">AUTO</b></button>
+        <button class="pbtn" id="pbtnEv" data-pro="ev"><span class="pb-k">EV</span><b class="pb-v" id="vEv">0.0</b></button>
+        <button class="pbtn" id="pbtnWb" data-pro="wb"><span class="pb-k">WB</span><b class="pb-v" id="vWb">AWB</b></button>
+        <button class="pbtn" id="pbtnFocus" data-pro="focus"><span class="pb-k">초점</span><b class="pb-v" id="vFocus">AF</b></button>
+        <button class="pbtn" id="pbtnZoom" data-pro="zoom"><span class="pb-k">줌</span><b class="pb-v" id="vZoom">1.0×</b></button>
+        <button class="pbtn toggle" id="pbtnPeak" aria-pressed="false"><span class="pb-ic" aria-hidden="true">◈</span><b class="pb-v">피킹</b></button>
+        <button class="pbtn toggle" id="pbtnLevel" aria-pressed="true"><span class="pb-ic" aria-hidden="true">─</span><b class="pb-v">수평계</b></button>
+        <button class="pbtn toggle" id="pbtnHist" aria-pressed="true"><span class="pb-ic" aria-hidden="true">▥</span><b class="pb-v">히스토그램</b></button>
+        <button class="pbtn" id="pbtnGrid" data-pro="grid"><span class="pb-ic" aria-hidden="true">▦</span><b class="pb-v" id="vGrid">3분할</b></button>
+        <button class="pbtn" id="pbtnAspect" data-pro="aspect"><span class="pb-ic" aria-hidden="true">▭</span><b class="pb-v" id="vAspect">3:2</b></button>
+        <button class="pbtn" id="pbtnTimer" data-pro="timer"><span class="pb-ic" aria-hidden="true">⏲</span><b class="pb-v" id="vTimer">끔</b></button>
+        <button class="pbtn toggle" id="pbtnTorch" aria-pressed="false"><span class="pb-ic" aria-hidden="true">🔆</span><b class="pb-v">토치</b></button>
+      </div>
+
+      <!-- 풍경 필터 -->
+      <div class="filterstrip" id="filterStrip" role="tablist" aria-label="풍경 필터 10종"></div>
+
+      <!-- 줌 -->
+      <div class="zoomrow">
+        <div class="zoomquick" id="zoomQuick" role="group" aria-label="빠른 줌">
+          <button data-z="0.6">0.6×</button>
+          <button data-z="1" class="on">1×</button>
+          <button data-z="2">2×</button>
+          <button data-z="3">3×</button>
+          <button data-z="5">5×</button>
+        </div>
+        <div class="zoomslider">
+          <input type="range" id="zoomRange" min="0.6" max="10" step="0.1" value="1" aria-label="줌 배율">
+          <span class="zs-ic" aria-hidden="true">🔍</span>
+        </div>
+      </div>
+
+      <!-- 풍경 팁 -->
+      <div class="tipbar" id="tipbar">
+        <b id="tipTitle">풍경 팁</b>
+        <span id="tipText">수평선은 아래 3분할 선에 두면 가장 안정적입니다.</span>
+      </div>
+
+      <!-- Pro 리드아웃 (카메라 상판 LCD) -->
+      <div class="readout" id="readout" aria-label="현재 Pro 설정">
+        <div class="ro"><em>ISO</em><b id="roIso">AUTO</b></div>
+        <div class="ro"><em>SHUTTER</em><b id="roShutter">AUTO</b></div>
+        <div class="ro"><em>EV</em><b id="roEv">0.0</b></div>
+        <div class="ro"><em>WB</em><b id="roWb">AWB</b></div>
+        <div class="ro"><em>FOCUS</em><b id="roFocus">AF</b></div>
+        <div class="ro"><em>ZOOM</em><b id="roZoom">1.0×</b></div>
+      </div>
+
+      <!-- 하단 조작부 -->
+      <div class="deck">
+        <button class="deck-btn" id="btnGalThumb" aria-label="방금 찍은 사진 보기">
+          <img id="galThumb" alt="" hidden>
+          <span class="rb-ph" id="galThumbPh" aria-hidden="true">🖼</span>
+          <small>보관함</small>
+        </button>
+
+        <button class="shutter" id="btnShutter" aria-label="셔터 — 촬영">
+          <span class="sh-ring" aria-hidden="true"></span>
+          <span class="sh-core" aria-hidden="true"></span>
+        </button>
+
+        <button class="deck-btn" id="btnSwap" aria-label="전면·후면 렌즈 전환">
+          <span class="rb-ph" aria-hidden="true">🔄</span>
+          <small id="lensLabel">후면</small>
+        </button>
+      </div>
+      <div class="deck-meta"><span id="deckMeta">ISO AUTO · S AUTO · EV 0.0</span><span class="dot" aria-hidden="true">·</span><span>최고 화질 4096px</span></div>
+    </section>
+
+    <!-- PC 보조 패널 -->
+    <aside class="aside" aria-label="필터 설명과 Pro 상태">
+      <div class="acard">
+        <div class="ac-head"><b>PRO STATUS</b><span id="asProNote">현재 값</span></div>
+        <ul class="astat">
+          <li><em>ISO</em><b id="asIso">AUTO</b></li>
+          <li><em>셔터</em><b id="asShutter">AUTO</b></li>
+          <li><em>EV</em><b id="asEv">0.0</b></li>
+          <li><em>WB</em><b id="asWb">AWB</b></li>
+          <li><em>초점</em><b id="asFocus">AF</b></li>
+          <li><em>줌</em><b id="asZoom">1.0×</b></li>
+        </ul>
+        <p class="ac-note" id="asCaps">카메라를 켜면 이 기기의 지원 기능을 확인합니다.</p>
+      </div>
+
+      <div class="acard">
+        <div class="ac-head"><b id="asFilterName">원본 내추럴</b><span id="asFilterEn">STANDARD</span></div>
+        <p class="ac-desc" id="asFilterDesc">자연스러운 원색과 선명한 풍경 디테일. 어떤 장면에도 무난한 기준 필터입니다.</p>
+        <div class="ac-traits" id="asFilterTraits"></div>
+      </div>
+
+      <div class="acard list">
+        <div class="ac-head"><b>풍경 필터 10종</b><span>LANDSCAPE</span></div>
+        <div class="alist" id="asFilterList"></div>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<!-- ══ Pro 설정 시트 ═════════════════════════════════════ -->
+<div class="sheet" id="sheetPro" hidden>
+  <div class="sheet-bg" data-close="1"></div>
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheetProTitle">
+    <div class="sheet-head">
+      <b id="sheetProTitle">ISO</b>
+      <button class="xbtn" data-close="1" aria-label="닫기">✕</button>
+    </div>
+    <div class="sheet-body" id="sheetProBody"></div>
+    <div class="sheet-foot" id="sheetProFoot"></div>
+  </div>
+</div>
+
+<!-- ══ 현상실 ═══════════════════════════════════════════ -->
+<div class="screen" id="scrDevelop" hidden>
+  <header class="sc-head">
+    <button class="xbtn" data-screen="close" aria-label="닫기">✕</button>
+    <b>현상실</b>
+    <span class="sc-sub">찍어 둔 사진에 풍경 필터 입히기</span>
+  </header>
+  <div class="sc-body">
+    <div class="dev-stage" id="devStage">
+      <canvas id="devCanvas" aria-label="현상 미리보기"></canvas>
+      <div class="dev-empty" id="devEmpty">
+        <b>사진을 불러와 주세요</b>
+        <p>갤럭시 기본 카메라로 찍은 풍경 사진도<br>같은 필터로 풀해상도 현상할 수 있어요.</p>
+        <button class="btn primary" id="devPick">🖼 사진 불러오기</button>
+      </div>
+    </div>
+    <div class="dev-bar">
+      <button class="btn outline" id="devAgain">다른 사진</button>
+      <button class="btn" id="devOrig" aria-pressed="false">원본 비교</button>
+      <span class="dev-meta" id="devMeta">—</span>
+    </div>
+    <div class="dev-filters" id="devFilters" role="tablist" aria-label="필터 선택"></div>
+    <div class="dev-desc" id="devDesc">필터를 고르면 미리보기에 바로 적용됩니다.</div>
+    <div class="dev-actions">
+      <button class="btn primary" id="devApply" disabled>📥 보관함에 담기</button>
+      <button class="btn outline" id="devSave" disabled>💾 기기에 저장</button>
+    </div>
+    <p class="dev-note">보관함에 담으면 이 기기(IndexedDB)에만 저장됩니다. 최대 장변 4096px · JPEG 95%.</p>
+  </div>
+  <input type="file" id="devFile" accept="image/*" hidden>
+</div>
+
+<!-- ══ 보관함 ═══════════════════════════════════════════ -->
+<div class="screen" id="scrGallery" hidden>
+  <header class="sc-head">
+    <button class="xbtn" data-screen="close" aria-label="닫기">✕</button>
+    <b>사진 보관함</b>
+    <span class="sc-sub" id="galSub">0장 · 이 기기에만 저장</span>
+  </header>
+  <div class="sc-body">
+    <div class="gal-grid" id="galGrid"></div>
+    <div class="gal-empty" id="galEmpty">
+      <b>아직 담긴 사진이 없어요</b>
+      <p>셔터를 누르거나 현상실에서 사진을 담아 보세요.</p>
+    </div>
+    <div class="gal-foot">
+      <span id="galBytes">0 MB</span>
+      <button class="btn danger-ghost small" id="galClear">보관함 비우기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ 사진 크게 보기 ═══════════════════════════════════ -->
+<div class="viewer" id="viewer" hidden>
+  <div class="vw-head">
+    <button class="xbtn" id="vwClose" aria-label="닫기">✕</button>
+    <b id="vwTitle">사진</b>
+    <span id="vwMeta">—</span>
+  </div>
+  <div class="vw-stage" id="vwStage">
+    <img id="vwImg" alt="촬영한 사진">
+    <img id="vwOrig" alt="필터 없는 원본" hidden>
+    <span class="vw-tag" id="vwTag" hidden>원본 (필터 없음)</span>
+  </div>
+  <div class="vw-info" id="vwInfo"></div>
+  <div class="vw-actions">
+    <button class="vw-btn" id="vwCompare"><span aria-hidden="true">◐</span><small>원본 비교</small></button>
+    <button class="vw-btn" id="vwSave"><span aria-hidden="true">💾</span><small>저장</small></button>
+    <button class="vw-btn" id="vwShare"><span aria-hidden="true">📤</span><small>공유</small></button>
+    <button class="vw-btn danger" id="vwDelete"><span aria-hidden="true">🗑</span><small>삭제</small></button>
+  </div>
+</div>
+
+<!-- ══ 설정 ═════════════════════════════════════════════ -->
+<div class="sheet" id="sheetSettings" hidden>
+  <div class="sheet-bg" data-close="1"></div>
+  <div class="sheet-panel tall" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+    <div class="sheet-head"><b id="setTitle">설정</b><button class="xbtn" data-close="1" aria-label="닫기">✕</button></div>
+    <div class="sheet-body">
+      <div class="set-row">
+        <div><b>셔터음</b><p>전자 셔터 '찰칵' 소리</p></div>
+        <button class="switch" id="setSound" aria-pressed="true"><i></i></button>
+      </div>
+      <div class="set-row">
+        <div><b>전면 카메라 좌우 반전</b><p>셀카를 거울처럼 저장</p></div>
+        <button class="switch" id="setMirror" aria-pressed="true"><i></i></button>
+      </div>
+      <div class="set-row">
+        <div><b>고해상도 촬영</b><p>최대 장변 4096px (끄면 2048px)</p></div>
+        <button class="switch" id="setHiRes" aria-pressed="true"><i></i></button>
+      </div>
+      <div class="set-row">
+        <div><b>저장 공간</b><p id="setStorage">—</p></div>
+        <span class="set-val" id="setStorageVal">—</span>
+      </div>
+      <div class="set-row">
+        <div><b>이 기기의 카메라</b><p id="setCameras">카메라를 켜면 표시됩니다.</p></div>
+      </div>
+      <div class="set-row">
+        <div><b>보관함 비우기</b><p>이 기기에 담긴 사진을 모두 지웁니다</p></div>
+        <button class="btn danger-ghost small" id="setClear">비우기</button>
+      </div>
+      <p class="set-note">YW풍경카메라 v<span id="setVer">1.0.0</span> · 사진은 이 기기의 브라우저(IndexedDB)에만 저장되며 어디로도 전송되지 않습니다. PC 동기화·구글 드라이브 연동은 쓰지 않습니다.</p>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="busy" id="busy" hidden><span class="bspin" aria-hidden="true"></span><b id="busyText">현상 중…</b></div>
+
+<script src="../shared/yw-korean-input.js"></script>
+<script src="./landcam-filters.js"></script>
+<script src="./landcam-app.js"></script>
+</body>
+</html>

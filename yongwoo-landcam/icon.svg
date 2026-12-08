@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="YW풍경카메라">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#08203F"/>
+      <stop offset=".34" stop-color="#16568C"/>
+      <stop offset=".56" stop-color="#3E9DC4"/>
+      <stop offset=".70" stop-color="#9FDDE4"/>
+      <stop offset=".80" stop-color="#F6B84C"/>
+      <stop offset="1" stop-color="#D9762C"/>
+    </linearGradient>
+    <linearGradient id="lake" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2E6F8E"/>
+      <stop offset=".5" stop-color="#17455E"/>
+      <stop offset="1" stop-color="#0A2637"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#FFF4C8" stop-opacity="1"/>
+      <stop offset=".45" stop-color="#FFD479" stop-opacity=".85"/>
+      <stop offset="1" stop-color="#FFB43C" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="frame">
+      <rect x="22" y="22" width="468" height="468" rx="104"/>
+    </clipPath>
+  </defs>
+
+  <rect width="512" height="512" rx="112" fill="#0B1220"/>
+  <g clip-path="url(#frame)">
+    <rect x="22" y="22" width="468" height="468" fill="url(#sky)"/>
+    <!-- 햇빛 -->
+    <circle cx="352" cy="262" r="96" fill="url(#glow)"/>
+    <circle cx="352" cy="262" r="32" fill="#FFF3C4"/>
+    <!-- 먼 산 -->
+    <path d="M22 322 L96 252 L152 300 L214 232 L286 310 L340 262 L402 316 L490 246 L490 380 L22 380 Z" fill="#2C6280" opacity=".92"/>
+    <!-- 중간 산 -->
+    <path d="M22 356 L88 300 L150 348 L222 288 L300 356 L372 302 L446 352 L490 330 L490 402 L22 402 Z" fill="#1B4558"/>
+    <!-- 가까운 숲 -->
+    <path d="M22 386 L70 352 L108 382 L160 340 L206 384 L262 350 L318 390 L372 356 L424 392 L490 362 L490 430 L22 430 Z" fill="#0A2A26"/>
+    <!-- 호수 -->
+    <rect x="22" y="396" width="468" height="94" fill="url(#lake)"/>
+    <path d="M22 400 L490 400 L490 404 L22 404 Z" fill="#8FD2E0" opacity=".55"/>
+    <!-- 물빛 반사 -->
+    <ellipse cx="356" cy="424" rx="46" ry="20" fill="#FFC96B" opacity=".26"/>
+    <path d="M336 414 h44 M344 428 h32 M352 442 h18" stroke="#FFE1A0" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+    <path d="M60 428 q60 -6 120 0 t120 0 t120 0" stroke="#7FC5DA" stroke-width="3" fill="none" opacity=".35"/>
+    <path d="M80 452 q60 -6 120 0 t120 0 t120 0" stroke="#6FB6CC" stroke-width="3" fill="none" opacity=".25"/>
+    <!-- 초점 브래킷 -->
+    <g stroke="#EAF6FF" stroke-width="7" fill="none" opacity=".9" stroke-linecap="round">
+      <path d="M76 140 v-26 a12 12 0 0 1 12 -12 h26"/>
+      <path d="M436 140 v-26 a12 12 0 0 0 -12 -12 h-26"/>
+      <path d="M76 372 v26 a12 12 0 0 0 12 12 h26"/>
+      <path d="M436 372 v26 a12 12 0 0 1 -12 12 h-26"/>
+    </g>
+  </g>
+  <rect x="22" y="22" width="468" height="468" rx="104" fill="none" stroke="#22304A" stroke-width="3"/>
+</svg>

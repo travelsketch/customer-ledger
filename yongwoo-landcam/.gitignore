@@ -1,0 +1,5 @@
+# 검증용 임시 파일 (기기에 맞춰 다시 만듭니다)
+test/scene.y4m
+test/run.log
+test/__pycache__/
+artifacts/
