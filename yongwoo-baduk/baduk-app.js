@@ -576,7 +576,9 @@
     S.handicap = o.handicap || 0;
     S.mode = o.mode === '2p' ? '2p' : 'ai';
     S.level = o.level || S.level || 'mid';
-    S.userColor = o.userColor || BLACK;
+    var uc = o.userColor;
+    if (uc !== BLACK && uc !== WHITE) uc = (Math.random() < 0.5 ? BLACK : WHITE);
+    S.userColor = uc;
     if (S.handicap > 0) S.userColor = WHITE;
     S.names = { b: (o.nameB || '흑').slice(0, 12) || '흑', w: (o.nameW || '백').slice(0, 12) || '백' };
 
@@ -1484,7 +1486,8 @@
       });
       closeModal('mNew');
       layout();
-      toast('새 대국을 시작합니다 — ' + ng.size + '×' + ng.size + (h > 0 ? ' 접' + h + '점' : (komi > 0 ? ' 덤 6.5집' : ' 정선')));
+      toast('새 대국 — ' + ng.size + '×' + ng.size + (h > 0 ? ' 접' + h + '점' : (komi > 0 ? ' 덤 6.5집' : ' 정선'))
+        + (ng.mode === '2p' ? ' · 2인 대국' : ' · 내 돌 ' + (S.userColor === BLACK ? '흑' : '백')));
     });
 
     /* 설정 */

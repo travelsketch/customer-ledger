@@ -66,7 +66,7 @@ def state(page):
         size:S.size, turn:S.turn, moves:S.moves.length, stones:Array.from(S.board).filter(v=>v).length,
         capB:S.captures[1], capW:S.captures[2], ko:S.koPoint, thinking:S.thinking,
         scoring:S.scoring, over:S.over, result:S.result, komi:S.komi, dead:S.dead.size,
-        pending:S.pending}}""")
+        pending:S.pending, userColor:S.userColor, aiColor:S.aiColor, mode:S.mode}}""")
 
 
 def main():
@@ -371,6 +371,26 @@ def main():
         st = state(page)
         check('기권 — 불계승 처리', st['over'] and '불계승' in (st['result'] or ''), st['result'])
         page.click('#mResult [data-close]')
+
+        # ── 내 돌 랜덤 ────────────────────────
+        page.click('#btnNew')
+        page.wait_for_timeout(120)
+        page.click('#segSize button[data-v="9"]')
+        page.click('#segMode button[data-v="ai"]')
+        page.select_option('#selHandicap', '0')
+        page.click('#segColor button[data-v="0"]')
+        page.click('#btnStartGame')
+        page.wait_for_timeout(600)
+        st = state(page)
+        ok_rand = st['userColor'] in (1, 2) and st['aiColor'] == (3 - st['userColor'])
+        if st['aiColor'] == 1:      # AI가 흑이면 먼저 둔다
+            ok_rand = ok_rand and st['moves'] >= 1
+        check('내 돌 랜덤 — 흑/백 배정과 AI 선수 처리', ok_rand, st)
+
+        page.evaluate("()=>window.__YWBaduk.newGame({size:9,mode:'ai',userColor:2})")
+        page.wait_for_function("()=>window.__YWBaduk.S.moves.length>=1 && !window.__YWBaduk.S.thinking", timeout=20000)
+        st = state(page)
+        check('내가 백이면 AI(흑)가 먼저 둔다', st['aiColor'] == 1 and st['moves'] >= 1 and st['turn'] == 2, st)
 
         # ── 오프라인(서비스 워커) ────────────────────────────
         page.goto(BASE + '/yongwoo-baduk/', wait_until='load')
