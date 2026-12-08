@@ -1,6 +1,6 @@
 /* YW모노카메라 서비스 워커 — 인터넷이 없어도 앱이 열리도록 파일을 기기에 보관합니다.
    범위는 /customer-ledger/yongwoo-bwcam/ 안으로만 한정되어 다른 YW 앱에 영향을 주지 않습니다. */
-var CACHE = 'yongwoo-bwcam-v1.0.1-r2';
+var CACHE = 'yongwoo-bwcam-v1.1.0-r1';
 var ASSETS = [
   './',
   './index.html',

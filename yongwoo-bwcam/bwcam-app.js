@@ -1,13 +1,14 @@
 /* ══════════════════════════════════════════════════════════════════════
    YW모노카메라 — 80~90년대 흑백 필름 카메라 (모바일 전용, 이 기기에만 저장)
-   ─ 촬영: 후면 고화질 카메라(ImageCapture 우선) → 13종 필름 현상 → JPEG 95%
+   ─ 촬영: 전면·후면 고화질 카메라(ImageCapture 우선) → 19종 필름 현상 → JPEG 95%
+   ─ 조작: 전면/후면 전환 · ISO(자동/수동) · 화이트밸런스 · 줌(1~10배, 핀치)
    ─ 현상실: 갤러리 사진 불러와 같은 필름으로 풀해상도 현상
    ─ 필름 롤: IndexedDB 보관 · 크게 보기 · 원본 비교 · 저장 · 공유 · 삭제
    ══════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
 
-  var VERSION = '1.0.0';
+  var VERSION = '1.1.0';
   var FILMS = window.YWBW_FILMS;
   var filmById = window.YWBW_FILM_BY_ID;
   var LS_KEY = 'ywMonoCamera.v1';
@@ -28,11 +29,31 @@
     bright: 0,
     contrast: 0,
     exp: 1,
-    deviceId: ''
+    deviceId: '',
+    facing: 'environment',     // 'environment'(후면) | 'user'(전면)
+    isoMode: 'auto',           // 'auto' | 'manual'
+    iso: 400,
+    wb: 'awb',
+    zoom: 1
   };
+
+  var ISO_VALUES = [100, 200, 400, 800, 1600, 3200];
+  var ISO_BASE = 400;          // AUTO 기준 감도(필름 공통 기준)
+  var ZOOM_MAX = 10;
+  var WB_PRESETS = [
+    { id: 'awb', label: 'AWB', k: 0, g: [1, 1, 1], note: '자동' },
+    { id: 'day', label: '태양광', k: 5500, g: [1.00, 1.00, 1.03], note: '5500K' },
+    { id: 'cloud', label: '흐림', k: 6500, g: [0.90, 1.00, 1.22], note: '6500K' },
+    { id: 'tungsten', label: '백열등', k: 3200, g: [1.34, 1.00, 0.66], note: '3200K' },
+    { id: 'fluorescent', label: '형광등', k: 4000, g: [0.92, 1.14, 0.94], note: '4000K' }
+  ];
 
   var els = {};
   var video = null, track = null, stream = null, imageCapture = null, caps = {};
+  var capFlags = { iso: false, wb: false, zoom: false };
+  var zoomHw = 1;                // 기기가 실제로 걸어준 하드웨어 배율
+  var camStarted = false;
+  var dockTab = '';
   var devices = [];
   var roll = [];
   var thumbURLs = [];
@@ -136,9 +157,48 @@
     return NOISE;
   }
 
+  /* ── ISO·화이트밸런스 색 보정 테이블 ──────────────────
+     ISO 는 밝기(노출)와 입자로, WB 는 채널 믹서 직전 RGB 배율로 반영합니다.
+     두 값을 합친 채널별 256단 LUT 하나로 처리해 미리보기에서도 가볍습니다. */
+  var CHAN_CACHE = {};
+  function chanLut(k) {
+    if (Math.abs(k - 1) < 0.0005) return null;
+    var key = k.toFixed(3);
+    if (CHAN_CACHE[key]) return CHAN_CACHE[key];
+    var t = new Uint8ClampedArray(256);
+    for (var v = 0; v < 256; v++) {
+      var x = v * k;
+      if (x > 200) x = 200 + 55 * (1 - Math.exp(-(x - 200) / 55));   // 하이라이트 숄더
+      t[v] = x;
+    }
+    CHAN_CACHE[key] = t;
+    return t;
+  }
+
+  function isoGain() { return S.isoMode === 'manual' ? (Number(S.iso) / ISO_BASE) : 1; }
+  function wbPreset() {
+    for (var i = 0; i < WB_PRESETS.length; i++) if (WB_PRESETS[i].id === S.wb) return WB_PRESETS[i];
+    return WB_PRESETS[0];
+  }
+  /* 현재 ISO·WB 설정의 픽셀 보정 묶음 (미리보기·촬영·현상실 공통) */
+  function pixelFx(withIso) {
+    var wp = wbPreset();
+    var g = withIso ? isoGain() : 1;
+    var maps = [chanLut(g * wp.g[0]), chanLut(g * wp.g[1]), chanLut(g * wp.g[2])];
+    if (!maps[0] && !maps[1] && !maps[2]) maps = null;
+    var grainMul = g > 1 ? Math.min(2.2, Math.sqrt(g)) : (g < 1 ? Math.max(0.6, Math.pow(g, 0.35)) : 1);
+    return { maps: maps, grainMul: grainMul };
+  }
+
   /* 픽셀 단위 현상 — 채널 믹서 → 톤 커브 → 토닝 → 비네팅 → 그레인 */
   function processPixels(data, W, H, film, opts) {
     opts = opts || {};
+    if (film.kind === 'sumi') return paintSumi(data, W, H, film, opts);
+    if (film.kind === 'watercolor') return paintWatercolor(data, W, H, film, opts);
+    return monoProcess(data, W, H, film, opts);
+  }
+
+  function monoProcess(data, W, H, film, opts) {
     var lut = toneCache[film.id] && (opts.bright || 0) === 0 && (opts.contrast || 0) === 0
       ? toneCache[film.id]
       : buildLuts(film, opts.bright, opts.contrast);
@@ -150,6 +210,8 @@
     var vig = film.vig * (opts.vignetteMul == null ? 1 : opts.vignetteMul);
     var amp = film.grain * 0.62 * (opts.grainMul == null ? 1 : opts.grainMul);
     var cell = Math.max(1, (W / 760) * film.gsize);
+    var maps = opts.maps || null;
+    var mr = maps ? maps[0] : null, mg = maps ? maps[1] : null, mb = maps ? maps[2] : null;
 
     var gxs = new Int32Array(W), vx2 = new Float32Array(W);
     var cx = (W - 1) / 2, cy = (H - 1) / 2;
@@ -165,7 +227,10 @@
       var dy = (y - cy) / maxR, vy2 = dy * dy;
       var gy = (((y / cell) | 0) & 255) << 8;
       for (var xx = 0; xx < W; xx++, p += 4) {
-        var Y = (data[p] * wr + data[p + 1] * wg + data[p + 2] * wb) >> 8;
+        var R0 = mr ? mr[data[p]] : data[p];
+        var G0 = mg ? mg[data[p + 1]] : data[p + 1];
+        var B0 = mb ? mb[data[p + 2]] : data[p + 2];
+        var Y = (R0 * wr + G0 * wg + B0 * wb) >> 8;
         if (Y > 255) Y = 255;
         var o = Y * 3;
         var f = 1 - vig * (vx2[xx] + vy2);
@@ -177,6 +242,378 @@
         data[p + 1] = lut[o + 1] * f + g;
         data[p + 2] = lut[o + 2] * f + g;
         data[p + 3] = 255;
+      }
+    }
+  }
+
+  /* ══════════════════════════════════════════════════════════════════
+     수묵·수채화 화풍 엔진
+     ─ 종이 결·섬유는 해상도와 무관하게 같은 결이 나도록 좌표 기반으로 생성
+     ─ 윤곽·번짐은 1/2·1/4 해상도 보조맵에서 계산해 미리보기에서도 가볍게,
+       촬영·현상실은 같은 코드로 풀해상도에 적용합니다.
+     ══════════════════════════════════════════════════════════════════ */
+  var TEXN = 256, TEXC = {};
+  function texTile(kind) {
+    if (TEXC[kind]) return TEXC[kind];
+    var n = TEXN, t = new Float32Array(n * n);
+    var s = kind === 'hanji' ? 0x1f2e3d4c : 0x5a3c71b9;
+    function rnd() { s = (s * 1664525 + 1013904223) & 0xffffffff; return ((s >>> 9) & 0x7fff) / 32767; }
+    var grids = [];
+    [6, 12, 24, 48].forEach(function (g) {
+      var a = new Float32Array(g * g);
+      for (var i = 0; i < a.length; i++) a[i] = rnd();
+      grids.push({ g: g, a: a });
+    });
+    function gs(gr, x, y) {
+      var g = gr.g, a = gr.a;
+      var fx = x / n * g, fy = y / n * g;
+      var x0 = Math.floor(fx), y0 = Math.floor(fy);
+      var tx = fx - x0, ty = fy - y0;
+      tx = tx * tx * (3 - 2 * tx); ty = ty * ty * (3 - 2 * ty);
+      var x1 = (x0 + 1) % g, y1 = (y0 + 1) % g;
+      x0 = x0 % g; y0 = y0 % g;
+      var v0 = a[y0 * g + x0] * (1 - tx) + a[y0 * g + x1] * tx;
+      var v1 = a[y1 * g + x0] * (1 - tx) + a[y1 * g + x1] * tx;
+      return v0 * (1 - ty) + v1 * ty;
+    }
+    var fw = kind === 'hanji' ? 0.22 : 0.06;      // 한지는 섬유결, 수채지는 고른 알갱이
+    for (var y = 0; y < n; y++) {
+      for (var x = 0; x < n; x++) {
+        var base = 0.52 * gs(grids[3], x, y) + 0.28 * gs(grids[2], x, y) + 0.20 * gs(grids[1], x, y);
+        var fib = 0.5 + 0.5 * Math.sin(y * 2.7 + gs(grids[0], x, y) * 13);
+        t[y * n + x] = base * (1 - fw) + fib * fw;
+      }
+    }
+    TEXC[kind] = t;
+    return t;
+  }
+
+  function texXIndex(W, rep) {
+    var xi = new Int32Array(W);
+    for (var x = 0; x < W; x++) xi[x] = (((x / W) * rep * TEXN) | 0) & (TEXN - 1);
+    return xi;
+  }
+
+  /* 분리형 박스 블러 (가장자리 고정) — 번짐·색면 단순화용 */
+  function boxBlur(src, w, h, r) {
+    if (r < 1) return src;
+    var tmp = new Float32Array(w * h), out = new Float32Array(w * h);
+    var inv = 1 / (2 * r + 1);
+    var y, x, i, sum;
+    for (y = 0; y < h; y++) {
+      var row = y * w;
+      sum = 0;
+      for (i = -r; i <= r; i++) sum += src[row + (i < 0 ? 0 : (i >= w ? w - 1 : i))];
+      for (x = 0; x < w; x++) {
+        tmp[row + x] = sum * inv;
+        var add = x + r + 1, sub = x - r;
+        sum += src[row + (add >= w ? w - 1 : add)] - src[row + (sub < 0 ? 0 : sub)];
+      }
+    }
+    for (x = 0; x < w; x++) {
+      sum = 0;
+      for (i = -r; i <= r; i++) sum += tmp[(i < 0 ? 0 : (i >= h ? h - 1 : i)) * w + x];
+      for (y = 0; y < h; y++) {
+        out[y * w + x] = sum * inv;
+        var a2 = y + r + 1, s2 = y - r;
+        sum += tmp[(a2 >= h ? h - 1 : a2) * w + x] - tmp[(s2 < 0 ? 0 : s2) * w + x];
+      }
+    }
+    return out;
+  }
+
+  /* 1/2 해상도 휘도맵 (2x2 평균) */
+  function prepLuma(data, W, H, wr, wg, wb) {
+    var hw = Math.max(2, W >> 1), hh = Math.max(2, H >> 1);
+    var lum = new Float32Array(hw * hh);
+    for (var y = 0; y < hh; y++) {
+      var y0 = Math.min(H - 1, y << 1), y1 = Math.min(H - 1, (y << 1) + 1);
+      var r0 = y0 * W, r1 = y1 * W, o = y * hw;
+      for (var x = 0; x < hw; x++) {
+        var x0 = Math.min(W - 1, x << 1), x1 = Math.min(W - 1, (x << 1) + 1);
+        var p00 = (r0 + x0) * 4, p01 = (r0 + x1) * 4, p10 = (r1 + x0) * 4, p11 = (r1 + x1) * 4;
+        lum[o + x] = ((data[p00] + data[p01] + data[p10] + data[p11]) * wr +
+          (data[p00 + 1] + data[p01 + 1] + data[p10 + 1] + data[p11 + 1]) * wg +
+          (data[p00 + 2] + data[p01 + 2] + data[p10 + 2] + data[p11 + 2]) * wb) / 1024;
+      }
+    }
+    return { lum: lum, hw: hw, hh: hh };
+  }
+
+  /* 소벨 윤곽 강도 0~1 */
+  function gradMap(lum, w, h) {
+    var g = new Float32Array(w * h);
+    var k = 1 / 2040;                    // 8 * 255
+    for (var y = 0; y < h; y++) {
+      var y0 = y > 0 ? y - 1 : 0, y1 = y < h - 1 ? y + 1 : h - 1;
+      var ra = y0 * w, rb = y * w, rc = y1 * w;
+      for (var x = 0; x < w; x++) {
+        var x0 = x > 0 ? x - 1 : 0, x1 = x < w - 1 ? x + 1 : w - 1;
+        var gx = (lum[ra + x1] + 2 * lum[rb + x1] + lum[rc + x1]) - (lum[ra + x0] + 2 * lum[rb + x0] + lum[rc + x0]);
+        var gy = (lum[rc + x0] + 2 * lum[rc + x] + lum[rc + x1]) - (lum[ra + x0] + 2 * lum[ra + x] + lum[ra + x1]);
+        g[rb + x] = Math.sqrt(gx * gx + gy * gy) * k;
+      }
+    }
+    return g;
+  }
+
+  function biPrep(W, sw) {
+    var x0 = new Int32Array(W), x1 = new Int32Array(W), fx = new Float32Array(W);
+    for (var x = 0; x < W; x++) {
+      var f = x / W * sw - 0.5;
+      if (f < 0) f = 0;
+      var i0 = Math.floor(f);
+      if (i0 > sw - 1) i0 = sw - 1;
+      var i1 = i0 + 1 > sw - 1 ? sw - 1 : i0 + 1;
+      x0[x] = i0; x1[x] = i1; fx[x] = f - i0;
+    }
+    return { x0: x0, x1: x1, fx: fx };
+  }
+
+  function applyMaps(data, maps) {
+    if (!maps) return;
+    var mr = maps[0], mg = maps[1], mb = maps[2];
+    if (!mr && !mg && !mb) return;
+    for (var i = 0; i < data.length; i += 4) {
+      if (mr) data[i] = mr[data[i]];
+      if (mg) data[i + 1] = mg[data[i + 1]];
+      if (mb) data[i + 2] = mb[data[i + 2]];
+    }
+  }
+
+  var POWC = {};
+  function powTable(g) {
+    var key = g.toFixed(2);
+    if (POWC[key]) return POWC[key];
+    var t = new Float32Array(1024);
+    for (var i = 0; i < 1024; i++) t[i] = Math.pow(i / 1023, g);
+    POWC[key] = t;
+    return t;
+  }
+
+  /* ── 수묵: 먹 농담 + 먹선 + 종이 결 + (발묵) 젖은 테두리 ───────── */
+  function paintSumi(data, W, H, film, opts) {
+    var p = film.paint || {};
+    if (opts.maps) applyMaps(data, opts.maps);
+    var wr = Math.round(film.w[0] * 256), wg = Math.round(film.w[1] * 256), wbn = 256 - wr - wg;
+    var prep = prepLuma(data, W, H, wr, wg, wbn);
+    var hw = prep.hw, hh = prep.hh;
+    var r1 = Math.max(1, Math.round((p.blur || 6) * hw / 640));
+    var wash = boxBlur(prep.lum, hw, hh, r1);
+    var grad = gradMap(prep.lum, hw, hh);
+    var gradB = (p.rim > 0.2) ? gradMap(wash, hw, hh) : null;
+    // 붓선을 굵고 부드럽게 — 기울기맵을 살짝 번지게 해 선을 만든다
+    var lb = Math.max(1, Math.round(hw / 520));
+    grad = boxBlur(grad, hw, hh, lb);
+    var bp = biPrep(W, hw);
+
+    var repX = p.paperScale || 12, repY = repX * H / W;
+    var tex = texTile('hanji');
+    var xi = texXIndex(W, repX);
+    var xi2 = texXIndex(W, repX / 3.2);           // 큰 얼룩(물감 번짐)용
+    var repY2 = repY / 3.2;
+    var inkC = p.inkTone || [30, 31, 36], papC = p.paperTone || [247, 243, 231];
+    var paperK = p.paper == null ? 0.5 : p.paper;
+    var inkMax = p.ink == null ? 0.85 : p.ink;
+    var lo = p.toneLo == null ? 0.08 : p.toneLo, hi = p.toneHi == null ? 0.85 : p.toneHi;
+    var invRange = 1 / Math.max(0.02, hi - lo);
+    var lw = p.lineWeight == null ? 0.8 : p.lineWeight;
+    var lg = p.lineGain == null ? 1 : p.lineGain;
+    var lt = p.lineThr == null ? 0.05 : p.lineThr;
+    var rim = p.rim || 0;
+    var powder = p.inkGamma && Math.abs(p.inkGamma - 1) > 0.01 ? powTable(p.inkGamma) : null;
+    var damp = 1 - paperK * 0.05, pamp = paperK * 0.13;
+
+    var p4 = 0;
+    for (var y = 0; y < H; y++) {
+      var fy = y / H * hh - 0.5; if (fy < 0) fy = 0;
+      var iy0 = Math.floor(fy); if (iy0 > hh - 1) iy0 = hh - 1;
+      var iy1 = iy0 + 1 > hh - 1 ? hh - 1 : iy0 + 1;
+      var wy = fy - iy0, wi = 1 - wy;
+      var rowA = iy0 * hw, rowB = iy1 * hw;
+      var tRow = ((((y / H) * repY * TEXN) | 0) & (TEXN - 1)) * TEXN;
+      var tRow2 = ((((y / H) * repY2 * TEXN) | 0) & (TEXN - 1)) * TEXN;
+      for (var x = 0; x < W; x++, p4 += 4) {
+        var c0 = bp.x0[x], c1 = bp.x1[x], ax = bp.fx[x], bx = 1 - ax;
+        var L = (prep.lum[rowA + c0] * bx + prep.lum[rowA + c1] * ax) * wi +
+                (prep.lum[rowB + c0] * bx + prep.lum[rowB + c1] * ax) * wy;
+        var Bv = (wash[rowA + c0] * bx + wash[rowA + c1] * ax) * wi +
+                 (wash[rowB + c0] * bx + wash[rowB + c1] * ax) * wy;
+        var G = (grad[rowA + c0] * bx + grad[rowA + c1] * ax) * wi +
+                (grad[rowB + c0] * bx + grad[rowB + c1] * ax) * wy;
+
+        var tone = 1 - (Bv * 0.58 + L * 0.42) * 0.00392157;
+        var ink = (tone - lo) * invRange;
+        if (ink < 0) ink = 0; else if (ink > 1) ink = 1;
+        ink = ink * ink * (3 - 2 * ink);                 // 먹 농담을 또렷하게
+        if (powder) ink = powder[(ink * 1023) | 0];
+        ink *= inkMax;
+        // 붓선 — 주변보다 어두운 잠기는 부분(풀·가지·윤곽)을 먹선으로
+        var det = Bv - L;
+        if (det > lt * 120) {
+          var dl = (det - lt * 120) * 0.036 * lw;
+          if (dl > 0.92) dl = 0.92;
+          dl = dl * dl * (3 - 2 * dl);
+          if (dl > ink) ink = dl;
+        }
+        // 윤곽 강조 (가로지르는 경계)
+        if (G > lt) {
+          var ln = (G - lt) * lg * 3.4;
+          if (ln > 1) ln = 1;
+          ink += ln * lw * 0.45;
+        }
+        if (gradB) {
+          var GB = (gradB[rowA + c0] * bx + gradB[rowA + c1] * ax) * wi +
+                   (gradB[rowB + c0] * bx + gradB[rowB + c1] * ax) * wy;
+          if (GB > 0.015 && ink > 0.03) ink += (GB - 0.015) * rim * 2.2 * (0.4 + 0.6 * ink);
+        }
+        if (ink > 1) ink = 1; else if (ink < 0) ink = 0;
+
+        var pv = tex[tRow + xi[x]];
+        if (ink > 0.02) {
+          ink *= 0.80 + 0.34 * pv;                       // 화선지에 먹이 스미고 끊기는 결
+          ink *= 0.84 + 0.30 * tex[tRow2 + xi2[x]];      // 큰 얼룩 — 붓이 지나간 자리
+        }
+        if (ink > 1) ink = 1;
+
+        var k = damp + pv * pamp;
+        var paper = k * (1 - ink);
+        data[p4] = papC[0] * paper + inkC[0] * ink;
+        data[p4 + 1] = papC[1] * paper + inkC[1] * ink;
+        data[p4 + 2] = papC[2] * paper + inkC[2] * ink;
+        data[p4 + 3] = 255;
+      }
+    }
+  }
+
+  /* ── 수채화: 색면 단순화(물감 풀) + 수채지 결 + 윤곽 번짐 ───────── */
+  function paintWatercolor(data, W, H, film, opts) {
+    var p = film.paint || {};
+    if (opts.maps) applyMaps(data, opts.maps);
+
+    var qw = Math.max(4, W >> 2), qh = Math.max(4, H >> 2);
+    var R = new Float32Array(qw * qh), Gc = new Float32Array(qw * qh), Bc = new Float32Array(qw * qh);
+    for (var qy = 0; qy < qh; qy++) {
+      var sy0 = Math.min(H - 1, qy << 2), sy1 = Math.min(H - 1, (qy << 2) + 2);
+      var qr0 = sy0 * W, qr1 = sy1 * W, qo = qy * qw;
+      for (var qx = 0; qx < qw; qx++) {
+        var sx0 = Math.min(W - 1, qx << 2), sx1 = Math.min(W - 1, (qx << 2) + 2);
+        var a = (qr0 + sx0) * 4, b2 = (qr0 + sx1) * 4, c2 = (qr1 + sx0) * 4, d2 = (qr1 + sx1) * 4;
+        R[qo + qx] = (data[a] + data[b2] + data[c2] + data[d2]) * 0.25;
+        Gc[qo + qx] = (data[a + 1] + data[b2 + 1] + data[c2 + 1] + data[d2 + 1]) * 0.25;
+        Bc[qo + qx] = (data[a + 2] + data[b2 + 2] + data[c2 + 2] + data[d2 + 2]) * 0.25;
+      }
+    }
+    var rw = Math.max(1, Math.round((p.wash || 7) * qw / 320));
+    R = boxBlur(R, qw, qh, rw); Gc = boxBlur(Gc, qw, qh, rw); Bc = boxBlur(Bc, qw, qh, rw);
+
+    var prep = prepLuma(data, W, H, 77, 150, 29);
+    var grad = gradMap(prep.lum, prep.hw, prep.hh);
+    // 주변보다 어두운 부분(윤곽·잎·머리카락)을 그리는 선
+    var blurL = boxBlur(prep.lum, prep.hw, prep.hh, Math.max(2, Math.round(prep.hw / 210)));
+    var bp = biPrep(W, prep.hw);
+    var bq = biPrep(W, qw);
+
+    var repX = p.paperScale || 14, repY = repX * H / W;
+    var tex = texTile('paper');
+    var xi = texXIndex(W, repX);
+    var paperK = p.paper == null ? 0.5 : p.paper;
+    var mix = p.mix == null ? 0.6 : p.mix;
+    var sat = p.sat == null ? 0 : p.sat;
+    var tint = p.tint || [1, 1, 1];
+    var lift = p.lift || 0;
+    var edges = p.edges || 0;
+    var eThr = p.edgeThr == null ? 0.03 : p.edgeThr;
+    var eGain = p.edgeGain == null ? 1 : p.edgeGain;
+    var gran = p.gran == null ? 0.3 : p.gran;
+    var poster = p.poster || 0;
+    var lineK = p.line == null ? 0.45 : p.line;
+    var lineThr = p.lineThr == null ? 10 : p.lineThr;
+    var damp = 1 - paperK * 0.09, pamp = paperK * 0.18;
+    var noise = noiseTile();
+    var ncell = Math.max(1, (W / 420) * 1.6);
+
+    var p4 = 0;
+    for (var y = 0; y < H; y++) {
+      var fy = y / H * prep.hh - 0.5; if (fy < 0) fy = 0;
+      var gy0 = Math.floor(fy); if (gy0 > prep.hh - 1) gy0 = prep.hh - 1;
+      var gy1 = gy0 + 1 > prep.hh - 1 ? prep.hh - 1 : gy0 + 1;
+      var wgy = fy - gy0, wgi = 1 - wgy;
+      var gA = gy0 * prep.hw, gB = gy1 * prep.hw;
+
+      var qfy = y / H * qh - 0.5; if (qfy < 0) qfy = 0;
+      var qy0 = Math.floor(qfy); if (qy0 > qh - 1) qy0 = qh - 1;
+      var qy1 = qy0 + 1 > qh - 1 ? qh - 1 : qy0 + 1;
+      var wqy = qfy - qy0, wqi = 1 - wqy;
+      var qA = qy0 * qw, qB = qy1 * qw;
+
+      var tRow = ((((y / H) * repY * TEXN) | 0) & (TEXN - 1)) * TEXN;
+      var nRow = ((((y / ncell) | 0) & 255) << 8);
+
+      for (var x = 0; x < W; x++, p4 += 4) {
+        var q0 = bq.x0[x], q1 = bq.x1[x], qa = bq.fx[x], qb = 1 - qa;
+        var wR = (R[qA + q0] * qb + R[qA + q1] * qa) * wqi + (R[qB + q0] * qb + R[qB + q1] * qa) * wqy;
+        var wG = (Gc[qA + q0] * qb + Gc[qA + q1] * qa) * wqi + (Gc[qB + q0] * qb + Gc[qB + q1] * qa) * wqy;
+        var wB = (Bc[qA + q0] * qb + Bc[qA + q1] * qa) * wqi + (Bc[qB + q0] * qb + Bc[qB + q1] * qa) * wqy;
+
+        var rr = data[p4] * (1 - mix) + wR * mix;
+        var gg = data[p4 + 1] * (1 - mix) + wG * mix;
+        var bb = data[p4 + 2] * (1 - mix) + wB * mix;
+
+        // 색면 단순화 — 물감이 큰 덩어리로 앉은 느낌
+        if (poster) {
+          var l0 = 0.299 * rr + 0.587 * gg + 0.114 * bb;
+          var qd = (Math.round(l0 / poster) * poster - l0) * 0.62;
+          rr += qd; gg += qd; bb += qd;
+        }
+
+        if (sat !== 1) {
+          var lum = 0.299 * rr + 0.587 * gg + 0.114 * bb;
+          rr = lum + (rr - lum) * sat;
+          gg = lum + (gg - lum) * sat;
+          bb = lum + (bb - lum) * sat;
+        }
+
+        var pv = tex[tRow + xi[x]];
+        var k = damp + pv * pamp;
+        rr *= k; gg *= k; bb *= k;
+
+        var c0 = bp.x0[x], c1 = bp.x1[x], ax = bp.fx[x], bx = 1 - ax;
+        var G = (grad[gA + c0] * bx + grad[gA + c1] * ax) * wgi +
+                (grad[gB + c0] * bx + grad[gB + c1] * ax) * wgy;
+        var Lsh = (prep.lum[gA + c0] * bx + prep.lum[gA + c1] * ax) * wgi +
+                  (prep.lum[gB + c0] * bx + prep.lum[gB + c1] * ax) * wgy;
+        var Bsh = (blurL[gA + c0] * bx + blurL[gA + c1] * ax) * wgi +
+                  (blurL[gB + c0] * bx + blurL[gB + c1] * ax) * wgy;
+        var dk = 1;
+        if (G > eThr) {
+          var e = (G - eThr) * eGain;
+          if (e > 1) e = 1;
+          dk -= e * edges;
+        }
+        var det = Bsh - Lsh;
+        if (det > lineThr) {
+          var dl = (det - lineThr) * 0.028;
+          if (dl > 1) dl = 1;
+          dk -= dl * lineK;
+        }
+        if (dk < 0.08) dk = 0.08;
+        rr *= dk; gg *= dk; bb *= dk;
+
+        // 물감 알갱이 — 중간 계조에만 앉는 수채 물감의 입자
+        var mm = 1 - Math.abs((rr + gg + bb) / 765 - 0.5) * 1.4;
+        if (mm < 0) mm = 0;
+        var nz = noise[nRow | ((((x / ncell) | 0) & 255))] - 0.5;
+        var nf = 1 - nz * gran * 0.22 * mm;
+        rr *= nf; gg *= nf; bb *= nf;
+
+        rr = rr * tint[0]; gg = gg * tint[1]; bb = bb * tint[2];
+        if (lift) { rr += (255 - rr) * lift; gg += (255 - gg) * lift; bb += (255 - bb) * lift; }
+
+        data[p4] = rr;
+        data[p4 + 1] = gg;
+        data[p4 + 2] = bb;
+        data[p4 + 3] = 255;
       }
     }
   }
@@ -205,15 +642,27 @@
     return { x: Math.round((sw - cw) / 2), y: Math.round((sh - ch) / 2), w: cw, h: ch };
   }
 
+  /* 화면비 크롭 → 중심부 줌 크롭 (미리보기와 촬영본이 같은 계산을 씁니다) */
+  function frameRect(sw, sh, ar, zoom) {
+    var r = ar ? cropRect(sw, sh, ar) : { x: 0, y: 0, w: sw, h: sh };
+    if (zoom && zoom > 1.001) {
+      var w = Math.max(2, Math.round(r.w / zoom)), h = Math.max(2, Math.round(r.h / zoom));
+      r = { x: r.x + Math.round((r.w - w) / 2), y: r.y + Math.round((r.h - h) / 2), w: w, h: h };
+    }
+    return r;
+  }
+
+  function zoomSw() { return Math.max(1, S.zoom / (zoomHw > 1 ? zoomHw : 1)); }
+
   function fitSize(sw, sh, maxW, maxH) {
     var s = Math.min(maxW / sw, maxH / sh, 1);
     return { w: Math.max(1, Math.round(sw * s)), h: Math.max(1, Math.round(sh * s)) };
   }
 
   /* 원본을 잘라/뒤집어 캔버스로 */
-  function sourceCanvas(src, ar, mirror, maxEdge) {
+  function sourceCanvas(src, ar, mirror, maxEdge, zoom) {
     var sw = src.width, sh = src.height;
-    var r = ar ? cropRect(sw, sh, ar) : { x: 0, y: 0, w: sw, h: sh };
+    var r = frameRect(sw, sh, ar, zoom);
     var outW = r.w, outH = r.h;
     var long = Math.max(outW, outH);
     if (maxEdge && long > maxEdge) {
@@ -235,10 +684,12 @@
   /* 풀해상도 현상 — 최종 저장과 같은 경로 */
   function developSource(src, film, opts) {
     opts = opts || {};
-    var cv = sourceCanvas(src, opts.aspect, opts.mirror, opts.maxEdge || MAX_EDGE);
+    var cv = sourceCanvas(src, opts.aspect, opts.mirror, opts.maxEdge || MAX_EDGE, opts.zoom || 1);
     var ctx = cv.getContext('2d');
     var img = ctx.getImageData(0, 0, cv.width, cv.height);
-    processPixels(img.data, cv.width, cv.height, film, { bright: opts.bright, contrast: opts.contrast });
+    processPixels(img.data, cv.width, cv.height, film, {
+      bright: opts.bright, contrast: opts.contrast, maps: opts.maps, grainMul: opts.grainMul
+    });
     ctx.putImageData(img, 0, 0);
     if (opts.stamp) drawStamp(ctx, cv.width, cv.height, opts.date);
     return cv;
@@ -336,15 +787,28 @@
   }
 
   function mirrorOn() { return !!S.mirror && isFront(); }
-  function isFront() {
-    if (S.deviceId) {
-      for (var i = 0; i < devices.length; i++) if (devices[i].deviceId === S.deviceId) return /전면|front|user|face/i.test(devices[i].label || '');
+  function isFront() { return S.facing === 'user'; }
+
+  /* 기기 라벨로 전면/후면을 알아냅니다 — 라벨이 없으면 빈 문자열 */
+  function facingOfLabel(label) {
+    var l = String(label || '').toLowerCase();
+    if (/전면|front|user|selfie|face/.test(l)) return 'user';
+    if (/후면|back|rear|environment/.test(l)) return 'environment';
+    return '';
+  }
+  function facingOfDevice(id) {
+    for (var i = 0; i < devices.length; i++) if (devices[i].deviceId === id) return facingOfLabel(devices[i].label);
+    return '';
+  }
+  /* 그 방향의 렌즈 하나 고르기 (후면은 메인 렌즈 우선) */
+  function pickDeviceForFacing(facing) {
+    var best = null, bs = -1e9;
+    for (var i = 0; i < devices.length; i++) {
+      if (facingOfLabel(devices[i].label) !== facing) continue;
+      var sc = facing === 'environment' ? deviceScore(devices[i]) : 0;
+      if (sc > bs) { bs = sc; best = devices[i]; }
     }
-    if (track && track.getSettings) {
-      var f = track.getSettings().facingMode;
-      if (f) return f === 'user';
-    }
-    return false;
+    return best;
   }
 
   function deviceScore(d) {
@@ -376,34 +840,40 @@
       return false;
     }
     stopTracks();
-    var video0 = { width: { ideal: 4096 }, height: { ideal: 3072 } };
-    if (S.deviceId) video0.deviceId = { exact: S.deviceId };
-    else video0.facingMode = { ideal: 'environment' };
+    zoomHw = 1;
+    var want = opts.facing || S.facing || 'environment';
+    var firstStart = !camStarted;
 
-    camMsg('카메라를 여는 중…', '후면 고화질 카메라를 준비하고 있습니다.', false);
+    var base = { width: { ideal: 4096 }, height: { ideal: 3072 } };
+    var tries = [];
+    if (S.deviceId) {
+      tries.push({ deviceId: { exact: S.deviceId }, facingMode: { ideal: want }, width: base.width, height: base.height });
+    }
+    tries.push({ facingMode: { ideal: want }, width: base.width, height: base.height });
+    tries.push({ facingMode: { ideal: want } });
+    tries.push(true);
+
+    camMsg('카메라를 여는 중…', (want === 'user' ? '전면' : '후면') + ' 고화질 카메라를 준비하고 있습니다.', false);
     els.vfMsg.classList.add('show');
     els.btnStart.hidden = true;
 
-    try {
-      stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: video0 });
-    } catch (err) {
-      if (err && (err.name === 'NotAllowedError' || err.name === 'SecurityError')) {
-        camMsg('카메라 권한이 필요해요', '브라우저 설정에서 이 사이트의 카메라를 허용한 뒤 다시 눌러 주세요.', true);
-        return false;
-      }
-      if (S.deviceId) {
-        S.deviceId = ''; saveSettings();
-        try {
-          stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 4096 }, height: { ideal: 3072 } } });
-        } catch (e2) { stream = null; }
-      }
-      if (!stream) {
-        try { stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: true }); }
-        catch (e3) {
-          camMsg('카메라를 열지 못했어요', errText(e3), true);
+    var lastErr = null;
+    stream = null;
+    for (var ti = 0; ti < tries.length && !stream; ti++) {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: tries[ti] });
+      } catch (err) {
+        lastErr = err;
+        if (err && (err.name === 'NotAllowedError' || err.name === 'SecurityError')) {
+          camMsg('카메라 권한이 필요해요', '브라우저 설정에서 이 사이트의 카메라를 허용한 뒤 다시 눌러 주세요.', true);
           return false;
         }
+        if (ti === 0) { S.deviceId = ''; saveSettings(); }
       }
+    }
+    if (!stream) {
+      camMsg('카메라를 열지 못했어요', errText(lastErr), true);
+      return false;
     }
 
     video.srcObject = stream;
@@ -413,12 +883,20 @@
 
     try { imageCapture = ('ImageCapture' in window) ? new ImageCapture(track) : null; } catch (e) { imageCapture = null; }
 
-    await refreshDevices(true);
+    await refreshDevices(firstStart);
+
+    // 실제로 열린 렌즈의 방향을 기록 (기기가 알려주지 않으면 요청한 방향 유지)
+    var st = track.getSettings ? track.getSettings() : {};
+    var real = st.facingMode === 'user' || st.facingMode === 'environment' ? st.facingMode
+      : (facingOfDevice(st.deviceId || S.deviceId) || want);
+    S.facing = real;
+    camStarted = true;
+
     await applyHardware();
     els.vfMsg.classList.remove('show');
     updateCameraUI();
     startPreviewLoop();
-    if (opts.toast) toast('카메라를 켰어요 · ' + (lensName() || '후면'));
+    if (opts.toast) toast('카메라를 켰어요 · ' + (isFront() ? '전면' : '후면'));
     return true;
   }
 
@@ -467,6 +945,10 @@
     if (track && track.getCapabilities) {
       try { caps = track.getCapabilities() || {}; } catch (e) { caps = {}; }
     }
+    capFlags.iso = !!caps.iso;
+    var wbm = caps.whiteBalanceMode;
+    capFlags.wb = !!caps.colorTemperature && !!(wbm && (wbm.indexOf ? wbm.indexOf('manual') >= 0 : String(wbm).indexOf('manual') >= 0));
+    capFlags.zoom = !!caps.zoom;
     var torchOk = !!caps.torch;
     els.qFlash.disabled = !torchOk;
     els.qFlash.setAttribute('aria-disabled', torchOk ? 'false' : 'true');
@@ -489,8 +971,25 @@
     var adv = [];
     if (typeof caps.exposureCompensation !== 'undefined' && S.ev) adv.push({ exposureCompensation: Number(S.ev) });
     if (caps.torch) adv.push({ torch: !!S.flash });
+    if (capFlags.iso && S.isoMode === 'manual' && caps.iso) {
+      var lo = caps.iso.min != null ? caps.iso.min : 0, hi = caps.iso.max != null ? caps.iso.max : S.iso;
+      adv.push({ iso: Math.max(lo, Math.min(hi, Number(S.iso))) });
+    }
+    if (capFlags.wb) {
+      var wp = wbPreset();
+      adv.push(wp.id === 'awb' ? { whiteBalanceMode: 'continuous' } : { whiteBalanceMode: 'manual', colorTemperature: wp.k });
+    }
+    if (capFlags.zoom && caps.zoom) {
+      var zlo = caps.zoom.min != null ? caps.zoom.min : 1;
+      var zhi = caps.zoom.max != null ? caps.zoom.max : 1;
+      adv.push({ zoom: Math.max(zlo, Math.min(zhi, Number(S.zoom))) });
+    }
     if (!adv.length) return;
     try { await track.applyConstraints({ advanced: adv }); } catch (e) {}
+    var st = track.getSettings ? track.getSettings() : {};
+    zoomHw = (capFlags.zoom && st.zoom) ? Math.min(st.zoom, S.zoom) : 1;
+    if (!(zoomHw >= 1)) zoomHw = 1;
+    paintZoom();
   }
 
   function lensName() {
@@ -505,7 +1004,9 @@
     auto.className = 'lens-item';
     auto.setAttribute('aria-pressed', S.deviceId ? 'false' : 'true');
     auto.innerHTML = '<span class="li-ic">◎</span><span class="li-tx">자동 (후면 고화질 우선)</span>';
-    auto.addEventListener('click', function () { S.deviceId = ''; saveSettings(); startCamera({ toast: true }); });
+    auto.addEventListener('click', function () {
+      S.deviceId = ''; S.facing = 'environment'; saveSettings(); startCamera({ toast: true, facing: 'environment' });
+    });
     box.appendChild(auto);
 
     devices.forEach(function (d, i) {
@@ -518,21 +1019,40 @@
       b.querySelector('.li-tx').textContent = shortLens(d.label, i);
       b.addEventListener('click', function () {
         S.deviceId = d.deviceId || '';
+        var f = facingOfLabel(d.label);
+        if (f) S.facing = f;
         saveSettings();
-        startCamera({ toast: true });
+        startCamera({ toast: true, facing: S.facing });
       });
       box.appendChild(b);
     });
   }
 
+  /* 전면 ↔ 후면 전환 — 기기가 렌즈를 나눠 보여주지 않아도 facingMode 로 전환합니다. */
   async function switchLens() {
-    if (!devices.length) { toast('전환할 렌즈가 없어요'); return; }
-    var idx = 0;
-    for (var i = 0; i < devices.length; i++) if (devices[i].deviceId === S.deviceId) idx = i;
-    var next = devices[(idx + 1) % devices.length];
-    S.deviceId = next.deviceId || '';
+    return switchFacing(isFront() ? 'environment' : 'user');
+  }
+
+  async function switchFacing(facing) {
+    facing = facing === 'user' ? 'user' : 'environment';
+    var prevFacing = S.facing, prevDevice = S.deviceId;
+    S.facing = facing;
+    S.deviceId = '';
+    var dev = pickDeviceForFacing(facing);       // 라벨로 구분되는 렌즈가 있으면 그 렌즈를 직접 선택
+    if (dev) S.deviceId = dev.deviceId || '';
     saveSettings();
-    await startCamera({ toast: true });
+    updateCameraUI();
+    var ok = await startCamera({ toast: false, facing: facing });
+    if (!ok) {
+      S.facing = prevFacing; S.deviceId = prevDevice; saveSettings(); updateCameraUI();
+      toast('카메라를 전환하지 못했어요');
+      return false;
+    }
+    updateCameraUI();
+    var msg = (facing === 'user' ? '전면 카메라' : '후면 카메라') + '로 전환';
+    if (facing === 'user') msg += S.mirror ? ' · 셀카 좌우 반전' : ' · 반전 꺼짐';
+    toast(msg);
+    return true;
   }
 
   /* ══════════════════════════════════════════════════════
@@ -563,7 +1083,7 @@
     var cv = els.previewCanvas;
     if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
     var ctx = cv.getContext('2d', { willReadFrequently: true });
-    var r = cropRect(video.videoWidth, video.videoHeight, ar);
+    var r = frameRect(video.videoWidth, video.videoHeight, ar, zoomSw());
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     if (mirrorOn()) { ctx.translate(W, 0); ctx.scale(-1, 1); }
     ctx.drawImage(video, r.x, r.y, r.w, r.h, 0, 0, W, H);
@@ -571,7 +1091,10 @@
 
     var t0 = performance.now();
     var img = ctx.getImageData(0, 0, W, H);
-    processPixels(img.data, W, H, currentFilm(), { bright: S.bright, contrast: S.contrast });
+    var fx = pixelFx(true);
+    processPixels(img.data, W, H, currentFilm(), {
+      bright: S.bright, contrast: S.contrast, maps: fx.maps, grainMul: fx.grainMul
+    });
     ctx.putImageData(img, 0, 0);
     if (S.stamp) drawStamp(ctx, W, H);
     paintMs = performance.now() - t0;
@@ -684,6 +1207,9 @@
     var film = currentFilm();
     var useStamp = !!S.stamp;
     var ar = S.aspect, mir = mirrorOn();
+    var zoom = zoomSw(), fx = pixelFx(true);
+    var isoTag = S.isoMode === 'manual' ? S.iso : 'auto';
+    var wbTag = S.wb;
     var t0 = now();
     try {
       showBusy('현상 중…');
@@ -703,11 +1229,12 @@
 
       var out = developSource(src, film, {
         aspect: ar, mirror: mir, stamp: useStamp, date: new Date(),
-        maxEdge: MAX_EDGE, bright: S.bright, contrast: S.contrast
+        maxEdge: MAX_EDGE, bright: S.bright, contrast: S.contrast,
+        zoom: zoom, maps: fx.maps, grainMul: fx.grainMul
       });
       var developed = await toBlob(out, 'image/jpeg', 0.95);
 
-      var origCv = sourceCanvas(src, ar, mir, 2048);
+      var origCv = sourceCanvas(src, ar, mir, 2048, zoom);
       var orig = await toBlob(origCv, 'image/jpeg', 0.88);
 
       var thumbCv = sourceCanvas(out, null, false, 520);
@@ -718,7 +1245,8 @@
         id: id, createdAt: now(), filmId: film.id, filmName: film.name,
         w: out.width, h: out.height, aspect: ar, source: 'camera',
         stamp: useStamp, bytes: developed.size, origBytes: orig.size,
-        from: from, device: lensName() || ''
+        from: from, device: lensName() || '', facing: S.facing,
+        iso: isoTag, wb: wbTag, zoom: Number(S.zoom.toFixed(1))
       };
       await rollAdd(meta, { developed: developed, orig: orig, thumb: thumb });
 
@@ -781,7 +1309,10 @@
     var ctx = cv.getContext('2d', { willReadFrequently: true });
     ctx.drawImage(devSrc, 0, 0, f.w, f.h);
     var img = ctx.getImageData(0, 0, f.w, f.h);
-    processPixels(img.data, f.w, f.h, currentFilm(), { bright: Number(els.devBright.value), contrast: 0 });
+    var dfx = pixelFx(false);   // 현상실은 촬영 ISO 대신 화이트밸런스만 반영
+    processPixels(img.data, f.w, f.h, currentFilm(), {
+      bright: Number(els.devBright.value), contrast: 0, maps: dfx.maps, grainMul: 1
+    });
     ctx.putImageData(img, 0, 0);
     if (els.devStamp.checked) drawStamp(ctx, f.w, f.h);
     els.devEmpty.hidden = true;
@@ -802,9 +1333,11 @@
       showBusy('풀해상도로 현상 중…');
       await raf();
       var film = currentFilm();
+      var dfx = pixelFx(false);
       var out = developSource(devSrc, film, {
         aspect: null, mirror: false, stamp: els.devStamp.checked, date: new Date(),
-        maxEdge: MAX_EDGE, bright: Number(els.devBright.value), contrast: 0
+        maxEdge: MAX_EDGE, bright: Number(els.devBright.value), contrast: 0,
+        maps: dfx.maps, grainMul: 1
       });
       var developed = await toBlob(out, 'image/jpeg', 0.95);
       var origCv = sourceCanvas(devSrc, null, false, 2048);
@@ -1060,7 +1593,7 @@
     b.dataset.id = film.id;
     b.setAttribute('role', 'tab');
     b.setAttribute('aria-selected', film.id === S.film ? 'true' : 'false');
-    b.setAttribute('aria-label', film.name + (film.portrait ? ' — 인물 전용' : ''));
+    b.setAttribute('aria-label', film.name + (film.portrait ? ' — 인물 전용' : film.kind === 'sumi' ? ' — 수묵' : film.kind === 'watercolor' ? ' — 수채화' : ''));
     var bar = document.createElement('span');
     bar.className = 'fc-bar';
     bar.style.background = filmToneCSS(film);
@@ -1069,12 +1602,15 @@
     nm.textContent = film.name;
     var iso = document.createElement('span');
     iso.className = 'fc-iso';
-    iso.textContent = 'ISO ' + film.iso + ' · ' + film.shutter;
+    iso.textContent = film.kind ? (film.traits.grain + ' · ' + film.shutter) : ('ISO ' + film.iso + ' · ' + film.shutter);
     b.appendChild(bar); b.appendChild(nm); b.appendChild(iso);
-    if (film.portrait) {
+    var badge = film.portrait ? { cls: '', tx: '인물' }
+      : film.kind === 'sumi' ? { cls: ' sumi', tx: '수묵' }
+        : film.kind === 'watercolor' ? { cls: ' wc', tx: '수채화' } : null;
+    if (badge) {
       var bd = document.createElement('span');
-      bd.className = 'fc-badge';
-      bd.textContent = '인물';
+      bd.className = 'fc-badge' + badge.cls;
+      bd.textContent = badge.tx;
       b.appendChild(bd);
     }
     b.addEventListener('click', function () { selectFilm(film.id); });
@@ -1094,7 +1630,9 @@
     var body = document.createElement('span');
     body.className = 'fc-body';
     body.innerHTML =
-      '<span class="fc-t"><b></b>' + (film.portrait ? '<span class="badge-p">인물 전용</span>' : '') + '</span>' +
+      '<span class="fc-t"><b></b>' + (film.portrait ? '<span class="badge-p">인물 전용</span>'
+        : film.kind === 'sumi' ? '<span class="badge-p sumi">수묵</span>'
+          : film.kind === 'watercolor' ? '<span class="badge-p wc">수채화</span>' : '') + '</span>' +
       '<span class="fc-m"></span><span class="fc-d"></span>' +
       '<span class="fc-tr"><span>대비 <b>' + film.traits.contrast + '</b></span><span>입자 <b>' + film.traits.grain + '</b></span><span>추천 <b>' + film.traits.best + '</b></span></span>';
     body.querySelector('.fc-t b').textContent = film.name;
@@ -1152,15 +1690,97 @@
     els.fiGrain.textContent = f.traits.grain;
     els.fiBest.textContent = f.traits.best;
     els.hudFilm.textContent = f.name;
-    els.hudIso.textContent = 'ISO ' + f.iso + (f.push ? ' · PUSH ' + f.push : '');
     els.hudShutter.textContent = f.shutter;
     els.hudF.textContent = f.aperture;
+    paintIso();
+    paintWb();
+    paintZoom();
     paintMeta();
+  }
+
+  /* ── ISO ─────────────────────────────────────────────── */
+  function isoLabel() { return S.isoMode === 'manual' ? ('ISO ' + S.iso) : 'ISO AUTO'; }
+
+  function paintIso() {
+    if (els.hudIso) els.hudIso.textContent = isoLabel();
+    if (els.dkIsoTx) els.dkIsoTx.textContent = S.isoMode === 'manual' ? String(S.iso) : 'AUTO';
+    if (els.dkIsoOpt) {
+      Array.prototype.forEach.call(els.dkIsoOpt.children, function (b) {
+        var v = b.dataset.iso;
+        b.setAttribute('aria-pressed', (v === 'auto' && S.isoMode === 'auto') || (v !== 'auto' && S.isoMode === 'manual' && Number(v) === Number(S.iso)) ? 'true' : 'false');
+      });
+    }
+    paintMeta();
+  }
+
+  function setIso(v) {
+    if (v === 'auto') S.isoMode = 'auto';
+    else { S.isoMode = 'manual'; S.iso = Number(v) || ISO_BASE; }
+    saveSettings();
+    paintIso();
+    applyHardware();
+    updateDockNote();
+    toast(S.isoMode === 'manual' ? ('ISO ' + S.iso + ' 수동' + (capFlags.iso ? '' : ' · 밝기·입자로 적용')) : 'ISO 자동');
+  }
+
+  /* ── 화이트밸런스 ─────────────────────────────────────── */
+  function wbLabel() { var w = wbPreset(); return w.id === 'awb' ? 'AWB' : w.note; }
+
+  function paintWb() {
+    if (els.hudWb) els.hudWb.textContent = wbLabel();
+    if (els.dkWbTx) els.dkWbTx.textContent = wbPreset().label;
+    if (els.dkWbOpt) {
+      Array.prototype.forEach.call(els.dkWbOpt.children, function (b) {
+        b.setAttribute('aria-pressed', b.dataset.wb === S.wb ? 'true' : 'false');
+      });
+    }
+    paintMeta();
+  }
+
+  function setWb(id) {
+    var ok = false;
+    for (var i = 0; i < WB_PRESETS.length; i++) if (WB_PRESETS[i].id === id) ok = true;
+    if (!ok) return;
+    S.wb = id;
+    saveSettings();
+    paintWb();
+    applyHardware();
+    if (devSrc) renderDevPreviewSoon();
+    updateDockNote();
+    toast('화이트밸런스 · ' + (id === 'awb' ? '자동(AWB)' : wbPreset().label + ' ' + wbPreset().note));
+  }
+
+  /* ── 줌 ──────────────────────────────────────────────── */
+  function paintZoom() {
+    var z = Number(S.zoom) || 1;
+    var tx = z.toFixed(1) + '×';
+    if (els.dkZoomTx) els.dkZoomTx.textContent = tx;
+    if (els.hudZoomTx) els.hudZoomTx.textContent = tx;
+    if (els.rngZoom && Number(els.rngZoom.value) !== z) els.rngZoom.value = z;
+    if (els.outZoom) els.outZoom.textContent = tx;
+    if (els.dkZoomOpt) {
+      Array.prototype.forEach.call(els.dkZoomOpt.children, function (b) {
+        b.setAttribute('aria-pressed', Number(b.dataset.zoom) === z ? 'true' : 'false');
+      });
+    }
+    paintMeta();
+  }
+
+  function setZoom(z, live) {
+    z = Number(z);
+    if (!isFinite(z)) return;
+    z = Math.max(1, Math.min(ZOOM_MAX, Math.round(z * 10) / 10));
+    S.zoom = z;
+    paintZoom();
+    if (live) return;
+    saveSettings();
+    applyHardware();
   }
 
   function paintMeta() {
     var f = currentFilm();
-    els.deckMeta.textContent = 'ISO ' + f.iso + ' · ' + f.shutter + ' · ' + f.aperture;
+    var iso = S.isoMode === 'manual' ? ('ISO ' + S.iso) : 'ISO AUTO';
+    els.deckMeta.textContent = iso + ' · ' + f.shutter + ' · ' + f.aperture + (S.zoom > 1.05 ? ' · ' + S.zoom.toFixed(1) + '×' : '');
   }
 
   function updateExp() {
@@ -1247,18 +1867,158 @@
     if (track && track.getSettings) {
       var s = track.getSettings();
       if (s.width && s.height) {
-        els.hudRes.textContent = s.width + '×' + s.height;
         els.deckSize.textContent = s.width + '×' + s.height + ' 최고 화질';
         return;
       }
     }
-    els.hudRes.textContent = '4096×3072';
     els.deckSize.textContent = '최고 화질';
   }
 
   function updateCameraUI() {
-    els.lensLabel.textContent = lensName() || '후면 카메라';
+    var front = isFront();
+    els.lensLabel.textContent = front ? '전면 카메라' : '후면 카메라';
+    els.btnSwap.setAttribute('aria-label', (front ? '후면' : '전면') + ' 카메라로 전환');
+    els.btnSwap.classList.toggle('front', front);
+    els.btnSwap.setAttribute('title', (front ? '후면' : '전면') + ' 카메라로 전환');
+    els.vfFrame.classList.toggle('front', front);
+    if (els.hudLens) els.hudLens.textContent = front ? '전면' : '후면';
     paintResolution();
+    paintZoom();
+    updateDockNote();
+  }
+
+  /* ── 뷰파인더 조작 독 (ISO · WB · 줌) ────────────────── */
+  function buildCamDock() {
+    var isoBox = els.dkIsoOpt;
+    if (isoBox && !isoBox.children.length) {
+      var mk = function (label, val, cls) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.dataset.iso = val;
+        b.textContent = label;
+        if (cls) b.className = cls;
+        b.setAttribute('aria-label', 'ISO ' + label);
+        b.addEventListener('click', function () { setIso(val); });
+        isoBox.appendChild(b);
+      };
+      mk('AUTO', 'auto');
+      ISO_VALUES.forEach(function (v) { mk(String(v), String(v)); });
+    }
+
+    var wbBox = els.dkWbOpt;
+    if (wbBox && !wbBox.children.length) {
+      WB_PRESETS.forEach(function (w) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.dataset.wb = w.id;
+        b.innerHTML = '<span class="wb-lb"></span>' + (w.id === 'awb' ? '' : '<em>' + w.note + '</em>');
+        b.querySelector('.wb-lb').textContent = w.id === 'awb' ? 'AWB' : w.label;
+        b.setAttribute('aria-label', (w.id === 'awb' ? '화이트밸런스 자동' : w.label + ' ' + w.note));
+        b.addEventListener('click', function () { setWb(w.id); });
+        wbBox.appendChild(b);
+      });
+    }
+
+    var zBox = els.dkZoomOpt;
+    if (zBox && !zBox.children.length) {
+      [1, 2, 3, 5].forEach(function (z) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.dataset.zoom = String(z);
+        b.textContent = z + '×';
+        b.setAttribute('aria-label', '줌 ' + z + '배');
+        b.addEventListener('click', function () { setZoom(z); });
+        zBox.appendChild(b);
+      });
+      var ob = document.createElement('output');
+      ob.id = 'outZoom';
+      ob.textContent = '1.0×';
+      zBox.appendChild(ob);
+      els.outZoom = ob;
+    }
+
+    if (els.rngZoom && !els.rngZoom._bound) {
+      els.rngZoom._bound = true;
+      els.rngZoom.min = 1;
+      els.rngZoom.max = String(ZOOM_MAX);
+      els.rngZoom.step = '0.1';
+      els.rngZoom.addEventListener('input', function () { setZoom(els.rngZoom.value, true); });
+      els.rngZoom.addEventListener('change', function () { setZoom(els.rngZoom.value); });
+    }
+
+    var tabs = [['dkIso', 'iso'], ['dkWb', 'wb'], ['dkZoom', 'zoom']];
+    tabs.forEach(function (t) {
+      var el = els[t[0]];
+      if (!el || el._bound) return;
+      el._bound = true;
+      el.addEventListener('click', function () { openDockTab(t[1]); });
+    });
+
+    bindPinch();
+    paintIso(); paintWb(); paintZoom();
+  }
+
+  function openDockTab(which) {
+    dockTab = (dockTab === which) ? '' : which;
+    if (els.dkOpt) els.dkOpt.hidden = !dockTab;
+    if (els.dkIsoOpt) els.dkIsoOpt.hidden = dockTab !== 'iso';
+    if (els.dkWbOpt) els.dkWbOpt.hidden = dockTab !== 'wb';
+    if (els.dkZoomOpt) els.dkZoomOpt.hidden = dockTab !== 'zoom';
+    if (els.dkZoomSlide) els.dkZoomSlide.hidden = dockTab !== 'zoom';
+    [['dkIso', 'iso'], ['dkWb', 'wb'], ['dkZoom', 'zoom']].forEach(function (p) {
+      if (els[p[0]]) els[p[0]].setAttribute('aria-expanded', dockTab === p[1] ? 'true' : 'false');
+    });
+    updateDockNote();
+  }
+
+  function updateDockNote() {
+    var el = els.dkNote;
+    if (!el) return;
+    if (dockTab === 'iso') {
+      el.textContent = capFlags.iso
+        ? '하드웨어 ISO 직접 조절 · 숫자가 클수록 밝고 입자가 거칩니다.'
+        : '숫자가 클수록 밝고 입자가 거칩니다 (이 렌즈는 밝기·입자로 적용).';
+    } else if (dockTab === 'wb') {
+      el.textContent = capFlags.wb
+        ? '하드웨어 화이트밸런스 + 흑백 톤 보정을 함께 적용합니다.'
+        : '색온도에 따라 하늘·피부·실내 밝기가 바뀝니다 · 미리보기·촬영본·현상실 동일.';
+    } else if (dockTab === 'zoom') {
+      el.textContent = capFlags.zoom
+        ? '하드웨어 줌 우선 · 남는 배율은 중심부 크롭으로 맞춥니다.'
+        : '중심부 크롭 줌 · 두 손가락으로 벌려도 됩니다 · 촬영본 화각 동일.';
+    }
+    el.hidden = !dockTab;
+  }
+
+  /* 두 손가락 핀치 줌 / PC 휠 줌 */
+  function bindPinch() {
+    var box = els.vfFrame;
+    if (!box || box._pinch) return;
+    box._pinch = true;
+    var start = null;
+    function dist(t) {
+      var dx = t[0].clientX - t[1].clientX, dy = t[0].clientY - t[1].clientY;
+      return Math.sqrt(dx * dx + dy * dy) || 1;
+    }
+    box.addEventListener('touchstart', function (e) {
+      if (e.touches.length === 2) start = { d: dist(e.touches), z: S.zoom };
+    }, { passive: true });
+    box.addEventListener('touchmove', function (e) {
+      if (!start || e.touches.length !== 2) return;
+      setZoom(start.z * dist(e.touches) / start.d, true);
+      if (e.cancelable) e.preventDefault();
+    }, { passive: false });
+    box.addEventListener('touchend', function () {
+      if (!start) return;
+      start = null;
+      saveSettings();
+      applyHardware();
+    }, { passive: true });
+    box.addEventListener('wheel', function (e) {
+      if (Math.abs(e.deltaY) < 2) return;
+      setZoom(S.zoom * (e.deltaY > 0 ? 0.88 : 1.14));
+      e.preventDefault();
+    }, { passive: false });
   }
 
   /* ── 시트 ─────────────────────────────────────────────── */
@@ -1350,7 +2110,10 @@
   function bindEls() {
     ['app', 'brand', 'topbar', 'vf', 'vfFrame', 'video', 'previewCanvas', 'overlay', 'grid', 'prism',
       'vfStage', 'countdown', 'vfFlash', 'vfMsg', 'vfMsgTitle', 'vfMsgText', 'btnStart', 'hudFilm', 'hudIso',
-      'hudShutter', 'hudF', 'hudExp', 'hudLeft', 'hudRes', 'fiName', 'fiMeta', 'fiDesc', 'fiContrast',
+      'hudShutter', 'hudF', 'hudWb', 'hudLens', 'hudZoomTx', 'hudExp', 'hudLeft',
+      'dkIso', 'dkWb', 'dkZoom', 'dkIsoTx', 'dkWbTx', 'dkZoomTx', 'dkOpt', 'dkIsoOpt', 'dkWbOpt',
+      'dkZoomOpt', 'dkZoomSlide', 'dkNote', 'rngZoom', 'outZoom',
+      'fiName', 'fiMeta', 'fiDesc', 'fiContrast',
       'fiGrain', 'fiBest', 'filmstrip', 'filmstripDev', 'qGrid', 'qPrism', 'qStamp', 'qTimer', 'qTimerTx',
       'qAspect', 'qAspectTx', 'qFlash', 'rollThumb', 'rollThumbPh', 'btnRollThumb', 'btnShutter', 'btnSwap',
       'lensLabel', 'deckMeta', 'deckSize', 'btnDevelop', 'btnRoll', 'btnSettings', 'rollCount',
@@ -1499,6 +2262,8 @@
   async function init() {
     bindEls();
     els.vfFrame.style.setProperty('--ar', S.aspect);
+    if (els.swMirror) els.swMirror.checked = !!S.mirror;
+    buildCamDock();
     renderFilms();
     paintFilm();
     paintQuick();
@@ -1547,7 +2312,29 @@
     setTimer: setTimer,
     startCamera: startCamera,
     switchLens: switchLens,
-    developSource: function (src, filmId, opts) { return developSource(src, filmById(filmId), opts || {}); },
+    switchFacing: switchFacing,
+    setIso: setIso,
+    setWb: setWb,
+    setZoom: setZoom,
+    isoLabel: isoLabel,
+    wbLabel: wbLabel,
+    mirrorOn: mirrorOn,
+    isFront: isFront,
+    caps: function () { return { flags: capFlags, caps: caps, zoomHw: zoomHw, zoomSw: zoomSw() }; },
+    rollStat: rollStat,
+    rollGrid: rollGrid,
+    previewGrid: function (cols, rows) { return gridMeans(els.previewCanvas, cols, rows); },
+    openDockTab: openDockTab,
+    developSource: function (src, filmId, opts) {
+      opts = opts || {};
+      if (opts.maps === undefined) {           // 지정이 없으면 현재 화이트밸런스를 반영
+        var dfx = pixelFx(false);
+        opts.maps = dfx.maps; opts.grainMul = dfx.grainMul;
+      }
+      return developSource(src, filmById(filmId), opts);
+    },
+    frameRect: function (w, h, ar, z) { return frameRect(w, h, ar, z); },
+    cropFor: function (src, ar, z, mirror) { var c = sourceCanvas(src, ar, mirror, 0, z); return { w: c.width, h: c.height }; },
     processPixels: processPixels,
     loadDevFile: loadDevFile,
     applyDevelop: applyDevelop,
@@ -1572,8 +2359,60 @@
       return { w: cv.width, h: cv.height, mean: sum / n, min: min, max: max, paintMs: paintMs, scale: previewScale, film: S.film };
     },
     ready: function () { return !!track; },
-    dropImageCapture: function () { imageCapture = null; return true; }
+    dropImageCapture: function () { imageCapture = null; return true; },
+    filmInfo: function (id) { var f = filmById(id); return { id: f.id, name: f.name, kind: f.kind || 'film' }; }
   };
+
+  /* 캔버스를 cols×rows 칸으로 나눈 평균 — 화각 비교 검증용 */
+  function gridMeans(cv, cols, rows) {
+    var ctx = cv.getContext('2d', { willReadFrequently: true });
+    var g = [];
+    var cw = Math.max(1, Math.floor(cv.width / cols)), ch = Math.max(1, Math.floor(cv.height / rows));
+    for (var ry = 0; ry < rows; ry++) {
+      for (var rx = 0; rx < cols; rx++) {
+        var d = ctx.getImageData(rx * cw, ry * ch, cw, ch).data;
+        var s = 0, n = 0;
+        for (var i = 0; i < d.length; i += 4 * 7) { s += (d[i] + d[i + 1] + d[i + 2]) / 3; n++; }
+        g.push(+(s / n).toFixed(1));
+      }
+    }
+    return g;
+  }
+
+  async function rollGrid(id, cols, rows) {
+    try {
+      var f = await rollFiles(id);
+      var bmp = await createImageBitmap(f.developed);
+      var cv = document.createElement('canvas');
+      cv.width = Math.min(640, bmp.width);
+      cv.height = Math.max(1, Math.round(bmp.height * cv.width / bmp.width));
+      cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height);
+      return gridMeans(cv, cols || 6, rows || 4);
+    } catch (e) { return null; }
+  }
+
+  /* 필름 롤에 담긴 현상본의 평균 밊기 — 검증용 */
+  async function rollStat(id) {
+    try {
+      var f = await rollFiles(id);
+      if (!f || !f.developed) return null;
+      var bmp = await createImageBitmap(f.developed);
+      var w = Math.min(240, bmp.width), h = Math.max(1, Math.round(bmp.height * w / bmp.width));
+      var cv = document.createElement('canvas');
+      cv.width = w; cv.height = h;
+      var ctx = cv.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(bmp, 0, 0, w, h);
+      var d = ctx.getImageData(0, 0, w, h).data;
+      var sum = 0, n = 0, rs = 0, gs = 0, bs = 0, sat = 0;
+      for (var i = 0; i < d.length; i += 4) {
+        sum += (d[i] + d[i + 1] + d[i + 2]) / 3;
+        rs += d[i]; gs += d[i + 1]; bs += d[i + 2];
+        sat += Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]);
+        n++;
+      }
+      return { mean: +(sum / n).toFixed(2), r: +(rs / n).toFixed(2), g: +(gs / n).toFixed(2), b: +(bs / n).toFixed(2), sat: +(sat / n).toFixed(2), w: bmp.width, h: bmp.height };
+    } catch (e) { return null; }
+  }
 
   document.addEventListener('DOMContentLoaded', init);
 })();

@@ -238,7 +238,75 @@ h1, h2, h3, p { margin: 0; }
 .hud-tr b { color: var(--amber); }
 .hud-bl { left: 9px; bottom: 8px; }
 .hud-bl b { color: var(--amber); }
-.hud-br { display: none; }
+.hud-br { right: 9px; bottom: 8px; text-align: right; }
+.hud-br b { font-size: 10.5px; color: rgba(255, 255, 255, .9); }
+.vf-frame.front .hud-br b { color: var(--amber); }
+.vf-frame.front #previewCanvas { }
+
+/* ── 뷰파인더 조작 독 (ISO · WB · 줌) ───────────────── */
+.vf-dock {
+  position: relative;
+  flex: none;
+  border-top: 1px solid #2f2f38;
+  background: linear-gradient(180deg, #1d1d23, #121216);
+  box-shadow: 0 -1px 0 rgba(255, 255, 255, .04) inset;
+}
+.dk-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; padding: 6px 7px; }
+.dk {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 36px;
+  border-radius: 9px;
+  background: #17171c;
+  border: 1px solid #31313a;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .05) inset;
+  color: #cfcac2;
+}
+.dk em { font-style: normal; font-size: 9px; font-weight: 800; letter-spacing: .9px; color: #8d877e; }
+.dk b { font: 700 12px/1 "Courier New", ui-monospace, monospace; color: var(--amber); letter-spacing: .3px; white-space: nowrap; }
+.dk:active { transform: translateY(1px); }
+.dk[aria-expanded="true"] {
+  border-color: #8a5f22;
+  background: linear-gradient(180deg, #2c1f14, #211710);
+  box-shadow: 0 0 0 1px rgba(255, 160, 60, .12) inset;
+}
+.dk[aria-expanded="true"] em { color: #d9a05e; }
+.dk-opt {
+  position: absolute; left: 0; right: 0; bottom: 100%;
+  z-index: 5;
+  display: flex; flex-direction: column; gap: 5px;
+  padding: 7px 7px 8px;
+  background: linear-gradient(180deg, rgba(14, 14, 18, .90), rgba(8, 8, 11, .97));
+  border-top: 1px solid #3a3a44;
+  box-shadow: 0 -10px 24px rgba(0, 0, 0, .55);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+.dk-line { display: flex; align-items: center; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.dk-line::-webkit-scrollbar { display: none; }
+.dk-line button {
+  flex: 0 0 auto;
+  min-height: 34px;
+  padding: 0 9px;
+  border-radius: 8px;
+  background: #1c1c22;
+  border: 1px solid #34343e;
+  color: #b9b4ac;
+  font-size: 11.5px; font-weight: 800;
+  white-space: nowrap;
+  display: inline-flex; align-items: baseline; gap: 4px;
+}
+.dk-line button em { font-style: normal; font-size: 9px; font-weight: 700; color: #7d786f; }
+.dk-line button[aria-pressed="true"] {
+  background: linear-gradient(180deg, #3a2a16, #241a10);
+  border-color: #8a5f22;
+  color: #ffcf94;
+}
+.dk-line button[aria-pressed="true"] em { color: #d9a05e; }
+.dk-zoomslide span { font: 700 10px "Courier New", monospace; color: #8d877e; flex: none; }
+.dk-zoomslide input[type=range] { flex: 1 1 auto; min-width: 90px; height: 30px; accent-color: var(--red); }
+.dk-zoomslide output { flex: none; min-width: 44px; text-align: right; font: 700 11.5px "Courier New", monospace; color: var(--amber); }
+.dk-line output { font: 700 11px "Courier New", monospace; color: var(--amber); margin-left: auto; }
+.dk-note { font-size: 9.5px; line-height: 1.35; color: #9a948b; }
 
 /* 카운트다운·플래시 */
 .countdown {
@@ -347,6 +415,8 @@ h1, h2, h3, p { margin: 0; }
   background: linear-gradient(180deg, #ffe9a8, #f0b429);
   box-shadow: 0 2px 6px rgba(0, 0, 0, .45);
 }
+.fchip .fc-badge.sumi { color: #f3efe6; background: linear-gradient(180deg, #4a4a52, #23232a); border: 1px solid #6a6a74; }
+.fchip .fc-badge.wc { color: #07303a; background: linear-gradient(180deg, #bfe9f2, #74c2d6); }
 
 /* ── 빠른 설정 ──────────────────────────────────────── */
 .quick {
@@ -563,6 +633,13 @@ h1, h2, h3, p { margin: 0; }
   background: linear-gradient(180deg, #ffe6a0, #f2b52a);
   padding: 1px 6px; border-radius: 6px;
 }
+.fcard .fc-t .badge-p.sumi { color: #f3efe6; background: linear-gradient(180deg, #4f4f58, #23232a); border: 1px solid #6a6a74; }
+.fcard .fc-t .badge-p.wc { color: #07303a; background: linear-gradient(180deg, #c3ebf3, #74c2d6); }
+/* 전면 카메라 전환 버튼 */
+.deck-btn.front .rb-ph { border-color: #8a5f22; color: #ffcf94; background: #1a1410; }
+.deck-btn.front small { color: #ffcf94; }
+.deck-btn { min-width: 0; }
+.deck-btn small { display: block; }
 .fcard .fc-m { font-size: 10px; color: var(--faint); margin-top: 1px; }
 .fcard .fc-d { font-size: 11.5px; color: var(--muted); margin-top: 3px; line-height: 1.4; }
 .fcard .fc-tr { display: flex; gap: 8px; margin-top: 4px; font-size: 10px; color: var(--faint); flex-wrap: wrap; }

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <title>YW모노카메라</title>
-<meta name="description" content="캐논 스타일 80~90년대 흑백 필름 카메라 — 필름 13종(인물 전용 3종), 고화질 촬영, 현상실, 필름 롤. 사진은 이 기기에만 저장됩니다.">
+<meta name="description" content="캐논 스타일 80~90년대 흑백 필름 카메라 — 필름 19종(흑백 10·인물 3·수묵 3·수채화 3), 전면/후면·ISO·화이트밸런스·줌, 고화질 촬영, 현상실, 필름 롤. 사진은 이 기기에만 저장됩니다.">
 <meta name="theme-color" content="#17171a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -49,10 +49,10 @@
                 <span class="p-ring"></span><span class="p-split"></span><span class="p-tex"></span>
               </div>
               <div class="af" aria-hidden="true"><i></i></div>
-              <div class="hud hud-tl"><b id="hudFilm">Tri-X 400</b><span id="hudIso">ISO 400</span></div>
-              <div class="hud hud-tr"><b id="hudShutter">1/125</b><span id="hudF">F2.0</span></div>
+              <div class="hud hud-tl"><b id="hudFilm">Tri-X 400</b><span id="hudIso">ISO AUTO</span></div>
+              <div class="hud hud-tr"><b id="hudShutter">1/125</b><span id="hudF">F2.0</span><span id="hudWb">AWB</span></div>
               <div class="hud hud-bl"><b id="hudExp">EXP 01</b><span id="hudLeft">36 EXP</span></div>
-              <div class="hud hud-br" id="hudRes">4096×3072</div>
+              <div class="hud hud-br"><b id="hudLens">후면</b><span id="hudZoomTx">1.0×</span></div>
             </div>
 
             <div class="countdown" id="countdown" hidden>3</div>
@@ -63,8 +63,28 @@
         <div class="vf-msg" id="vfMsg">
           <div class="vfm-in">
             <b id="vfMsgTitle">카메라를 준비하고 있어요</b>
-            <p id="vfMsgText">후면 고화질 카메라 권한을 허용하면 바로 촬영할 수 있습니다.</p>
+            <p id="vfMsgText">카메라 권한을 허용하면 후면·전면 모두 바로 촬영할 수 있습니다.</p>
             <button class="btn primary" id="btnStart">📷 카메라 켜기</button>
+          </div>
+        </div>
+
+        <!-- 뷰파인더 조작 독 : ISO · 화이트밸런스 · 줌 -->
+        <div class="vf-dock" id="vfDock">
+          <div class="dk-opt" id="dkOpt" hidden>
+            <div class="dk-line" id="dkIsoOpt"></div>
+            <div class="dk-line" id="dkWbOpt" hidden></div>
+            <div class="dk-line" id="dkZoomOpt" hidden></div>
+            <div class="dk-line dk-zoomslide" id="dkZoomSlide" hidden>
+              <span aria-hidden="true">줌</span>
+              <input type="range" id="rngZoom" min="1" max="10" step="0.1" value="1" aria-label="줌 배율">
+              <output id="outZoom">1.0×</output>
+            </div>
+            <p class="dk-note" id="dkNote" hidden></p>
+          </div>
+          <div class="dk-row">
+            <button class="dk" id="dkIso" aria-expanded="false" aria-controls="dkOpt" aria-label="ISO 설정"><em>ISO</em><b id="dkIsoTx">AUTO</b></button>
+            <button class="dk" id="dkWb" aria-expanded="false" aria-controls="dkOpt" aria-label="화이트밸런스 설정"><em>WB</em><b id="dkWbTx">AWB</b></button>
+            <button class="dk" id="dkZoom" aria-expanded="false" aria-controls="dkOpt" aria-label="줌 설정"><em>줌</em><b id="dkZoomTx">1.0×</b></button>
           </div>
         </div>
       </div>
@@ -119,7 +139,7 @@
     <!-- PC 보조 패널 (폰에서는 숨김) -->
     <aside class="aside" aria-label="필름 라이브러리와 필름 롤">
       <section class="panel">
-        <h2>필름 라이브러리 <small>13종</small></h2>
+        <h2>필름 라이브러리 <small>19종</small></h2>
         <div class="lib" id="libDesktop"></div>
       </section>
       <section class="panel">
@@ -212,7 +232,7 @@
         <button class="btn ghost danger" id="btnResetRoll">필름 롤 비우기</button>
       </section>
 
-      <p class="note small">YW모노카메라 v1.0.1 · 사진은 이 기기의 브라우저(IndexedDB)에만 저장되며 어디로도 전송되지 않습니다. PC 동기화는 없습니다.</p>
+      <p class="note small">YW모노카메라 v1.1.0 · 사진은 이 기기의 브라우저(IndexedDB)에만 저장되며 어디로도 전송되지 않습니다. PC 동기화는 없습니다.</p>
     </div>
   </div>
 </div>
@@ -221,13 +241,13 @@
 <div class="sheet dev" id="sheetDevelop" hidden>
   <div class="sheet-bd" data-close></div>
   <div class="sheet-panel">
-    <div class="sheet-head"><h2>현상실</h2><span class="dev-hint">사진을 골라 13종 필름으로</span><button class="x" data-close aria-label="닫기">✕</button></div>
+    <div class="sheet-head"><h2>현상실</h2><span class="dev-hint">사진을 골라 19종 필터로</span><button class="x" data-close aria-label="닫기">✕</button></div>
     <div class="sheet-body dev-body">
       <div class="dev-stage" id="devStage">
         <canvas id="devCanvas"></canvas>
         <div class="dev-empty" id="devEmpty">
           <b>📁 사진 불러오기</b>
-          <p>갤럭시 기본 카메라로 찍어둔 고화질 사진도 흑백 필름 13종으로 현상할 수 있어요.</p>
+          <p>갤럭시 기본 카메라로 찍어둔 고화질 사진도 흑백 필름 10종 · 인물 3종 · 수묵 3종 · 수채화 3종으로 현상할 수 있어요.</p>
           <button class="btn primary" id="devPick">사진 선택</button>
         </div>
       </div>

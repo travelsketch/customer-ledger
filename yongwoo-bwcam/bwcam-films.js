@@ -166,6 +166,115 @@
       black: 0.02, white: 0.97, k: 0.50, gamma: 1.03, lift: 0.05, rolloff: 0.50,
       toneS: [5, 2, -2], toneH: [4, 2, -3],
       grain: 10, gsize: 1.0, vig: 0.42
+    },
+
+    /* ── 수묵 3종 — 먹선·한지 결·번짐을 캔버스에서 직접 그립니다 ── */
+    {
+      id: 'sumiDamo',
+      name: '담묵 화선지',
+      kind: 'sumi',
+      meta: '수묵 · 담묵 화선지 · 여백의 미',
+      desc: '옅고 맑은 먹물 농담과 은은한 한지 결. 여백이 살아 있는 동양화 같은 흑백입니다.',
+      traits: { contrast: '낮음', grain: '한지 결', best: '풍경·여백·정물' },
+      iso: 100, shutter: '1/60', aperture: 'F5.6',
+      w: [0.32, 0.55, 0.13],
+      black: 0.02, white: 0.99, k: 0.24, gamma: 1.10, lift: 0.07, rolloff: 0.45,
+      toneS: [2, 2, 1], toneH: [3, 3, 2],
+      grain: 5, gsize: 1.0, vig: 0.16,
+      paint: {
+        blur: 9, ink: 0.62, inkGamma: 1.25, toneLo: 0.38, toneHi: 0.82,
+        lineGain: 2.20, lineThr: 0.04, lineWeight: 0.60, rim: 0.15,
+        paper: 0.55, paperScale: 13, inkTone: [34, 35, 40], paperTone: [249, 245, 234]
+      }
+    },
+    {
+      id: 'sumiJinmuk',
+      name: '진묵 산수',
+      kind: 'sumi',
+      meta: '수묵 · 진묵 산수 · 힘 있는 먹선',
+      desc: '굵고 선명한 먹선 윤곽과 깊은 농묵 대비. 힘 있는 산수화의 무게를 종이에 담습니다.',
+      traits: { contrast: '높음', grain: '거침', best: '산·건축·질감' },
+      iso: 200, shutter: '1/125', aperture: 'F11',
+      w: [0.33, 0.53, 0.14],
+      black: 0.01, white: 0.99, k: 0.55, gamma: 0.92, lift: 0.0, rolloff: 0.18,
+      toneS: [1, 1, 2], toneH: [2, 2, 3],
+      grain: 8, gsize: 1.3, vig: 0.30,
+      paint: {
+        blur: 4, ink: 0.90, inkGamma: 0.85, toneLo: 0.52, toneHi: 0.88,
+        lineGain: 3.20, lineThr: 0.02, lineWeight: 1.10, rim: 0.25,
+        paper: 0.30, paperScale: 16, inkTone: [12, 13, 16], paperTone: [246, 242, 231]
+      }
+    },
+    {
+      id: 'sumiBal',
+      name: '발묵 번짐',
+      kind: 'sumi',
+      meta: '수묵 · 발묵 · 젖은 먹의 번짐',
+      desc: '물기 머금은 먹이 스며들 듯 부드럽게 번지는 감성 수묵. 젖은 테두리와 몽글한 농담이 살아납니다.',
+      traits: { contrast: '보통', grain: '번짐', best: '인물·꽃·실내' },
+      iso: 400, shutter: '1/30', aperture: 'F4.0',
+      w: [0.32, 0.54, 0.14],
+      black: 0.02, white: 1.0, k: 0.30, gamma: 1.02, lift: 0.05, rolloff: 0.50,
+      toneS: [3, 3, 2], toneH: [4, 4, 3],
+      grain: 5, gsize: 1.1, vig: 0.22,
+      paint: {
+        blur: 16, ink: 0.78, inkGamma: 1.05, toneLo: 0.34, toneHi: 0.92,
+        lineGain: 1.60, lineThr: 0.05, lineWeight: 0.45, rim: 1.10,
+        paper: 0.50, paperScale: 10, inkTone: [32, 33, 38], paperTone: [248, 244, 233]
+      }
+    },
+
+    /* ── 수채화 3종 — 수채지 결·색면 단순화·번짐 ── */
+    {
+      id: 'monoWash',
+      name: '모노 수채',
+      kind: 'watercolor',
+      meta: '수채화 · 무채색 · 수채지 결',
+      desc: '무채색 흑백 수채화. 투명한 회색 물감이 번지고 수채지의 오돌토돌한 결이 살아 있습니다.',
+      traits: { contrast: '보통', grain: '수채지', best: '풍경·정물·인물' },
+      iso: 100, shutter: '1/90', aperture: 'F5.6',
+      w: [0.34, 0.52, 0.14],
+      black: 0.0, white: 1.0, k: 0.30, gamma: 1.05, lift: 0.05, rolloff: 0.42,
+      toneS: [0, 1, 2], toneH: [1, 1, 2],
+      grain: 4, gsize: 1.0, vig: 0.18,
+      paint: {
+        wash: 3, mix: 0.46, poster: 18, edges: 0.60, edgeThr: 0.022, edgeGain: 3.40, line: 0.68, lineThr: 8,
+        paper: 0.55, paperScale: 15, sat: 0, tint: [1.0, 1.0, 1.02], lift: 0.20, gran: 0.30
+      }
+    },
+    {
+      id: 'paleWash',
+      name: '담채 수채',
+      kind: 'watercolor',
+      meta: '수채화 · 담채 · 은은한 색감',
+      desc: '은은하고 맑은 저채도 색감이 살짝 감도는 서정적 담채 수채화. 물빛처럼 투명합니다.',
+      traits: { contrast: '낮음', grain: '수채지', best: '꽃·아이·여행' },
+      iso: 160, shutter: '1/125', aperture: 'F4.0',
+      w: [0.32, 0.55, 0.13],
+      black: 0.0, white: 1.0, k: 0.26, gamma: 1.06, lift: 0.06, rolloff: 0.45,
+      toneS: [2, 1, 1], toneH: [3, 2, 0],
+      grain: 4, gsize: 0.9, vig: 0.16,
+      paint: {
+        wash: 3, mix: 0.50, poster: 17, edges: 0.55, edgeThr: 0.026, edgeGain: 3.00, line: 0.62, lineThr: 8,
+        paper: 0.50, paperScale: 13, sat: 0.34, tint: [1.04, 1.0, 0.96], lift: 0.19, gran: 0.28
+      }
+    },
+    {
+      id: 'vividWash',
+      name: '비비드 수채',
+      kind: 'watercolor',
+      meta: '수채화 · 비비드 · 회화풍 색면',
+      desc: '물감의 맑은 색감과 부드러운 윤곽 번짐이 살아나는 회화풍 수채화. 색면이 시원하게 쌓입니다.',
+      traits: { contrast: '높음', grain: '수채지', best: '시장·바다·여행' },
+      iso: 200, shutter: '1/160', aperture: 'F8.0',
+      w: [0.30, 0.55, 0.15],
+      black: 0.0, white: 0.99, k: 0.42, gamma: 1.0, lift: 0.02, rolloff: 0.32,
+      toneS: [0, 0, 1], toneH: [2, 1, 0],
+      grain: 5, gsize: 1.0, vig: 0.24,
+      paint: {
+        wash: 2, mix: 0.40, poster: 15, edges: 0.62, edgeThr: 0.022, edgeGain: 3.60, line: 0.72, lineThr: 7,
+        paper: 0.42, paperScale: 12, sat: 1.34, tint: [1.0, 1.0, 1.0], lift: 0.14, gran: 0.32
+      }
     }
   ];
 
