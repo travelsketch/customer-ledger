@@ -401,6 +401,19 @@ a{color:var(--primary)}
 .ci-chip.skip{background:#FDEBF4;color:#DB2777}
 .ci-note{margin:10px 2px 0;font-size:12.5px;font-weight:700;color:var(--muted);line-height:1.55}
 
+/* ================= 🧹 중복 보험 정리 ================= */
+.dd-stat .ci-s b{font-size:19px;line-height:1.2;overflow-wrap:anywhere}
+.dd-stat .ci-s span{line-height:1.3}
+.dd-row .dd-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dd-row .dd-head b{font-size:15px;font-weight:900;color:var(--ink)}
+.dd-badge{margin-left:auto;display:inline-block;font-size:11.5px;font-weight:900;padding:3px 8px;border-radius:8px;background:#FDEBF4;color:#B01E63;white-space:nowrap}
+.dd-badge.fallback{background:var(--warn-soft);color:var(--warn)}
+.dd-keep{margin-top:6px;padding-top:6px;border-top:1px dashed #e6e9f3;font-size:12.5px;font-weight:700;color:var(--ink-soft);line-height:1.5}
+.dd-keep b{color:var(--primary-dark)}
+.d-ins-actions{display:grid;grid-template-columns:1fr;gap:8px;margin:0 0 10px}
+@media(min-width:560px){.d-ins-actions{grid-template-columns:1fr 1fr}}
+#dDedup{border-color:#FBD0E4;color:#B01E63}
+
 /* ================= 인쇄 미리보기 ================= */
 .preview{
   position:fixed;inset:0;z-index:70;background:#dfe6ee;
@@ -1080,6 +1093,7 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
           <div class="mini-rows">
             <button type="button" class="mini-row" data-jump="pay"><span class="mi" aria-hidden="true">⏰</span><span class="mt">납입 임박 (7일 이내)</span><b id="sumPay">0명</b></button>
             <button type="button" class="mini-row" data-jump="due"><span class="mi" aria-hidden="true">📅</span><span class="mt">만기 임박 (90일 이내)</span><b id="sumDue">0명</b></button>
+            <button type="button" class="mini-row" id="sumDedup"><span class="mi" aria-hidden="true">🧹</span><span class="mt">중복 보험 정리</span><b aria-hidden="true">›</b></button>
           </div>
         </section>
 
@@ -1251,7 +1265,7 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
      저장소
      ========================================================= */
   var STORE_KEY = 'customerLedger.v1';
-  var APP_VERSION = '1.9.1';
+  var APP_VERSION = '1.9.2';
   var DAY = 86400000;
 
   var db = { version: 1, customers: [], rev: 0, deleted: {}, fileIds: {} };
@@ -2305,6 +2319,7 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
      모달
      ========================================================= */
   var modalCloseHook = null;
+  var detailModalId = null;   // 지금 #modal 에 열려 있는 고객 상세 화면의 고객 id
 
   function openModal(opts){
     var m = $('#modal');
@@ -2535,6 +2550,7 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
       }
       var row = e.target.closest('[data-goto]');
       if(row){ openDetail(row.getAttribute('data-goto')); return; }
+      if(e.target.closest('#sumDedup')){ openDedupCheck(); return; }
       var jump = e.target.closest('[data-jump]');
       if(jump){
         state.filter = jump.getAttribute('data-jump');
@@ -2627,6 +2643,7 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
     var c = db.customers.filter(function(x){ return x.id === id; })[0];
     if(!c) return;
     state.detailId = id;
+    detailModalId = id;
     var age = ageOf(c.birth);
     var total = monthlyTotal(c);
     var ins = c.insurances || [];
@@ -2655,7 +2672,9 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
             (offCount ? ' (해지 ' + offCount + '건)' : '') +
             ((c.files || []).length ? ' · 첨부 ' + c.files.length + '개' : '') + '</span>' +
             '<span>월 <b>' + total.toLocaleString('ko-KR') + '원</b></span></div>';
-    body += '<button type="button" class="btn outline block ins-prev-open" id="dInsPrev">👁️ 가입보험현황 미리보기</button>';
+    body += '<div class="d-ins-actions">' +
+            '<button type="button" class="btn outline block ins-prev-open" id="dInsPrev">👁️ 가입보험현황 미리보기</button>' +
+            '<button type="button" class="btn outline block" id="dDedup">🧹 중복 보험 정리</button></div>';
     body += ins.length ? ins.map(insCardHTML).join('') :
       '<div class="empty" style="margin:8px 0"><h2>가입보험현황이 없습니다</h2><p>수정에서 보험을 추가할 수 있습니다.</p></div>';
     // 차량번호 · 고객 비고는 가입보험현황 아래(맨 아래쪽)에 둡니다.
@@ -2678,6 +2697,7 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
             '<button class="btn danger" id="dDel">삭제</button>' +
             '<button class="btn primary" id="dEdit">수정</button>',
       onClose: function(){
+        if(detailModalId === id) detailModalId = null;
         detailUrls.forEach(function(u){ try{ URL.revokeObjectURL(u); }catch(e){} });
         detailUrls = [];
       },
@@ -2687,6 +2707,7 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
         $('#dDel').addEventListener('click', function(){ askDelete(c); });
         $('#dPrint').addEventListener('click', function(){ closeModal(); setTimeout(function(){ openPrint([c], c.name + ' 1명'); }, 60); });
         $('#dInsPrev').addEventListener('click', function(){ openInsPreview(c); });
+        $('#dDedup').addEventListener('click', function(){ openDedupCheck(); });
         $('#dAi').addEventListener('click', function(){ if(window.YWAI) YWAI.open('ai'); });
       }
     });
@@ -5371,6 +5392,197 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
   }
 
   /* =========================================================
+     🧹 중복 보험 정리
+     - 같은 고객의 가입보험현황에서 보험사 + 증권번호가 모두 비어 있지 않고
+       같으면 중복으로 봅니다.
+       (보험사: 공백 제거 · 옛 이름 별칭 정규화, 증권번호: 공백·하이픈 제거 · 대소문자 무시)
+     - 증권번호가 비어 있는 건은 오탐을 막기 위해 보조로만 판정합니다:
+       보험사·상품명·계약일자·보험료·피보험자가 모두 비어 있지 않고 같을 때만 중복 표시.
+     - 중복 묶음마다 입력된 항목이 가장 많은 1건을 남기고(같으면 첫 번째 건),
+       나머지 중복 건만 지웁니다. 지운 뒤 8초 동안 ‘되돌리기’로 되살릴 수 있습니다.
+     ========================================================= */
+  function insCompanyKey(v){
+    var q = ccKey(v);
+    if(!q) return '';
+    if(INS_CC_ALIAS_KEYS[q]) q = ccKey(INS_CC_ALIAS_KEYS[q]);
+    for(var i = 0; i < INS_CC_KEYS.length; i++) if(INS_CC_KEYS[i][0] === q) return INS_CC_KEYS[i][0];
+    return q;
+  }
+  function insPolicyKey(v){
+    return String(v == null ? '' : v).replace(/[\s\-‐‑–—]/g, '').toUpperCase();
+  }
+  function insDedupScore(i){
+    i = i || {};
+    var n = 0;
+    ['company','product','policyNo','startDate','endDate','payTerm',
+     'contractor','contractorRrn','contractorPhone',
+     'insured','insuredRrn','insuredPhone',
+     'withdrawAccount','payDay','callCenter','memo'].forEach(function(k){
+      if(String(i[k] == null ? '' : i[k]).trim()) n++;
+    });
+    if(num(i.monthlyFee)) n++;
+    if(i.status && i.status !== '정상') n++;
+    (i.customFields || []).forEach(function(f){
+      if(f && (String(f.label || '').trim() || String(f.value || '').trim())) n++;
+    });
+    return n;
+  }
+  function insFallbackDupKey(i){
+    if(insPolicyKey(i.policyNo)) return '';    // 증권번호가 있으면 보조 판정 대상이 아닙니다.
+    var ck = insCompanyKey(i.company);
+    var product = String(i.product || '').replace(/\s+/g, ' ').trim().toLowerCase();
+    var startDate = String(i.startDate || '').trim();
+    var fee = num(i.monthlyFee);
+    var insured = String(i.insured || '').replace(/\s+/g, ' ').trim().toLowerCase();
+    if(!ck || !product || !startDate || !fee || !insured) return '';
+    return 'f|' + ck + '|' + product + '|' + startDate + '|' + fee + '|' + insured;
+  }
+  function scanDuplicateInsurances(){
+    var groups = [], totalCount = 0;
+    (db.customers || []).forEach(function(c){
+      var ins = Array.isArray(c.insurances) ? c.insurances : [];
+      totalCount += ins.length;
+      var map = {}, order = [];
+      ins.forEach(function(i, idx){
+        if(!i) return;
+        var ck = insCompanyKey(i.company), pk = insPolicyKey(i.policyNo);
+        var key = (ck && pk) ? ('p|' + ck + '|' + pk) : insFallbackDupKey(i);
+        if(!key) return;
+        var g = map[key];
+        if(!g){ g = map[key] = { key: key, kind: (ck && pk) ? 'policy' : 'fallback', entries: [] }; order.push(key); }
+        g.entries.push({ idx: idx, ins: i });
+      });
+      order.forEach(function(key){
+        var g = map[key];
+        if(g.entries.length < 2) return;
+        var keepPos = 0;
+        for(var j = 1; j < g.entries.length; j++){
+          if(insDedupScore(g.entries[j].ins) > insDedupScore(g.entries[keepPos].ins)) keepPos = j;
+        }
+        var kept = g.entries[keepPos].ins;
+        var removeIdx = [], removedFee = 0;
+        g.entries.forEach(function(e, j){
+          if(j === keepPos) return;
+          removeIdx.push(e.idx);
+          if(isLiveIns(e.ins)) removedFee += num(e.ins.monthlyFee);
+        });
+        groups.push({
+          customerId: c.id,
+          customerName: c.name || '(이름 없음)',
+          kind: g.kind,
+          company: kept.company || '',
+          product: kept.product || '',
+          policyNo: kept.policyNo || '',
+          monthlyFee: num(kept.monthlyFee),
+          keptFee: num(kept.monthlyFee),
+          removedFee: removedFee,
+          groupCount: g.entries.length,
+          keepIndex: g.entries[keepPos].idx,
+          keepScore: insDedupScore(kept),
+          removeIndices: removeIdx,
+          removeCount: removeIdx.length
+        });
+      });
+    });
+    var removeCount = 0, removeFee = 0;
+    groups.forEach(function(g){ removeCount += g.removeCount; removeFee += g.removedFee; });
+    return { groups: groups, totalCount: totalCount, removeCount: removeCount,
+             remainCount: totalCount - removeCount, removeFee: removeFee };
+  }
+  function dedupPlanBody(plan){
+    var h = '';
+    h += '<div class="ci-stat dd-stat">' +
+         '<div class="ci-s"><b id="ddDupCount">' + plan.removeCount + '건</b><span>중복 건수</span></div>' +
+         '<div class="ci-s"><b id="ddRemainCount">' + plan.remainCount.toLocaleString('ko-KR') + '건</b><span>정리 후 남는 건수</span></div>' +
+         '<div class="ci-s"><b id="ddRemovedFee">' + plan.removeFee.toLocaleString('ko-KR') + '원</b><span>제외될 중복 월 보험료</span></div>' +
+         '</div>';
+    h += '<p class="ci-line">같은 고객의 가입보험현황에서 <b>보험사와 증권번호가 같은</b> 보험 ' + plan.removeCount +
+         '건을 정리합니다. 중복 묶음마다 입력이 가장 많이 된 1건을 남기고 나머지만 지웁니다. 정리 직후 8초 동안 화면 아래 <b>되돌리기</b>로 되살릴 수 있습니다.</p>';
+    h += '<div class="ci-rows" id="ddList">';
+    plan.groups.forEach(function(g){
+      var badge = g.kind === 'fallback' ? '증권번호 없음 · 보조 판정' : ('중복 ' + g.groupCount + '건');
+      var keptNote = g.kind === 'fallback' ? '증권번호 없음 보조 판정' : '증권번호 일치';
+      h += '<div class="ci-row dd-row">' +
+           '<div class="dd-head"><b>' + esc(g.customerName) + '</b><span class="dd-badge' + (g.kind === 'fallback' ? ' fallback' : '') + '">' + esc(badge) + '</span></div>' +
+           '<div class="ci-r2"><span>' + esc(g.company || '보험사 없음') + '</span><span>' + esc(g.product || '상품명 없음') + '</span></div>' +
+           '<div class="ci-r3"><span>' + (g.policyNo ? '증권번호 ' + esc(g.policyNo) : '증권번호 없음') + '</span>' +
+             '<span>보험료 월 ' + g.monthlyFee.toLocaleString('ko-KR') + '원</span></div>' +
+           '<div class="dd-keep">' + g.groupCount + '건 중 <b>1건 남김</b> (' + esc(keptNote) + ') · ' +
+             '제외 ' + g.removeCount + '건' + (g.removedFee ? ' (월 ' + g.removedFee.toLocaleString('ko-KR') + '원)' : '') + '</div>' +
+           '</div>';
+    });
+    h += '</div>';
+    h += '<p class="ci-note">보험사 이름은 띄어쓰기와 옛 이름(예: 농협생명 → NH농협생명)을 같은 것으로 보고, 증권번호는 공백·하이픈과 영문 대소문자를 구분하지 않습니다. 증권번호가 비어 있는 건은 보험사·상품명·계약일자·보험료·피보험자가 모두 같을 때만 보조로 찾습니다.</p>';
+    return h;
+  }
+  function applyDedupPlan(plan){
+    var snap = {}, drops = {};
+    plan.groups.forEach(function(g){
+      var c = customerById(g.customerId);
+      if(!c) return;
+      if(!Object.prototype.hasOwnProperty.call(snap, c.id)) snap[c.id] = JSON.parse(JSON.stringify(c.insurances || []));
+      if(!drops[c.id]) drops[c.id] = {};
+      g.removeIndices.forEach(function(k){ drops[c.id][k] = 1; });
+    });
+    Object.keys(drops).forEach(function(cid){
+      var c = customerById(cid);
+      if(!c) return;
+      var drop = drops[cid];
+      c.insurances = (c.insurances || []).filter(function(_, k){ return !drop[k]; });
+    });
+    save();
+    if(DriveSync && DriveSync.markChange) DriveSync.markChange();
+    return snap;
+  }
+  function restoreDedupSnapshot(snap){
+    Object.keys(snap || {}).forEach(function(cid){
+      var c = customerById(cid);
+      if(c) c.insurances = JSON.parse(JSON.stringify(snap[cid]));
+    });
+  }
+  function openDedupCheck(){
+    var plan = scanDuplicateInsurances();
+    if(!plan.removeCount){
+      toast('중복으로 입력된 보험이 없습니다.');
+      return;
+    }
+    var backDetailId = detailModalId || null;
+    detailModalId = null;
+    var executed = false;
+    openModal({
+      title: '🧹 중복 보험 정리',
+      body: dedupPlanBody(plan),
+      foot: '<button class="btn outline" id="ddCancel">닫기</button>' +
+            '<button class="btn primary" id="ddRun">🧹 중복 ' + plan.removeCount + '건 정리</button>',
+      onClose: function(){
+        if(!executed && backDetailId){
+          var bid = backDetailId;
+          setTimeout(function(){ if(customerById(bid)) openDetail(bid); }, 0);
+        }
+      },
+      after: function(){
+        $('#ddCancel').addEventListener('click', closeModal);
+        $('#ddRun').addEventListener('click', function(){
+          executed = true;
+          var snap = applyDedupPlan(plan);
+          closeModal();
+          render();
+          if(backDetailId && customerById(backDetailId)) openDetail(backDetailId);
+          toast('중복 보험 ' + plan.removeCount + '건 정리 완료', '되돌리기', function(){
+            var openId = detailModalId;
+            restoreDedupSnapshot(snap);
+            save();
+            if(DriveSync && DriveSync.markChange) DriveSync.markChange();
+            render();
+            if(openId && customerById(openId)) openDetail(openId);
+            toast('중복 보험 정리를 되돌렸습니다.');
+          });
+        });
+      }
+    });
+  }
+
+  /* =========================================================
      설정
      ========================================================= */
   var installEvent = null;
@@ -5408,6 +5620,7 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
     body += '</div>';
 
     body += '<div class="set-group"><h3>자료 관리</h3>';
+    body += '  <button class="set-item" id="sDedup"><span class="si-ico">🧹</span><span class="si-main"><span class="si-title">중복 보험 정리</span><span class="si-sub">같은 고객의 보험사·증권번호가 겹친 보험을 찾아 정리합니다 (8초 되돌리기)</span></span><span>›</span></button>';
     body += '  <button class="set-item" id="sSample"><span class="si-ico">🧪</span><span class="si-main"><span class="si-title">샘플 데이터 넣기</span><span class="si-sub">연습용 고객 4명 (샘플 표시됨)</span></span><span>›</span></button>';
     body += '  <button class="set-item" id="sRmSample"><span class="si-ico">🧹</span><span class="si-main"><span class="si-title">샘플만 지우기</span><span class="si-sub">직접 등록한 고객은 그대로</span></span><span>›</span></button>';
     body += '  <button class="set-item danger" id="sClear"><span class="si-ico">🗑</span><span class="si-main"><span class="si-title">전체 비우기</span><span class="si-sub">모든 고객 삭제 (되돌리기 가능)</span></span><span>›</span></button>';
@@ -5429,6 +5642,7 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
         $('#sGcsv').addEventListener('click', exportGoogleCSV);
         $('#sImport').addEventListener('click', function(){ $('#importFile').click(); });
         $('#sCsvImport').addEventListener('click', function(){ openCsvImport(); });
+        $('#sDedup').addEventListener('click', function(){ openDedupCheck(); });
         $('#sSample').addEventListener('click', function(){ closeModal(); addSamples(); });
         $('#sRmSample').addEventListener('click', function(){ closeModal(); removeSamples(); });
         $('#sClear').addEventListener('click', clearAll);
@@ -6628,6 +6842,14 @@ function createDriveSync(opt) {
       plan: ciPlanCsv,
       apply: ciApplyCsv,
       fields: CI_FIELDS
+    },
+    /* 🧹 중복 보험 정리 (검사용) */
+    dedup: {
+      scan: scanDuplicateInsurances,
+      open: openDedupCheck,
+      companyKey: insCompanyKey,
+      policyKey: insPolicyKey,
+      score: insDedupScore
     }
   };
 })();

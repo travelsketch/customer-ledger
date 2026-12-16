@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""YW고객관리대장 v1.9.1 — '가입보험현황' 항목 개편 검증
+"""YW고객관리대장 v1.9.2 — '가입보험현황' 항목 개편 검증
 
     python3 test/insurance-fields-test.py [--root <저장소 경로>] [--shots <사진 폴더>]
 
@@ -34,7 +34,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_ROOT = os.path.dirname(HERE)
 PORT = 8891
 BASE = f"http://127.0.0.1:{PORT}"
-VERSION = "1.9.1"
+VERSION = "1.9.2"
 
 PASS, FAIL = [], []
 
