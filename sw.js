@@ -1,5 +1,5 @@
 /* YW고객관리대장 서비스 워커 — 오프라인에서도 앱이 열리도록 파일을 기기에 보관합니다. */
-var CACHE = 'customer-ledger-v1.9.0-r1';   // 가입보험현황 항목 개편(계약자·피보험자·출금계좌·출금일·고객센터 자동입력) — 캐시 갱신용
+var CACHE = 'customer-ledger-v1.9.1-r1';   // 📄 보유계약 CSV 가져오기 — 캐시 갱신용
 var ASSETS = [
   './',
   './index.html',
