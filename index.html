@@ -219,6 +219,12 @@ a{color:var(--primary)}
 .card-block{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:var(--shadow)}
 .section-head{display:flex;align-items:center;gap:10px;margin:18px 0 10px;flex-wrap:wrap}
 .section-head h3{font-size:17px;font-weight:800;flex:1}
+/* 보험 칸 머리 — 좁은 화면에서는 제목과 단추를 줄을 나누어 놓습니다 */
+@media(max-width:520px){
+  .ins-sec{display:block}
+  .ins-sec h3{white-space:nowrap}
+  .ins-sec .sh-actions{margin-top:8px}
+}
 .sh-actions{display:flex;gap:6px;flex-wrap:wrap}
 .ins-block{border:1.5px solid var(--line);border-radius:14px;padding:12px 12px 4px;margin-bottom:12px;background:#fbfdff}
 /* 가입보험현황 — 계약자·피보험자 묶음 (이름 · 주민등록번호 · 휴대전화) */
@@ -2817,7 +2823,7 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
     body += '<span class="hint" style="display:block;margin-top:6px">직업은 큰 분류, 직무는 그 안에서 맡고 있는 일을 적습니다. 둘 다 비워 두어도 저장됩니다.</span>';
     body += '</div>';
 
-    body += '<div class="section-head"><h3>가입보험현황</h3>' +
+    body += '<div class="section-head ins-sec"><h3>가입보험현황</h3>' +
             '<div class="sh-actions">' +
             '<button type="button" class="btn small outline" id="btnInsPrev">👁️ 미리보기</button>' +
             '<button type="button" class="btn small outline" id="btnAddIns">＋ 보험 추가</button></div></div>';
