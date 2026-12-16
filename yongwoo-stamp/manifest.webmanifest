@@ -1,0 +1,22 @@
+{
+  "id": "./",
+  "name": "YW도장",
+  "short_name": "YW도장",
+  "description": "타원형·사각형·법인도장 — 바탕체·인장체·고딕체·붓글씨, 양각/음각, 인주 질감, 투명 배경 고해상도 PNG 저장. 설정은 이 기기에만 저장됩니다.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#FAF8FF",
+  "theme_color": "#7C3AED",
+  "categories": ["productivity", "business", "utilities"],
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

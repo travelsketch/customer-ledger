@@ -1,0 +1,1432 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>YW도장</title>
+<meta name="description" content="타원형·사각형·법인도장 — 바탕체·인장체·고딕체·붓글씨, 양각/음각, 인주 질감, 투명 배경 고해상도 PNG 저장. 설정은 이 기기에만 저장됩니다.">
+<meta name="theme-color" content="#7C3AED">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="YW도장">
+<meta name="color-scheme" content="light">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Nanum+Gothic:wght@400;700;800&family=Nanum+Brush+Script&family=Noto+Serif+KR:wght@400;700;900&family=Noto+Sans+KR:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="../shared/yw-korean-input.css">
+<style>
+:root{
+  --brand:#7C3AED; --brand-d:#5B21B6; --pink:#EC4899; --pink-d:#DB2777;
+  --soft:#F3EEFF; --soft2:#FBF7FF; --line:#E4D9F8; --line2:#D5C6F5;
+  --ink:#22153A; --muted:#6C5D86; --bg:#FAF8FF; --card:#fff;
+  --radius:16px; --shadow:0 1px 2px rgba(124,58,237,.06),0 8px 20px rgba(124,58,237,.08);
+  --tap:46px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;background:#F6F0FF}
+body{
+  background:linear-gradient(180deg,#FBF8FF 0%,#F6F0FF 100%); background-attachment:fixed; color:var(--ink);
+  font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","맑은 고딕","Noto Sans KR","Noto Sans CJK KR",system-ui,-apple-system,sans-serif;
+  font-size:16px; line-height:1.45; -webkit-font-smoothing:antialiased; min-height:100vh;
+  overscroll-behavior-y:contain;
+}
+button{font-family:inherit;font-size:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,h4,p,ul{margin:0}
+input{font-family:inherit}
+[hidden]{display:none !important}
+
+/* ── 상단 바 ─────────────────────────────── */
+.appbar{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);box-shadow:0 2px 8px rgba(124,58,237,.05)}
+.bar-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:9px;padding:6px 12px;min-height:54px}
+.logo{width:36px;height:36px;border-radius:11px;overflow:hidden;flex:none;box-shadow:0 2px 8px rgba(124,58,237,.28);background:var(--brand)}
+.logo img{width:100%;height:100%;display:block}
+.brand-tx{flex:1;min-width:0}
+.brand-tx h1{font-size:20px;font-weight:900;letter-spacing:-.5px;line-height:1.1;background:linear-gradient(100deg,#6D28D9,#DB2777);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand-tx .sub{font-size:11.5px;color:var(--muted);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
+.ibtn{min-width:42px;min-height:42px;border-radius:12px;font-size:20px;display:flex;align-items:center;justify-content:center;line-height:1;color:var(--brand-d);background:var(--soft)}
+.ibtn:active{background:#E7DBFF}
+
+/* ── 본문 배치 ───────────────────────────── */
+.wrap{max-width:1180px;margin:0 auto;padding:10px 10px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+.left-col{display:contents}
+.preview-card{order:1}
+.controls-col{order:2;display:flex;flex-direction:column;gap:10px;min-width:0}
+.gallery-card{order:3}
+@media(min-width:980px){
+  .wrap{display:grid;grid-template-columns:432px minmax(0,1fr);align-items:start;gap:14px;padding:14px 16px 40px}
+  .left-col{display:flex;flex-direction:column;gap:12px;min-width:0}
+  .preview-card{order:0;position:sticky;top:66px;z-index:5}
+  .controls-col{order:0;gap:12px}
+  .gallery-card{order:0}
+  .controls-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:12px}
+  .span2{grid-column:1 / -1}
+}
+
+/* ── 카드·공통 ───────────────────────────── */
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:12px 13px;min-width:0}
+.sec-title{font-size:15.5px;font-weight:900;color:#3B1D6E;letter-spacing:-.3px;display:flex;align-items:center;gap:6px;margin-bottom:9px}
+.sec-title::before{content:"";width:4px;height:15px;border-radius:2px;background:linear-gradient(180deg,var(--brand),var(--pink));flex:none}
+.lbl{display:block;font-size:12.5px;font-weight:800;color:#5A4680;margin:0 0 5px 2px}
+.lbl b{color:var(--brand-d);font-weight:900}
+.hint{font-size:12px;font-weight:600;color:var(--muted);line-height:1.5;margin-top:8px}
+.badge{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:22px;padding:0 7px;border-radius:11px;background:var(--soft);color:var(--brand-d);font-size:12px;font-weight:900}
+
+/* ── 세그먼트 버튼 ───────────────────────── */
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;background:var(--soft);border:1.5px solid var(--line);border-radius:13px;padding:4px}
+.seg button{min-height:42px;border-radius:10px;font-size:14px;font-weight:800;color:#5A4680;letter-spacing:-.2px;padding:5px 3px;line-height:1.15;display:flex;align-items:center;justify-content:center;text-align:center;transition:background .12s,color .12s}
+.seg button:active{background:#E7DBFF}
+.seg button.on{background:linear-gradient(135deg,var(--brand),#9F52F5);color:#fff;box-shadow:0 3px 10px rgba(124,58,237,.3)}
+.seg.tiny{padding:3px;border-radius:11px}
+.seg.tiny button{min-height:34px;font-size:12.5px;padding:3px 10px;border-radius:8px}
+.shape-seg button{min-height:52px;font-size:15.5px;font-weight:900;gap:4px}
+
+/* ── 미리보기 ───────────────────────────── */
+.pv-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.pv-head .sec-title{margin-bottom:0}
+.stage{
+  border-radius:14px;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;
+  padding:12px;min-height:220px;overflow:hidden;transition:background .15s;
+}
+.stage.checker{
+  background-color:#fff;
+  background-image:
+    linear-gradient(45deg,#EDE6FA 25%,transparent 25%),
+    linear-gradient(-45deg,#EDE6FA 25%,transparent 25%),
+    linear-gradient(45deg,transparent 75%,#EDE6FA 75%),
+    linear-gradient(-45deg,transparent 75%,#EDE6FA 75%);
+  background-size:20px 20px;
+  background-position:0 0,0 10px,10px -10px,-10px 0;
+}
+.stage.paper{background:#fff;box-shadow:inset 0 0 0 4px #FBF8FF,inset 0 2px 10px rgba(60,30,110,.07)}
+#stampCanvas{display:block;max-width:100%;max-height:330px;width:auto;height:auto;filter:drop-shadow(0 2px 3px rgba(40,10,60,.10))}
+.pv-info{margin-top:8px;font-size:12.5px;font-weight:800;color:#5A4680;text-align:center;line-height:1.4}
+.actions{display:grid;grid-template-columns:1.15fr 1fr;gap:8px;margin-top:10px}
+.btn{
+  min-height:48px;border-radius:13px;background:#fff;border:1.5px solid var(--line2);
+  font-size:15.5px;font-weight:900;color:#3B1D6E;display:flex;align-items:center;justify-content:center;gap:5px;
+  padding:8px 8px;letter-spacing:-.2px;line-height:1.15;text-align:center;
+}
+.btn:active{transform:scale(.985);background:var(--soft2)}
+.btn.primary{background:linear-gradient(135deg,var(--brand),var(--pink));border-color:transparent;color:#fff;box-shadow:0 6px 16px rgba(124,58,237,.32)}
+.btn.primary:active{background:linear-gradient(135deg,var(--brand-d),var(--pink-d))}
+.btn.small{min-height:38px;font-size:13px;border-radius:10px;padding:5px 10px}
+.btn.danger{color:#B42318;border-color:#F3C8C3;background:#FFF8F7}
+
+/* ── 보관함 ─────────────────────────────── */
+.gal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.gal-head .sec-title{margin-bottom:0}
+.gallery{display:flex;flex-direction:column;gap:7px}
+.gal-item{display:flex;align-items:center;gap:9px;border:1.5px solid var(--line);border-radius:12px;padding:6px 8px;background:var(--soft2)}
+.gal-thumb{width:56px;height:56px;border-radius:9px;border:1px solid var(--line);flex:none;background-color:#fff;
+  background-image:linear-gradient(45deg,#EFE8FB 25%,transparent 25%),linear-gradient(-45deg,#EFE8FB 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#EFE8FB 75%),linear-gradient(-45deg,transparent 75%,#EFE8FB 75%);
+  background-size:12px 12px;background-position:0 0,0 6px,6px -6px,-6px 0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.gal-thumb img{max-width:100%;max-height:100%;display:block}
+.gal-tx{flex:1;min-width:0}
+.gal-tx b{display:block;font-size:14.5px;font-weight:900;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gal-tx small{display:block;font-size:11.5px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gal-btns{display:flex;flex-direction:column;gap:4px;flex:none}
+.gal-btns .btn.small{min-height:30px;font-size:12px;padding:2px 8px;min-width:58px}
+
+/* ── 설정 조각 ───────────────────────────── */
+.opt-block{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line2)}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+input[type=text]{
+  width:100%;min-height:46px;border:1.5px solid var(--line2);border-radius:12px;padding:9px 12px;
+  font-size:17px;font-weight:800;color:var(--ink);background:#fff;letter-spacing:-.2px;
+}
+input[type=text]:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(124,58,237,.15)}
+input[type=text]::placeholder{color:#A794C4;font-weight:600}
+input[type=range]{width:100%;height:34px;accent-color:var(--brand);cursor:pointer;margin:0}
+.check-row{display:flex;align-items:center;gap:8px;margin-top:9px;font-size:14px;font-weight:800;color:#4A3575;cursor:pointer}
+.check-row input{width:22px;height:22px;accent-color:var(--brand);margin:0;flex:none}
+.final-text{margin-top:6px;font-size:12.5px;font-weight:800;color:var(--brand-d);min-height:18px;line-height:1.4}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:36px;border-radius:999px;background:var(--soft);border:1.5px solid var(--line);padding:5px 12px;font-size:13.5px;font-weight:800;color:#4C1D95}
+.chip:active{background:#E7DBFF}
+.chip.on{background:#EDE4FF;border-color:var(--brand);color:var(--brand-d)}
+
+.font-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.font-opt{min-height:66px;border-radius:13px;border:1.5px solid var(--line);background:#fff;display:flex;align-items:center;gap:8px;padding:6px 9px;text-align:left}
+.font-opt .glyph{width:38px;height:38px;border-radius:9px;background:var(--soft);display:flex;align-items:center;justify-content:center;font-size:24px;line-height:1;flex:none;color:#3B1D6E}
+.font-opt .fname{font-size:13.5px;font-weight:900;color:#3B1D6E;letter-spacing:-.3px;line-height:1.2}
+.font-opt.on{border-color:var(--brand);background:#F6F0FF;box-shadow:0 0 0 2px rgba(124,58,237,.18)}
+.font-opt:active{background:#F6F0FF}
+.font-opt[data-font="batang"] .glyph{font-family:'Nanum Myeongjo','Noto Serif KR','Batang',serif;font-weight:700}
+.font-opt[data-font="inseal"] .glyph{font-family:'Nanum Myeongjo','Noto Serif KR',serif;font-weight:800;-webkit-text-stroke:1px #3B1D6E;letter-spacing:-2px}
+.font-opt[data-font="gothic"] .glyph{font-family:'Nanum Gothic','Noto Sans KR','Malgun Gothic',sans-serif;font-weight:800}
+.font-opt[data-font="brush"] .glyph{font-family:'Nanum Brush Script','Noto Serif KR','Gungsuh','궁서',serif;font-weight:400;font-size:28px}
+
+.swatches{display:flex;flex-wrap:wrap;gap:6px}
+.swatch{display:flex;align-items:center;gap:5px;min-height:36px;border-radius:999px;border:1.5px solid var(--line);padding:4px 10px 4px 7px;font-size:12.5px;font-weight:800;color:#4A3575;background:#fff}
+.swatch i{width:17px;height:17px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.swatch.on{border-color:var(--brand);background:#F4EDFF;color:var(--brand-d);box-shadow:0 0 0 2px rgba(124,58,237,.14)}
+.color-pick{display:flex;align-items:center;gap:8px;margin-top:9px}
+.color-pick label{font-size:12.5px;font-weight:800;color:#5A4680}
+.color-pick input[type=color]{width:46px;height:38px;border:1.5px solid var(--line2);border-radius:10px;padding:2px;background:#fff;cursor:pointer}
+.color-pick .hex{font-size:13px;font-weight:900;color:#3B1D6E;letter-spacing:.5px;font-family:ui-monospace,Menlo,Consolas,monospace}
+
+.sliders{display:grid;grid-template-columns:1fr;gap:6px;margin-top:10px}
+@media(min-width:720px){.sliders{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px}}
+.slide{min-width:0}
+.slide .lbl{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:0}
+
+/* ── 알림 ───────────────────────────────── */
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,20px);z-index:99;background:#2B1650;color:#fff;font-size:13.5px;font-weight:800;padding:11px 16px;border-radius:999px;box-shadow:0 8px 24px rgba(30,10,60,.35);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:92vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<header class="appbar">
+  <div class="bar-in">
+    <div class="logo"><img src="./icon.svg" alt=""></div>
+    <div class="brand-tx">
+      <h1>YW도장</h1>
+      <p class="sub">타원형 · 사각형 · 법인도장 · 투명 PNG 저장</p>
+    </div>
+    <button id="btnReset" class="ibtn" type="button" title="처음 설정으로 되돌리기" aria-label="처음 설정으로 되돌리기">↺</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="left-col">
+    <section class="card preview-card" aria-label="미리보기">
+      <div class="pv-head">
+        <h2 class="sec-title">미리보기</h2>
+        <div class="seg tiny" id="bgSeg" role="group" aria-label="미리보기 배경">
+          <button type="button" data-bg="checker" class="on" aria-pressed="true">투명</button>
+          <button type="button" data-bg="paper" aria-pressed="false">흰 종이</button>
+        </div>
+      </div>
+      <div id="stage" class="stage checker">
+        <canvas id="stampCanvas" aria-label="도장 미리보기"></canvas>
+      </div>
+      <p id="pvInfo" class="pv-info"></p>
+      <div class="actions">
+        <button id="btnDownload" type="button" class="btn primary">⬇️ PNG 저장</button>
+        <button id="btnSave" type="button" class="btn">💾 보관함에 저장</button>
+      </div>
+      <p class="hint">저장한 PNG는 <b>투명 배경(알파)</b> 고해상도 이미지입니다. 문서·한글파일·계약서에 바로 붙여 넣으세요.</p>
+    </section>
+
+    <section class="card gallery-card" aria-label="최근 만든 도장 보관함">
+      <div class="gal-head">
+        <h2 class="sec-title">💾 최근 만든 도장</h2>
+        <span id="galCount" class="badge">0</span>
+      </div>
+      <div id="gallery" class="gallery"></div>
+      <p id="galEmpty" class="hint">아직 보관한 도장이 없습니다. PNG 저장이나 보관함에 저장을 누르면 여기에 모입니다.</p>
+    </section>
+  </div>
+
+  <div class="controls-col">
+    <section class="card span2" aria-label="도장 형태">
+      <h2 class="sec-title">1. 도장 형태</h2>
+      <div class="seg shape-seg" id="shapeSeg" role="group" aria-label="도장 형태">
+        <button type="button" data-shape="ellipse">타원형</button>
+        <button type="button" data-shape="square">사각형</button>
+        <button type="button" data-shape="corp">법인도장</button>
+      </div>
+
+      <div id="optEllipse" class="opt-block">
+        <div class="row2">
+          <div>
+            <div class="lbl">타원 비율</div>
+            <div class="seg" id="ellipseDirSeg" role="group" aria-label="타원 비율">
+              <button type="button" data-ellipse-dir="h">가로 타원</button>
+              <button type="button" data-ellipse-dir="v">세로 타원</button>
+            </div>
+          </div>
+          <div>
+            <div class="lbl">글쓰기 방향</div>
+            <div class="seg" id="ellipseWriteSeg" role="group" aria-label="글쓰기 방향">
+              <button type="button" data-ellipse-write="h">가로쓰기</button>
+              <button type="button" data-ellipse-write="v">세로쓰기</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="optSquare" class="opt-block" hidden>
+        <div class="lbl">모서리 둥글기 <b id="valCorner">18</b></div>
+        <input type="range" id="rCorner" min="0" max="140" step="2" value="18" aria-label="모서리 둥글기">
+        <div class="lbl" style="margin-top:6px">글자 배치</div>
+        <div class="seg" id="squareLayoutSeg" role="group" aria-label="글자 배치">
+          <button type="button" data-square-layout="h">가로쓰기</button>
+          <button type="button" data-square-layout="v">세로쓰기</button>
+          <button type="button" data-square-layout="grid">2×2 낙관</button>
+        </div>
+        <p class="hint">2×2 낙관은 4글자를 오른쪽 위 → 오른쪽 아래 → 왼쪽 위 → 왼쪽 아래 순서로 새깁니다.</p>
+      </div>
+
+      <div id="optCorp" class="opt-block" hidden>
+        <label class="lbl" for="inpCorpOuter">법인명 (바깥 원둘레를 따라 도는 글자)</label>
+        <input id="inpCorpOuter" type="text" maxlength="40" autocomplete="off" placeholder="예: 주식회사 한국상사">
+        <label class="lbl" for="inpCorpCenter" style="margin-top:8px">중앙 문구</label>
+        <input id="inpCorpCenter" type="text" maxlength="20" autocomplete="off" placeholder="예: 대표이사 · 직인">
+        <div class="lbl" style="margin-top:8px">중앙 마크</div>
+        <div class="seg" id="corpMarkSeg" role="group" aria-label="중앙 마크">
+          <button type="button" data-corp-mark="none">없음</button>
+          <button type="button" data-corp-mark="line">구분선</button>
+          <button type="button" data-corp-mark="star">별 ★</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card span2" aria-label="글자와 언어">
+      <h2 class="sec-title">2. 글자와 언어</h2>
+      <div class="seg" id="langSeg" role="group" aria-label="언어">
+        <button type="button" data-lang="ko">한글</button>
+        <button type="button" data-lang="hanja">한자</button>
+        <button type="button" data-lang="en">English</button>
+      </div>
+      <div id="textRow" style="margin-top:9px">
+        <label class="lbl" for="inpText">도장에 새길 글자</label>
+        <input id="inpText" type="text" maxlength="24" autocomplete="off" placeholder="이름이나 문구를 입력하세요">
+        <p id="textPreview" class="final-text"></p>
+        <label class="check-row" id="autoInRow">
+          <input type="checkbox" id="autoIn" checked>
+          <span>끝에 <b id="autoInWord">인</b> 자동으로 붙이기</span>
+        </label>
+      </div>
+      <div id="corpTextNote" class="hint" hidden>법인도장은 위 <b>1. 도장 형태</b>의 <b>법인명</b>과 <b>중앙 문구</b>가 글자가 됩니다.</div>
+      <div class="lbl" style="margin-top:10px">빠른 예시</div>
+      <div id="samples" class="chips"></div>
+    </section>
+
+    <section class="card" aria-label="글자체">
+      <h2 class="sec-title">3. 글자체</h2>
+      <div class="font-grid" id="fontSeg" role="group" aria-label="글자체">
+        <button type="button" class="font-opt" data-font="batang"><span class="glyph">인</span><span class="fname">바탕체</span></button>
+        <button type="button" class="font-opt" data-font="inseal"><span class="glyph">인</span><span class="fname">인장체</span></button>
+        <button type="button" class="font-opt" data-font="gothic"><span class="glyph">인</span><span class="fname">고딕체</span></button>
+        <button type="button" class="font-opt" data-font="brush"><span class="glyph">인</span><span class="fname">궁서·붓글씨체</span></button>
+      </div>
+    </section>
+
+    <section class="card" aria-label="색상">
+      <h2 class="sec-title">4. 색상</h2>
+      <div class="swatches" id="colorSeg" role="group" aria-label="색상 프리셋">
+        <button type="button" class="swatch" data-color="#C81E1E"><i style="background:#C81E1E"></i>인주색</button>
+        <button type="button" class="swatch" data-color="#9B1B1B"><i style="background:#9B1B1B"></i>진적색</button>
+        <button type="button" class="swatch" data-color="#E04A2F"><i style="background:#E04A2F"></i>주홍색</button>
+        <button type="button" class="swatch" data-color="#222222"><i style="background:#222222"></i>먹색</button>
+        <button type="button" class="swatch" data-color="#1E3A8A"><i style="background:#1E3A8A"></i>남색</button>
+        <button type="button" class="swatch" data-color="#6B21A8"><i style="background:#6B21A8"></i>보라색</button>
+      </div>
+      <div class="color-pick">
+        <label for="inpColor">직접 고르기</label>
+        <input type="color" id="inpColor" value="#c81e1e" aria-label="직접 색 고르기">
+        <span id="colorHex" class="hex">#C81E1E</span>
+      </div>
+    </section>
+
+    <section class="card span2" aria-label="새김 방식과 질감">
+      <h2 class="sec-title">5. 새김 방식과 질감</h2>
+      <div class="seg" id="embossSeg" role="group" aria-label="양각·음각">
+        <button type="button" data-emboss="yang">양각 (글자·테두리)</button>
+        <button type="button" data-emboss="eum">음각 (바탕·글자 비움)</button>
+      </div>
+      <div class="sliders">
+        <div class="slide">
+          <div class="lbl"><span>테두리 두께</span><b id="valBorder">100%</b></div>
+          <input type="range" id="rBorder" min="40" max="220" step="5" value="100" aria-label="테두리 두께">
+        </div>
+        <div class="slide">
+          <div class="lbl"><span>글자 크기</span><b id="valFontSize">100%</b></div>
+          <input type="range" id="rFontSize" min="50" max="160" step="5" value="100" aria-label="글자 크기">
+        </div>
+        <div class="slide">
+          <div class="lbl"><span>자간</span><b id="valSpacing">0%</b></div>
+          <input type="range" id="rSpacing" min="-8" max="30" step="1" value="0" aria-label="자간">
+        </div>
+        <div class="slide">
+          <div class="lbl"><span>인주 번짐·거친 질감</span><b id="valTexture">22%</b></div>
+          <input type="range" id="rTexture" min="0" max="100" step="1" value="22" aria-label="인주 번짐과 거친 질감">
+        </div>
+      </div>
+      <p class="hint">질감을 0%로 두면 인주 번짐 없는 깔끔한 전자문서용 도장이 됩니다.</p>
+    </section>
+  </div>
+</main>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="../shared/yw-korean-input.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  /* ── 상수 ─────────────────────────────── */
+  var STATE_KEY = 'ywStamp.state.v1';
+  var GALLERY_KEY = 'ywStamp.gallery.v1';
+  var PREVIEW_LONG = 760;
+  var EXPORT_LONG = 1600;
+
+  var FONTS = {
+    batang: { label: '바탕체', family: "'Nanum Myeongjo','Noto Serif KR','Batang','바탕',serif", weight: 700, stroke: 0, ls: 0, boost: 1.0 },
+    inseal: { label: '인장체', family: "'Nanum Myeongjo','Noto Serif KR','Batang',serif", weight: 800, stroke: 0.055, ls: -0.035, boost: 1.0 },
+    gothic: { label: '고딕체', family: "'Nanum Gothic','Noto Sans KR','Malgun Gothic','맑은 고딕',sans-serif", weight: 800, stroke: 0, ls: 0, boost: 0.96 },
+    brush:  { label: '궁서·붓글씨체', family: "'Nanum Brush Script','Noto Serif KR','Gungsuh','궁서',serif", weight: 400, stroke: 0.022, ls: 0.01, boost: 1.14 }
+  };
+
+  var LANGS = {
+    ko: { label: '한글', defaultText: '홍길동', suffix: '인', samples: ['홍길동', '김철수', '박영희', '대표이사', '직인'] },
+    hanja: { label: '한자', defaultText: '洪吉童', suffix: '印', samples: ['洪吉童', '金民秀', '朴英姬', '代表理事', '職印'] },
+    en: { label: 'English', defaultText: 'JOHN DOE', suffix: '', samples: ['JOHN DOE', 'APPROVED', 'SEAL', 'CONFIDENTIAL'] }
+  };
+
+  var CORP_DEF = {
+    ko: { outer: '주식회사 한국상사', center: '대표이사' },
+    hanja: { outer: '株式會社 韓國商社', center: '代表理事' },
+    en: { outer: 'HANKOOK TRADING CO., LTD.', center: 'CEO' }
+  };
+
+  var CORP_SAMPLES = {
+    ko: [['주식회사 한국상사', '대표이사'], ['주식회사 대한물산', '대표이사'], ['주식회사 한빛상회', '대표이사'], ['주식회사 와이브이', '직인']],
+    hanja: [['株式會社 韓國商社', '代表理事'], ['株式會社 大韓物産', '代表理事'], ['株式會社 韓光', '代表取締役']],
+    en: [['HANKOOK TRADING CO., LTD.', 'CEO'], ['YOUNG WOO CORP.', 'CEO'], ['KOREA TRADING CO.', 'PRESIDENT']]
+  };
+
+  var COLOR_NAMES = {
+    '#C81E1E': '인주색', '#9B1B1B': '진적색', '#E04A2F': '주홍색',
+    '#222222': '먹색', '#1E3A8A': '남색', '#6B21A8': '보라색'
+  };
+
+  var DEFAULT_STATE = {
+    shape: 'ellipse',
+    ellipseDir: 'h',
+    ellipseWrite: 'h',
+    corner: 18,
+    squareLayout: 'h',
+    corpOuter: CORP_DEF.ko.outer,
+    corpCenter: CORP_DEF.ko.center,
+    corpMark: 'line',
+    lang: 'ko',
+    text: LANGS.ko.defaultText,
+    autoIn: true,
+    font: 'batang',
+    color: '#C81E1E',
+    emboss: 'yang',
+    border: 100,
+    fontScale: 100,
+    spacing: 0,
+    texture: 22,
+    bg: 'checker'
+  };
+
+  /* ── 상태 ─────────────────────────────── */
+  var state = loadState();
+  var gallery = loadGallery();
+
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+
+  function normalizeState(raw) {
+    var s = clone(DEFAULT_STATE);
+    if (!raw || typeof raw !== 'object') return s;
+    Object.keys(s).forEach(function (k) {
+      if (raw[k] === undefined || raw[k] === null) return;
+      if (typeof s[k] === 'number') {
+        var n = Number(raw[k]);
+        if (!isFinite(n)) return;
+        s[k] = n;
+      } else if (typeof s[k] === 'boolean') {
+        s[k] = !!raw[k];
+      } else if (typeof raw[k] === 'string') {
+        s[k] = raw[k];
+      }
+    });
+    if (!FONTS[s.font]) s.font = 'batang';
+    if (!LANGS[s.lang]) s.lang = 'ko';
+    if (['ellipse', 'square', 'corp'].indexOf(s.shape) < 0) s.shape = 'ellipse';
+    if (s.emboss !== 'yang' && s.emboss !== 'eum') s.emboss = 'yang';
+    if (s.bg !== 'checker' && s.bg !== 'paper') s.bg = 'checker';
+    if (!/^#[0-9a-fA-F]{6}$/.test(s.color)) s.color = '#C81E1E';
+    s.corner = Math.max(0, Math.min(140, s.corner));
+    s.border = Math.max(40, Math.min(220, s.border));
+    s.fontScale = Math.max(50, Math.min(160, s.fontScale));
+    s.spacing = Math.max(-8, Math.min(30, s.spacing));
+    s.texture = Math.max(0, Math.min(100, s.texture));
+    return s;
+  }
+
+  function loadState() {
+    try { return normalizeState(JSON.parse(localStorage.getItem(STATE_KEY) || 'null')); }
+    catch (e) { return normalizeState(null); }
+  }
+
+  function saveState() {
+    try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  function loadGallery() {
+    try {
+      var arr = JSON.parse(localStorage.getItem(GALLERY_KEY) || '[]');
+      if (!Array.isArray(arr)) return [];
+      return arr.filter(function (g) { return g && g.state && g.thumb; }).slice(0, 20);
+    } catch (e) { return []; }
+  }
+
+  function saveGallery() {
+    try { localStorage.setItem(GALLERY_KEY, JSON.stringify(gallery.slice(0, 20))); } catch (e) {}
+  }
+
+  /* ── 글자 도우미 ───────────────────────── */
+  function displayText(s) {
+    var t = String(s.text || '').trim();
+    if (s.lang === 'ko' && s.autoIn && t && !/인$/.test(t)) t += '인';
+    else if (s.lang === 'hanja' && s.autoIn && t && !/印$/.test(t)) t += '印';
+    return t;
+  }
+
+  function baseName(s) {
+    if (s.shape === 'corp') return String(s.corpOuter || '').trim() || String(s.corpCenter || '').trim() || '법인도장';
+    return displayText(s) || '내도장';
+  }
+
+  function pngFilename(s) {
+    return 'YW도장_' + baseName(s).replace(/[\\/:*?"<>|\r\n]/g, '').replace(/\s+/g, ' ').trim().slice(0, 24) + '.png';
+  }
+
+  /* ── 캔버스 렌더링 ─────────────────────── */
+  function dims(s) {
+    if (s.shape === 'ellipse') {
+      return s.ellipseDir === 'v' ? { w: 900, h: 1320 } : { w: 1320, h: 900 };
+    }
+    return { w: 1100, h: 1100 };
+  }
+
+  function setFont(ctx, size, s) {
+    var f = FONTS[s.font];
+    var weight = (s.lang === 'hanja' && s.font === 'inseal') ? 700 : f.weight;
+    ctx.font = weight + ' ' + size + 'px ' + f.family;
+  }
+
+  function lsEm(s) {
+    return (s.spacing / 100) + FONTS[s.font].ls;
+  }
+
+  function paintChar(ctx, ch, x, y, size, s, rot) {
+    if (!ch || ch === ' ') return;
+    var f = FONTS[s.font];
+    ctx.save();
+    ctx.translate(x, y);
+    if (rot) ctx.rotate(rot);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(ch, 0, 0);
+    var sw = size * f.stroke * (s.lang === 'hanja' && s.font === 'inseal' ? 0.65 : 1);
+    if (sw > 0.25) {
+      ctx.lineWidth = sw;
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = ctx.fillStyle;
+      ctx.strokeText(ch, 0, 0);
+    }
+    ctx.restore();
+  }
+
+  function lineWidthOf(ctx, text, size, s) {
+    var chars = Array.from(text);
+    var ls = lsEm(s) * size;
+    var w = 0;
+    for (var i = 0; i < chars.length; i++) w += ctx.measureText(chars[i]).width;
+    return w + ls * Math.max(0, chars.length - 1);
+  }
+
+  function fitHorizontal(ctx, text, s, base, maxW, maxH) {
+    var size = Math.max(8, base);
+    for (var i = 0; i < 90; i++) {
+      if (size <= maxH) {
+        setFont(ctx, size, s);
+        if (lineWidthOf(ctx, text, size, s) <= maxW) break;
+      }
+      size *= 0.94;
+      if (size < 8) break;
+    }
+    return size;
+  }
+
+  function drawHorizontal(ctx, text, s, cx, cy, base, maxW, maxH) {
+    if (!text) return;
+    var size = fitHorizontal(ctx, text, s, base, maxW, maxH);
+    setFont(ctx, size, s);
+    var chars = Array.from(text);
+    var ls = lsEm(s) * size;
+    var ws = [];
+    var total = 0;
+    for (var i = 0; i < chars.length; i++) {
+      var w = ctx.measureText(chars[i]).width;
+      ws.push(w); total += w;
+    }
+    total += ls * Math.max(0, chars.length - 1);
+    var x = cx - total / 2;
+    for (var j = 0; j < chars.length; j++) {
+      paintChar(ctx, chars[j], x + ws[j] / 2, cy + size * 0.02, size, s, 0);
+      x += ws[j] + ls;
+    }
+  }
+
+  function drawVertical(ctx, text, s, cx, cy, base, maxW, maxH) {
+    if (!text) return;
+    var chars = Array.from(text);
+    var n = chars.length;
+    var k = lsEm(s);
+    var size = Math.max(8, base);
+    for (var i = 0; i < 90; i++) {
+      setFont(ctx, size, s);
+      var maxChW = 0;
+      for (var j = 0; j < n; j++) maxChW = Math.max(maxChW, ctx.measureText(chars[j]).width);
+      var step = size * (1 + k);
+      var total = step * (n - 1) + size;
+      if (total <= maxH && maxChW <= maxW && size <= maxW) break;
+      size *= 0.94;
+      if (size < 8) break;
+    }
+    var step2 = size * (1 + k);
+    var total2 = step2 * (n - 1) + size;
+    var y = cy - total2 / 2 + size / 2;
+    for (var m = 0; m < n; m++) {
+      paintChar(ctx, chars[m], cx, y + size * 0.02, size, s, 0);
+      y += step2;
+    }
+  }
+
+  function drawGrid(ctx, text, s, cx, cy, base, maxW, maxH) {
+    var chars = Array.from(text).filter(function (c) { return c.trim() !== ''; });
+    var n = chars.length;
+    if (!n) return;
+    var rows = n === 1 ? 1 : 2;
+    var cols = Math.ceil(n / rows);
+    var k = lsEm(s);
+    var size = Math.max(8, base);
+    for (var i = 0; i < 90; i++) {
+      setFont(ctx, size, s);
+      var maxChW = 0;
+      for (var j = 0; j < n; j++) maxChW = Math.max(maxChW, ctx.measureText(chars[j]).width);
+      var gapX = size * (0.10 + Math.max(-0.05, k) * 0.4);
+      var totalW = cols * maxChW + (cols - 1) * gapX;
+      var totalH = rows * size * (1 + Math.max(-0.05, k) * 0.5) + (rows - 1) * size * 0.10;
+      if (totalW <= maxW && totalH <= maxH) break;
+      size *= 0.94;
+      if (size < 8) break;
+    }
+    var cellW = maxW / cols;
+    var cellH = maxH / rows;
+    for (var c = 0; c < n; c++) {
+      var colFromRight = Math.floor(c / rows);
+      var row = c % rows;
+      var col = cols - 1 - colFromRight;
+      var x = cx - maxW / 2 + cellW * (col + 0.5);
+      var y = rows === 1 ? cy : cy - maxH / 2 + cellH * (row + 0.5);
+      paintChar(ctx, chars[c], x, y + size * 0.02, size, s, 0);
+    }
+  }
+
+  function drawEllipseText(ctx, s, cx, cy, innerRx, innerRy) {
+    var txt = displayText(s);
+    if (!txt) return;
+    var minor = Math.min(innerRx, innerRy);
+    var base = minor * 0.74 * (s.fontScale / 100) * FONTS[s.font].boost;
+    if (s.ellipseWrite === 'v') {
+      drawVertical(ctx, txt, s, cx, cy, base, innerRx * 1.86, innerRy * 1.82);
+    } else {
+      drawHorizontal(ctx, txt, s, cx, cy, base, innerRx * 1.80, innerRy * 1.66);
+    }
+  }
+
+  function drawSquareText(ctx, s, cx, cy, inner) {
+    var txt = displayText(s);
+    if (!txt) return;
+    var base = inner * 0.42 * (s.fontScale / 100) * FONTS[s.font].boost;
+    if (s.squareLayout === 'grid') {
+      drawGrid(ctx, txt, s, cx, cy, base, inner * 0.86, inner * 0.86);
+    } else if (s.squareLayout === 'v') {
+      drawVertical(ctx, txt, s, cx, cy, base, inner * 0.8, inner * 0.9);
+    } else {
+      drawHorizontal(ctx, txt, s, cx, cy, base, inner * 0.90, inner * 0.78);
+    }
+  }
+
+  function drawStar(ctx, x, y, R) {
+    ctx.beginPath();
+    for (var i = 0; i < 10; i++) {
+      var r = (i % 2 === 0) ? R : R * 0.42;
+      var a = -Math.PI / 2 + i * Math.PI / 5;
+      var px = x + Math.cos(a) * r;
+      var py = y + Math.sin(a) * r;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function drawCorpText(ctx, s, cx, cy, Rband) {
+    var outer = String(s.corpOuter || '').trim();
+    var center = String(s.corpCenter || '').trim();
+    var fs = s.fontScale / 100;
+    var boost = FONTS[s.font].boost;
+    var bw = s.border / 100;
+
+    // 바깥 원둘레 글자 — 위쪽 호를 따라 시계방향으로 읽는다
+    if (outer) {
+      var band = Rband.outer - Rband.inner;
+      var R = (Rband.outer + Rband.inner) / 2;
+      var size = band * 0.68 * fs * boost;
+      var maxArc = Math.PI * 2 * (292 / 360);
+      var chars = Array.from(outer);
+      var k = lsEm(s);
+      var i, j;
+      var ls = 0, ws = [], sumW = 0, natural = 0;
+      for (i = 0; i < 90; i++) {
+        setFont(ctx, size, s);
+        ls = k * size;
+        ws = []; sumW = 0;
+        for (j = 0; j < chars.length; j++) {
+          var w = ctx.measureText(chars[j]).width;
+          ws.push(w); sumW += w;
+        }
+        natural = sumW + ls * Math.max(0, chars.length - 1);
+        if (natural / R <= maxArc && size * 1.12 <= band) break;
+        size *= 0.94;
+        if (size < 10) break;
+      }
+      setFont(ctx, size, s);
+      ls = k * size;
+      ws = []; sumW = 0;
+      for (j = 0; j < chars.length; j++) {
+        var w2 = ctx.measureText(chars[j]).width;
+        ws.push(w2); sumW += w2;
+      }
+      natural = sumW + ls * Math.max(0, chars.length - 1);
+      // 글자 수에 맞춰 원둘레를 넓게 채워 법인도장다운 둥근 배치를 만든다
+      var targetDeg = Math.min(292, Math.max(120, 100 + 21 * chars.length));
+      var targetArc = (Math.PI * 2 * targetDeg / 360) * R;
+      var span = Math.max(natural, Math.min(targetArc, maxArc * R));
+      var gap = chars.length > 1 ? (span - sumW) / (chars.length - 1) : 0;
+      if (gap < ls) gap = ls;
+      var cursor = -span / 2;
+      for (j = 0; j < chars.length; j++) {
+        var mid = cursor + ws[j] / 2;
+        var a = mid / R; // 위쪽(12시) 기준 시계방향 각도(라디안)
+        var px = cx + R * Math.sin(a);
+        var py = cy - R * Math.cos(a);
+        paintChar(ctx, chars[j], px, py, size, s, a);
+        cursor += ws[j] + gap;
+      }
+    }
+
+    // 중앙 문구 + 마크
+    var hasMark = s.corpMark && s.corpMark !== 'none';
+    var cBase = Rband.inner * 0.34 * fs * boost;
+    var cMaxW = Rband.inner * 1.44;
+    var cMaxH = Rband.inner * 0.70;
+    var dy = hasMark ? -Rband.inner * 0.10 : 0;
+    if (center) drawHorizontal(ctx, center, s, cx, cy + dy, cBase, cMaxW, cMaxH);
+
+    if (hasMark) {
+      var my = cy + Rband.inner * (center ? 0.34 : 0);
+      if (s.corpMark === 'line') {
+        var half = Rband.inner * 0.24;
+        ctx.beginPath();
+        ctx.moveTo(cx - half, my);
+        ctx.lineTo(cx + half, my);
+        ctx.lineWidth = Math.max(2, 10 * bw);
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = ctx.fillStyle;
+        ctx.stroke();
+      } else if (s.corpMark === 'star') {
+        drawStar(ctx, cx, my, Rband.inner * 0.14);
+      }
+    }
+  }
+
+  function drawInk(ctx, s, spec) {
+    var W = spec.w, H = spec.h, cx = W / 2, cy = H / 2;
+    var bw = s.border / 100;
+    var color = s.color;
+    ctx.fillStyle = color;
+
+    if (s.shape === 'ellipse') {
+      var rx = W / 2 - 60, ry = H / 2 - 60;
+      var lw = Math.max(2, 16 * bw);
+      if (s.emboss === 'eum') {
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, rx - lw / 2, ry - lw / 2, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.save();
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.fillStyle = '#000'; ctx.strokeStyle = '#000';
+        drawEllipseText(ctx, s, cx, cy, rx - lw, ry - lw);
+        ctx.restore();
+      } else {
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, rx - lw / 2, ry - lw / 2, 0, 0, Math.PI * 2);
+        ctx.lineWidth = lw;
+        ctx.strokeStyle = color;
+        ctx.stroke();
+        drawEllipseText(ctx, s, cx, cy, rx - lw, ry - lw);
+      }
+      return;
+    }
+
+    if (s.shape === 'square') {
+      var m = 64;
+      var side = Math.min(W, H) - m * 2;
+      var x0 = cx - side / 2, y0 = cy - side / 2;
+      var r = Math.max(0, Math.min(s.corner, side * 0.32));
+      var lw2 = Math.max(2, 18 * bw);
+      var inset = lw2 / 2;
+      var bx = x0 + inset, by = y0 + inset, bs = side - lw2;
+      var br = Math.max(0, r - inset);
+      if (s.emboss === 'eum') {
+        ctx.beginPath();
+        roundedRect(ctx, bx, by, bs, bs, br);
+        ctx.fill();
+        ctx.save();
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.fillStyle = '#000'; ctx.strokeStyle = '#000';
+        drawSquareText(ctx, s, cx, cy, side - lw2 * 2 - 56);
+        ctx.restore();
+      } else {
+        ctx.beginPath();
+        roundedRect(ctx, bx, by, bs, bs, br);
+        ctx.lineWidth = lw2;
+        ctx.strokeStyle = color;
+        ctx.stroke();
+        drawSquareText(ctx, s, cx, cy, side - lw2 * 2 - 56);
+      }
+      return;
+    }
+
+    // 법인도장 — 이중 원형 테두리 + 원둘레 글자 + 중앙 문구
+    var Router = Math.min(W, H) / 2 - 56;
+    var Rinner = Router * 0.705;
+    var olw = Math.max(2, 16 * bw);
+    var ilw = Math.max(1.5, 9 * bw);
+    var band = { outer: Router - olw / 2, inner: Rinner + ilw / 2 };
+    if (s.emboss === 'eum') {
+      ctx.beginPath();
+      ctx.arc(cx, cy, Router - olw / 2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.save();
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.fillStyle = '#000'; ctx.strokeStyle = '#000';
+      ctx.beginPath();
+      ctx.arc(cx, cy, Rinner, 0, Math.PI * 2);
+      ctx.lineWidth = ilw;
+      ctx.stroke();
+      drawCorpText(ctx, s, cx, cy, band);
+      ctx.restore();
+    } else {
+      ctx.beginPath();
+      ctx.arc(cx, cy, Router - olw / 2, 0, Math.PI * 2);
+      ctx.lineWidth = olw;
+      ctx.strokeStyle = color;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(cx, cy, Rinner, 0, Math.PI * 2);
+      ctx.lineWidth = ilw;
+      ctx.stroke();
+      drawCorpText(ctx, s, cx, cy, band);
+    }
+  }
+
+  function roundedRect(ctx, x, y, w, h, r) {
+    r = Math.max(0, Math.min(r, w / 2, h / 2));
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  /* ── 인주 번짐·거친 질감 ─────────────────── */
+  function hashSeed(str) {
+    var h = 2166136261 >>> 0;
+    for (var i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    return h >>> 0;
+  }
+
+  function rng(seed) {
+    var s = seed >>> 0;
+    return function () {
+      s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+      return (s >>> 8) / 16777216;
+    };
+  }
+
+  function noiseField(w, h, step, seed) {
+    var gw = Math.ceil(w / step) + 2;
+    var gh = Math.ceil(h / step) + 2;
+    var g = new Float32Array(gw * gh);
+    var rand = rng(seed);
+    for (var i = 0; i < g.length; i++) g[i] = rand();
+    var out = new Float32Array(w * h);
+    for (var y = 0; y < h; y++) {
+      var fy = y / step, y0 = Math.floor(fy), ty = fy - y0;
+      var ty1 = ty * ty * (3 - 2 * ty);
+      var rowA = y0 * gw, rowB = (y0 + 1) * gw;
+      for (var x = 0; x < w; x++) {
+        var fx = x / step, x0 = Math.floor(fx), tx = fx - x0;
+        var tx1 = tx * tx * (3 - 2 * tx);
+        var a = g[rowA + x0], b = g[rowA + x0 + 1];
+        var c = g[rowB + x0], d = g[rowB + x0 + 1];
+        var top = a + (b - a) * tx1;
+        var bot = c + (d - c) * tx1;
+        out[y * w + x] = top + (bot - top) * ty1;
+      }
+    }
+    return out;
+  }
+
+  function applyTexture(canvas, t, seed, k) {
+    if (t <= 0.001) return;
+    var w = canvas.width, h = canvas.height;
+    var ctx = canvas.getContext('2d');
+    var img = ctx.getImageData(0, 0, w, h);
+    var d = img.data;
+
+    var coarseStep = Math.max(4, Math.round(10 * k));
+    var fineStep = Math.max(2, Math.round(3.2 * k));
+    var coarse = noiseField(w, h, coarseStep, seed ^ 0x9E3779B9);
+    var fine = noiseField(w, h, fineStep, seed ^ 0x85EBCA6B);
+
+    // 번짐용 흐림 사본
+    var blurred = null;
+    try {
+      var bc = document.createElement('canvas');
+      bc.width = w; bc.height = h;
+      var bctx = bc.getContext('2d');
+      bctx.filter = 'blur(' + Math.max(2, 4 * k).toFixed(1) + 'px)';
+      bctx.drawImage(canvas, 0, 0);
+      blurred = bctx.getImageData(0, 0, w, h).data;
+    } catch (e) { blurred = null; }
+
+    var erodeK = t * 0.32;
+    var holeTh = t * 0.038;
+    var density = t * 0.085;
+    var bleedTh = Math.max(0, 0.66 - t * 0.56);
+    var bleedGain = 0.30 + t * 0.65;
+
+    for (var i = 0, p = 0; p < w * h; p++, i += 4) {
+      var a = d[i + 3];
+      var n1 = fine[p], n2 = coarse[p];
+      if (a === 0) {
+        if (blurred) {
+          var ba = blurred[i + 3];
+          if (ba > 10 && n2 > bleedTh) {
+            var ratio = (n2 - bleedTh) / (1 - bleedTh + 1e-6);
+            var ea = Math.min(125, ba * bleedGain * ratio);
+            d[i] = blurred[i]; d[i + 1] = blurred[i + 1]; d[i + 2] = blurred[i + 2];
+            d[i + 3] = Math.round(ea);
+          }
+        }
+        continue;
+      }
+      if (a < 252) {
+        var erode = erodeK * (0.30 + 0.70 * n1) * 255;
+        var a2 = a - erode;
+        if (a2 < 0) a2 = 0;
+        a2 = a2 / (1 - 0.14 * t);
+        d[i + 3] = Math.max(0, Math.min(255, Math.round(a2 * (1 - 0.15 * t * (1 - n2)))));
+      } else {
+        var hole = n1 * 0.62 + n2 * 0.38;
+        if (hole < holeTh) {
+          var depth = (holeTh - hole) / holeTh;
+          d[i + 3] = Math.round(255 * (1 - depth * (0.28 + 0.34 * t)));
+        } else {
+          d[i + 3] = Math.round(255 * (1 - density * (1 - n2)));
+        }
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+
+  function buildStamp(s, longSide, withTexture) {
+    var spec = dims(s);
+    var k = longSide / Math.max(spec.w, spec.h);
+    var c = document.createElement('canvas');
+    c.width = Math.round(spec.w * k);
+    c.height = Math.round(spec.h * k);
+    var ctx = c.getContext('2d');
+    ctx.save();
+    ctx.scale(k, k);
+    drawInk(ctx, s, spec);
+    ctx.restore();
+    if (withTexture && s.texture > 0) {
+      var seed = hashSeed([s.shape, s.text, s.corpOuter, s.corpCenter, s.font, s.color, s.lang].join('|'));
+      applyTexture(c, s.texture / 100, seed, k);
+    }
+    return c;
+  }
+
+  /* ── 화면 갱신 ─────────────────────────── */
+  function $(id) { return document.getElementById(id); }
+  function setOn(container, attr, value) {
+    var els = container.querySelectorAll('button[' + attr + ']');
+    for (var i = 0; i < els.length; i++) {
+      var on = els[i].getAttribute(attr) === value;
+      els[i].classList.toggle('on', on);
+      els[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  }
+
+  function colorLabel(c) {
+    var up = String(c).toUpperCase();
+    return COLOR_NAMES[up] || up;
+  }
+
+  function shapeLabel(s) {
+    if (s.shape === 'ellipse') {
+      return '타원형 · ' + (s.ellipseDir === 'v' ? '세로 타원' : '가로 타원') + ' · ' + (s.ellipseWrite === 'v' ? '세로쓰기' : '가로쓰기');
+    }
+    if (s.shape === 'square') {
+      var lay = s.squareLayout === 'grid' ? '2×2 낙관' : (s.squareLayout === 'v' ? '세로쓰기' : '가로쓰기');
+      return '사각형 · ' + lay;
+    }
+    return '법인도장 · 이중 원형';
+  }
+
+  function updateInfo() {
+    $('pvInfo').textContent = shapeLabel(state) + ' · ' + FONTS[state.font].label + ' · ' + colorLabel(state.color) + ' · ' + (state.emboss === 'yang' ? '양각' : '음각');
+  }
+
+  function updateTextBits() {
+    var corp = state.shape === 'corp';
+    if (!corp) {
+      var show = displayText(state);
+      $('textPreview').textContent = show ? '도장에 새겨질 글자: ' + show : '';
+    }
+    updateInfo();
+    highlightSample();
+  }
+
+  function highlightSample() {
+    var chips = $('samples').querySelectorAll('.chip');
+    for (var i = 0; i < chips.length; i++) {
+      var on = false;
+      if (state.shape === 'corp') {
+        var pair = CORP_SAMPLES[state.lang][Number(chips[i].getAttribute('data-i'))];
+        on = !!pair && pair[0] === state.corpOuter && pair[1] === state.corpCenter;
+      } else {
+        on = chips[i].getAttribute('data-val') === String(state.text).trim();
+      }
+      chips[i].classList.toggle('on', on);
+    }
+  }
+
+  function renderSamples() {
+    var box = $('samples');
+    box.innerHTML = '';
+    if (state.shape === 'corp') {
+      var list = CORP_SAMPLES[state.lang] || [];
+      list.forEach(function (pair, i) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'chip';
+        b.setAttribute('data-i', String(i));
+        b.textContent = pair[0];
+        box.appendChild(b);
+      });
+    } else {
+      (LANGS[state.lang].samples || []).forEach(function (val) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'chip';
+        b.setAttribute('data-val', val);
+        b.textContent = val;
+        box.appendChild(b);
+      });
+    }
+    highlightSample();
+  }
+
+  function syncUI() {
+    var s = state;
+    setOn($('shapeSeg'), 'data-shape', s.shape);
+    setOn($('ellipseDirSeg'), 'data-ellipse-dir', s.ellipseDir);
+    setOn($('ellipseWriteSeg'), 'data-ellipse-write', s.ellipseWrite);
+    setOn($('squareLayoutSeg'), 'data-square-layout', s.squareLayout);
+    setOn($('corpMarkSeg'), 'data-corp-mark', s.corpMark);
+    setOn($('langSeg'), 'data-lang', s.lang);
+    setOn($('fontSeg'), 'data-font', s.font);
+    setOn($('embossSeg'), 'data-emboss', s.emboss);
+    setOn($('bgSeg'), 'data-bg', s.bg);
+
+    $('optEllipse').hidden = s.shape !== 'ellipse';
+    $('optSquare').hidden = s.shape !== 'square';
+    $('optCorp').hidden = s.shape !== 'corp';
+    $('textRow').hidden = s.shape === 'corp';
+    $('corpTextNote').hidden = s.shape !== 'corp';
+
+    $('rCorner').value = s.corner;
+    $('valCorner').textContent = s.corner;
+    $('rBorder').value = s.border;
+    $('valBorder').textContent = s.border + '%';
+    $('rFontSize').value = s.fontScale;
+    $('valFontSize').textContent = s.fontScale + '%';
+    $('rSpacing').value = s.spacing;
+    $('valSpacing').textContent = s.spacing + '%';
+    $('rTexture').value = s.texture;
+    $('valTexture').textContent = s.texture + '%';
+
+    if ($('inpText').value !== s.text) $('inpText').value = s.text;
+    if ($('inpCorpOuter').value !== s.corpOuter) $('inpCorpOuter').value = s.corpOuter;
+    if ($('inpCorpCenter').value !== s.corpCenter) $('inpCorpCenter').value = s.corpCenter;
+    $('inpText').setAttribute('data-lang', s.lang === 'en' ? 'en' : 'ko');
+    $('inpText').setAttribute('lang', s.lang === 'en' ? 'en' : 'ko');
+
+    $('autoIn').checked = !!s.autoIn;
+    $('autoInRow').hidden = (s.lang === 'en' || s.shape === 'corp');
+    $('autoInWord').textContent = s.lang === 'hanja' ? '印' : '인';
+
+    var up = String(s.color).toUpperCase();
+    $('inpColor').value = up.toLowerCase();
+    $('colorHex').textContent = up;
+    var sw = $('colorSeg').querySelectorAll('.swatch');
+    for (var i = 0; i < sw.length; i++) {
+      var on = sw[i].getAttribute('data-color').toUpperCase() === up;
+      sw[i].classList.toggle('on', on);
+      sw[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+
+    $('stage').classList.toggle('checker', s.bg === 'checker');
+    $('stage').classList.toggle('paper', s.bg === 'paper');
+
+    renderSamples();
+    updateTextBits();
+  }
+
+  var previewCanvas = null;
+
+  function render() {
+    if (previewCanvas && previewCanvas.width && previewCanvas.height) {
+      // 화면 깜빡임을 줄이기 위해 새 버퍼에 그린 뒤 한 번에 옮긴다
+      previewCanvas.getContext('2d').clearRect(0, 0, previewCanvas.width, previewCanvas.height);
+    }
+    var c = buildStamp(state, PREVIEW_LONG, true);
+    var pv = $('stampCanvas');
+    pv.width = c.width;
+    pv.height = c.height;
+    var pctx = pv.getContext('2d');
+    pctx.clearRect(0, 0, pv.width, pv.height);
+    pctx.drawImage(c, 0, 0);
+    previewCanvas = pv;
+    updateInfo();
+  }
+
+  function commit() {
+    saveState();
+    syncUI();
+    render();
+  }
+
+  /* ── 보관함 ───────────────────────────── */
+  function stateSig(s) {
+    var c = clone(s);
+    delete c.bg;
+    return JSON.stringify(c);
+  }
+
+  function addToGallery() {
+    var name = baseName(state);
+    var thumb = buildStamp(state, 200, true);
+    var item = {
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      name: name,
+      thumb: thumb.toDataURL('image/png'),
+      state: clone(state),
+      sig: stateSig(state),
+      at: Date.now()
+    };
+    gallery = gallery.filter(function (g) { return g.sig !== item.sig; });
+    gallery.unshift(item);
+    gallery = gallery.slice(0, 20);
+    saveGallery();
+    renderGallery();
+    return item;
+  }
+
+  function fmtTime(ts) {
+    try {
+      var d = new Date(ts);
+      var p = function (n) { return n < 10 ? '0' + n : '' + n; };
+      return (d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+    } catch (e) { return ''; }
+  }
+
+  function renderGallery() {
+    var box = $('gallery');
+    box.innerHTML = '';
+    $('galCount').textContent = String(gallery.length);
+    $('galEmpty').hidden = gallery.length > 0;
+    gallery.forEach(function (g) {
+      var row = document.createElement('div');
+      row.className = 'gal-item';
+      var th = document.createElement('div');
+      th.className = 'gal-thumb';
+      var img = document.createElement('img');
+      img.src = g.thumb; img.alt = ''; img.loading = 'lazy';
+      th.appendChild(img);
+      var tx = document.createElement('div');
+      tx.className = 'gal-tx';
+      var b = document.createElement('b');
+      b.textContent = g.name;
+      var sm = document.createElement('small');
+      var gs = g.state;
+      sm.textContent = shapeLabel(normalizeState(gs)).split(' · ')[0] + ' · ' + (COLOR_NAMES[String(gs.color).toUpperCase()] || String(gs.color).toUpperCase()) + ' · ' + fmtTime(g.at);
+      tx.appendChild(b); tx.appendChild(sm);
+      var btns = document.createElement('div');
+      btns.className = 'gal-btns';
+      var bl = document.createElement('button');
+      bl.type = 'button'; bl.className = 'btn small'; bl.textContent = '불러오기';
+      bl.setAttribute('data-action', 'load'); bl.setAttribute('data-id', g.id);
+      var bd = document.createElement('button');
+      bd.type = 'button'; bd.className = 'btn small danger'; bd.textContent = '삭제';
+      bd.setAttribute('data-action', 'del'); bd.setAttribute('data-id', g.id);
+      btns.appendChild(bl); btns.appendChild(bd);
+      row.appendChild(th); row.appendChild(tx); row.appendChild(btns);
+      box.appendChild(row);
+    });
+  }
+
+  /* ── PNG 저장 ─────────────────────────── */
+  function downloadPNG() {
+    var c = buildStamp(state, EXPORT_LONG, true);
+    var name = pngFilename(state);
+    function finish() {
+      var item = addToGallery();
+      toast('PNG 저장: ' + name);
+      return item;
+    }
+    if (c.toBlob) {
+      c.toBlob(function (blob) {
+        if (!blob) { toast('PNG를 만들지 못했습니다.'); return; }
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url; a.download = name;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+        finish();
+      }, 'image/png');
+    } else {
+      var a2 = document.createElement('a');
+      a2.href = c.toDataURL('image/png'); a2.download = name;
+      document.body.appendChild(a2); a2.click(); a2.remove();
+      finish();
+    }
+  }
+
+  /* ── 토스트 ───────────────────────────── */
+  var toastTimer = null;
+  function toast(msg) {
+    var t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2200);
+  }
+
+  /* ── 이벤트 연결 ───────────────────────── */
+  $('shapeSeg').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-shape]'); if (!b) return;
+    state.shape = b.getAttribute('data-shape');
+    commit();
+  });
+  $('ellipseDirSeg').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-ellipse-dir]'); if (!b) return;
+    state.ellipseDir = b.getAttribute('data-ellipse-dir');
+    commit();
+  });
+  $('ellipseWriteSeg').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-ellipse-write]'); if (!b) return;
+    state.ellipseWrite = b.getAttribute('data-ellipse-write');
+    commit();
+  });
+  $('squareLayoutSeg').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-square-layout]'); if (!b) return;
+    state.squareLayout = b.getAttribute('data-square-layout');
+    commit();
+  });
+  $('corpMarkSeg').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-corp-mark]'); if (!b) return;
+    state.corpMark = b.getAttribute('data-corp-mark');
+    commit();
+  });
+  $('fontSeg').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-font]'); if (!b) return;
+    state.font = b.getAttribute('data-font');
+    commit();
+  });
+  $('embossSeg').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-emboss]'); if (!b) return;
+    state.emboss = b.getAttribute('data-emboss');
+    commit();
+  });
+  $('bgSeg').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-bg]'); if (!b) return;
+    state.bg = b.getAttribute('data-bg');
+    saveState();
+    syncUI();
+  });
+  $('colorSeg').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-color]'); if (!b) return;
+    state.color = b.getAttribute('data-color').toUpperCase();
+    commit();
+  });
+  $('inpColor').addEventListener('input', function () {
+    state.color = this.value.toUpperCase();
+    commit();
+  });
+  $('langSeg').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-lang]'); if (!b) return;
+    var lang = b.getAttribute('data-lang');
+    if (!LANGS[lang]) return;
+    state.lang = lang;
+    if (state.shape === 'corp') {
+      state.corpOuter = CORP_DEF[lang].outer;
+      state.corpCenter = CORP_DEF[lang].center;
+    } else {
+      state.text = LANGS[lang].defaultText;
+    }
+    commit();
+  });
+  $('inpText').addEventListener('input', function () {
+    state.text = this.value;
+    saveState();
+    updateTextBits();
+    render();
+  });
+  $('inpCorpOuter').addEventListener('input', function () {
+    state.corpOuter = this.value;
+    saveState();
+    highlightSample();
+    render();
+  });
+  $('inpCorpCenter').addEventListener('input', function () {
+    state.corpCenter = this.value;
+    saveState();
+    highlightSample();
+    render();
+  });
+  $('autoIn').addEventListener('change', function () {
+    state.autoIn = this.checked;
+    commit();
+  });
+  $('samples').addEventListener('click', function (e) {
+    var b = e.target.closest('.chip'); if (!b) return;
+    if (state.shape === 'corp') {
+      var pair = CORP_SAMPLES[state.lang][Number(b.getAttribute('data-i'))];
+      if (!pair) return;
+      state.corpOuter = pair[0];
+      state.corpCenter = pair[1];
+    } else {
+      state.text = b.getAttribute('data-val') || '';
+    }
+    commit();
+  });
+  $('rCorner').addEventListener('input', function () { state.corner = Number(this.value); $('valCorner').textContent = this.value; saveState(); render(); });
+  $('rBorder').addEventListener('input', function () { state.border = Number(this.value); $('valBorder').textContent = this.value + '%'; saveState(); render(); });
+  $('rFontSize').addEventListener('input', function () { state.fontScale = Number(this.value); $('valFontSize').textContent = this.value + '%'; saveState(); render(); });
+  $('rSpacing').addEventListener('input', function () { state.spacing = Number(this.value); $('valSpacing').textContent = this.value + '%'; saveState(); render(); });
+  $('rTexture').addEventListener('input', function () { state.texture = Number(this.value); $('valTexture').textContent = this.value + '%'; saveState(); render(); });
+
+  $('btnDownload').addEventListener('click', downloadPNG);
+  $('btnSave').addEventListener('click', function () {
+    addToGallery();
+    toast('보관함에 저장했습니다: ' + baseName(state));
+  });
+  $('btnReset').addEventListener('click', function () {
+    var bg = state.bg;
+    state = normalizeState(null);
+    state.bg = bg;
+    commit();
+    toast('처음 설정으로 되돌렸습니다');
+  });
+  $('gallery').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-action]'); if (!b) return;
+    var id = b.getAttribute('data-id');
+    if (b.getAttribute('data-action') === 'del') {
+      gallery = gallery.filter(function (g) { return g.id !== id; });
+      saveGallery(); renderGallery();
+      toast('보관함에서 삭제했습니다');
+      return;
+    }
+    var item = gallery.filter(function (g) { return g.id === id; })[0];
+    if (!item) return;
+    state = normalizeState(clone(item.state));
+    commit();
+    toast('보관함에서 불러왔습니다: ' + item.name);
+    try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (err) { window.scrollTo(0, 0); }
+  });
+
+  /* ── 시작 ─────────────────────────────── */
+  function boot() {
+    syncUI();
+    render();
+    renderGallery();
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      });
+    }
+
+    // 웹폰트 로딩이 끝나면 한 번 더 그려서 Canvas 글자가 웹폰트로 확정되게 한다
+    if (document.fonts) {
+      var sample = '가나다라마바사아자차카타파하 印 洪吉童 ABC';
+      [
+        '700 48px "Nanum Myeongjo"', '800 48px "Nanum Myeongjo"',
+        '700 48px "Nanum Gothic"', '800 48px "Nanum Gothic"',
+        '400 48px "Nanum Brush Script"',
+        '400 48px "Noto Serif KR"', '700 48px "Noto Serif KR"',
+        '900 48px "Noto Sans KR"'
+      ].forEach(function (sp) {
+        try { document.fonts.load(sp, sample); } catch (e) {}
+      });
+      var redraw = function () { try { render(); window.ywStamp.fontsVersion = (window.ywStamp.fontsVersion || 0) + 1; } catch (e) {} };
+      if (document.fonts.ready && document.fonts.ready.then) document.fonts.ready.then(redraw);
+      if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', redraw);
+      setTimeout(redraw, 1800);
+    }
+  }
+
+  /* 테스트·확인용 공개 객체 */
+  window.ywStamp = {
+    version: '1.0.0',
+    get state() { return state; },
+    setState: function (patch) {
+      var n = normalizeState(Object.assign({}, state, patch || {}));
+      state = n;
+      commit();
+    },
+    getGallery: function () { return gallery; },
+    displayText: function () { return displayText(state); },
+    pngFilename: function () { return pngFilename(state); },
+    buildStamp: buildStamp,
+    exportCanvas: function () { return buildStamp(state, EXPORT_LONG, true); },
+    render: render,
+    FONTS: FONTS,
+    LANGS: LANGS
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+</body>
+</html>
