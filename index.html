@@ -221,6 +221,24 @@ a{color:var(--primary)}
 .section-head h3{font-size:17px;font-weight:800;flex:1}
 .sh-actions{display:flex;gap:6px;flex-wrap:wrap}
 .ins-block{border:1.5px solid var(--line);border-radius:14px;padding:12px 12px 4px;margin-bottom:12px;background:#fbfdff}
+/* 가입보험현황 — 계약자·피보험자 묶음 (이름 · 주민등록번호 · 휴대전화) */
+.ins-group{border:1px dashed #d6dfec;border-radius:12px;padding:10px 10px 0;margin:0 0 12px;background:#fff}
+.gr-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.gr-title{flex:1;font-size:14.5px;font-weight:800;color:var(--primary-dark);letter-spacing:-.01em}
+.gr-fill{
+  min-height:38px;padding:0 10px;border-radius:9px;border:1.5px solid var(--line-strong);background:#fff;
+  color:var(--primary-dark);font-size:13px;font-weight:800;white-space:nowrap;flex:none
+}
+.gr-fill:active{background:#f2f0fe}
+.ins-group .field > .label{font-size:13.5px;margin-bottom:4px}
+.ins-group .field input{font-size:16px;min-height:48px;padding:10px 12px}
+.ins-group .gr-fields{display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:8px}
+.ins-group .gr-fields > .field{margin-bottom:10px}
+.ins-group .gr-fields .gr-name{grid-column:1 / -1}
+@media(min-width:560px){
+  .ins-group .gr-fields{grid-template-columns:repeat(3, minmax(0, 1fr))}
+  .ins-group .gr-fields .gr-name{grid-column:auto}
+}
 .ins-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 .ins-head strong{font-size:15.5px;color:var(--primary-dark);flex:1}
 .link-danger{color:var(--danger);font-weight:800;font-size:14.5px;min-height:44px;padding:0 6px;border-radius:8px}
@@ -1177,19 +1195,11 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
   <button class="taction" id="toastAction" hidden></button>
 </div>
 
-<datalist id="insCompanies">
-  <option value="삼성생명"></option><option value="삼성화재"></option>
-  <option value="DB손해보험"></option><option value="현대해상"></option>
-  <option value="KB손해보험"></option><option value="메리츠화재"></option>
-  <option value="한화생명"></option><option value="한화손해보험"></option>
-  <option value="교보생명"></option><option value="라이나생명"></option>
-  <option value="흥국생명"></option><option value="흥국화재"></option>
-  <option value="NH농협생명"></option><option value="NH농협손해보험"></option>
-  <option value="신한라이프"></option><option value="동양생명"></option>
-  <option value="ABL생명"></option><option value="처브라이프"></option>
-  <option value="AIA생명"></option><option value="롯데손해보험"></option>
-  <option value="하나손해보험"></option><option value="캐롯손해보험"></option>
-  <option value="카카오페이손해보험"></option><option value="푸르덴셜생명"></option>
+<datalist id="insCompanies"><!-- 보험사 목록은 고객센터 표(INS_CALL_CENTERS)에서 만들어 채웁니다 --></datalist>
+<datalist id="insPayTerms">
+  <option value="5년납"></option><option value="10년납"></option><option value="15년납"></option>
+  <option value="20년납"></option><option value="25년납"></option><option value="30년납"></option>
+  <option value="전기납"></option><option value="종신납"></option><option value="일시납"></option>
 </datalist>
 
 <script>
@@ -1200,7 +1210,7 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
      저장소
      ========================================================= */
   var STORE_KEY = 'customerLedger.v1';
-  var APP_VERSION = '1.8.0';
+  var APP_VERSION = '1.9.0';
   var DAY = 86400000;
 
   var db = { version: 1, customers: [], rev: 0, deleted: {}, fileIds: {} };
@@ -1349,6 +1359,23 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
     var d = digits(raw);
     if(d.length !== 13) return '';
     return rrnBirthISO(d) ? (d.slice(0, 6) + '-' + d.slice(6)) : '';
+  }
+  /* 계약자·피보험자의 주민등록번호 — 13자리는 하이픈을 넣고, 그보다 짧으면
+     (예: 생년월일 6자리만 아는 경우) 적은 그대로 둡니다. 빈 칸은 빈 칸으로. */
+  function normalizeRrnLoose(raw){
+    var s = String(raw == null ? '' : raw).trim();
+    if(!s) return '';
+    var d = digits(s);
+    if(d.length === 13) return d.slice(0, 6) + '-' + d.slice(6);
+    if(d.length === 6) return d;
+    return s;
+  }
+  // 성별 숫자가 있어 생년월일을 알 수 있는 주민등록번호인지 (만 나이 표시용)
+  function rrnAgeText(raw){
+    var iso = rrnBirthISO(raw);
+    if(!iso) return '';
+    var a = ageOf(iso);
+    return (a !== null && a >= 0) ? ('만 ' + a + '세') : '';
   }
   // 입력칸 글자 → {rrn, birth}. 13자리는 주민등록번호, 6·8자리는 생년월일로 읽습니다.
   function readIdInput(raw){
@@ -1640,6 +1667,119 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
   /* ---------- 가입보험현황 — 유지상태 ---------- */
   var INS_STATUS = ['정상', '실효', '해지'];
 
+  /* =========================================================
+     가입보험현황 — 보험사별 고객센터 대표번호 자동 입력
+     - 출처: 생명보험협회 회원사 안내(상담번호) · 손해보험협회 소비자포털 ·
+             한국화재보험협회 사원사 안내 · 각 사 홈페이지 (2026년 12월 확인)
+     - 보험사 이름을 고르거나 적으면 이 표에서 찾아 '고객센터' 칸에 넣습니다.
+       직접 다른 번호로 고쳐도 그 값이 그대로 저장됩니다.
+     ========================================================= */
+  var INS_CALL_CENTERS = [
+    /* 생명보험 */
+    ['삼성생명', '1588-3114'],
+    ['한화생명', '1588-6363'],
+    ['교보생명', '1588-1001'],
+    ['신한라이프', '1588-5580'],
+    ['NH농협생명', '1544-4000'],
+    ['미래에셋생명', '1588-0220'],
+    ['동양생명', '1577-1004'],
+    ['흥국생명', '1588-2288'],
+    ['KB라이프', '1588-3374'],
+    ['DB생명', '1588-3131'],
+    ['ABL생명', '1588-6500'],
+    ['AIA생명', '1588-9898'],
+    ['메트라이프생명', '1588-9600'],
+    ['라이나생명', '1588-0058'],
+    ['KDB생명', '1588-4040'],
+    ['처브라이프', '1599-4600'],
+    ['iM라이프', '1588-4770'],
+    ['푸본현대생명', '1577-3311'],
+    ['하나생명', '1577-1112'],
+    ['BNP파리바카디프생명', '1688-1118'],
+    ['교보라이프플래닛', '1566-0999'],
+    ['IBK연금보험', '02-2270-1600'],
+    /* 손해보험 */
+    ['삼성화재', '1588-5114'],
+    ['현대해상', '1588-5656'],
+    ['DB손해보험', '1588-0100'],
+    ['KB손해보험', '1544-0114'],
+    ['메리츠화재', '1566-7711'],
+    ['한화손해보험', '1566-8000'],
+    ['롯데손해보험', '1588-3344'],
+    ['흥국화재', '1688-1688'],
+    ['NH농협손해보험', '1644-9000'],
+    ['MG손해보험', '1588-5959'],
+    ['AIG손해보험', '1544-2792'],
+    ['악사손해보험(AXA)', '1566-1566'],
+    ['하나손해보험', '1566-3000'],
+    ['신한EZ손해보험', '1544-2580'],
+    ['카카오페이손해보험', '1544-0022'],
+    ['라이나손해보험(ACE)', '1566-5800'],
+    ['서울보증보험', '1670-7000'],
+    /* 공제 · 우체국 */
+    ['우체국보험', '1599-0100'],
+    ['수협보험', '1588-4119'],
+    ['신협공제', '1544-3030'],
+    ['새마을금고공제', '1599-9010'],
+    ['교직원공제회', '1577-3993']
+  ];
+  /* 옛 이름 · 줄인 이름 · 다른 표기 → 지금 쓰는 보험사 이름 */
+  var INS_CC_ALIAS = {
+    '농협생명': 'NH농협생명', 'nh농협생명보험': 'NH농협생명',
+    '오렌지라이프': '신한라이프', '푸르덴셜생명': '신한라이프', '푸르덴셜': '신한라이프', 'shinhanlife': '신한라이프',
+    '알리안츠생명': 'ABL생명', '동부생명': 'DB생명', 'dgb생명': 'iM라이프', 'im라이프생명': 'iM라이프',
+    '메트라이프': '메트라이프생명', 'metlife': '메트라이프생명',
+    '카디프생명': 'BNP파리바카디프생명', 'bnp파리바': 'BNP파리바카디프생명', 'bnp파리바카디프': 'BNP파리바카디프생명',
+    'kb생명': 'KB라이프', 'kblife': 'KB라이프',
+    '농협손해보험': 'NH농협손해보험', 'nh농협손보': 'NH농협손해보험',
+    '캐롯손해보험': '하나손해보험', '캐롯손보': '하나손해보험', '캐롯': '하나손해보험',
+    '악사손해보험': '악사손해보험(AXA)', 'axa손해보험': '악사손해보험(AXA)', '악사': '악사손해보험(AXA)', 'axa': '악사손해보험(AXA)',
+    '신한ez손보': '신한EZ손해보험', '신한이지손해보험': '신한EZ손해보험',
+    '라이나손해보험': '라이나손해보험(ACE)', '에이스손해보험': '라이나손해보험(ACE)', '처브손해보험': '라이나손해보험(ACE)', 'ace손해보험': '라이나손해보험(ACE)',
+    '수협': '수협보험', '수협공제': '수협보험', '신협': '신협공제', '새마을금고': '새마을금고공제', 'mg새마을금고': '새마을금고공제',
+    '우체국': '우체국보험', '교직원공제': '교직원공제회'
+  };
+
+  // 보험사 고르기 목록(datalist)은 고객센터 표에서 그대로 만듭니다. (고칠 곳은 한 군데)
+  (function buildInsCompanyList(){
+    var dl = document.getElementById('insCompanies');
+    if(!dl) return;
+    dl.innerHTML = INS_CALL_CENTERS.map(function(p){
+      return '<option value="' + esc(p[0]) + '"></option>';
+    }).join('');
+  })();
+
+  // 보험사 이름 비교용 — 띄어쓰기·(주)·괄호를 빼고 작은 글자로
+  function ccKey(v){
+    return String(v == null ? '' : v).replace(/\s+/g, '').replace(/\(주\)/g, '')
+      .replace(/주식회사/g, '').replace(/[()（）]/g, '').toLowerCase();
+  }
+  var INS_CC_KEYS = INS_CALL_CENTERS.map(function(p){ return [ccKey(p[0]), p[1]]; });
+  var INS_CC_ALIAS_KEYS = {};
+  Object.keys(INS_CC_ALIAS).forEach(function(k){ INS_CC_ALIAS_KEYS[ccKey(k)] = INS_CC_ALIAS[k]; });
+
+  // 보험사 이름 → 고객센터 번호 (정확히 같은 이름 → 옛 이름 → 앞부분이 같은 이름 순)
+  function autoCallCenter(company){
+    var q = ccKey(company);
+    if(!q) return '';
+    if(INS_CC_ALIAS_KEYS[q]) q = ccKey(INS_CC_ALIAS_KEYS[q]);
+    var i;
+    for(i = 0; i < INS_CC_KEYS.length; i++) if(INS_CC_KEYS[i][0] === q) return INS_CC_KEYS[i][1];
+    var hit = [];
+    for(i = 0; i < INS_CC_KEYS.length; i++){
+      var name = INS_CC_KEYS[i][0];
+      if(name.indexOf(q) === 0 || q.indexOf(name) === 0) hit.push(INS_CC_KEYS[i][1]);
+    }
+    hit = hit.filter(function(v, k){ return hit.indexOf(v) === k; });   // 같은 번호는 하나로
+    return hit.length === 1 ? hit[0] : '';                             // 여럿이면 넣지 않음
+  }
+  // 저장된 값이 없으면 보험사 이름으로 찾은 번호를 대신 씁니다.
+  function ccOf(i){
+    i = i || {};
+    var own = String(i.callCenter || '').trim();
+    return own || autoCallCenter(i.company);
+  }
+
   /* ---------- 휴대전화 통신사 ---------- */
   var CARRIERS = ['SKT', 'KT', 'LG U+', 'SKT 알뜰폰', 'KT 알뜰폰', 'LG U+ 알뜰폰', '기타'];
   function carrierOf(c){
@@ -1699,15 +1839,23 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
         i = i && typeof i === 'object' ? i : {};
         return {
           id: i.id || uid(),
-          company: String(i.company || '').trim(),          // 원수사명 (기존 자료의 '보험회사'와 같은 칸)
+          company: String(i.company || '').trim(),          // 보험사 (옛 자료의 '원수사명'과 같은 칸)
           product: String(i.product || '').trim(),          // 상품명
           policyNo: String(i.policyNo || '').trim(),        // 증권번호
           startDate: parseDate(i.startDate) ? i.startDate : (normalizeBirth(i.startDate) || ''),   // 계약일자
           endDate: parseDate(i.endDate) ? i.endDate : (normalizeBirth(i.endDate) || ''),           // 만기일자
-          contractor: String(i.contractor || '').trim(),    // 계약자
-          insured: String(i.insured || '').trim(),          // 피보험자
+          payTerm: String(i.payTerm || '').trim(),          // 납입기간 (예: 20년납)
           monthlyFee: num(i.monthlyFee),                    // 보험료
-          payDay: String(i.payDay || '').replace(/[^0-9]/g, '').slice(0,2),
+          // 계약자 — 옛 자료의 contractor(이름 한 칸)가 그대로 이름 칸으로 이어집니다.
+          contractor: String(i.contractor || i.contractorName || '').trim(),
+          contractorRrn: normalizeRrnLoose(i.contractorRrn || i.contractorRRN || ''),
+          contractorPhone: String(i.contractorPhone || i.contractorTel || '').trim(),
+          // 피보험자 — 옛 자료의 insured(이름 한 칸)가 그대로 이름 칸으로 이어집니다.
+          insured: String(i.insured || i.insuredName || '').trim(),
+          insuredRrn: normalizeRrnLoose(i.insuredRrn || i.insuredRRN || ''),
+          insuredPhone: String(i.insuredPhone || i.insuredTel || '').trim(),
+          withdrawAccount: String(i.withdrawAccount || i.account || '').trim(),   // 출금계좌
+          payDay: String(i.payDay || '').replace(/[^0-9]/g, '').slice(0,2),      // 출금일 (매월)
           status: INS_STATUS.indexOf(String(i.status || '')) >= 0 ? String(i.status) : '정상',   // 유지상태
           callCenter: String(i.callCenter || '').trim(),    // 고객센터
           memo: String(i.memo || '').trim(),                // 비고
@@ -1727,7 +1875,10 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
   function haystack(c){
     var parts = [c.name, c.phone, digits(c.phone), c.carrier, c.address, c.addressDetail, c.zipCode, c.job, c.jobDuty, c.carNumber, digits(c.carNumber), c.memo, c.birth, c.rrn, c.birthday, birthdayLabel(c)];
     (c.insurances || []).forEach(function(i){
-      parts.push(i.company, i.product, i.policyNo, i.startDate, i.endDate, i.contractor, i.insured, i.status, i.callCenter, i.memo, i.payDay);
+      parts.push(i.company, i.product, i.policyNo, i.startDate, i.endDate, i.payTerm,
+                 i.contractor, i.contractorRrn, i.contractorPhone,
+                 i.insured, i.insuredRrn, i.insuredPhone,
+                 i.withdrawAccount, digits(i.withdrawAccount), i.status, ccOf(i), i.memo, i.payDay);
       (i.customFields || []).forEach(function(f){ parts.push(f.label, f.value); });
     });
     (c.files || []).forEach(function(f){ parts.push(f.name); });
@@ -1998,15 +2149,17 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
     ins.forEach(function(i){
       var bits = [];
       if(i.policyNo) bits.push('증권 ' + i.policyNo);
+      if(i.payTerm) bits.push('납입 ' + i.payTerm);
       if(i.contractor || i.insured){
         bits.push('계약자 ' + (i.contractor || '-') + ' · 피보험자 ' + (i.insured || '-'));
       }
-      if(i.payDay) bits.push('납입 매월 ' + parseInt(i.payDay, 10) + '일');
+      if(i.withdrawAccount) bits.push('출금 ' + i.withdrawAccount);
+      if(i.payDay) bits.push('출금일 매월 ' + parseInt(i.payDay, 10) + '일');
       if(i.endDate){
         var d = daysUntil(i.endDate);
         bits.push('만기 ' + i.endDate + (d == null ? '' : (d < 0 ? ' (만기됨)' : ' (D-' + d + ')')));
       }
-      if(i.callCenter) bits.push('☎ ' + i.callCenter);
+      if(ccOf(i)) bits.push('☎ ' + ccOf(i));
       if(i.memo) bits.push(i.memo);
       (i.customFields || []).forEach(function(f){
         if(!f || (!f.label && !f.value)) return;
@@ -2014,7 +2167,7 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
       });
       var st = insStatus(i);
       h += '<div class="si' + (st === '해지' ? ' is-off' : '') + '"><span class="fee">' + num(i.monthlyFee).toLocaleString('ko-KR') + '원</span>' +
-           '<b>' + statusChipHTML(st) + ' ' + esc(i.company || '원수사 미입력') + '</b>' +
+           '<b>' + statusChipHTML(st) + ' ' + esc(i.company || '보험사 미입력') + '</b>' +
            (i.product ? '<small>' + esc(i.product) + '</small>' : '') +
            (bits.length ? '<small>' + esc(bits.join(' · ')) + '</small>' : '') + '</div>';
     });
@@ -2374,6 +2527,18 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
       (v ? esc(v) : '미입력') + '</span></div>';
   }
 
+  /* 계약자·피보험자 — 이름 · 주민등록번호 · 휴대전화를 한 줄로 (화면용) */
+  function personInfoHTML(name, rrn, phone){
+    var bits = [];
+    if(name) bits.push(esc(name));
+    if(rrn){
+      var ag = rrnAgeText(rrn);
+      bits.push(esc(rrn) + (ag ? ' (' + esc(ag) + ')' : ''));
+    }
+    if(phone) bits.push(digits(phone) ? '<a href="tel:' + esc(digits(phone)) + '">' + esc(formatPhone(phone)) + '</a>' : esc(phone));
+    return bits.join(' · ');
+  }
+
   function insCardHTML(i){
     var exp = daysUntil(i.endDate);
     var st = insStatus(i);
@@ -2385,14 +2550,18 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
       else if(exp != null && exp <= 365) expTxt = ' (D-' + exp + ')';
       metaBits.push('만기 ' + i.endDate + expTxt);
     }
-    if(i.payDay) metaBits.push('납입 매월 ' + parseInt(i.payDay, 10) + '일');
+    if(i.payTerm) metaBits.push('납입 ' + i.payTerm);
+    if(i.payDay) metaBits.push('출금일 매월 ' + parseInt(i.payDay, 10) + '일');
 
     var rows = [];
     if(i.policyNo) rows.push(['증권번호', esc(i.policyNo)]);
-    if(i.contractor) rows.push(['계약자', esc(i.contractor)]);
-    if(i.insured) rows.push(['피보험자', esc(i.insured)]);
-    if(i.callCenter){
-      var cc = String(i.callCenter);
+    var ct = personInfoHTML(i.contractor, i.contractorRrn, i.contractorPhone);
+    if(ct) rows.push(['계약자', ct]);
+    var pi = personInfoHTML(i.insured, i.insuredRrn, i.insuredPhone);
+    if(pi) rows.push(['피보험자', pi]);
+    if(i.withdrawAccount) rows.push(['출금계좌', esc(i.withdrawAccount)]);
+    if(i.callCenter || autoCallCenter(i.company)){
+      var cc = ccOf(i);
       rows.push(['고객센터', digits(cc) ? '<a href="tel:' + esc(digits(cc)) + '">' + esc(cc) + '</a>' : esc(cc)]);
     }
     if(i.memo) rows.push(['비고', esc(i.memo)]);
@@ -2402,7 +2571,7 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
     });
 
     return '<div class="ins-card' + (st === '해지' ? ' is-off' : '') + '">' +
-      '<div class="itop"><span class="icomp">' + esc(i.company || '원수사 미입력') + '</span>' +
+      '<div class="itop"><span class="icomp">' + esc(i.company || '보험사 미입력') + '</span>' +
       statusChipHTML(st) +
       '<span class="ifee">' + num(i.monthlyFee).toLocaleString('ko-KR') + '원</span></div>' +
       (i.product ? '<div class="iprod">' + esc(i.product) + '</div>' : '') +
@@ -2485,7 +2654,9 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
   /* =========================================================
      고객 등록 / 수정
      ========================================================= */
-  // 가입보험현황 — 하위 항목 11개: 원수사명 · 상품명 · 증권번호 · 계약일자 · 만기일자 · 계약자 · 피보험자 · 보험료 · 유지상태 · 고객센터 · 비고
+  // 가입보험현황 — 하위 항목 12개: 보험사 · 상품명 · 증권번호 · 계약일자 · 납입기간 · 보험료 ·
+  // 계약자(이름·주민등록번호·휴대전화) · 피보험자(이름·주민등록번호·휴대전화) · 출금계좌 · 출금일 · 고객센터 · 비고
+  // (기존 속성 유지 — 만기일자 · 유지상태 · 추가 항목도 그대로 둡니다.)
   function statusOptionsHTML(cur){
     var now = insStatus(cur);
     return INS_STATUS.map(function(s){
@@ -2503,13 +2674,35 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
       '</div>';
   }
 
+  /* 계약자 / 피보험자 묶음 — 이름 · 주민등록번호 · 휴대전화 */
+  function personGroupHTML(who, title, i){
+    i = i || {};
+    var name = i[who] || '';
+    var rrn = i[who + 'Rrn'] || '';
+    var tel = i[who + 'Phone'] || '';
+    return '<div class="ins-group" data-group="' + who + '">' +
+      '<div class="gr-head"><span class="gr-title">' + title + '</span>' +
+        '<button type="button" class="gr-fill" data-act="fillCust" data-who="' + who + '">고객 정보 넣기</button></div>' +
+      '<div class="gr-fields">' +
+      '<label class="field gr-name"><span class="label">이름</span>' +
+        '<input data-f="' + who + '" lang="ko" inputmode="text" value="' + esc(name) + '" placeholder="예) 홍길동"></label>' +
+      '<label class="field gr-rrn"><span class="label">주민등록번호</span>' +
+        '<input data-f="' + who + 'Rrn" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="14" value="' + esc(rrn) + '" placeholder="651206-1234567"></label>' +
+      '<label class="field gr-tel"><span class="label">휴대전화</span>' +
+        '<input type="tel" inputmode="tel" data-f="' + who + 'Phone" value="' + esc(tel) + '" placeholder="010-1234-5678"></label>' +
+      '</div>' +
+      '</div>';
+  }
+
   function insBlockHTML(i, idx){
     i = i || {};
+    var cc = ccOf(i);
+    var ccAuto = !String(i.callCenter || '').trim() && !!cc;   // 보험사 이름으로 채운 번호
     return '<div class="ins-block" data-ins-id="' + esc(i.id || uid()) + '">' +
       '<div class="ins-head"><strong>보험 ' + idx + '</strong>' +
       statusChipHTML(insStatus(i), 'js-chip') +
       '<button type="button" class="link-danger" data-act="delIns">삭제</button></div>' +
-      '<label class="field"><span class="label">원수사명</span>' +
+      '<label class="field"><span class="label">보험사</span>' +
       '<input data-f="company" list="insCompanies" value="' + esc(i.company || '') + '" placeholder="예) DB손해보험"></label>' +
       '<label class="field"><span class="label">상품명</span>' +
       '<input data-f="product" value="' + esc(i.product || '') + '" placeholder="예) 무배당 암보험"></label>' +
@@ -2520,24 +2713,28 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
       '<label class="field"><span class="label">만기일자</span><input type="date" data-f="endDate" value="' + esc(i.endDate || '') + '"></label>' +
       '</div>' +
       '<div class="field-row">' +
-      '<label class="field"><span class="label">계약자</span><input data-f="contractor" value="' + esc(i.contractor || '') + '" placeholder="예) 홍길동"></label>' +
-      '<label class="field"><span class="label">피보험자</span><input data-f="insured" value="' + esc(i.insured || '') + '" placeholder="예) 홍길동"></label>' +
-      '</div>' +
-      '<div class="field-row">' +
+      '<label class="field"><span class="label">납입기간</span>' +
+      '<input data-f="payTerm" list="insPayTerms" value="' + esc(i.payTerm || '') + '" placeholder="예) 20년납" autocapitalize="off">' +
+      '<span class="hint">전기납도 됩니다.</span></label>' +
       '<label class="field"><span class="label">보험료(원)</span><div class="fee-row">' +
         '<input inputmode="numeric" data-f="monthlyFee" value="' +
         (num(i.monthlyFee) ? num(i.monthlyFee).toLocaleString('ko-KR') : '') + '" placeholder="150,000">' +
         '<button type="button" class="fee-calc" data-act="calc" aria-label="계산기 열기" title="계산기">🧮</button></div>' +
         '<span class="hint">매월 내는 금액</span></label>' +
-      '<label class="field"><span class="label">납입일(매월)</span><input inputmode="numeric" data-f="payDay" value="' +
-        esc(i.payDay || '') + '" placeholder="20" maxlength="2"></label>' +
       '</div>' +
+      personGroupHTML('contractor', '계약자', i) +
+      personGroupHTML('insured', '피보험자', i) +
+      '<label class="field"><span class="label">출금계좌</span>' +
+      '<input data-f="withdrawAccount" value="' + esc(i.withdrawAccount || '') + '" placeholder="예) 국민은행 012-34-5678901" autocapitalize="off"></label>' +
       '<div class="field-row">' +
+      '<label class="field"><span class="label">출금일(매월)</span><input inputmode="numeric" data-f="payDay" value="' +
+        esc(i.payDay || '') + '" placeholder="20" maxlength="2"><span class="hint">자동이체 되는 날</span></label>' +
       '<label class="field"><span class="label">유지상태</span>' +
       '<select data-f="status">' + statusOptionsHTML(i) + '</select></label>' +
-      '<label class="field"><span class="label">고객센터</span>' +
-      '<input type="tel" inputmode="tel" data-f="callCenter" value="' + esc(i.callCenter || '') + '" placeholder="예) 1588-0100"></label>' +
       '</div>' +
+      '<label class="field"><span class="label">고객센터</span>' +
+      '<input type="tel" inputmode="tel" data-f="callCenter" data-auto="' + (ccAuto ? '1' : '0') + '" value="' + esc(cc) + '" placeholder="예) 1588-0100">' +
+      '<span class="hint">보험사를 고르면 그 보험사 고객센터 번호가 저절로 들어갑니다. 다른 번호로 고쳐도 됩니다.</span></label>' +
       '<label class="field"><span class="label">비고</span>' +
       '<input data-f="memo" value="' + esc(i.memo || '') + '" placeholder="예) 20년 갱신형 · 특약 3개"></label>' +
       '<div class="cf-wrap">' +
@@ -2626,7 +2823,7 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
             '<button type="button" class="btn small outline" id="btnAddIns">＋ 보험 추가</button></div></div>';
     body += '<div id="insWrap">' + draft.insurances.map(function(i, k){ return insBlockHTML(i, k + 1); }).join('') + '</div>';
     body += '<div class="ins-total"><span>이 고객 월 보험료 합계</span><b id="insTotal">0원</b></div>';
-    body += '<p class="form-note">원수사명 · 상품명 · 증권번호 · 계약일자 · 만기일자 · 계약자 · 피보험자 · 보험료 · 유지상태 · 고객센터 · 비고를 보험 건마다 적을 수 있습니다. 보험마다 ‘＋ 보험 항목 추가’로 특약·담보·인수 조건 같은 항목을 원하는 만큼 더할 수 있습니다. 모두 입력하지 않아도 저장되고, 보험을 2건 이상이면 ‘＋ 보험 추가’를 누르세요. 유지상태가 ‘해지’인 보험은 월 합계에서 빼고 계산합니다.</p>';
+    body += '<p class="form-note">보험사 · 상품명 · 증권번호 · 계약일자 · 납입기간 · 보험료 · 계약자(이름·주민등록번호·휴대전화) · 피보험자(이름·주민등록번호·휴대전화) · 출금계좌 · 출금일 · 고객센터 · 비고를 보험 건마다 적을 수 있습니다. 보험사를 고르면 그 보험사 고객센터 번호가 저절로 들어가고, ‘고객 정보 넣기’를 누르면 계약자·피보험자 칸에 이 고객의 이름·주민등록번호·휴대전화가 들어갑니다. 보험마다 ‘＋ 보험 항목 추가’로 특약·담보·인수 조건 같은 항목을 원하는 만큼 더할 수 있습니다. 모두 입력하지 않아도 저장되고, 보험을 2건 이상이면 ‘＋ 보험 추가’를 누르세요. 유지상태가 ‘해지’인 보험은 월 합계에서 빼고 계산합니다.</p>';
 
     // 차량번호 · 고객 비고는 가입보험현황 아래(맨 아래쪽)에 둡니다.
     body += '<div class="section-head"><h3>차량번호 · 비고</h3></div>';
@@ -2820,7 +3017,27 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
             if(blk) syncChip(blk);
             updateTotal();
           }
+          if(e.target.matches('[data-f="company"]')) fillCallCenter(e.target);
         });
+
+        /* 보험사를 고르거나 적으면 고객센터 번호를 저절로 넣습니다.
+           손으로 고친 번호(data-auto=0)는 건드리지 않습니다. */
+        function fillCallCenter(companyEl){
+          var blk = companyEl.closest('.ins-block');
+          var ccIn = blk ? blk.querySelector('[data-f="callCenter"]') : null;
+          if(!ccIn) return;
+          var next = autoCallCenter(companyEl.value);
+          var isAuto = ccIn.getAttribute('data-auto') === '1';
+          var cur = String(ccIn.value || '').trim();
+          if(!next){
+            if(isAuto && cur){ ccIn.value = ''; ccIn.setAttribute('data-auto', '0'); }
+            return;
+          }
+          if(!cur || isAuto){
+            ccIn.value = next;
+            ccIn.setAttribute('data-auto', '1');
+          }
+        }
 
         $('#btnAddIns').addEventListener('click', function(){ addInsBlock(); });
 
@@ -2830,6 +3047,26 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
             var blk = cb.closest('.ins-block');
             var fee = blk ? blk.querySelector('[data-f="monthlyFee"]') : null;
             openCalc(fee);
+            return;
+          }
+          var fc = e.target.closest('[data-act="fillCust"]');
+          if(fc){
+            var who = fc.getAttribute('data-who') === 'insured' ? 'insured' : 'contractor';
+            var fblk = fc.closest('.ins-block');
+            var nameEl = $('#f_name');
+            var nm = nameEl ? String(nameEl.value || '').trim() : '';
+            if(!nm){
+              toast('먼저 위쪽 고객이름을 적어 주세요.');
+              if(nameEl){ nameEl.closest('.field').classList.add('bad'); nameEl.focus(); }
+              return;
+            }
+            if(fblk){
+              function setF(k, v){ var el = fblk.querySelector('[data-f="' + k + '"]'); if(el) el.value = v; }
+              setF(who, nm);
+              setF(who + 'Rrn', String(($('#f_rrn') || {}).value || '').trim());
+              setF(who + 'Phone', formatPhone(String(($('#f_phone') || {}).value || '').trim()));
+            }
+            toast((who === 'insured' ? '피보험자' : '계약자') + ' 칸에 고객 정보를 넣었습니다. 다르면 고쳐 주세요.');
             return;
           }
           var acf = e.target.closest('[data-act="addCf"]');
@@ -2886,12 +3123,22 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
           if(e.target.matches('[data-f="payDay"]')){
             e.target.value = e.target.value.replace(/[^0-9]/g, '').slice(0,2);
           }
+          if(e.target.matches('[data-f="company"]')) fillCallCenter(e.target);
+          if(e.target.matches('[data-f="callCenter"]')) e.target.setAttribute('data-auto', '0');
+          if(e.target.matches('[data-f="contractorRrn"],[data-f="insuredRrn"]')){
+            var rd = digits(e.target.value).slice(0, 13);
+            var rout = rd.length > 6 ? (rd.slice(0, 6) + '-' + rd.slice(6)) : rd;
+            if(rout !== e.target.value) e.target.value = rout;
+          }
         });
 
         wrap.addEventListener('focusout', function(e){
           if(e.target.matches('[data-f="payDay"]')){
             var v = parseInt(e.target.value, 10);
             if(!isNaN(v)) e.target.value = String(Math.min(31, Math.max(1, v)));
+          }
+          if(e.target.matches('[data-f="contractorPhone"],[data-f="insuredPhone"]')){
+            if(digits(e.target.value).length >= 9) e.target.value = formatPhone(e.target.value);
           }
         });
 
@@ -2985,9 +3232,15 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
               policyNo: val('policyNo'),
               startDate: val('startDate'),
               endDate: val('endDate'),
-              contractor: val('contractor'),
-              insured: val('insured'),
+              payTerm: val('payTerm'),
               monthlyFee: num(val('monthlyFee')),
+              contractor: val('contractor'),
+              contractorRrn: normalizeRrnLoose(val('contractorRrn')),
+              contractorPhone: val('contractorPhone'),
+              insured: val('insured'),
+              insuredRrn: normalizeRrnLoose(val('insuredRrn')),
+              insuredPhone: val('insuredPhone'),
+              withdrawAccount: val('withdrawAccount'),
               payDay: val('payDay').replace(/[^0-9]/g, ''),
               status: INS_STATUS.indexOf(st) >= 0 ? st : '정상',
               callCenter: val('callCenter'),
@@ -2995,8 +3248,10 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
               customFields: cfs
             };
           }).filter(function(i){
-            return i.company || i.product || i.policyNo || i.startDate || i.endDate || i.contractor ||
-                   i.insured || i.monthlyFee || i.payDay || i.callCenter || i.memo || i.status !== '정상' ||
+            return i.company || i.product || i.policyNo || i.startDate || i.endDate || i.payTerm ||
+                   i.monthlyFee || i.contractor || i.contractorRrn || i.contractorPhone ||
+                   i.insured || i.insuredRrn || i.insuredPhone || i.withdrawAccount ||
+                   i.payDay || i.callCenter || i.memo || i.status !== '정상' ||
                    (i.customFields && i.customFields.length);
           });
         }
@@ -3177,8 +3432,10 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
     c = c || {};
     var list = (c.insurances || []).filter(function(i){
       if(!i) return false;
-      return !!(i.company || i.product || i.policyNo || i.startDate || i.endDate || i.contractor ||
-                i.insured || num(i.monthlyFee) || i.payDay || i.callCenter || i.memo ||
+      return !!(i.company || i.product || i.policyNo || i.startDate || i.endDate || i.payTerm ||
+                i.contractor || i.contractorRrn || i.contractorPhone ||
+                i.insured || i.insuredRrn || i.insuredPhone ||
+                i.withdrawAccount || num(i.monthlyFee) || i.payDay || i.callCenter || i.memo ||
                 i.status === '해지' || i.status === '실효' || (i.customFields && i.customFields.length));
     });
     var live = list.filter(function(i){ return insStatus(i) !== '해지'; });
@@ -3195,15 +3452,16 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
     list.forEach(function(i, k){
       var st = insStatus(i);
       var rows = [
-        ['원수사명', i.company, '상품명', i.product],
+        ['보험사', i.company, '상품명', i.product],
         ['증권번호', i.policyNo, '유지상태', st],
         ['계약일자', i.startDate, '만기일자', i.endDate],
+        ['납입기간', i.payTerm, '보험료', num(i.monthlyFee) ? num(i.monthlyFee).toLocaleString('ko-KR') + '원' : ''],
         ['계약자', i.contractor, '피보험자', i.insured],
-        ['보험료', num(i.monthlyFee) ? num(i.monthlyFee).toLocaleString('ko-KR') + '원' : '', '납입일', i.payDay ? '매월 ' + parseInt(i.payDay, 10) + '일' : ''],
-        ['고객센터', i.callCenter, '비고', i.memo]
+        ['출금계좌', i.withdrawAccount, '출금일', i.payDay ? '매월 ' + parseInt(i.payDay, 10) + '일' : ''],
+        ['고객센터', ccOf(i), '비고', i.memo]
       ];
       h += '<div class="is-block">' +
-        '<div class="is-blk-head"><span>보험 ' + (k + 1) + ' · ' + esc(i.company || '원수사 미입력') + '</span>' +
+        '<div class="is-blk-head"><span>보험 ' + (k + 1) + ' · ' + esc(i.company || '보험사 미입력') + '</span>' +
         (st !== '정상' ? '<span class="' + (st === '해지' ? 'off' : '') + '">' + esc(st) + '</span>' : '') +
         '<span class="fee">' + num(i.monthlyFee).toLocaleString('ko-KR') + '원</span></div>' +
         '<table>' + rows.map(function(r){ return '<tr>' + isThTd(r[0], r[1]) + isThTd(r[2], r[3]) + '</tr>'; }).join('');
@@ -3216,7 +3474,7 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
     h += '<div class="is-sum"><span>가입보험 ' + list.length + '건' +
       (list.length - live.length ? ' (해지 ' + (list.length - live.length) + '건 제외)' : '') + '</span>' +
       '<span>월 보험료 합계 ' + total.toLocaleString('ko-KR') + '원</span></div>' +
-      '<div class="is-foot">YW고객관리대장 · 가입보험현황만 출력합니다<br>(연락처·주소·고객 비고·주민등록번호는 넣지 않습니다)</div>';
+      '<div class="is-foot">YW고객관리대장 · 가입보험현황만 출력합니다<br>(주민등록번호·휴대전화·주소·고객 비고는 넣지 않습니다)</div>';
     return h;
   }
 
@@ -3378,7 +3636,7 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
           var st = insStatus(i);
           h += '<div class="p-ins">';
           h += '  <div class="p-ins-l1">';
-          h += '    <span class="pi-comp">' + esc(i.company || '원수사 미입력') + '</span>';
+          h += '    <span class="pi-comp">' + esc(i.company || '보험사 미입력') + '</span>';
           if(i.product) h += '<span class="pi-prod">' + esc(i.product) + '</span>';
           h += '    <span class="pi-st' + (st === '해지' ? ' off' : '') + '">' + esc(st) + '</span>';
           h += '    <span class="pi-fee">' + num(i.monthlyFee).toLocaleString('ko-KR') + '원</span>';
@@ -3393,12 +3651,14 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
             else if(dd != null && dd <= 90) expTxt = ' (D-' + dd + ')';
             line2.push('<b>만기일자</b>' + esc(i.endDate + expTxt));
           }
+          if(i.payTerm) line2.push('<b>납입기간</b>' + esc(i.payTerm));
           if(i.contractor) line2.push('<b>계약자</b>' + esc(i.contractor));
           if(i.insured) line2.push('<b>피보험자</b>' + esc(i.insured));
-          if(i.payDay) line2.push('<b>납입일</b>매월 ' + parseInt(i.payDay, 10) + '일');
+          if(i.payDay) line2.push('<b>출금일</b>매월 ' + parseInt(i.payDay, 10) + '일');
           if(line2.length) h += '  <div class="p-ins-l2">' + line2.join(' · ') + '</div>';
           var line3 = [];
-          if(i.callCenter) line3.push('<b>고객센터</b>' + esc(i.callCenter));
+          if(i.withdrawAccount) line3.push('<b>출금계좌</b>' + esc(i.withdrawAccount));
+          if(ccOf(i)) line3.push('<b>고객센터</b>' + esc(ccOf(i)));
           if(i.memo) line3.push('<b>비고</b>' + esc(i.memo));
           if(line3.length) h += '  <div class="p-ins-l3">' + line3.join(' · ') + '</div>';
           var extra = (i.customFields || []).filter(function(f){ return f && (f.label || f.value); });
@@ -4128,19 +4388,26 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
 
   // CSV 한 줄 = 보험 한 건 (보험 없는 고객은 빈 칸으로 한 줄)
   function csvRows(){
-    var cols = ['고객이름','주민등록번호','생일','생일구분','휴대전화','통신사','우편번호','주소','상세주소','직업','직무','차량번호','고객비고','원수사명','상품명','증권번호','계약일자','만기일자','계약자','피보험자','보험료','납입일','유지상태','고객센터','보험비고','추가항목'];
+    var cols = ['고객이름','주민등록번호','생일','생일구분','휴대전화','통신사','우편번호','주소','상세주소','직업','직무','차량번호','고객비고',
+                '보험사','상품명','증권번호','계약일자','만기일자','납입기간','보험료',
+                '계약자','계약자주민등록번호','계약자휴대전화','피보험자','피보험자주민등록번호','피보험자휴대전화',
+                '출금계좌','출금일','유지상태','고객센터','보험비고','추가항목'];
+    var blank = cols.length - 13;   // 보험 칸 수
     var rows = [cols];
     db.customers.forEach(function(c){
       var md = birthdayOf(c);
       var base = [c.name, idText(c), md ? pad2(md.m) + '-' + pad2(md.d) : '', md ? (birthdayTypeOf(c) === 'lunar' ? '음력' : '양력') : '', formatPhone(c.phone), carrierOf(c), c.zipCode || '', c.address, c.addressDetail || '', c.job || '', c.jobDuty || '', c.carNumber, c.memo];
       var ins = (c.insurances || []);
       if(!ins.length){
-        rows.push(base.concat(['','','','','','','','','','','','','']));
+        rows.push(base.concat(new Array(blank).fill('')));
       }else{
         ins.forEach(function(i){
           rows.push(base.concat([
-            i.company, i.product, i.policyNo, i.startDate, i.endDate, i.contractor, i.insured,
-            num(i.monthlyFee), i.payDay, insStatus(i), i.callCenter, i.memo, insExtraText(i)
+            i.company, i.product, i.policyNo, i.startDate, i.endDate, i.payTerm,
+            num(i.monthlyFee),
+            i.contractor, i.contractorRrn, formatPhone(i.contractorPhone),
+            i.insured, i.insuredRrn, formatPhone(i.insuredPhone),
+            i.withdrawAccount, i.payDay, insStatus(i), ccOf(i), i.memo, insExtraText(i)
           ]));
         });
       }
@@ -4286,7 +4553,9 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
   function xlsxSheets(){
     var sorted = db.customers.slice().sort(function(a, b){ return String(a.name).localeCompare(String(b.name), 'ko'); });
     var cust = [['번호','고객이름','주민등록번호','생일','생일구분','나이','휴대전화','통신사','우편번호','주소','상세주소','직업','직무','차량번호','비고','가입보험(건)','월보험료 합계(원)','첨부파일(개)']];
-    var insr = [['번호','고객이름','휴대전화','원수사명','상품명','증권번호','계약일자','만기일자','계약자','피보험자','보험료(원)','납입일','유지상태','고객센터','비고','추가항목']];
+    var insr = [['번호','고객이름','휴대전화','보험사','상품명','증권번호','계약일자','만기일자','납입기간','보험료(원)',
+                 '계약자','계약자주민등록번호','계약자휴대전화','피보험자','피보험자주민등록번호','피보험자휴대전화',
+                 '출금계좌','출금일','유지상태','고객센터','비고','추가항목']];
     var n = 0;
     sorted.forEach(function(c, k){
       var age = ageOf(c.birth);
@@ -4302,8 +4571,11 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
         n++;
         insr.push([
           n, c.name, formatPhone(c.phone), i.company, i.product, i.policyNo || '', i.startDate || '', i.endDate || '',
-          i.contractor || '', i.insured || '', { v: num(i.monthlyFee), m: 1 },
-          i.payDay ? '매월 ' + parseInt(i.payDay, 10) + '일' : '', insStatus(i), i.callCenter || '', i.memo || '', insExtraText(i)
+          i.payTerm || '', { v: num(i.monthlyFee), m: 1 },
+          i.contractor || '', i.contractorRrn || '', formatPhone(i.contractorPhone),
+          i.insured || '', i.insuredRrn || '', formatPhone(i.insuredPhone),
+          i.withdrawAccount || '', i.payDay ? '매월 ' + parseInt(i.payDay, 10) + '일' : '',
+          insStatus(i), ccOf(i), i.memo || '', insExtraText(i)
         ]);
       });
     });
@@ -4377,7 +4649,7 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
       { name: 'xl/_rels/workbook.xml.rels', data: WBRELS },
       { name: 'xl/styles.xml', data: STYLES },
       { name: 'xl/worksheets/sheet1.xml', data: worksheetXML(s.customers, [5, 12, 16, 8, 6, 6, 15, 12, 9, 26, 18, 12, 22, 12, 24, 10, 15, 10]) },
-      { name: 'xl/worksheets/sheet2.xml', data: worksheetXML(s.insurances, [5, 12, 15, 14, 26, 16, 12, 12, 12, 12, 12, 12, 9, 14, 22, 24]) }
+      { name: 'xl/worksheets/sheet2.xml', data: worksheetXML(s.insurances, [5, 12, 15, 14, 26, 16, 12, 12, 10, 12, 12, 16, 15, 12, 16, 15, 22, 10, 9, 14, 22, 24]) }
     ];
     return new Blob(zipStore(entries), { type: XLSX_MIME });
   }
@@ -4466,8 +4738,11 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
         insurances: [
           {
             company: '흥국생명', product: '무배당 실손의료비보험', policyNo: '2019-1234-5678',
-            startDate: '2020-06-01', endDate: '2045-06-01', contractor: '김영수', insured: '김영수',
-            monthlyFee: 38500, payDay: '26', status: '정상', callCenter: '1588-0220', memo: '갱신형 · 20년 만기'
+            startDate: '2020-06-01', endDate: '2045-06-01', payTerm: '20년납',
+            contractor: '김영수', contractorRrn: '580214', contractorPhone: '010-1234-5678',
+            insured: '김영수', insuredRrn: '580214', insuredPhone: '010-1234-5678',
+            withdrawAccount: '국민은행 012-34-5678901',
+            monthlyFee: 38500, payDay: '26', status: '정상', callCenter: '', memo: '갱신형 · 20년 만기'
           }
         ]
       },
@@ -4478,13 +4753,19 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
         insurances: [
           {
             company: 'DB손해보험', product: "New I'm OK 암보험 (20년 갱신)", policyNo: '2024-4455-1201',
-            startDate: '2024-03-12', endDate: '2044-03-12', contractor: '이정숙', insured: '이정숙',
-            monthlyFee: 152000, payDay: '20', status: '정상', callCenter: '1588-0100', memo: '특약 4개 포함'
+            startDate: '2024-03-12', endDate: '2044-03-12', payTerm: '20년납',
+            contractor: '이정숙', contractorRrn: '560907', contractorPhone: '010-2345-6789',
+            insured: '이정숙', insuredRrn: '560907', insuredPhone: '010-2345-6789',
+            withdrawAccount: '신한은행 110-123-456789',
+            monthlyFee: 152000, payDay: '20', status: '정상', callCenter: '', memo: '특약 4개 포함'
           },
           {
             company: '메리츠화재', product: '또받는 간편암 355', policyNo: '2025-7788-0043',
-            startDate: '2025-01-05', endDate: '2045-01-05', contractor: '이정숙', insured: '배우자',
-            monthlyFee: 88000, payDay: '5', status: '정상', callCenter: '1566-7711', memo: ''
+            startDate: '2025-01-05', endDate: '2045-01-05', payTerm: '20년납',
+            contractor: '이정숙', contractorRrn: '560907', contractorPhone: '010-2345-6789',
+            insured: '배우자', insuredRrn: '', insuredPhone: '',
+            withdrawAccount: '신한은행 110-123-456789',
+            monthlyFee: 88000, payDay: '5', status: '정상', callCenter: '', memo: ''
           }
         ]
       },
@@ -4495,13 +4776,19 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
         insurances: [
           {
             company: '현대해상', product: '무배당 간편한 355 암보험', policyNo: '2023-3311-9087',
-            startDate: '2023-08-21', endDate: '2043-08-21', contractor: '박명자', insured: '박명자',
-            monthlyFee: 96400, payDay: '21', status: '정상', callCenter: '1588-5656', memo: ''
+            startDate: '2023-08-21', endDate: '2043-08-21', payTerm: '20년납',
+            contractor: '박명자', contractorRrn: '711102', contractorPhone: '010-3456-7890',
+            insured: '박명자', insuredRrn: '711102', insuredPhone: '010-3456-7890',
+            withdrawAccount: '하나은행 123-456789-01234',
+            monthlyFee: 96400, payDay: '21', status: '정상', callCenter: '', memo: ''
           },
           {
             company: 'KB손해보험', product: '운전자보험 (교통사고 처리지원금)', policyNo: '2022-6620-5512',
-            startDate: '2022-04-04', endDate: '2042-04-04', contractor: '박명자', insured: '남편',
-            monthlyFee: 12000, payDay: '8', status: '실효', callCenter: '1544-0114', memo: '2회 미납 · 부활 상담 예정'
+            startDate: '2022-04-04', endDate: '2042-04-04', payTerm: '10년납',
+            contractor: '박명자', contractorRrn: '711102', contractorPhone: '010-3456-7890',
+            insured: '남편', insuredRrn: '', insuredPhone: '',
+            withdrawAccount: '하나은행 123-456789-01234',
+            monthlyFee: 12000, payDay: '8', status: '실효', callCenter: '', memo: '2회 미납 · 부활 상담 예정'
           }
         ]
       },
@@ -4512,8 +4799,11 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
         insurances: [
           {
             company: 'NH농협손해보험', product: '무배당 NH농협 실손의료비보험', policyNo: '2021-9911-0304',
-            startDate: '2021-01-15', endDate: '2046-01-15', contractor: '최동수', insured: '최동수',
-            monthlyFee: 42700, payDay: '17', status: '정상', callCenter: '1544-4000', memo: ''
+            startDate: '2021-01-15', endDate: '2046-01-15', payTerm: '20년납',
+            contractor: '최동수', contractorRrn: '650421', contractorPhone: '010-4567-8901',
+            insured: '최동수', insuredRrn: '650421', insuredPhone: '010-4567-8901',
+            withdrawAccount: '농협은행 302-0123-4567-89',
+            monthlyFee: 42700, payDay: '17', status: '정상', callCenter: '', memo: ''
           }
         ]
       }
@@ -5809,6 +6099,8 @@ function createDriveSync(opt) {
     insSheet: insSheetHTML,
     openInsPreview: openInsPreview,
     printIns: printInsuranceOnly,
+    callCenter: autoCallCenter,          // 보험사 이름 → 고객센터 번호 (검사용)
+    callCenterOf: ccOf,
     menu: {
       sync: function(){ return DriveSync.sync(true); },
       backup: function(){ exportJSON(); },
