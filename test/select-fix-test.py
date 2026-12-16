@@ -122,7 +122,7 @@ def main():
         pg.reload(wait_until="load")
         pg.wait_for_timeout(900)
 
-        check("앱 버전 v1.9.2", pg.evaluate("() => window.__ledger.version") == "1.9.2",
+        check("앱 버전 v1.9.3", pg.evaluate("() => window.__ledger.version") == "1.9.3",
               pg.evaluate("() => window.__ledger.version"))
 
         # --- 고객찾기 → 카드 클릭 ---
@@ -328,7 +328,7 @@ def main():
         pg2.reload(wait_until="load")
         pg2.wait_for_timeout(1200)
         caches = pg2.evaluate("async () => await caches.keys()")
-        check("서비스 워커: v1.9.2 새 캐시", any("v1.9.2" in c for c in caches), caches)
+        check("서비스 워커: v1.9.3 새 캐시", any("v1.9.3" in c for c in caches), caches)
         ctx2.close()
         browser.close()
 

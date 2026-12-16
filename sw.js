@@ -1,5 +1,5 @@
 /* YW고객관리대장 서비스 워커 — 오프라인에서도 앱이 열리도록 파일을 기기에 보관합니다. */
-var CACHE = 'customer-ledger-v1.9.2-r1';   // 🧹 중복 보험 정리 — 캐시 갱신용
+var CACHE = 'customer-ledger-v1.9.3-r1';   // 🆔 고객 주민등록번호 13자리 보존 — 캐시 갱신용
 var ASSETS = [
   './',
   './index.html',

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""YW고객관리대장 v1.9.2 — 🧹 중복 보험 정리 검증
+"""YW고객관리대장 v1.9.3 — 🧹 중복 보험 정리 검증
 
     python3 test/dedup-insurance-test.py [--root <저장소 경로>] [--shots <사진 폴더>]
 
@@ -37,7 +37,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_ROOT = os.path.dirname(HERE)
 PORT = 8893
 BASE = f"http://127.0.0.1:{PORT}"
-VERSION = "1.9.2"
+VERSION = "1.9.3"
 
 PASS, FAIL = [], []
 

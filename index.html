@@ -1265,7 +1265,7 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
      저장소
      ========================================================= */
   var STORE_KEY = 'customerLedger.v1';
-  var APP_VERSION = '1.9.2';
+  var APP_VERSION = '1.9.3';
   var DAY = 86400000;
 
   var db = { version: 1, customers: [], rev: 0, deleted: {}, fileIds: {} };
@@ -1410,10 +1410,12 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
     var iso = (century + parseInt(d.slice(0, 2), 10)) + '-' + d.slice(2, 4) + '-' + d.slice(4, 6);
     return parseDate(iso) ? iso : '';
   }
+  /* 13자리 숫자는 생년월일을 계산할 수 없더라도(특이한 7번째 자리 등)
+     13자리 그대로 보존합니다. 생년월일은 rrnBirthISO 로 따로 계산합니다. */
   function normalizeRRN(raw){
     var d = digits(raw);
     if(d.length !== 13) return '';
-    return rrnBirthISO(d) ? (d.slice(0, 6) + '-' + d.slice(6)) : '';
+    return d.slice(0, 6) + '-' + d.slice(6);
   }
   /* 계약자·피보험자의 주민등록번호 — 13자리는 하이픈을 넣고, 그보다 짧으면
      (예: 생년월일 6자리만 아는 경우) 적은 그대로 둡니다. 빈 칸은 빈 칸으로. */
@@ -1439,7 +1441,7 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
     var d = digits(s);
     if(d.length === 13){
       var rrn = normalizeRRN(d);
-      return { rrn: rrn, birth: rrn ? rrnBirthISO(rrn) : '' };
+      return { rrn: rrn, birth: rrnBirthISO(rrn) };
     }
     return { rrn: '', birth: normalizeBirth(s) };
   }
@@ -1859,7 +1861,8 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
     var c = raw && typeof raw === 'object' ? raw : {};
     var ins = Array.isArray(c.insurances) ? c.insurances : [];
     var rrn = normalizeRRN(c.rrn || '');
-    var birth = rrn ? rrnBirthISO(rrn) : normalizeBirth(c.birth || '');
+    /* 13자리에서 생년월일을 계산할 수 없으면 옛 birth 값을 그대로 둡니다. */
+    var birth = (rrn ? rrnBirthISO(rrn) : '') || normalizeBirth(c.birth || '');
     var ids = (c.birthdayEventIds && typeof c.birthdayEventIds === 'object') ? c.birthdayEventIds : {};
     var bdayIds = {};
     Object.keys(ids).forEach(function(k){
@@ -5131,7 +5134,10 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
         g = byKey[key] = { key: key, name: ct.customer ? ct.customer.name : ct.name, rrn: '', phone: '', contracts: [], customer: ct.customer };
         groups.push(g);
       }
-      if(!g.rrn && ct.rrn) g.rrn = ct.rrn;
+      /* 같은 고객의 계약이 여러 줄이면, 짧은 주민번호(6자리 등)보다 13자리 주민등록번호를 대표값으로 씁니다. */
+      if(normalizeRRN(ct.rrn)){
+        if(!normalizeRRN(g.rrn)) g.rrn = ct.rrn;
+      }else if(!g.rrn && ct.rrn) g.rrn = ct.rrn;
       if(!g.phone && ct.phone) g.phone = ct.phone;
       g.contracts.push(ct);
       ct.group = g;
@@ -5252,10 +5258,15 @@ main.wrap{max-width:1240px;margin:0 auto;padding:14px 12px 0;width:100%}
         matchedPeople++;
         /* 비어 있는 기본 정보만 보완하고, 이미 있는 값은 덮어쓰지 않습니다. */
         if(!String(target.phone || '').trim() && g.phone) target.phone = formatPhone(g.phone);
-        if(!String(target.rrn || '').trim() && !String(target.birth || '').trim() && g.rrn){
+        /* rrn 이 비어 있으면 기존 birth 유무와 상관없이 CSV의 13자리 주민등록번호를 반영합니다. */
+        if(!String(target.rrn || '').trim() && g.rrn){
           var rr2 = normalizeRRN(g.rrn);
-          if(rr2){ target.rrn = rr2; target.birth = rrnBirthISO(rr2); }
-          else{
+          if(rr2){
+            target.rrn = rr2;
+            var birth2 = rrnBirthISO(rr2);
+            if(birth2) target.birth = birth2;
+          }
+          else if(!String(target.birth || '').trim()){
             var b2 = normalizeBirth(g.rrn);
             if(b2) target.birth = b2;
           }
