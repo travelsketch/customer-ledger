@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>YW프롬프트생성기</title>
+<meta name="description" content="카메라 기법 23종·인생네컷 포토부스·일본 감성 계절 조합·댄스 프롬프트 자판기 — AI 이미지·영상용 영문 프롬프트와 한글 요약을 버튼 몇 번으로 만들고 복사·보관합니다.">
+<meta name="theme-color" content="#7C3AED">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="YW프롬프트생성기">
+<meta name="color-scheme" content="light">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="stylesheet" href="../shared/yw-korean-input.css">
+<script src="../shared/yw-korean-input.js"></script>
+<style>
+:root{
+  --brand:#7C3AED; --brand-d:#5B21B6; --pink:#EC4899; --pink-d:#DB2777;
+  --soft:#F3EEFF; --soft2:#FBF7FF; --line:#E4D9F8; --line2:#D5C6F5;
+  --ink:#22153A; --muted:#6C5D86; --bg:#FAF8FF; --card:#fff;
+  --radius:16px; --shadow:0 1px 2px rgba(124,58,237,.06),0 8px 20px rgba(124,58,237,.08);
+  --tap:46px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;background:#F6F0FF}
+body{
+  background:linear-gradient(180deg,#FBF8FF 0%,#F6F0FF 100%); background-attachment:fixed; color:var(--ink);
+  font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","맑은 고딕","Noto Sans KR","Noto Sans CJK KR",system-ui,-apple-system,sans-serif;
+  font-size:16px; line-height:1.45; -webkit-font-smoothing:antialiased; min-height:100vh; overflow-x:hidden;
+  overscroll-behavior-y:contain;
+}
+button{font-family:inherit;font-size:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,h4,p,ul{margin:0}
+input{font-family:inherit}
+[hidden]{display:none !important}
+
+/* ── 상단 바 ─────────────────────────────── */
+.appbar{position:sticky;top:0;z-index:80;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);box-shadow:0 2px 8px rgba(124,58,237,.05)}
+.bar-in{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:9px;padding:6px 12px;min-height:54px}
+.logo{width:36px;height:36px;border-radius:11px;overflow:hidden;flex:none;box-shadow:0 2px 8px rgba(124,58,237,.28);background:var(--brand)}
+.logo img{width:100%;height:100%;display:block}
+.brand-tx{flex:1;min-width:0}
+.brand-tx h1{font-size:20px;font-weight:900;letter-spacing:-.5px;line-height:1.1;background:linear-gradient(100deg,#6D28D9,#DB2777);-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand-tx .sub{font-size:11.5px;color:var(--muted);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
+
+/* ── 본문 배치 ───────────────────────────── */
+.wrap{max-width:1240px;margin:0 auto;padding:10px 10px 196px;display:flex;flex-direction:column;gap:10px}
+.left-col{display:contents}
+.controls-col{display:flex;flex-direction:column;gap:10px;min-width:0}
+@media(min-width:980px){
+  .wrap{display:grid;grid-template-columns:430px minmax(0,1fr);align-items:start;gap:14px;padding:14px 16px 40px}
+  .left-col{display:block;min-width:0}
+  .controls-col{gap:12px}
+}
+
+/* ── 카드·공통 ───────────────────────────── */
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:12px 13px;min-width:0}
+.sec-title{font-size:15.5px;font-weight:900;color:#3B1D6E;letter-spacing:-.3px;display:flex;align-items:center;gap:6px;margin-bottom:9px;flex-wrap:wrap;word-break:keep-all}
+.sec-title::before{content:"";width:4px;height:15px;border-radius:2px;background:linear-gradient(180deg,var(--brand),var(--pink));flex:none}
+.sec-title .opt,.opt{font-size:12px;font-weight:700;color:var(--muted)}
+.lbl{display:block;font-size:13px;font-weight:800;color:#5A4680;margin:0 0 6px 2px;word-break:keep-all}
+.hint{font-size:12.5px;font-weight:600;color:var(--muted);line-height:1.55;margin-top:8px;word-break:keep-all}
+.badge{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:22px;padding:0 8px;border-radius:11px;background:var(--soft);color:var(--brand-d);font-size:12px;font-weight:900}
+
+/* ── 탭 ──────────────────────────────────── */
+.tabnav{position:sticky;top:54px;z-index:60;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;background:var(--soft);border:1.5px solid var(--line);border-radius:14px;padding:4px;box-shadow:var(--shadow)}
+.tabnav button{position:relative;min-height:52px;border-radius:10px;font-size:12px;font-weight:800;color:#5A4680;letter-spacing:-.4px;padding:4px 2px;line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;transition:background .12s,color .12s;word-break:keep-all}
+.tabnav button .ti{font-size:19px;line-height:1}
+.tabnav button:active{background:#E7DBFF}
+.tabnav button.on{background:linear-gradient(135deg,var(--brand),#9F52F5);color:#fff;box-shadow:0 3px 10px rgba(124,58,237,.3)}
+.tabnav button .tb-badge{position:absolute;top:3px;right:4px;min-width:17px;height:16px;padding:0 4px;border-radius:8px;background:#fff;color:var(--brand-d);font-size:10.5px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;line-height:1}
+.tabnav button.on .tb-badge{background:rgba(255,255,255,.28);color:#fff}
+@media(min-width:980px){
+  .tabnav{top:54px}
+  .tabnav button{flex-direction:row;gap:6px;min-height:54px;font-size:14.5px;letter-spacing:-.3px}
+  .tabnav button .ti{font-size:18px}
+}
+.tab-panel{display:flex;flex-direction:column;gap:10px;min-width:0}
+
+/* ── 칩(선택 버튼) ───────────────────────── */
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{
+  min-height:44px;padding:8px 13px;border-radius:12px;border:1.5px solid var(--line2);background:#fff;
+  font-size:14.5px;font-weight:800;color:#3B1D6E;line-height:1.2;display:inline-flex;align-items:center;justify-content:center;gap:4px;
+  letter-spacing:-.2px;word-break:keep-all;text-align:left;transition:background .1s,color .1s,box-shadow .1s;
+}
+.chip:active{background:var(--soft2);transform:scale(.985)}
+.chip.on{background:linear-gradient(135deg,var(--brand),#9F52F5);color:#fff;border-color:transparent;box-shadow:0 3px 10px rgba(124,58,237,.3)}
+.chip small{font-size:11.5px;font-weight:800;opacity:.8}
+.chip.on small{opacity:.95}
+.chips.filter .chip{font-size:12.5px;padding:6px 10px;border-radius:11px;min-height:44px}
+.chips.filter{margin-bottom:10px;gap:6px}
+.chips.subj .chip{font-size:13.5px;padding:6px 11px;min-height:44px}
+.chips.subj{margin-top:8px}
+
+/* ── 입력칸 ──────────────────────────────── */
+.text-input{width:100%;min-height:48px;border-radius:12px;border:1.5px solid var(--line2);background:#fff;padding:10px 12px;font-size:16px;font-weight:700;color:var(--ink);outline:none}
+.text-input:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(124,58,237,.18)}
+.text-input::placeholder{color:#9B8DB5;font-weight:600}
+
+/* ── 버튼 ────────────────────────────────── */
+.btn{
+  min-height:46px;border-radius:13px;background:#fff;border:1.5px solid var(--line2);
+  font-size:15px;font-weight:900;color:#3B1D6E;display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  padding:8px 12px;letter-spacing:-.2px;line-height:1.15;text-align:center;word-break:keep-all;
+}
+.btn:active{transform:scale(.985);background:var(--soft2)}
+.btn.primary{background:linear-gradient(135deg,var(--brand),var(--pink));border-color:transparent;color:#fff;box-shadow:0 6px 16px rgba(124,58,237,.32)}
+.btn.primary:active{background:linear-gradient(135deg,var(--brand-d),var(--pink-d))}
+.btn.small{min-height:44px;font-size:13.5px;border-radius:11px;padding:6px 12px}
+.btn.small.wide{width:100%;margin-top:9px}
+.btn.danger{color:#B42318;border-color:#F3C8C3;background:#FFF8F7}
+.btn.wide{width:100%;margin-top:10px}
+.btn.big{width:100%;min-height:62px;font-size:18px;margin-top:10px;border-radius:16px}
+.btn:disabled{opacity:.72}
+.btn.spinning{animation:shake .26s infinite}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+
+/* ── 결과 카드(폰: 아래 고정 도크 / PC: 왼쪽 고정 카드) ── */
+.result-card{background:#fff;border:1.5px solid var(--line);box-shadow:var(--shadow);padding:10px 12px;min-width:0}
+.res-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.res-head .sec-title{margin-bottom:0;font-size:14.5px}
+.res-ko{font-size:14.5px;font-weight:900;color:#3B1D6E;line-height:1.4;letter-spacing:-.2px;word-break:keep-all;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.res-en{margin-top:5px;font-size:13.5px;font-weight:600;color:#3B2A5E;line-height:1.5;overflow-wrap:anywhere;background:var(--soft2);border:1px solid var(--line);border-radius:10px;padding:7px 9px 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-height:calc(3em + 9px)}
+.res-actions{display:grid;grid-template-columns:1.2fr 1.2fr 46px;gap:7px;margin-top:8px}
+.res-actions .btn.icon-only{width:46px;padding:0;flex:none;font-size:15px}
+@media(max-width:979px){
+  .result-card{position:fixed;left:0;right:0;bottom:0;z-index:70;border-radius:20px 20px 0 0;border-left:0;border-right:0;border-bottom:0;padding:9px 12px calc(9px + env(safe-area-inset-bottom));box-shadow:0 -6px 24px rgba(92,44,180,.2)}
+  .result-card.expanded .res-ko{-webkit-line-clamp:unset;display:block}
+  .result-card.expanded .res-en{display:block;-webkit-line-clamp:unset;max-height:38vh;overflow:auto;white-space:pre-wrap;padding-bottom:7px}
+}
+@media(min-width:980px){
+  .result-card{position:sticky;top:70px;z-index:5;border-radius:16px}
+  .res-ko{display:block;-webkit-line-clamp:unset;font-size:15px}
+  .res-en{display:block;-webkit-line-clamp:unset;max-height:48vh;overflow:auto;white-space:pre-wrap;font-size:14.5px;padding:8px 10px}
+  .res-actions{grid-template-columns:1.2fr 1.2fr}
+  #btnExpand{display:none}
+}
+
+/* ── 카메라 기법 정보 상자 ────────────────── */
+.tech-info{margin-top:11px;background:var(--soft2);border:1.5px solid var(--line);border-radius:13px;padding:10px 12px}
+.ti-head{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:16.5px;font-weight:900;color:#3B1D6E;letter-spacing:-.3px;word-break:keep-all}
+.tag{display:inline-flex;align-items:center;min-height:24px;padding:2px 9px;border-radius:999px;background:#EDE4FF;color:#5B21B6;font-size:12px;font-weight:900;white-space:nowrap}
+.ti-en{margin-top:3px;font-size:12.5px;font-weight:700;color:var(--muted);overflow-wrap:anywhere}
+.ti-desc{margin-top:7px;font-size:14.5px;font-weight:700;color:#2E1B52;line-height:1.55;word-break:keep-all}
+.ti-tips{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
+.ti-tips li{font-size:13.5px;font-weight:700;color:#4A3A6B;line-height:1.5;padding-left:22px;position:relative;word-break:keep-all}
+.ti-tips li::before{content:"💡";position:absolute;left:0;top:0;font-size:13px}
+
+/* ── 세그먼트 버튼 ───────────────────────── */
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;background:var(--soft);border:1.5px solid var(--line);border-radius:13px;padding:4px}
+.seg button{min-height:46px;border-radius:10px;font-size:14.5px;font-weight:800;color:#5A4680;letter-spacing:-.2px;padding:5px 3px;line-height:1.15;display:flex;align-items:center;justify-content:center;text-align:center;transition:background .12s,color .12s}
+.seg button.on{background:linear-gradient(135deg,var(--brand),#9F52F5);color:#fff;box-shadow:0 3px 10px rgba(124,58,237,.3)}
+
+/* ── 인생네컷 미리보기 ────────────────────── */
+.booth{display:flex;justify-content:center;padding:12px;border-radius:14px;background:radial-gradient(circle at 30% 20%,#FFFFFF,#F1E8FF);border:1.5px solid var(--line);overflow:hidden}
+.booth-strip{display:grid;gap:6px;padding:10px;border-radius:12px;box-shadow:0 8px 20px rgba(60,20,110,.2);background:#141414}
+.booth.strip3 .booth-strip,.booth.strip4 .booth-strip{grid-template-columns:1fr;width:96px}
+.booth.grid2x2 .booth-strip{grid-template-columns:1fr 1fr;width:216px}
+.booth.grid3x3 .booth-strip{grid-template-columns:repeat(3,1fr);width:262px}
+.cut{aspect-ratio:1/1;border-radius:7px;background:linear-gradient(140deg,#DDD1FF 0%,#FBCFE8 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3px;overflow:hidden;min-width:0}
+.cut-no{font-size:10px;font-weight:900;color:#6D28D9;opacity:.75;line-height:1}
+.cut-pose{font-size:11px;font-weight:900;color:#3B1D6E;text-align:center;line-height:1.15;margin-top:2px;word-break:keep-all;overflow-wrap:anywhere;max-width:100%}
+.booth.strip3 .cut-pose,.booth.strip4 .cut-pose{font-size:12.5px}
+.fr-cream .booth-strip{background:#F7F0E4}
+.fr-pink .booth-strip{background:#FFD9EC}
+.fr-vintage .booth-strip{background:linear-gradient(160deg,#F6ECD8,#EAD9BC);box-shadow:0 8px 20px rgba(120,80,30,.25)}
+.fr-vintage .cut{filter:sepia(.22) contrast(.96)}
+.fr-silver .booth-strip{background:linear-gradient(135deg,#E7E9EE,#9CA3AF 45%,#F3F4F6 60%,#A1A1AA)}
+.fr-wood .booth-strip{background:repeating-linear-gradient(90deg,#B98B64 0 9px,#A2754F 9px 13px)}
+.booth-cap{font-size:13px;font-weight:800;color:#5A4680;text-align:center;margin-top:8px;word-break:keep-all}
+
+/* ── 컷별 포즈 슬롯 ───────────────────────── */
+.slots{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 10px}
+.slot{min-height:50px;flex:1 1 84px;max-width:160px;border-radius:12px;border:1.5px solid var(--line2);background:var(--soft2);padding:5px 9px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;text-align:left}
+.slot.on{border-color:var(--brand);background:#EFE6FF;box-shadow:0 0 0 2px rgba(124,58,237,.25)}
+.slot-no{font-size:11px;font-weight:900;color:var(--brand-d);line-height:1.1}
+.slot-pose{font-size:13.5px;font-weight:800;color:#2E1B52;line-height:1.2;overflow-wrap:anywhere;word-break:keep-all}
+.custom-row{display:flex;gap:7px;margin-top:10px}
+.custom-row .text-input{flex:1;min-width:0}
+.custom-row .btn{flex:none}
+
+/* ── 보관함 ──────────────────────────────── */
+.arch-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.arch-list{display:flex;flex-direction:column;gap:9px}
+.arch-item{background:#fff;border:1.5px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:10px 12px}
+.ai-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px}
+.ai-time{font-size:12px;font-weight:700;color:var(--muted)}
+.ai-ko{font-size:14px;font-weight:900;color:#3B1D6E;line-height:1.45;word-break:keep-all}
+.ai-en{margin-top:4px;font-size:12.5px;font-weight:600;color:#4A3A6B;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.ai-btns{display:grid;grid-template-columns:1.1fr 0.9fr 0.8fr;gap:7px;margin-top:9px}
+.empty{font-size:14.5px;font-weight:700;color:#5A4680;text-align:center;line-height:1.7;padding:22px 14px;word-break:keep-all}
+
+/* ── 알림 토스트 ──────────────────────────── */
+.toast{position:fixed;left:50%;bottom:calc(188px + env(safe-area-inset-bottom));transform:translate(-50%,10px);opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;background:#22153A;color:#fff;font-weight:800;font-size:14px;padding:10px 16px;border-radius:14px;z-index:300;max-width:calc(100vw - 32px);text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.25);word-break:keep-all}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:979px){body.dock-expanded .toast{bottom:calc(38vh + 136px + env(safe-area-inset-bottom))}}
+@media(min-width:980px){.toast{bottom:28px}}
+</style>
+</head>
+<body>
+
+<header class="appbar">
+  <div class="bar-in">
+    <div class="logo"><img src="./icon.svg" alt=""></div>
+    <div class="brand-tx">
+      <h1>YW프롬프트생성기</h1>
+      <div class="sub">AI 이미지·영상용 프롬프트를 터치 몇 번으로</div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="left-col">
+    <section class="card result-card" id="resultCard" aria-label="생성된 프롬프트">
+      <div class="res-head">
+        <div class="sec-title">✨ 생성된 프롬프트</div>
+        <span class="badge" id="resBadge">카메라 기법</span>
+      </div>
+      <div class="res-ko" id="resKo"></div>
+      <div class="res-en" id="resEn"></div>
+      <div class="res-actions">
+        <button class="btn primary" id="btnCopy" type="button">📋 복사</button>
+        <button class="btn" id="btnSave" type="button">💾 보관함 저장</button>
+        <button class="btn icon-only" id="btnExpand" type="button" aria-label="프롬프트 크게 보기" aria-expanded="false">▲</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="controls-col">
+    <nav class="tabnav" id="tabnav" role="tablist" aria-label="프롬프트 종류">
+      <button type="button" role="tab" data-tab="tech" aria-selected="true"><span class="ti" aria-hidden="true">🎥</span><span>카메라 기법</span></button>
+      <button type="button" role="tab" data-tab="nec" aria-selected="false"><span class="ti" aria-hidden="true">📸</span><span>인생네컷</span></button>
+      <button type="button" role="tab" data-tab="jp" aria-selected="false"><span class="ti" aria-hidden="true">🍁</span><span>일본 감성</span></button>
+      <button type="button" role="tab" data-tab="dance" aria-selected="false"><span class="ti" aria-hidden="true">💃</span><span>댄스 자판기</span></button>
+      <button type="button" role="tab" data-tab="archive" aria-selected="false"><span class="ti" aria-hidden="true">📁</span><span>보관함</span><b class="tb-badge" id="archCount">0</b></button>
+    </nav>
+
+    <!-- ① 카메라 기법 23종 + 감정 태그 -->
+    <section class="tab-panel" id="panel-tech" role="tabpanel" aria-label="카메라 기법">
+      <div class="card">
+        <div class="sec-title">🎥 카메라 기법 <span class="badge" id="techCount">23</span></div>
+        <div class="chips filter" id="techFilter"></div>
+        <div class="chips" id="techChips"></div>
+        <div class="tech-info" id="techInfo"></div>
+      </div>
+      <div class="card">
+        <div class="sec-title">💗 감정·분위기 태그 <span class="opt">여러 개 선택 (최대 4개)</span></div>
+        <div class="chips" id="moodChips"></div>
+      </div>
+      <div class="card">
+        <div class="sec-title">🎞 프롬프트 종류</div>
+        <div class="seg" id="techTarget">
+          <button type="button" data-val="video">🎬 영상 프롬프트</button>
+          <button type="button" data-val="image">🖼 이미지 프롬프트</button>
+        </div>
+        <label class="lbl" for="techSubject" style="margin-top:12px">피사체·장면 <span class="opt">(직접 입력 · 비워 두면 기본 예시)</span></label>
+        <input id="techSubject" class="text-input" type="text" placeholder="예: 여행자, 밤바다 산책하는 커플" maxlength="80">
+        <div class="chips subj" id="techSubjects"></div>
+        <p class="hint">빠른 선택을 누르면 알맞은 영문 표현까지 자동으로 들어가요. 직접 입력한 말은 그대로 프롬프트에 들어갑니다(영문으로 적으면 AI가 더 잘 알아들어요).</p>
+      </div>
+    </section>
+
+    <!-- ② 인생네컷 · 포토부스 -->
+    <section class="tab-panel" id="panel-nec" role="tabpanel" aria-label="인생네컷 포토부스" hidden>
+      <div class="card">
+        <div class="sec-title">🖼 인생네컷 미리보기</div>
+        <div class="booth" id="necPreview"></div>
+        <div class="booth-cap" id="necCap"></div>
+      </div>
+      <div class="card">
+        <div class="sec-title">📐 레이아웃</div>
+        <div class="chips" id="necLayouts"></div>
+      </div>
+      <div class="card">
+        <div class="sec-title">🎨 프레임 스타일</div>
+        <div class="chips" id="necFrames"></div>
+      </div>
+      <div class="card">
+        <div class="sec-title">👥 인물 구성</div>
+        <div class="chips" id="necPeople"></div>
+      </div>
+      <div class="card">
+        <div class="sec-title">😎 컷별 표정·포즈</div>
+        <div class="lbl">컷을 먼저 고르고, 아래 포즈를 누르면 그 컷에 들어가요</div>
+        <div class="slots" id="necSlots"></div>
+        <div class="chips" id="necPoses"></div>
+        <div class="custom-row">
+          <input id="necCustom" class="text-input" type="text" placeholder="직접 포즈 입력 (예: 손 흔들기)" maxlength="30">
+          <button type="button" class="btn small" id="necCustomApply">적용</button>
+        </div>
+        <button type="button" class="btn small wide" id="necReset">🔄 기본 포즈 순서로 채우기</button>
+      </div>
+    </section>
+
+    <!-- ③ 일본 감성 · 계절 · 날씨 -->
+    <section class="tab-panel" id="panel-jp" role="tabpanel" aria-label="일본 감성 계절 날씨" hidden>
+      <div class="card">
+        <div class="sec-title">🍁 일본 감성 조합</div>
+        <p class="hint" style="margin-top:0">배경 · 계절·날씨 · 시간·빛 · 필름 색감을 하나씩 골라 조합해요.</p>
+        <button type="button" class="btn primary wide" id="jpRandom">🎲 랜덤 조합 뽑기</button>
+      </div>
+      <div class="card"><div class="sec-title">🏮 배경</div><div class="chips" id="jpBg"></div></div>
+      <div class="card"><div class="sec-title">🌸 계절·날씨</div><div class="chips" id="jpSeason"></div></div>
+      <div class="card"><div class="sec-title">🌅 시간·빛</div><div class="chips" id="jpTime"></div></div>
+      <div class="card"><div class="sec-title">🎞 필름 색감</div><div class="chips" id="jpFilm"></div></div>
+      <div class="card">
+        <div class="sec-title">🧍 주인공·장면 <span class="opt">(선택)</span></div>
+        <input id="jpSubject" class="text-input" type="text" placeholder="예: 여행자, 자전거, 고양이" maxlength="80">
+        <div class="chips subj" id="jpSubjects"></div>
+      </div>
+    </section>
+
+    <!-- ④ 댄스 프롬프트 자판기 -->
+    <section class="tab-panel" id="panel-dance" role="tabpanel" aria-label="댄스 프롬프트 자판기" hidden>
+      <div class="card">
+        <div class="sec-title">🎰 댄스 프롬프트 자판기</div>
+        <p class="hint" style="margin-top:0">버튼을 누르면 장르·동작·무대·의상이 한 번에 랜덤으로 뽑혀요. 마음에 드는 조합은 아래에서 직접 바꿀 수도 있어요.</p>
+        <button type="button" class="btn primary big" id="danceRandom">🎰 랜덤 뽑기</button>
+      </div>
+      <div class="card"><div class="sec-title">🎵 장르</div><div class="chips" id="danceGenre"></div></div>
+      <div class="card"><div class="sec-title">🤸 동작·구도</div><div class="chips" id="danceMotion"></div></div>
+      <div class="card"><div class="sec-title">💡 무대·조명</div><div class="chips" id="danceStage"></div></div>
+      <div class="card"><div class="sec-title">👗 의상·카메라 무빙</div><div class="chips" id="danceLook"></div></div>
+      <div class="card">
+        <div class="sec-title">🧍 댄서·설명 <span class="opt">(선택)</span></div>
+        <input id="danceSubject" class="text-input" type="text" placeholder="예: 5인조 아이돌 그룹, 솔로 댄서" maxlength="80">
+      </div>
+    </section>
+
+    <!-- ⑤ 보관함 -->
+    <section class="tab-panel" id="panel-archive" role="tabpanel" aria-label="보관함" hidden>
+      <div class="card">
+        <div class="sec-title">📁 보관함 <span class="badge" id="archCount2">0</span></div>
+        <p class="hint" style="margin-top:0">마음에 든 프롬프트를 저장해 두고 다시 불러오거나, JSON 파일로 백업·복원할 수 있어요. 저장 내용은 이 기기의 브라우저에만 보관됩니다.</p>
+        <div class="arch-tools">
+          <button type="button" class="btn" id="btnExport">📤 JSON 내보내기</button>
+          <button type="button" class="btn" id="btnImport">📥 JSON 가져오기</button>
+          <input type="file" id="importFile" accept="application/json,.json" hidden>
+        </div>
+      </div>
+      <div class="arch-list" id="archList"></div>
+    </section>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ══════════════════════════════════════════════════════════════
+     데이터
+     ══════════════════════════════════════════════════════════════ */
+  var TABS = { tech: '카메라 기법', nec: '인생네컷', jp: '일본 감성', dance: '댄스 자판기', archive: '보관함' };
+  var STATE_KEY = 'ywPromptGen.current.v1';
+  var ARCH_KEY = 'ywPromptGen.archive.v1';
+
+  /* ── 피사체 빠른 선택 ── */
+  var SUBJECTS = [
+    { ko: '인물 클로즈업', en: 'a close-up portrait of a young person with natural makeup' },
+    { ko: '여행자', en: 'a young traveler with a backpack' },
+    { ko: '골목길', en: 'a quiet narrow old alley' },
+    { ko: '바다', en: 'the calm seashore' },
+    { ko: '밤거리', en: 'a night city street with glowing signs' },
+    { ko: '카페 창가', en: 'a cozy cafe window seat' },
+    { ko: '반려견', en: 'a small fluffy dog' },
+    { ko: '커피 한 잔', en: 'a cup of coffee on a wooden table' },
+    { ko: '자전거', en: 'an old bicycle leaning against a wall' },
+    { ko: '꽃다발', en: 'a bouquet of flowers' },
+    { ko: '빗속 우산', en: 'a person holding an umbrella in the rain' },
+    { ko: '야경 도시', en: 'a glittering city skyline at night' }
+  ];
+
+  /* ── 감정·분위기 태그 ── */
+  var MOODS = [
+    { id: 'dreamy', ko: '몽환적', en: 'dreamy, ethereal atmosphere' },
+    { id: 'tense', ko: '긴장감', en: 'tense, suspenseful mood' },
+    { id: 'epic', ko: '웅장함', en: 'epic, grand scale' },
+    { id: 'warm', ko: '따뜻함', en: 'warm, cozy feeling' },
+    { id: 'lyrical', ko: '서정적', en: 'lyrical, poetic mood' },
+    { id: 'dynamic', ko: '역동적', en: 'dynamic, energetic vibe' },
+    { id: 'lonely', ko: '고독한', en: 'lonely, solitary mood' },
+    { id: 'mystic', ko: '신비로운', en: 'mysterious, mystical atmosphere' },
+    { id: 'cheerful', ko: '유쾌한', en: 'playful, cheerful vibe' },
+    { id: 'nostalgic', ko: '그리운', en: 'nostalgic, retro sentiment' },
+    { id: 'romantic', ko: '로맨틱한', en: 'romantic, soft mood' },
+    { id: 'cool', ko: '쿨한', en: 'cool, crisp and calm tone' }
+  ];
+  var MOOD_BY_ID = {};
+  MOODS.forEach(function (m) { MOOD_BY_ID[m.id] = m; });
+
+  /* ── 카메라 기법 23종 ── */
+  var TECH_CATS = { move: '움직임', angle: '시점', time: '시간', trans: '전환' };
+  var TECHNIQUES = [
+    /* 움직임 7 */
+    { id: 'orbit', cat: 'move', ko: '오빗', en: 'an orbit shot slowly circling around the subject',
+      desc: '카메라가 피사체를 중심으로 빙글빙글 도는 기법이에요. 피사체는 가운데 그대로 있고 배경이 돌아갑니다.',
+      tips: ['피사체를 화면 정중앙에 두고 한 방향만 바라보게 해요.', '배경에 간판·색·불빛이 많으면 회전이 더 또렷하게 보여요.', '한 바퀴(360°)보다 반 바퀴(180°)가 깔끔해요.'] },
+    { id: 'dollyzoom', cat: 'move', ko: '돌리줌', en: 'a dolly zoom with the camera pushing in while zooming out, vertigo effect',
+      desc: '카메라는 앞으로 다가가면서 줌은 뒤로 당겨, 피사체 크기는 그대로인데 배경만 멀어 보이는 기법(히치콕 효과)이에요.',
+      tips: ['피사체 얼굴을 화면 가운데에 고정해요.', '긴 복도·거리처럼 배경에 깊이가 있는 곳이 잘 어울려요.', '불안·충격·깨달음의 순간에 쓰면 효과가 커요.'] },
+    { id: 'tracking', cat: 'move', ko: '트래킹샷', en: 'a tracking shot moving alongside the subject',
+      desc: '카메라가 피사체 옆에서 같은 속도로 따라가며 찍는 기법이에요.',
+      tips: ['피사체의 걷는 속도를 일정하게 유지해요.', '옆모습과 걸음이 보이게 측면에서 따라가요.', '배경이 흘러가듯 지나가 이동하는 느낌이 살아나요.'] },
+    { id: 'crane', cat: 'move', ko: '크레인샷', en: 'a crane shot rising high and sweeping over the scene',
+      desc: '카메라가 크레인을 타고 위로 높이 올라가며 장면 전체를 넓게 보여주는 기법이에요.',
+      tips: ['처음엔 피사체 클로즈업으로 시작해 위로 올라가요.', '마지막에 장소 전체가 한눈에 들어오게 해요.', '여행지·건물·축제 장면에 잘 어울려요.'] },
+    { id: 'handheld', cat: 'move', ko: '핸드헬드', en: 'a raw handheld camera with subtle natural shake',
+      desc: '삼각대 없이 손에 들고 찍은 듯한 흔들림이 살아 있는 기법이에요.',
+      tips: ['흔들림은 살짝만, 피사체는 또렷하게 둬요.', '다큐멘터리·현장감·생생함을 줄 때 좋아요.', '달리는 장면·군중 속에서 자연스러워요.'] },
+    { id: 'steadicam', cat: 'move', ko: '스테디캠', en: 'a silky smooth steadicam glide',
+      desc: '흔들림 없이 미끄러지듯 부드럽게 따라가는 기법이에요.',
+      tips: ['긴 복도나 길을 한 호흡으로 미끄러지듯 지나가요.', '피사체 앞·뒤·옆 어디든 자연스러워요.', '속도를 일정하게 유지하면 영화 같은 느낌이 나요.'] },
+    { id: 'pantilt', cat: 'move', ko: '팬·틸트', en: 'a slow pan and tilt revealing the scene',
+      desc: '카메라를 좌우로(팬) 또는 위아래로(틸트) 천천히 돌리며 장면을 보여주는 기법이에요.',
+      tips: ['멈추는 순간에 가장 중요한 것이 화면에 오게 해요.', '천천히 시작해 천천히 멈춰야 고급스러워요.', '풍경·건물·하늘을 보여줄 때 좋아요.'] },
+    /* 시점 7 */
+    { id: 'eyelevel', cat: 'angle', ko: '아이레벨', en: 'an eye-level shot at the subject\u2019s eye height',
+      desc: '사람 눈높이에서 찍는 가장 기본적인 시점이에요. 편안하고 자연스럽습니다.',
+      tips: ['카메라를 상대 눈높이에 딱 맞춰요.', '대화·일상·인물 사진에 가장 자연스러워요.', '눈을 정면으로 바라보게 해요.'] },
+    { id: 'lowangle', cat: 'angle', ko: '로우앵글', en: 'a low-angle shot looking up at the subject',
+      desc: '아래에서 위를 올려다보는 시점이에요. 피사체가 크고 힘 있어 보입니다.',
+      tips: ['바닥 가까이에서 위로 향하게 찍어요.', '영웅·리더·건물의 웅장함을 강조해요.', '하늘을 배경에 넣으면 더 시원해 보여요.'] },
+    { id: 'highangle', cat: 'angle', ko: '하이앵글', en: 'a high-angle shot looking down at the subject',
+      desc: '위에서 내려다보는 시점이에요. 피사체가 작고 여려 보입니다.',
+      tips: ['계단·발코니 같은 높은 곳에서 내려다봐요.', '고독·보호·작은 존재감을 표현해요.', '바닥의 무늬와 그림자를 함께 담아요.'] },
+    { id: 'birdseye', cat: 'angle', ko: '버즈아이', en: 'a bird\u2019s-eye view straight down from above',
+      desc: '새가 하늘에서 내려다보듯, 바로 위에서 수직으로 내려 찍는 기법이에요.',
+      tips: ['카메라를 바닥과 수직으로 정확히 세워요.', '음식·그림자·군무·도로가 한눈에 정리돼요.', '피사체를 화면 가운데에 규칙적으로 배치해요.'] },
+    { id: 'wormseye', cat: 'angle', ko: '웜즈아이', en: 'a worm\u2019s-eye view from ground level looking up',
+      desc: '땅에 거의 붙어서 위를 올려다보는 극단적인 시점이에요.',
+      tips: ['카메라를 바닥에 두고 하늘을 배경으로 찍어요.', '나무·건물·춤 추는 사람이 거대해 보여요.', '로우앵글보다 더 과감한 느낌을 줘요.'] },
+    { id: 'pov', cat: 'angle', ko: 'POV', en: 'a first-person POV shot seeing through the subject\u2019s eyes',
+      desc: '주인공의 눈으로 세상을 바라보는 1인칭 시점이에요.',
+      tips: ['주인공의 손·발이 화면에 조금 보이게 해요.', '걷는 눈높이와 시선 방향을 맞춰요.', '보는 사람이 함께 걷는 듯한 몰입감을 줘요.'] },
+    { id: 'ots', cat: 'angle', ko: '오버더숄더', en: 'an over-the-shoulder shot from behind the subject',
+      desc: '피사체의 어깨 너머로 반대편 인물이나 무언가를 보여주는 시점이에요.',
+      tips: ['어깨와 머리 일부를 화면 옆에 살짝 걸쳐요.', '대화·면접·두 사람의 관계를 보여줘요.', '초점은 어깨 너머 보이는 쪽에 맞춰요.'] },
+    /* 시간 5 */
+    { id: 'bullettime', cat: 'time', ko: '불릿타임', en: 'bullet-time effect with time frozen mid-motion as the camera arcs around',
+      desc: '공중에 멈춘 순간을 카메라가 그 주위를 돌며 보여주는 기법이에요(매트릭스의 그 장면!).',
+      tips: ['점프·물방울·꽃잎이 공중에 떠 있는 순간을 잡아요.', '피사체는 한 동작에서 완전히 멈춰 있어요.', '배경은 단순할수록 멈춘 순간이 더 도드라져요.'] },
+    { id: 'timelapse', cat: 'time', ko: '타임랩스', en: 'a time-lapse capturing hours passing in seconds',
+      desc: '오랜 시간 동안의 변화를 짧게 빨리 감아 보여주는 기법이에요.',
+      tips: ['구름·해·도시 불빛·사람 물결이 잘 어울려요.', '카메라를 고정해 두어야 흐름이 선명해요.', '변하는 것은 하나로 정해 두면 깔끔해요.'] },
+    { id: 'slowmo', cat: 'time', ko: '슬로우모션', en: 'slow-motion shot at high frame rate, every detail lingering',
+      desc: '빠른 동작을 아주 천천히 재생해 순간을 길게 보여주는 기법이에요.',
+      tips: ['머리카락·물보라·종이·꽃잎처럼 흩어지는 것을 찍어요.', '동작의 정점(가장 큰 순간)을 화면에 담아요.', '배경을 어둡고 단순하게 해 주제를 살려요.'] },
+    { id: 'hyperlapse', cat: 'time', ko: '하이퍼랩스', en: 'a hyperlapse moving through the city, time flowing fast around the subject',
+      desc: '카메라가 이동하면서 오랜 시간을 빠르게 감아, 세상만 빨리 흐르는 듯 보이는 기법이에요.',
+      tips: ['피사체는 가운데서 천천히 걷고 주변만 빨리 흘러가게 해요.', '도로·간판·지하철처럼 규칙적인 배경이 좋아요.', '긴 직선 도로나 터널을 따라 움직여요.'] },
+    { id: 'stopmotion', cat: 'time', ko: '스톱모션', en: 'a stop-motion look with handcrafted miniature textures',
+      desc: '한 장면씩 조금씩 움직여 찍어 인형극·클레이 애니메이션 같은 느낌을 내는 기법이에요.',
+      tips: ['피사체와 배경을 손으로 만든 소품처럼 표현해요.', '천·종이·점토 같은 질감을 강조해요.', '동작을 한 프레임씩 끊어 재미있는 리듬을 만들어요.'] },
+    /* 전환 4 */
+    { id: 'matchcut', cat: 'trans', ko: '매치컷', en: 'a match cut connecting two scenes with a matching shape or motion',
+      desc: '앞 장면과 모양·동작이 똑같은 것으로 이어 두 장면을 자연스럽게 연결하는 기법이에요.',
+      tips: ['원형·직선·손동작처럼 똑같은 형태를 찾아요.', '두 장면의 위치와 크기를 비슷하게 맞춰요.', '시간·장소가 바뀌는 순간에 잘 어울려요.'] },
+    { id: 'whipan', cat: 'trans', ko: '휩팬', en: 'a whip pan transition with horizontal motion blur',
+      desc: '카메라를 빠르게 좌우로 확 휘둘러 다음 장면으로 넘어가는 기법이에요.',
+      tips: ['휘두르는 방향을 앞뒤 장면에서 같게 해요.', '빠른 흐름이 남아 선명하게 보이게 해요.', '속도감 있는 장면 전환에 잘 어울려요.'] },
+    { id: 'zoomtrans', cat: 'trans', ko: '줌트랜지션', en: 'a zoom transition rushing into or out of the next scene',
+      desc: '화면 가운데로 빠르게 줌인(또는 줌아웃)하며 다음 장면으로 연결하는 기법이에요.',
+      tips: ['다음 장면의 중심이 같은 자리에 오게 해요.', '줌의 시작과 끝을 빠르고 과감하게 해요.', '여행지 이동·시간 점프에 잘 어울려요.'] },
+    { id: 'dissolve', cat: 'trans', ko: '디졸브', en: 'a soft dissolve blending slowly from one scene into the next',
+      desc: '두 장면이 겹치며 천천히 사라지고 나타나는 부드러운 전환이에요.',
+      tips: ['회상·계절 변화·시간의 흐름을 보여줄 때 좋아요.', '겹치는 두 장면의 색감을 비슷하게 맞춰요.', '서정적이고 잔잔한 분위기에 어울려요.'] }
+  ];
+  var TECH_BY_ID = {};
+  TECHNIQUES.forEach(function (t) { TECH_BY_ID[t.id] = t; });
+  function techCount(cat) { return TECHNIQUES.filter(function (t) { return t.cat === cat; }).length; }
+
+  /* ── 인생네컷 · 포토부스 ── */
+  var NEC_LAYOUTS = [
+    { id: 'strip3', ko: '3컷 스트립', cut: 3, en: 'vertical three-cut photo booth strip' },
+    { id: 'strip4', ko: '4컷 세로 스트립', cut: 4, en: 'classic four-cut vertical photo booth strip' },
+    { id: 'grid2x2', ko: '2×2 4컷', cut: 4, en: '2x2 grid photo booth collage of four square frames' },
+    { id: 'grid3x3', ko: '3×3 화보', cut: 9, en: '3x3 photo studio editorial contact sheet of nine frames' }
+  ];
+  var NEC_FRAMES = [
+    { id: 'classic', ko: '클래식 블랙', en: 'a classic black photo booth frame' },
+    { id: 'cream', ko: '크림 화이트', en: 'a cream white photo booth frame' },
+    { id: 'pink', ko: '파스텔 핑크', en: 'a soft pastel pink photo booth frame' },
+    { id: 'vintage', ko: '빈티지 필름', en: 'a vintage film frame with a warm white border and subtle light leak' },
+    { id: 'silver', ko: '실버 메탈', en: 'a brushed silver metallic frame' },
+    { id: 'wood', ko: '우드 그레인', en: 'a natural wood grain frame' }
+  ];
+  var NEC_PEOPLE = [
+    { id: 'solo', ko: '혼자', en: 'a single person' },
+    { id: 'couple', ko: '커플', en: 'a loving couple' },
+    { id: 'friends', ko: '친구들', en: 'a group of friends' },
+    { id: 'family', ko: '가족', en: 'a three-generation family' },
+    { id: 'pet', ko: '반려동물과 함께', en: 'a person with a small pet' }
+  ];
+  var NEC_POSES = [
+    { id: 'chic', ko: '시크', en: 'cool, aloof expression with a confident stare' },
+    { id: 'v', ko: '브이', en: 'playful peace sign (V-sign) near the face' },
+    { id: 'heart', ko: '볼하트', en: 'puffed cheeks with finger heart gestures' },
+    { id: 'smile', ko: '환한 웃음', en: 'bright, beaming smile' },
+    { id: 'back', ko: '뒤돌아보기', en: 'looking back over the shoulder at the camera' },
+    { id: 'glasses', ko: '안경 고쳐 쓰기', en: 'adjusting glasses with one hand' },
+    { id: 'wink', ko: '윙크', en: 'playful wink with a slight smile' },
+    { id: 'chin', ko: '턱 괴기', en: 'resting chin on one hand, relaxed' },
+    { id: 'peaceeye', ko: '눈가 브이', en: 'V-sign covering one eye' },
+    { id: 'hair', ko: '머리 넘기기', en: 'brushing hair back with fingers' },
+    { id: 'flower', ko: '꽃받침', en: 'hands framing the face like a flower' },
+    { id: 'hug', ko: '어깨동무', en: 'arms around each other\u2019s shoulders' }
+  ];
+  var POSE_BY_ID = {};
+  NEC_POSES.forEach(function (p) { POSE_BY_ID[p.id] = p; });
+  function defaultPoses(layoutId) {
+    if (layoutId === 'strip3') return ['chic', 'v', 'smile'];
+    if (layoutId === 'grid2x2') return ['smile', 'v', 'wink', 'heart'];
+    if (layoutId === 'grid3x3') return ['chic', 'v', 'heart', 'smile', 'back', 'glasses', 'wink', 'chin', 'flower'];
+    return ['chic', 'v', 'heart', 'smile'];
+  }
+  function poseOf(p) {
+    if (typeof p === 'string' && p.indexOf('custom:') === 0) {
+      var tx = p.slice(7);
+      return { ko: tx, en: 'a custom pose: ' + tx };
+    }
+    return POSE_BY_ID[p] || { ko: p || '포즈', en: String(p || '') };
+  }
+  function layoutOf(id) { return NEC_LAYOUTS.filter(function (x) { return x.id === id; })[0] || NEC_LAYOUTS[1]; }
+  function frameOf(id) { return NEC_FRAMES.filter(function (x) { return x.id === id; })[0] || NEC_FRAMES[0]; }
+  function peopleOf(id) { return NEC_PEOPLE.filter(function (x) { return x.id === id; })[0] || NEC_PEOPLE[0]; }
+
+  /* ── 일본 감성 · 계절 · 날씨 ── */
+  var JP_BG = [
+    { id: 'showa', ko: '쇼와 레트로 상점가', en: 'a Showa-era retro Japanese shopping street lined with old shop signs and hanging banners' },
+    { id: 'kyoto', ko: '교토 골목', en: 'a quiet narrow alley in Kyoto lined with traditional wooden townhouses' },
+    { id: 'enoden', ko: '에노덴 건널목', en: 'a seaside railway crossing in Kamakura with the Enoden train passing by' },
+    { id: 'station', ko: '시골 기차역', en: 'a small rural Japanese train station with a wooden platform' },
+    { id: 'tatami', ko: '다다미방', en: 'a traditional Japanese tatami room with shoji paper screens and soft tatami mats' },
+    { id: 'onsen', ko: '온천 마을', en: 'a hot spring onsen town with rising steam and wooden inns' },
+    { id: 'rooftop', ko: '학교 옥상', en: 'a Japanese school rooftop overlooking the town and distant hills' }
+  ];
+  var JP_SEASON = [
+    { id: 'snow', ko: '함박눈', en: 'heavy gentle snowfall with big fluffy snowflakes falling' },
+    { id: 'sakura', ko: '벚꽃비', en: 'cherry blossom petals fluttering through the air in a soft breeze' },
+    { id: 'momiji', ko: '단풍', en: 'red and orange autumn maple leaves covering the ground and trees' },
+    { id: 'rainy', ko: '장마철 빗방울', en: 'rainy season drizzle with raindrops streaking and puddles reflecting light' },
+    { id: 'summer', ko: '맑은 여름 뭉게구름', en: 'clear summer day with towering white cumulus clouds' },
+    { id: 'mist', ko: '새벽 안개', en: 'thin morning mist drifting softly through the air' }
+  ];
+  var JP_TIME = [
+    { id: 'dawn', ko: '이른 새벽 푸른빛', en: 'early dawn blue hour, cool blue light before sunrise' },
+    { id: 'noon', ko: '정오 직사광', en: 'harsh midday direct sunlight casting sharp shadows' },
+    { id: 'golden', ko: '노을 골든아워', en: 'golden hour sunset glow warming the whole scene' },
+    { id: 'magic', ko: '매직아워', en: 'magic hour twilight with a purple and pink sky' },
+    { id: 'neon', ko: '밤 네온사인', en: 'nighttime glowing neon signs and street lamp light' },
+    { id: 'overcast', ko: '흐린 날 부드러운 빛', en: 'soft overcast daylight with diffused gentle shadows' }
+  ];
+  var JP_FILM = [
+    { id: 'fuji', ko: '후지필름 감성', en: 'Fujifilm Superia 400 film look, soft greens and cyan tones, fine grain' },
+    { id: 'portra', ko: '코닥 포트라', en: 'Kodak Portra 400 film look, warm skin tones and soft pastel colors, fine grain' },
+    { id: 'ilford', ko: '일포드 흑백', en: 'Ilford HP5 black and white film, rich contrast and visible grain' },
+    { id: 'cinestill', ko: '시네스틸 800T', en: 'CineStill 800T tungsten film look, glowing red halation and teal shadows' },
+    { id: 'polaroid', ko: '폴라로이드', en: 'Polaroid instant film look, faded colors, soft vignette and white border frame' }
+  ];
+  function byId(list, id) { return list.filter(function (x) { return x.id === id; })[0] || list[0]; }
+
+  /* ── 댄스 프롬프트 자판기 ── */
+  var DANCE_GENRE = [
+    { id: 'kpop', ko: 'K-POP 안무', en: 'K-pop idol choreography with sharp, synchronized movements' },
+    { id: 'hiphop', ko: '스트릿 힙합', en: 'street hip-hop dance with loose, powerful grooves and freestyle attitude' },
+    { id: 'contemporary', ko: '현대무용', en: 'contemporary dance expressing raw emotion with fluid body lines' },
+    { id: 'ballet', ko: '발레', en: 'classical ballet with graceful pointe work and elegant extensions' },
+    { id: 'shuffle', ko: '셔플 댄스', en: 'fast shuffle dance with quick footwork and bouncy energy' },
+    { id: 'disco', ko: '레트로 디스코', en: 'retro 70s disco dance with funky spins and pointed fingers' },
+    { id: 'jazzfunk', ko: '재즈 펑크', en: 'jazz funk dance with sharp isolations and confident sass' },
+    { id: 'waacking', ko: '왁킹', en: 'waacking dance with fast arm whirls and expressive poses' }
+  ];
+  var DANCE_MOTION = [
+    { id: 'group', ko: '파워풀 군무', en: 'a powerful synchronized group formation' },
+    { id: 'solo', ko: '독무 스포트라이트', en: 'a solo dance under a single spotlight' },
+    { id: 'onetake', ko: '원테이크 롱테이크', en: 'a one-take long take with the camera following continuously' },
+    { id: 'jump', ko: '점프 클라이맥스', en: 'a jump climax frozen at the peak in mid-air' },
+    { id: 'spin', ko: '턴·스핀', en: 'a fast spinning turn with expressive motion blur' },
+    { id: 'duet', ko: '듀엣 케미', en: 'a duet pair dancing in perfect sync' },
+    { id: 'closeup', ko: '표정 클로즈업', en: 'an intense facial close-up capturing the dancer\u2019s expression' }
+  ];
+  var DANCE_STAGE = [
+    { id: 'laser', ko: '콘서트 레이저', en: 'a concert stage with laser beams, haze and pulsing lights' },
+    { id: 'mirror', ko: '연습실 거울', en: 'a dance practice room with wall mirrors and fluorescent lights' },
+    { id: 'rooftop', ko: '야외 루프탑', en: 'an outdoor rooftop stage at dusk overlooking the city' },
+    { id: 'neon', ko: '네온 골목', en: 'a neon-lit alley at night with wet reflective pavement' },
+    { id: 'mist', ko: '안개 낀 무대', en: 'a misty stage with dramatic backlit beams cutting through fog' },
+    { id: 'theater', ko: '극장 스포트라이트', en: 'a classic theater stage with a warm golden spotlight' }
+  ];
+  var DANCE_LOOK = [
+    { id: 'street', ko: '스트릿 캐주얼 · 핸드헬드', en: 'oversized streetwear outfit, handheld camera following the dancer' },
+    { id: 'stagecostume', ko: '무대 의상 · 오빗 샷', en: 'shiny sequined stage costume, camera orbiting around the dancer' },
+    { id: 'minimal', ko: '미니멀 운동복 · 사이드 트래킹', en: 'minimal athletic wear, side tracking shot moving with the dancer' },
+    { id: 'vintage', ko: '빈티지 디스코 룩 · 크레인 샷', en: 'vintage 70s disco outfit, crane shot rising high above the dancer' },
+    { id: 'black', ko: '모던 블랙 · 슬로우 돌리인', en: 'sleek all-black contemporary costume, slow dolly in on the dancer' },
+    { id: 'pastel', ko: '파스텔 교복 · 휩팬', en: 'pastel school-uniform style outfit, whip pan camera sweep' }
+  ];
+
+  /* ══════════════════════════════════════════════════════════════
+     상태
+     ══════════════════════════════════════════════════════════════ */
+  var DEFAULTS = {
+    tab: 'tech', lastGen: 'tech',
+    tech: { techId: 'orbit', moods: [], subject: '', target: 'video', filter: 'all' },
+    nec: { layoutId: 'strip4', frameId: 'classic', peopleId: 'friends', poses: ['chic', 'v', 'heart', 'smile'], activeSlot: 0 },
+    jp: { bgId: 'kyoto', seasonId: 'sakura', timeId: 'magic', filmId: 'portra', subject: '' },
+    dance: { genreId: 'kpop', motionId: 'group', stageId: 'laser', lookId: 'street', subject: '' }
+  };
+  var state = clone(DEFAULTS);
+  var archive = [];
+  var lastResult = null;
+  var spinTimer = null;
+  var copyTimer = null;
+  var toastTimer = null;
+
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function $(sel) { return document.querySelector(sel); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(STATE_KEY);
+      if (!raw) return;
+      var d = JSON.parse(raw);
+      if (!d || typeof d !== 'object') return;
+      ['tech', 'nec', 'jp', 'dance'].forEach(function (k) {
+        if (d[k] && typeof d[k] === 'object') state[k] = Object.assign({}, DEFAULTS[k], d[k]);
+      });
+      if (typeof d.tab === 'string') state.tab = d.tab;
+      if (typeof d.lastGen === 'string') state.lastGen = d.lastGen;
+    } catch (e) {}
+  }
+  function saveState() {
+    try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function loadArchive() {
+    try {
+      var raw = localStorage.getItem(ARCH_KEY);
+      var a = JSON.parse(raw || '[]');
+      return Array.isArray(a) ? a.filter(function (x) { return x && typeof x.en === 'string' && typeof x.ko === 'string'; }) : [];
+    } catch (e) { return []; }
+  }
+  function saveArchive() {
+    try { localStorage.setItem(ARCH_KEY, JSON.stringify(archive)); return true; }
+    catch (e) { toast('저장 공간이 부족해 보관함에 저장하지 못했어요'); return false; }
+  }
+
+  function ensureState() {
+    if (!TECH_BY_ID[state.tech.techId]) state.tech.techId = DEFAULTS.tech.techId;
+    if (state.tech.target !== 'image') state.tech.target = 'video';
+    if (!Array.isArray(state.tech.moods)) state.tech.moods = [];
+    state.tech.moods = state.tech.moods.filter(function (m) { return !!MOOD_BY_ID[m]; }).slice(0, 4);
+    if (typeof state.tech.subject !== 'string') state.tech.subject = '';
+    if (!state.tech.filter || (state.tech.filter !== 'all' && !TECH_CATS[state.tech.filter])) state.tech.filter = 'all';
+
+    if (!NEC_LAYOUTS.some(function (x) { return x.id === state.nec.layoutId; })) state.nec.layoutId = DEFAULTS.nec.layoutId;
+    if (!NEC_FRAMES.some(function (x) { return x.id === state.nec.frameId; })) state.nec.frameId = DEFAULTS.nec.frameId;
+    if (!NEC_PEOPLE.some(function (x) { return x.id === state.nec.peopleId; })) state.nec.peopleId = DEFAULTS.nec.peopleId;
+    var cut = layoutOf(state.nec.layoutId).cut;
+    if (!Array.isArray(state.nec.poses) || state.nec.poses.length !== cut) state.nec.poses = defaultPoses(state.nec.layoutId);
+    if (typeof state.nec.activeSlot !== 'number' || state.nec.activeSlot < 0 || state.nec.activeSlot >= cut) state.nec.activeSlot = 0;
+
+    if (!JP_BG.some(function (x) { return x.id === state.jp.bgId; })) state.jp.bgId = DEFAULTS.jp.bgId;
+    if (!JP_SEASON.some(function (x) { return x.id === state.jp.seasonId; })) state.jp.seasonId = DEFAULTS.jp.seasonId;
+    if (!JP_TIME.some(function (x) { return x.id === state.jp.timeId; })) state.jp.timeId = DEFAULTS.jp.timeId;
+    if (!JP_FILM.some(function (x) { return x.id === state.jp.filmId; })) state.jp.filmId = DEFAULTS.jp.filmId;
+    if (typeof state.jp.subject !== 'string') state.jp.subject = '';
+
+    if (!DANCE_GENRE.some(function (x) { return x.id === state.dance.genreId; })) state.dance.genreId = DEFAULTS.dance.genreId;
+    if (!DANCE_MOTION.some(function (x) { return x.id === state.dance.motionId; })) state.dance.motionId = DEFAULTS.dance.motionId;
+    if (!DANCE_STAGE.some(function (x) { return x.id === state.dance.stageId; })) state.dance.stageId = DEFAULTS.dance.stageId;
+    if (!DANCE_LOOK.some(function (x) { return x.id === state.dance.lookId; })) state.dance.lookId = DEFAULTS.dance.lookId;
+    if (typeof state.dance.subject !== 'string') state.dance.subject = '';
+
+    if (state.tab !== 'archive' && !TABS[state.tab]) state.tab = 'tech';
+    if (!state.lastGen || state.lastGen === 'archive' || !TABS[state.lastGen]) state.lastGen = 'tech';
+  }
+
+  /* ══════════════════════════════════════════════════════════════
+     공통 도우미
+     ══════════════════════════════════════════════════════════════ */
+  function toast(msg) {
+    var t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2200);
+  }
+  function pickOne(list) { return list[Math.floor(Math.random() * list.length)]; }
+
+  function copyText(text) {
+    var fallback = function () {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.left = '0'; ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus(); ta.select();
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+        ta.remove();
+        return ok;
+      } catch (e) { return false; }
+    };
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return fallback(); });
+    }
+    return Promise.resolve(fallback());
+  }
+
+  function resolveSubject(raw, defEn) {
+    var s = String(raw == null ? '' : raw).trim();
+    if (!s) return { ko: '기본 예시', en: defEn || '', empty: true };
+    for (var i = 0; i < SUBJECTS.length; i++) {
+      if (SUBJECTS[i].ko === s) return { ko: s, en: SUBJECTS[i].en, empty: false };
+    }
+    return { ko: s, en: s, empty: false };
+  }
+
+  /* 칩 묶음 만들기 — items: {id, ko, html?} */
+  function buildChips(el, items, isOn, onTap) {
+    el.innerHTML = '';
+    items.forEach(function (it) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      var on = !!isOn(it);
+      b.className = 'chip' + (on ? ' on' : '');
+      b.dataset.id = it.id;
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      if (it.html) b.innerHTML = it.html; else b.textContent = it.ko;
+      b.addEventListener('click', function () { onTap(it); });
+      el.appendChild(b);
+    });
+  }
+  function markChips(el, id) {
+    el.querySelectorAll('.chip').forEach(function (b) {
+      var on = b.dataset.id === id;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+  function renderSubjectQuick(el, current, onPick) {
+    el.innerHTML = '';
+    SUBJECTS.forEach(function (s) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      var on = current === s.ko;
+      b.className = 'chip' + (on ? ' on' : '');
+      b.dataset.ko = s.ko;
+      b.textContent = s.ko;
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.addEventListener('click', function () { onPick(s); });
+      el.appendChild(b);
+    });
+  }
+  function markSubjectQuick(el, current) {
+    el.querySelectorAll('.chip').forEach(function (b) {
+      var on = b.dataset.ko === current;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  /* ══════════════════════════════════════════════════════════════
+     프롬프트 만들기
+     ══════════════════════════════════════════════════════════════ */
+  var DEFAULT_PERSON = 'a young traveler in a simple jacket';
+
+  function promptTech() {
+    var t = TECH_BY_ID[state.tech.techId] || TECHNIQUES[0];
+    var subj = resolveSubject(state.tech.subject, DEFAULT_PERSON);
+    var moods = state.tech.moods.map(function (m) { return MOOD_BY_ID[m]; }).filter(Boolean);
+    var moodEn = moods.map(function (m) { return m.en; }).join(', ');
+    var moodKo = moods.map(function (m) { return m.ko; }).join('·');
+    var isVideo = state.tech.target !== 'image';
+    var en;
+    if (isVideo) {
+      en = '[Camera] ' + t.en + '. [Subject] ' + subj.en + '. [Mood] ' + (moodEn || 'cinematic, natural atmosphere') + '. ' +
+        '[Style] Cinematic footage, smooth camera motion, natural lighting, shallow depth of field, 35mm film look, ultra detailed, 8K.';
+    } else {
+      en = '[Subject] ' + subj.en + '. [Camera] ' + t.en + ' — captured as a single still frame. [Mood] ' + (moodEn || 'cinematic, natural atmosphere') + '. ' +
+        '[Style] Cinematic photography still, natural lighting, shallow depth of field, 35mm film look, ultra detailed, 8K.';
+    }
+    var ko = t.ko + '(' + TECH_CATS[t.cat] + ') · 감정 ' + (moodKo || '기본') + ' · 피사체 ' + subj.ko + ' · ' + (isVideo ? '영상' : '이미지') + ' 프롬프트';
+    return { ko: ko, en: en, badge: '카메라 기법' };
+  }
+
+  function promptNec() {
+    var L = layoutOf(state.nec.layoutId);
+    var F = frameOf(state.nec.frameId);
+    var P = peopleOf(state.nec.peopleId);
+    var poses = state.nec.poses.slice(0, L.cut);
+    var poseEn = poses.map(function (p, i) { return 'cut ' + (i + 1) + ' ' + poseOf(p).en; }).join('; ');
+    var poseKo = poses.map(function (p, i) { return '컷' + (i + 1) + ' ' + poseOf(p).ko; }).join(' → ');
+    var en = 'A ' + L.en + ' featuring ' + P.en + ', framed in ' + F.en + '. In order: ' + poseEn + '. ' +
+      'Shot in a photo booth with bright, even studio lighting, 35mm compact camera look, natural skin texture, crisp focus, high detail.';
+    var ko = L.ko + ' · ' + F.ko + ' 프레임 · ' + P.ko + ' — ' + poseKo;
+    return { ko: ko, en: en, badge: '인생네컷' };
+  }
+
+  function promptJp() {
+    var bg = byId(JP_BG, state.jp.bgId), se = byId(JP_SEASON, state.jp.seasonId),
+        tm = byId(JP_TIME, state.jp.timeId), fl = byId(JP_FILM, state.jp.filmId);
+    var subj = resolveSubject(state.jp.subject, '');
+    var en = bg.en + ', ' + se.en + ', ' + tm.en + '. ' + (subj.en ? subj.en + ', ' : '') + fl.en + '. ' +
+      'Cinematic still photography, nostalgic Japanese mood, soft film grain, natural colors, ultra detailed, 8K.';
+    var ko = bg.ko + ' · ' + se.ko + ' · ' + tm.ko + ' · ' + fl.ko + (subj.empty ? '' : ' — 피사체: ' + subj.ko);
+    return { ko: ko, en: en, badge: '일본 감성' };
+  }
+
+  function promptDance() {
+    var g = byId(DANCE_GENRE, state.dance.genreId), m = byId(DANCE_MOTION, state.dance.motionId),
+        st = byId(DANCE_STAGE, state.dance.stageId), lk = byId(DANCE_LOOK, state.dance.lookId);
+    var subj = resolveSubject(state.dance.subject, '');
+    var en = '[Genre] ' + g.en + '. [Motion] ' + m.en + '. [Stage] ' + st.en + '. [Look] ' + lk.en + '. ' +
+      (subj.en ? '[Dancer] ' + subj.en + '. ' : '') +
+      '[Style] Dynamic composition, cinematic lighting, expressive movement, smooth motion, 4K video still, ultra detailed.';
+    var ko = g.ko + ' · ' + m.ko + ' · ' + st.ko + ' · ' + lk.ko + (subj.empty ? '' : ' — 댄서: ' + subj.ko);
+    return { ko: ko, en: en, badge: '댄스 자판기' };
+  }
+
+  var BUILDERS = { tech: promptTech, nec: promptNec, jp: promptJp, dance: promptDance };
+  function genTab() { return state.tab === 'archive' ? (state.lastGen || 'tech') : state.tab; }
+
+  function renderResult() {
+    var r = BUILDERS[genTab()]();
+    lastResult = r;
+    $('#resKo').textContent = r.ko;
+    $('#resEn').textContent = r.en;
+    $('#resBadge').textContent = r.badge;
+  }
+
+  /* ══════════════════════════════════════════════════════════════
+     패널 ① 카메라 기법
+     ══════════════════════════════════════════════════════════════ */
+  function renderTechPanel() {
+    var f = state.tech.filter || 'all';
+    var filters = [{ id: 'all', ko: '전체', sub: '23' }].concat(Object.keys(TECH_CATS).map(function (k) {
+      return { id: k, ko: TECH_CATS[k], sub: String(techCount(k)) };
+    }));
+    buildChips($('#techFilter'),
+      filters.map(function (x) { return { id: x.id, ko: x.ko, html: esc(x.ko) + ' <small>' + esc(x.sub) + '</small>' }; }),
+      function (it) { return it.id === f; },
+      function (it) { state.tech.filter = it.id; saveState(); renderTechPanel(); });
+
+    var list = TECHNIQUES.filter(function (t) { return f === 'all' || t.cat === f; });
+    buildChips($('#techChips'),
+      list.map(function (t) { return { id: t.id, ko: t.ko }; }),
+      function (it) { return it.id === state.tech.techId; },
+      function (it) { state.tech.techId = it.id; saveState(); renderTechPanel(); renderResult(); });
+    $('#techCount').textContent = String(list.length) + (f === 'all' ? '종' : '종 / 23');
+
+    var t = TECH_BY_ID[state.tech.techId] || TECHNIQUES[0];
+    var info = $('#techInfo');
+    info.innerHTML =
+      '<div class="ti-head"><b>' + esc(t.ko) + '</b><span class="tag">' + esc(TECH_CATS[t.cat]) + '</span></div>' +
+      '<div class="ti-en">“' + esc(t.en) + '”</div>' +
+      '<p class="ti-desc">' + esc(t.desc) + '</p>' +
+      '<ul class="ti-tips">' + t.tips.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+
+    buildChips($('#moodChips'), MOODS, function (it) { return state.tech.moods.indexOf(it.id) >= 0; }, function (it) {
+      var i = state.tech.moods.indexOf(it.id);
+      if (i >= 0) state.tech.moods.splice(i, 1);
+      else if (state.tech.moods.length >= 4) { toast('감정 태그는 4개까지 고를 수 있어요'); return; }
+      else state.tech.moods.push(it.id);
+      saveState(); renderTechPanel(); renderResult();
+    });
+
+    $('#techTarget').querySelectorAll('button').forEach(function (b) {
+      var on = b.dataset.val === state.tech.target;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+
+    var inp = $('#techSubject');
+    if (inp.value !== state.tech.subject) inp.value = state.tech.subject;
+    renderSubjectQuick($('#techSubjects'), state.tech.subject, function (s) {
+      state.tech.subject = s.ko;
+      inp.value = s.ko;
+      saveState(); markSubjectQuick($('#techSubjects'), s.ko); renderResult();
+    });
+  }
+
+  /* ══════════════════════════════════════════════════════════════
+     패널 ② 인생네컷
+     ══════════════════════════════════════════════════════════════ */
+  function ensurePoses() {
+    var cut = layoutOf(state.nec.layoutId).cut;
+    if (!Array.isArray(state.nec.poses) || state.nec.poses.length !== cut) state.nec.poses = defaultPoses(state.nec.layoutId);
+    return state.nec.poses;
+  }
+
+  function renderNecSlots() {
+    var L = layoutOf(state.nec.layoutId);
+    var poses = ensurePoses();
+    var el = $('#necSlots');
+    el.innerHTML = '';
+    for (var i = 0; i < L.cut; i++) {
+      (function (idx) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'slot' + (idx === state.nec.activeSlot ? ' on' : '');
+        b.dataset.slot = String(idx);
+        b.setAttribute('aria-pressed', idx === state.nec.activeSlot ? 'true' : 'false');
+        b.setAttribute('aria-label', '컷 ' + (idx + 1) + ' ' + poseOf(poses[idx]).ko);
+        b.innerHTML = '<span class="slot-no">컷 ' + (idx + 1) + '</span><span class="slot-pose">' + esc(poseOf(poses[idx]).ko) + '</span>';
+        b.addEventListener('click', function () {
+          state.nec.activeSlot = idx;
+          saveState(); renderNecSlots();
+        });
+        el.appendChild(b);
+      })(i);
+    }
+  }
+
+  function renderNecPreview() {
+    var L = layoutOf(state.nec.layoutId), F = frameOf(state.nec.frameId), P = peopleOf(state.nec.peopleId);
+    var poses = ensurePoses();
+    var el = $('#necPreview');
+    el.className = 'booth ' + L.id + ' fr-' + F.id;
+    var html = '<div class="booth-strip">';
+    for (var i = 0; i < L.cut; i++) {
+      var p = poseOf(poses[i]);
+      html += '<div class="cut"><span class="cut-no">' + (i + 1) + '</span><span class="cut-pose">' + esc(p.ko) + '</span></div>';
+    }
+    html += '</div>';
+    el.innerHTML = html;
+    $('#necCap').textContent = L.ko + ' · ' + F.ko + ' 프레임 · ' + P.ko;
+  }
+
+  function renderNecPanel() {
+    buildChips($('#necLayouts'),
+      NEC_LAYOUTS.map(function (L) { return { id: L.id, ko: L.ko, html: esc(L.ko) + ' <small>' + L.cut + '컷</small>' }; }),
+      function (it) { return it.id === state.nec.layoutId; },
+      function (it) {
+        state.nec.layoutId = it.id;
+        var cut = layoutOf(it.id).cut;
+        if (!Array.isArray(state.nec.poses) || state.nec.poses.length !== cut) state.nec.poses = defaultPoses(it.id);
+        if (state.nec.activeSlot >= cut) state.nec.activeSlot = 0;
+        saveState(); renderNecPanel(); renderResult();
+      });
+    buildChips($('#necFrames'), NEC_FRAMES,
+      function (it) { return it.id === state.nec.frameId; },
+      function (it) { state.nec.frameId = it.id; saveState(); renderNecPanel(); renderResult(); });
+    buildChips($('#necPeople'), NEC_PEOPLE,
+      function (it) { return it.id === state.nec.peopleId; },
+      function (it) { state.nec.peopleId = it.id; saveState(); renderNecPanel(); renderResult(); });
+    buildChips($('#necPoses'), NEC_POSES.map(function (p) { return { id: p.id, ko: p.ko }; }),
+      function () { return false; },
+      function (it) { assignPose(it.id); });
+    renderNecSlots();
+    renderNecPreview();
+  }
+
+  function assignPose(val) {
+    var L = layoutOf(state.nec.layoutId);
+    var poses = ensurePoses().slice();
+    var i = Math.min(Math.max(state.nec.activeSlot || 0, 0), L.cut - 1);
+    poses[i] = val;
+    state.nec.poses = poses;
+    state.nec.activeSlot = (i + 1) % L.cut;
+    saveState(); renderNecPanel(); renderResult();
+  }
+
+  /* ══════════════════════════════════════════════════════════════
+     패널 ③ 일본 감성
+     ══════════════════════════════════════════════════════════════ */
+  function renderJpPanel() {
+    var jp = state.jp;
+    buildChips($('#jpBg'), JP_BG, function (it) { return it.id === jp.bgId; },
+      function (it) { jp.bgId = it.id; saveState(); renderJpPanel(); renderResult(); });
+    buildChips($('#jpSeason'), JP_SEASON, function (it) { return it.id === jp.seasonId; },
+      function (it) { jp.seasonId = it.id; saveState(); renderJpPanel(); renderResult(); });
+    buildChips($('#jpTime'), JP_TIME, function (it) { return it.id === jp.timeId; },
+      function (it) { jp.timeId = it.id; saveState(); renderJpPanel(); renderResult(); });
+    buildChips($('#jpFilm'), JP_FILM, function (it) { return it.id === jp.filmId; },
+      function (it) { jp.filmId = it.id; saveState(); renderJpPanel(); renderResult(); });
+    var inp = $('#jpSubject');
+    if (inp.value !== jp.subject) inp.value = jp.subject;
+    renderSubjectQuick($('#jpSubjects'), jp.subject, function (s) {
+      jp.subject = s.ko; inp.value = s.ko;
+      saveState(); markSubjectQuick($('#jpSubjects'), s.ko); renderResult();
+    });
+  }
+
+  function jpRandom() {
+    var jp = state.jp;
+    jp.bgId = pickOne(JP_BG).id;
+    jp.seasonId = pickOne(JP_SEASON).id;
+    jp.timeId = pickOne(JP_TIME).id;
+    jp.filmId = pickOne(JP_FILM).id;
+    saveState(); renderJpPanel(); renderResult();
+    toast('🎲 새로운 일본 감성 조합이 나왔어요');
+  }
+
+  /* ══════════════════════════════════════════════════════════════
+     패널 ④ 댄스 자판기
+     ══════════════════════════════════════════════════════════════ */
+  function renderDancePanel() {
+    var d = state.dance;
+    buildChips($('#danceGenre'), DANCE_GENRE, function (it) { return it.id === d.genreId; },
+      function (it) { d.genreId = it.id; saveState(); renderDancePanel(); renderResult(); });
+    buildChips($('#danceMotion'), DANCE_MOTION, function (it) { return it.id === d.motionId; },
+      function (it) { d.motionId = it.id; saveState(); renderDancePanel(); renderResult(); });
+    buildChips($('#danceStage'), DANCE_STAGE, function (it) { return it.id === d.stageId; },
+      function (it) { d.stageId = it.id; saveState(); renderDancePanel(); renderResult(); });
+    buildChips($('#danceLook'), DANCE_LOOK, function (it) { return it.id === d.lookId; },
+      function (it) { d.lookId = it.id; saveState(); renderDancePanel(); renderResult(); });
+    var inp = $('#danceSubject');
+    if (inp.value !== d.subject) inp.value = d.subject;
+  }
+
+  function spinDance() {
+    if (spinTimer) return;
+    var btn = $('#danceRandom');
+    btn.disabled = true;
+    btn.classList.add('spinning');
+    var n = 0, total = 12;
+    spinTimer = setInterval(function () {
+      var d = state.dance;
+      d.genreId = pickOne(DANCE_GENRE).id;
+      d.motionId = pickOne(DANCE_MOTION).id;
+      d.stageId = pickOne(DANCE_STAGE).id;
+      d.lookId = pickOne(DANCE_LOOK).id;
+      markChips($('#danceGenre'), d.genreId);
+      markChips($('#danceMotion'), d.motionId);
+      markChips($('#danceStage'), d.stageId);
+      markChips($('#danceLook'), d.lookId);
+      renderResult();
+      n++;
+      if (n >= total) {
+        clearInterval(spinTimer);
+        spinTimer = null;
+        d.genreId = pickOne(DANCE_GENRE).id;
+        d.motionId = pickOne(DANCE_MOTION).id;
+        d.stageId = pickOne(DANCE_STAGE).id;
+        d.lookId = pickOne(DANCE_LOOK).id;
+        markChips($('#danceGenre'), d.genreId);
+        markChips($('#danceMotion'), d.motionId);
+        markChips($('#danceStage'), d.stageId);
+        markChips($('#danceLook'), d.lookId);
+        renderResult();
+        saveState();
+        btn.disabled = false;
+        btn.classList.remove('spinning');
+        toast('🎰 댄스 프롬프트가 나왔어요!');
+      }
+    }, 70);
+  }
+
+  /* ══════════════════════════════════════════════════════════════
+     보관함
+     ══════════════════════════════════════════════════════════════ */
+  function updateArchCount() {
+    $('#archCount').textContent = String(archive.length);
+    $('#archCount2').textContent = String(archive.length);
+  }
+  function fmtTime(ts) {
+    var d = new Date(Number(ts) || Date.now());
+    var hh = String(d.getHours()); var mm = String(d.getMinutes());
+    if (hh.length < 2) hh = '0' + hh;
+    if (mm.length < 2) mm = '0' + mm;
+    return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + hh + ':' + mm;
+  }
+
+  function saveCurrent() {
+    var gen = genTab();
+    var r = BUILDERS[gen]();
+    lastResult = r;
+    var item = {
+      id: 'pg' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      ts: Date.now(), tab: gen, ko: r.ko, en: r.en,
+      data: clone({ tech: state.tech, nec: state.nec, jp: state.jp, dance: state.dance })
+    };
+    archive.unshift(item);
+    if (archive.length > 100) archive = archive.slice(0, 100);
+    if (!saveArchive()) { archive.shift(); return; }
+    updateArchCount();
+    if (state.tab === 'archive') renderArchive();
+    toast('💾 보관함에 저장했어요 (' + archive.length + '개)');
+    var b = $('#btnSave');
+    b.textContent = '✓ 저장됨';
+    clearTimeout(copyTimer);
+    copyTimer = setTimeout(function () { b.textContent = '💾 보관함 저장'; }, 1500);
+  }
+
+  function restoreItem(item) {
+    if (!item.data || typeof item.data !== 'object') {
+      toast('이 항목에는 불러올 설정이 없어요 — 📋 복사로 쓸 수 있어요');
+      return;
+    }
+    var d = item.data;
+    ['tech', 'nec', 'jp', 'dance'].forEach(function (k) {
+      if (d[k] && typeof d[k] === 'object') state[k] = Object.assign({}, DEFAULTS[k], d[k]);
+    });
+    state.nec.activeSlot = 0;
+    state.tech.filter = 'all';
+    ensureState();
+    var tab = (TABS[item.tab] && item.tab !== 'archive') ? item.tab : 'tech';
+    state.tab = tab;
+    state.lastGen = tab;
+    saveState();
+    renderTechPanel(); renderNecPanel(); renderJpPanel(); renderDancePanel();
+    switchTab(tab);
+    toast('📂 보관함에서 불러왔어요');
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+
+  function renderArchive() {
+    var el = $('#archList');
+    el.innerHTML = '';
+    if (!archive.length) {
+      var em = document.createElement('div');
+      em.className = 'card empty';
+      em.innerHTML = '아직 저장한 프롬프트가 없어요.<br>마음에 드는 조합이 나오면 결과 카드의 <b>💾 보관함 저장</b>을 눌러 보세요.';
+      el.appendChild(em);
+      return;
+    }
+    archive.forEach(function (item) {
+      var d = document.createElement('div');
+      d.className = 'arch-item';
+      d.dataset.id = item.id;
+      var tabName = TABS[item.tab] || '프롬프트';
+      d.innerHTML =
+        '<div class="ai-top"><span class="tag">' + esc(tabName) + '</span><span class="ai-time">' + esc(fmtTime(item.ts)) + '</span></div>' +
+        '<div class="ai-ko">' + esc(item.ko) + '</div>' +
+        '<div class="ai-en">' + esc(item.en) + '</div>' +
+        '<div class="ai-btns">' +
+          '<button type="button" class="btn small" data-act="load">📂 불러오기</button>' +
+          '<button type="button" class="btn small" data-act="copy">📋 복사</button>' +
+          '<button type="button" class="btn small danger" data-act="del">🗑 삭제</button>' +
+        '</div>';
+      d.querySelector('[data-act="load"]').addEventListener('click', function () { restoreItem(item); });
+      d.querySelector('[data-act="copy"]').addEventListener('click', function () {
+        copyText(item.en).then(function (ok) {
+          toast(ok ? '📋 영문 프롬프트를 복사했어요!' : '복사에 실패했어요 — 길게 눌러 직접 복사해 주세요');
+        });
+      });
+      d.querySelector('[data-act="del"]').addEventListener('click', function () {
+        archive = archive.filter(function (x) { return x.id !== item.id; });
+        saveArchive(); updateArchCount(); renderArchive();
+        toast('🗑 보관함에서 삭제했어요');
+      });
+      el.appendChild(d);
+    });
+  }
+
+  function exportArchive() {
+    var now = new Date();
+    var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+    var stamp = now.getFullYear() + pad(now.getMonth() + 1) + pad(now.getDate()) + '-' + pad(now.getHours()) + pad(now.getMinutes());
+    var payload = { app: 'YW프롬프트생성기', version: 1, exportedAt: now.toISOString(), items: archive };
+    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'YW프롬프트생성기_보관함_' + stamp + '.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 2500);
+    toast('📤 보관함 ' + archive.length + '개를 JSON 파일로 내보냈어요');
+  }
+
+  function handleImportFile(file) {
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var data = JSON.parse(String(reader.result || ''));
+        var arr = Array.isArray(data) ? data : (data && Array.isArray(data.items) ? data.items : null);
+        if (!arr) { toast('가져올 수 없는 파일이에요 (보관함 JSON이 아니에요)'); return; }
+        var added = 0, skipped = 0;
+        arr.forEach(function (raw) {
+          if (!raw || typeof raw.ko !== 'string' || typeof raw.en !== 'string') return;
+          var id = (typeof raw.id === 'string' && raw.id) ? raw.id : ('pg' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6));
+          if (archive.some(function (x) { return x.id === id; })) { skipped++; return; }
+          archive.push({
+            id: id,
+            ts: Number(raw.ts) || Date.now(),
+            tab: (TABS[raw.tab] && raw.tab !== 'archive') ? raw.tab : 'tech',
+            ko: raw.ko, en: raw.en,
+            data: (raw.data && typeof raw.data === 'object') ? raw.data : null
+          });
+          added++;
+        });
+        archive.sort(function (a, b) { return (Number(b.ts) || 0) - (Number(a.ts) || 0); });
+        saveArchive(); updateArchCount(); renderArchive();
+        if (added) toast('📥 ' + added + '개를 가져왔어요' + (skipped ? ' (중복 ' + skipped + '개 건너뜀)' : ''));
+        else toast('새로 가져올 항목이 없어요 (모두 중복이거나 형식이 달라요)');
+      } catch (e) {
+        toast('가져올 수 없는 파일이에요 (JSON을 읽지 못했어요)');
+      }
+    };
+    reader.onerror = function () { toast('파일을 읽지 못했어요'); };
+    reader.readAsText(file);
+  }
+
+  /* ══════════════════════════════════════════════════════════════
+     탭 · 복사 · 펼치기
+     ══════════════════════════════════════════════════════════════ */
+  function switchTab(tab) {
+    if (!TABS[tab]) tab = 'tech';
+    state.tab = tab;
+    if (tab !== 'archive') state.lastGen = tab;
+    saveState();
+    document.querySelectorAll('#tabnav [role="tab"]').forEach(function (b) {
+      var on = b.dataset.tab === tab;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+      b.tabIndex = on ? 0 : -1;
+    });
+    ['tech', 'nec', 'jp', 'dance', 'archive'].forEach(function (k) {
+      var p = document.getElementById('panel-' + k);
+      if (p) p.hidden = (k !== tab);
+    });
+    if (tab === 'archive') renderArchive();
+    renderResult();
+  }
+
+  function doCopy() {
+    var text = lastResult ? lastResult.en : BUILDERS[genTab()]().en;
+    copyText(text).then(function (ok) {
+      var b = $('#btnCopy');
+      if (ok) {
+        toast('📋 영문 프롬프트를 복사했어요!');
+        b.textContent = '✓ 복사됨';
+        clearTimeout(copyTimer);
+        copyTimer = setTimeout(function () { b.textContent = '📋 복사'; }, 1600);
+      } else {
+        toast('복사에 실패했어요 — 프롬프트를 길게 눌러 직접 복사해 주세요');
+      }
+    });
+  }
+
+  function toggleExpand() {
+    var card = $('#resultCard');
+    var exp = !card.classList.contains('expanded');
+    card.classList.toggle('expanded', exp);
+    document.body.classList.toggle('dock-expanded', exp);
+    var b = $('#btnExpand');
+    b.textContent = exp ? '▼' : '▲';
+    b.setAttribute('aria-expanded', exp ? 'true' : 'false');
+  }
+
+  /* ══════════════════════════════════════════════════════════════
+     이벤트 연결 · 시작
+     ══════════════════════════════════════════════════════════════ */
+  function bindEvents() {
+    $('#tabnav').addEventListener('click', function (e) {
+      var b = e.target.closest('[role="tab"]');
+      if (b) switchTab(b.dataset.tab);
+    });
+    $('#btnCopy').addEventListener('click', doCopy);
+    $('#btnSave').addEventListener('click', saveCurrent);
+    $('#btnExpand').addEventListener('click', toggleExpand);
+
+    $('#techTarget').addEventListener('click', function (e) {
+      var b = e.target.closest('button');
+      if (!b) return;
+      state.tech.target = b.dataset.val === 'image' ? 'image' : 'video';
+      saveState(); renderTechPanel(); renderResult();
+    });
+    var techSubj = $('#techSubject');
+    techSubj.addEventListener('input', function () {
+      state.tech.subject = techSubj.value;
+      saveState(); markSubjectQuick($('#techSubjects'), state.tech.subject.trim()); renderResult();
+    });
+    var jpSubj = $('#jpSubject');
+    jpSubj.addEventListener('input', function () {
+      state.jp.subject = jpSubj.value;
+      saveState(); markSubjectQuick($('#jpSubjects'), state.jp.subject.trim()); renderResult();
+    });
+    var dSubj = $('#danceSubject');
+    dSubj.addEventListener('input', function () {
+      state.dance.subject = dSubj.value;
+      saveState(); renderResult();
+    });
+
+    $('#necCustomApply').addEventListener('click', function () {
+      var inp = $('#necCustom');
+      var v = inp.value.trim();
+      if (!v) { toast('포즈를 먼저 적어 주세요'); return; }
+      inp.value = '';
+      assignPose('custom:' + v);
+    });
+    $('#necCustom').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); $('#necCustomApply').click(); }
+    });
+    $('#necReset').addEventListener('click', function () {
+      state.nec.poses = defaultPoses(state.nec.layoutId);
+      state.nec.activeSlot = 0;
+      saveState(); renderNecPanel(); renderResult();
+      toast('🔄 기본 포즈 순서로 채웠어요');
+    });
+
+    $('#jpRandom').addEventListener('click', jpRandom);
+    $('#danceRandom').addEventListener('click', spinDance);
+
+    $('#btnExport').addEventListener('click', exportArchive);
+    $('#btnImport').addEventListener('click', function () { $('#importFile').click(); });
+    $('#importFile').addEventListener('change', function (e) {
+      var f = e.target.files && e.target.files[0];
+      handleImportFile(f);
+      e.target.value = '';
+    });
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      });
+    }
+  }
+
+  function boot() {
+    loadState();
+    archive = loadArchive();
+    ensureState();
+    bindEvents();
+    renderTechPanel();
+    renderNecPanel();
+    renderJpPanel();
+    renderDancePanel();
+    updateArchCount();
+    renderArchive();
+    switchTab(state.tab);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+</body>
+</html>
