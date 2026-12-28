@@ -1,21 +1,21 @@
 /* YW 3D일정표 서비스 워커 — 인터넷이 없어도 앱이 열리도록 파일을 기기에 보관합니다. */
-var CACHE = 'yongwoo-schedule-3d-v1.0.0-r2';
+var CACHE = 'yongwoo-schedule-3d-v1.0.0-r3';
 var ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './style.css',
+  './style.css?v=1.0.0',
   './icon.svg',
   './icon-192.png',
   './icon-512.png',
   './icon-512-maskable.png',
-  './js/core.js',
-  './js/google.js',
-  './js/store.js',
-  './js/dedup.js',
-  './js/gcal.js',
-  './js/ics.js',
-  './js/app.js',
+  './js/core.js?v=1.0.0',
+  './js/google.js?v=1.0.0',
+  './js/store.js?v=1.0.0',
+  './js/dedup.js?v=1.0.0',
+  './js/gcal.js?v=1.0.0',
+  './js/ics.js?v=1.0.0',
+  './js/app.js?v=1.0.0',
   '../shared/yw-korean-input.css',
   '../shared/yw-korean-input.js'
 ];
@@ -56,7 +56,7 @@ self.addEventListener('fetch', function (event) {
 
   if (req.mode === 'navigate' || url.pathname.endsWith('/index.html')) {
     event.respondWith(
-      fetch(req).then(function (res) {
+      fetch(req, { cache: 'no-store' }).then(function (res) {
         var copy = res.clone();
         caches.open(CACHE).then(function (c) { c.put('./index.html', copy); });
         return res;
