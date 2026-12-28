@@ -1,21 +1,21 @@
 /* YW 3D일정표 서비스 워커 — 인터넷이 없어도 앱이 열리도록 파일을 기기에 보관합니다. */
-var CACHE = 'yongwoo-schedule-3d-v1.0.0-r3';
+var CACHE = 'yongwoo-schedule-3d-v1.0.1-r1';
 var ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './style.css?v=1.0.0',
+  './style.css?v=1.0.1',
   './icon.svg',
   './icon-192.png',
   './icon-512.png',
   './icon-512-maskable.png',
-  './js/core.js?v=1.0.0',
-  './js/google.js?v=1.0.0',
-  './js/store.js?v=1.0.0',
-  './js/dedup.js?v=1.0.0',
-  './js/gcal.js?v=1.0.0',
-  './js/ics.js?v=1.0.0',
-  './js/app.js?v=1.0.0',
+  './js/core.js?v=1.0.1',
+  './js/google.js?v=1.0.1',
+  './js/store.js?v=1.0.1',
+  './js/dedup.js?v=1.0.1',
+  './js/gcal.js?v=1.0.1',
+  './js/ics.js?v=1.0.1',
+  './js/app.js?v=1.0.1',
   '../shared/yw-korean-input.css',
   '../shared/yw-korean-input.js'
 ];

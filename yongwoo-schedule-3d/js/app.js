@@ -7,7 +7,7 @@
 
 /* 이 앱의 이름·버전 (core.js의 YW일정표2.0 값 위에 덮어씁니다) */
 APP_NAME = 'YW 3D일정표';
-APP_VERSION = '1.0.0';
+APP_VERSION = '1.0.1';
 
 var S = {
   events: [],

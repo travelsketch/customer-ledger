@@ -344,4 +344,8 @@ h1,h2,h3,p{margin:0}
   background:rgba(24,34,47,.92); color:#fff; font-size:14.5px; font-weight:700; text-align:center;
   box-shadow:0 8px 22px rgba(15,25,40,.35); animation:fadeIn .15s ease;
 }
+/* 스크롤 막대를 가늘게 */
+.week-list,.sheet-body,.main{scrollbar-width:thin; scrollbar-color:#c3cfdf transparent}
+.week-list::-webkit-scrollbar,.sheet-body::-webkit-scrollbar,.main::-webkit-scrollbar{width:6px}
+.week-list::-webkit-scrollbar-thumb,.sheet-body::-webkit-scrollbar-thumb,.main::-webkit-scrollbar-thumb{background:#c3cfdf; border-radius:4px}
 @media (prefers-reduced-motion:reduce){*{animation:none !important; transition:none !important}}
