@@ -55,7 +55,7 @@ h1,h2,h3,p{margin:0}
   box-shadow:inset 4px 4px 9px var(--sh-d), inset -4px -4px 9px var(--sh-l);
 }
 .seg-btn{
-  height:42px; border-radius:999px; font-size:17px; font-weight:700; color:#6b7a8e;
+  height:42px; border-radius:999px; font-size:17px; font-weight:700; color:#5c6b7f;
   letter-spacing:.5px; transition:color .15s, box-shadow .2s, background .2s;
   position:relative; z-index:1;
 }
@@ -101,7 +101,7 @@ h1,h2,h3,p{margin:0}
 
 /* 오목한 3D 달력 프레임 */
 .cal-frame{
-  flex:none; display:flex; flex-direction:column;
+  flex:1 1 auto; min-height:0; max-height:640px; display:flex; flex-direction:column;
   border-radius:30px; padding:10px 5px 10px;
   background:linear-gradient(160deg,#e9eff7 0%,#eef3f9 50%,#e4ebf5 100%);
   box-shadow:inset 7px 7px 15px rgba(146,163,188,.50), inset -7px -7px 15px rgba(255,255,255,.86), 0 1px 0 rgba(255,255,255,.9);
@@ -113,13 +113,14 @@ h1,h2,h3,p{margin:0}
 .wd.sat{color:var(--sat)}
 
 .grid{
-  display:grid; grid-template-columns:repeat(7,1fr);
-  grid-auto-rows:clamp(52px, 9dvh, 78px);
-  align-content:start; padding:0 2px;
+  flex:1; min-height:0; display:grid; grid-template-columns:repeat(7,1fr);
+  grid-auto-rows:minmax(0, 1fr);
+  align-content:stretch; padding:0 2px;
 }
 .cell{
   position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center;
-  padding:2px 0; min-width:0; height:100%;
+  padding:2px 0; min-width:0; align-self:center;
+  height:clamp(54px, 9.2dvh, 82px);
   border-radius:17px; transition:box-shadow .18s, background .18s, transform .12s;
 }
 .cell .dnum{font-size:22px; font-weight:650; line-height:1.06; letter-spacing:-.4px; color:#1c2838; font-variant-numeric:tabular-nums}
@@ -151,7 +152,7 @@ h1,h2,h3,p{margin:0}
 }
 
 /* ── 주간 보기 ───────────────────────────────── */
-.week-frame{flex:1 1 auto; min-height:0; max-height:100%; padding:10px 8px 8px; gap:6px}
+.week-frame{flex:1 1 auto; min-height:0; max-height:640px; padding:10px 8px 8px; gap:6px}
 .week-strip{display:grid; grid-template-columns:repeat(7,1fr); gap:2px; flex:none; padding:2px 2px 4px}
 .wchip{
   display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
@@ -209,6 +210,7 @@ h1,h2,h3,p{margin:0}
 .agenda .atime{font-size:16px; font-weight:700; color:#5d6d80; flex:none; font-variant-numeric:tabular-nums; letter-spacing:.3px}
 .agenda .atitle{flex:1; min-width:0; font-size:18.5px; font-weight:800; color:#1c2838; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; letter-spacing:-.2px}
 .agenda .amore{flex:none; font-size:11.5px; font-weight:800; color:var(--orange-d); background:rgba(226,102,26,.12); border-radius:9px; padding:2px 6px}
+.agenda .amore:empty{display:none}
 .agenda .achev{flex:none; color:#5d6d80}
 .agenda.empty .abar{background:linear-gradient(180deg,#d5dde8,#c3cede); box-shadow:none}
 .agenda.empty .atime{display:none}
