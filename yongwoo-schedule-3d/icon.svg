@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="YW 3D일정표">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f8fbff"/><stop offset="0.55" stop-color="#e9f0f9"/><stop offset="1" stop-color="#dbe5f2"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="0.6" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#eaf0f8"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="0.35" cy="0.3" r="0.9">
+      <stop offset="0" stop-color="#f9a55e"/><stop offset="0.6" stop-color="#e2661a"/><stop offset="1" stop-color="#c84e0c"/>
+    </radialGradient>
+    <filter id="sh" x="-30%" y="-30%" width="160%" height="170%">
+      <feDropShadow dx="12" dy="16" stdDeviation="16" flood-color="#8fa0ba" flood-opacity="0.55"/>
+    </filter>
+    <filter id="sh2" x="-40%" y="-40%" width="180%" height="190%">
+      <feDropShadow dx="6" dy="8" stdDeviation="7" flood-color="#8b9dba" flood-opacity="0.5"/>
+    </filter>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
+  <!-- 3D 달력 카드 -->
+  <g filter="url(#sh)">
+    <rect x="92" y="118" width="328" height="300" rx="58" fill="url(#card)"/>
+  </g>
+  <!-- 꼭지 고리 -->
+  <rect x="160" y="86" width="30" height="66" rx="15" fill="#ffffff" filter="url(#sh2)"/>
+  <rect x="322" y="86" width="30" height="66" rx="15" fill="#ffffff" filter="url(#sh2)"/>
+  <!-- 머리띠 -->
+  <rect x="124" y="152" width="264" height="52" rx="26" fill="#e5edf8"/>
+  <circle cx="168" cy="178" r="10" fill="#e2661a"/>
+  <circle cx="220" cy="178" r="10" fill="#b7c5d8"/>
+  <circle cx="272" cy="178" r="10" fill="#b7c5d8"/>
+  <circle cx="324" cy="178" r="10" fill="#b7c5d8"/>
+  <!-- 날짜 칸(볼록한 작은 카드) -->
+  <g filter="url(#sh2)">
+    <rect x="132" y="228" width="52" height="44" rx="14" fill="#f3f7fc"/>
+    <rect x="198" y="228" width="52" height="44" rx="14" fill="#f3f7fc"/>
+    <rect x="264" y="228" width="52" height="44" rx="14" fill="#f3f7fc"/>
+    <rect x="330" y="228" width="52" height="44" rx="14" fill="#f3f7fc"/>
+    <rect x="132" y="288" width="52" height="44" rx="14" fill="#f3f7fc"/>
+    <rect x="198" y="288" width="52" height="44" rx="14" fill="url(#sun)"/>
+    <rect x="264" y="288" width="52" height="44" rx="14" fill="#f3f7fc"/>
+    <rect x="330" y="288" width="52" height="44" rx="14" fill="#f3f7fc"/>
+    <rect x="132" y="348" width="52" height="44" rx="14" fill="#f3f7fc"/>
+    <rect x="198" y="348" width="52" height="44" rx="14" fill="#f3f7fc"/>
+    <rect x="264" y="348" width="52" height="44" rx="14" fill="#f3f7fc"/>
+    <rect x="330" y="348" width="52" height="44" rx="14" fill="#f3f7fc"/>
+  </g>
+  <!-- 주황 점 -->
+  <circle cx="158" cy="286" r="5" fill="#e2661a"/>
+  <circle cx="290" cy="346" r="5" fill="#e2661a"/>
+  <circle cx="356" cy="346" r="5" fill="#e2661a"/>
+</svg>

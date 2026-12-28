@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>YW 3D일정표</title>
+<meta name="description" content="YW 3D일정표 — 뉴모피즘(Soft 3D) 스타일 월간·주간 일정표. 음력·24절기·공휴일, 구글 캘린더 양방향·드라이브 동기화, .ics 내보내기·가져오기.">
+<meta name="theme-color" content="#eef3f9">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="YW 3D일정표">
+<meta name="color-scheme" content="light">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="stylesheet" href="../shared/yw-korean-input.css">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- 상단 상단 바: 주간|월간 토글 · 설정 -->
+  <header class="topbar">
+    <div class="seg" id="seg" role="tablist" aria-label="보기 선택">
+      <button type="button" class="seg-btn" data-view="week" role="tab" aria-selected="false">주간</button>
+      <button type="button" class="seg-btn on" data-view="month" role="tab" aria-selected="true">월간</button>
+    </div>
+    <button type="button" class="round-btn gear" id="btnSettings" aria-label="설정" title="설정">
+      <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
+        <path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 .05-1 7.6 7.6 0 0 0-.05-1l2.1-1.63a.5.5 0 0 0 .12-.64l-2-3.46a.5.5 0 0 0-.6-.22l-2.47 1a7.3 7.3 0 0 0-1.73-1l-.37-2.63a.5.5 0 0 0-.5-.42h-4a.5.5 0 0 0-.5.42l-.37 2.63c-.63.26-1.2.6-1.73 1l-2.47-1a.5.5 0 0 0-.6.22l-2 3.46a.5.5 0 0 0 .12.64L4.6 11a7.9 7.9 0 0 0 0 2l-2.1 1.63a.5.5 0 0 0-.12.64l2 3.46c.13.22.39.31.6.22l2.47-1c.53.4 1.1.74 1.73 1l.37 2.63c.04.24.25.42.5.42h4c.25 0 .46-.18.5-.42l.37-2.63c.63-.26 1.2-.6 1.73-1l2.47 1c.22.09.47 0 .6-.22l2-3.46a.5.5 0 0 0-.12-.64L19.4 13Zm-7.4 2.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7Z"/>
+      </svg>
+    </button>
+  </header>
+
+  <!-- 날짜 머리글 -->
+  <section class="datehead" id="dateHead">
+    <button type="button" class="bigday" id="bigDay" aria-label="오늘로 이동" title="오늘로 이동">30</button>
+    <button type="button" class="nav-btn" id="btnPrev" aria-label="이전">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M15.2 4.6a1.4 1.4 0 0 1 0 2L9.8 12l5.4 5.4a1.4 1.4 0 0 1-2 2l-6.4-6.4a1.4 1.4 0 0 1 0-2l6.4-6.4a1.4 1.4 0 0 1 2 0Z"/></svg>
+    </button>
+    <div class="dateinfo" id="dateInfo">
+      <div class="dow" id="hDow">수요일</div>
+      <div class="ym" id="hYm">2026년 12월</div>
+      <div class="lunar" id="hLunar">음력 11월 22일</div>
+    </div>
+    <button type="button" class="nav-btn" id="btnNext" aria-label="다음">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8.8 4.6a1.4 1.4 0 0 1 2 0l6.4 6.4a1.4 1.4 0 0 1 0 2l-6.4 6.4a1.4 1.4 0 1 1-2-2L14.2 12 8.8 6.6a1.4 1.4 0 0 1 0-2Z"/></svg>
+    </button>
+  </section>
+
+  <!-- 월간 / 주간 -->
+  <main class="main" id="main">
+    <section class="cal-frame" id="monthView" aria-label="월간 달력">
+      <div class="wd-row" id="wdRow">
+        <span class="wd sun">일</span><span class="wd">월</span><span class="wd">화</span><span class="wd">수</span><span class="wd">목</span><span class="wd">금</span><span class="wd sat">토</span>
+      </div>
+      <div class="grid" id="grid"></div>
+    </section>
+
+    <section class="cal-frame week-frame" id="weekView" aria-label="주간 일정" hidden>
+      <div class="week-strip" id="weekStrip"></div>
+      <div class="week-range" id="weekRange"></div>
+      <div class="week-list" id="weekList"></div>
+    </section>
+  </main>
+
+  <!-- 하단 일정 바 + 추가 -->
+  <footer class="bottombar">
+    <button type="button" class="agenda" id="agenda" aria-label="선택한 날의 일정">
+      <span class="abar" id="aBar"></span>
+      <span class="atime" id="aTime">08:00</span>
+      <span class="atitle" id="aTitle">보라안과방문</span>
+      <span class="amore" id="aMore"></span>
+      <svg class="achev" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="m9 5 7 7-7 7"/></svg>
+    </button>
+    <button type="button" class="add-btn" id="btnAdd" aria-label="일정 추가" title="일정 추가">
+      <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true">
+        <defs>
+          <linearGradient id="plusg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#f6903f"/><stop offset="1" stop-color="#d8500f"/>
+          </linearGradient>
+        </defs>
+        <path fill="none" stroke="url(#plusg)" stroke-width="3.4" stroke-linecap="round" d="M12 5v14M5 12h14"/>
+      </svg>
+    </button>
+  </footer>
+</div>
+
+<!-- 설정 시트 -->
+<div class="sheet-back" id="settingsBack" hidden>
+  <div class="sheet" id="settingsSheet" role="dialog" aria-modal="true" aria-label="설정">
+    <div class="sheet-head">
+      <h2>⚙️ 설정</h2>
+      <button type="button" class="sheet-x" data-close="settingsBack" aria-label="닫기">✕</button>
+    </div>
+    <div class="sheet-body" id="settingsBody"></div>
+  </div>
+</div>
+
+<!-- 일정 편집 시트 -->
+<div class="sheet-back" id="editorBack" hidden>
+  <div class="sheet" id="editorSheet" role="dialog" aria-modal="true" aria-label="일정 편집">
+    <div class="sheet-head">
+      <h2 id="edBarTitle">새 일정</h2>
+      <button type="button" class="sheet-x" id="edClose" aria-label="닫기">✕</button>
+    </div>
+    <div class="sheet-body">
+      <div class="ed-row2">
+        <label class="fld"><span>날짜</span><input type="date" id="edDate"></label>
+        <label class="fld"><span>시작</span><input type="time" id="edStart" value="09:00"></label>
+      </div>
+      <label class="chk"><input type="checkbox" id="edMulti"><span>여러 날에 걸친 일정</span></label>
+      <label class="fld" id="edEndRow" hidden><span>마지막 날</span><input type="date" id="edEnd"></label>
+      <label class="chk"><input type="checkbox" id="edAllDay"><span>종일 일정 (시간 없음)</span></label>
+      <label class="fld" id="edEndTimeRow"><span>종료 시각</span><input type="time" id="edEndTime" value="10:00"></label>
+      <label class="fld"><span>제목</span><input type="text" id="edTitle" maxlength="200" placeholder="예: 보라안과 방문" autocomplete="off"></label>
+      <label class="fld"><span>메모</span><textarea id="edMemo" rows="3" placeholder="장소·준비물 등을 적어 두세요"></textarea></label>
+      <div class="fld"><span>색상</span><div class="colors" id="edColors"></div></div>
+      <div class="ed-btns">
+        <button type="button" class="btn danger-line" id="edDelete" hidden>삭제</button>
+        <button type="button" class="btn" id="edCancel">취소</button>
+        <button type="button" class="btn primary" id="edSave">저장</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 하루 일정 목록 시트 -->
+<div class="sheet-back" id="dayBack" hidden>
+  <div class="sheet" id="daySheet" role="dialog" aria-modal="true" aria-label="하루 일정">
+    <div class="sheet-head">
+      <h2 id="dayTitle">일정</h2>
+      <button type="button" class="sheet-x" data-close="dayBack" aria-label="닫기">✕</button>
+    </div>
+    <div class="sheet-body" id="dayBody"></div>
+  </div>
+</div>
+
+<!-- 확인 대화상자 -->
+<div class="sheet-back center" id="confirmBack" hidden>
+  <div class="confirm-card" role="alertdialog" aria-modal="true">
+    <div class="confirm-text" id="confirmText"></div>
+    <div class="confirm-btns">
+      <button type="button" class="btn" id="confirmNo">취소</button>
+      <button type="button" class="btn primary" id="confirmYes">확인</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" hidden></div>
+<input type="file" id="icsPick" hidden accept=".ics,text/calendar,text/plain">
+<input type="file" id="restorePick" hidden accept="application/json,.json">
+
+<script src="js/core.js"></script>
+<script src="js/google.js"></script>
+<script src="js/store.js"></script>
+<script src="js/dedup.js"></script>
+<script src="js/gcal.js"></script>
+<script src="js/ics.js"></script>
+<script src="js/app.js"></script>
+<script src="../shared/yw-korean-input.js"></script>
+</body>
+</html>
